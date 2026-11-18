@@ -1,0 +1,8 @@
+.godot/
+.tests/
+dist/
+*.keystore
+*.apk
+*.aab
+*.log
+.DS_Store
