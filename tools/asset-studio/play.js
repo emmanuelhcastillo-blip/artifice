@@ -4,8 +4,6 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {createPhysics} from './physics.mjs';
 import './play.css';
-import {createWorld} from './world.mjs';
-const worldMode=new URLSearchParams(location.search).get('world')==='1';
 const $=id=>document.getElementById(id),state=$('state'),status=$('status');
 const scene=new T.Scene();scene.background=new T.Color(0x9faeb5);scene.fog=new T.Fog(0x9faeb5,30,90);
 const camera=new T.PerspectiveCamera(50,1,.05,120),renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
@@ -13,7 +11,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.outputColorSpac
 const pm=new T.PMREMGenerator(renderer),env=new RoomEnvironment();scene.environment=pm.fromScene(env,.04).texture;env.dispose();pm.dispose();
 const sun=new T.DirectionalLight(0xffe5c3,3);sun.position.set(-7,12,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:.1,far:40});scene.add(sun,new T.HemisphereLight(0xcce4ff,0x535a43,1.4));
 const loader=new GLTFLoader(),keys=new Set(),stick={x:0,y:0},target=new T.Vector3(),look=new T.Vector3(),motion=new T.Vector3(),dir=new T.Vector3();
-let worldLayer=null;let yaw=worldMode?0:.25,pitch=.32,run=false,jump=false,ready=false,grounded=false,vertical=0,actor,mixer,active,actions={},physics,body,collider,cc,props=[],time=0,frames=0,last=null,debt=0,steps=0,inputSteps=0;
+let yaw=.25,pitch=.32,run=false,jump=false,ready=false,grounded=false,vertical=0,actor,mixer,active,actions={},physics,body,collider,cc,props=[],time=0,frames=0,last=null,debt=0,steps=0,inputSteps=0;
 function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}addEventListener('resize',resize);resize();
 function animation(name){const a=actions[name]||actions.idle;if(!a||a===active)return;if(active)active.fadeOut(.16);a.reset().fadeIn(.16).play();active=a;}
 function visual(gltf,scale=1){const g=gltf.scene;g.scale.setScalar(scale);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.updateMatrixWorld(true);return g}
@@ -27,10 +25,9 @@ async function start(){
  for(const clip of human.animations){const n=clip.name.toLowerCase();if(/idle|walk|run/.test(n))actions[n.match(/idle|walk|run/)[0]]=mixer.clipAction(clip);}
  if(!actions.idle||!actions.walk||!actions.run)throw Error('The fixture must contain Idle, Walk and Run clips: '+human.animations.map(a=>a.name));
  animation('idle');
- if(worldMode){worldLayer=await createWorld({scene,physics,human,renderer});$('status').textContent='Fortaleza · mundo vivo';}
- else for(const [x,z] of [[-3,-3],[3,-4],[0,-6]])spawnProp(lantern,x,z,1.25);if(!worldMode)spawnProp(helmet,1.2,-2,.75);
+ for(const [x,z] of [[-3,-3],[3,-4],[0,-6]])spawnProp(lantern,x,z,1.25);spawnProp(helmet,1.2,-2,.75);
  body=physics.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(0,.86,0));collider=physics.world.createCollider(RAPIER.ColliderDesc.capsule(.55,.3),body);cc=physics.world.createCharacterController(.025);cc.enableSnapToGround(.16);cc.enableAutostep(.24,.15,true);
- actor.position.set(0,.01,0);camera.position.set(2,2.5,4);ready=true;status.textContent=worldMode?'FORTALEZA · mundo experimental':'Modelo texturizado · física activa';
+ actor.position.set(0,.01,0);camera.position.set(2,2.5,4);ready=true;status.textContent='Modelo texturizado · física activa';
  }catch(e){status.textContent='ERROR: '+e.message;console.error(e)}
 }
 function reset(){if(!ready)return;body.setTranslation({x:0,y:.86,z:0},true);body.setNextKinematicTranslation({x:0,y:.86,z:0});vertical=0;actor.position.set(0,.01,0);}
@@ -44,10 +41,10 @@ function fixed(dt){
  const n=Math.max(1,Math.hypot(x,z));x/=n;z/=n;const fast=run||keys.has('ShiftLeft')||keys.has('ShiftRight'),speed=fast?4.8:2.0;
  motion.set((x*Math.cos(yaw)-z*Math.sin(yaw))*speed,0,(-x*Math.sin(yaw)-z*Math.cos(yaw))*speed);
  if(jump&&grounded){vertical=5.1;grounded=false}jump=false;vertical=Math.max(-20,vertical-9.81*dt);
- cc.computeColliderMovement(collider,{x:motion.x*dt,y:vertical*dt,z:motion.z*dt});const m=cc.computedMovement(),p=body.translation();body.setNextKinematicTranslation({x:p.x+m.x,y:p.y+m.y,z:p.z+m.z});worldLayer?.beforeStep(dt);physics.world.step();worldLayer?.afterStep();grounded=cc.computedGrounded();if(grounded&&vertical<0)vertical=0;const t=body.translation();actor.position.set(t.x,t.y-.85,t.z);
+ cc.computeColliderMovement(collider,{x:motion.x*dt,y:vertical*dt,z:motion.z*dt});const m=cc.computedMovement(),p=body.translation();body.setNextKinematicTranslation({x:p.x+m.x,y:p.y+m.y,z:p.z+m.z});physics.world.step();grounded=cc.computedGrounded();if(grounded&&vertical<0)vertical=0;const t=body.translation();actor.position.set(t.x,t.y-.85,t.z);
  if(mag>.05){inputSteps++;const desired=Math.atan2(motion.x,motion.z)+Math.PI;let delta=Math.atan2(Math.sin(desired-actor.rotation.y),Math.cos(desired-actor.rotation.y));actor.rotation.y+=delta*Math.min(1,dt*13);animation(fast?'run':'walk')}else animation('idle');mixer.update(dt);steps++;
  state.textContent=(grounded?'SUELO':'AIRE')+' · '+(mag>.05?(fast?'CORRER':'CAMINAR'):'REPOSO');
 }
 renderer.setAnimationLoop(t=>{if(last===null)last=t;const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;if(ready){debt=Math.min(debt+dt,5/60);while(debt>=1/60){fixed(1/60);debt-=1/60}target.copy(actor.position).add(new T.Vector3(0,1.25,0));dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));const ray=new RAPIER.Ray({x:target.x,y:target.y,z:target.z},{x:dir.x,y:dir.y,z:dir.z});const hit=physics.world.castRay(ray,4.2,true,undefined,undefined,collider,body);const distance=hit?Math.max(.45,hit.timeOfImpact-.2):4.2;look.copy(target).addScaledVector(dir,distance);camera.position.lerp(look,1-Math.exp(-dt*(hit?24:10)));camera.lookAt(target)}renderer.render(scene,camera);frames++;time+=dt;if(time>=1){$('fps').textContent=Math.round(frames/time)+' FPS';frames=0;time=0}});
-if(new URLSearchParams(location.search).get('qa')==='1')window.__playQA={snapshot:()=>({ready,steps,inputSteps,grounded,position:actor?.position.toArray(),camera:camera.position.toArray(),animation:active?.getClip().name,skinned:actor?.getObjectsByProperty('isSkinnedMesh',true).length,props:props.length,world:worldLayer?.snapshot(),triangles:renderer.info.render.triangles,draws:renderer.info.render.calls,glError:renderer.getContext().getError()})};
+if(new URLSearchParams(location.search).get('qa')==='1')window.__playQA={snapshot:()=>({ready,steps,inputSteps,grounded,position:actor?.position.toArray(),camera:camera.position.toArray(),animation:active?.getClip().name,skinned:actor?.getObjectsByProperty('isSkinnedMesh',true).length,props:props.length,draws:renderer.info.render.calls,glError:renderer.getContext().getError()})};
 start();

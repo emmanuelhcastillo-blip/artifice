@@ -31,7 +31,7 @@ export async function createWorld({scene,physics,human,renderer}){
  }
  for(const [x,z,a] of [[-6,-5,.2],[7,-7,1.2],[-8,-20,.5],[9,-22,2]])prop(barrels,x,z,1.35,a);
  for(const [x,z,a] of [[-5,-5,.8],[7,-9,.2],[-9,-21,1.5],[9,-23,.4]])prop(crate,x,z,.8,a);
- for(const [x,z,h] of [[-11,2,5],[11,2,5.8],[-23,-5,6],[23,-6,6],[-10,-24,4.8],[10,-24,5.4]])prop(tree,x,z,h,Math.PI/3,false);
+ for(const [x,z,h] of [[-11,2,1.4],[11,2,1.6],[-23,-5,1.7],[23,-6,1.7],[-10,-24,1.3],[10,-24,1.5]])prop(tree,x,z,h,Math.PI/3,false);
  function npc(model,x,z,h,route,kind,speed){
   const original=clone(model.scene);original.updateMatrixWorld(true);const b=new T.Box3().setFromObject(original,true),s=b.getSize(new T.Vector3());original.scale.multiplyScalar(h/Math.max(.01,s.y));original.updateMatrixWorld(true);b.setFromObject(original,true);original.position.y-=b.min.y;const v=new T.Group();v.add(original);v.position.set(x,.025,z);scene.add(v);track(v);
   const mix=new T.AnimationMixer(original),clip=model.animations.find(a=>/walk/i.test(a.name))||model.animations.find(a=>/run|survey/i.test(a.name))||model.animations[0];if(!clip)throw Error('Missing NPC animation '+kind);mix.clipAction(clip).play();
@@ -45,7 +45,7 @@ export async function createWorld({scene,physics,human,renderer}){
  npc(civil,4,-2,1.75,[[4,2],[8,2],[8,-3],[4,-3]],'civil',.85);
  npc(fox,-7,1,.65,[[-7,4],[-3,4],[-3,1],[-7,1]],'fox',1.1);
  npc(fox,6,-20,.65,[[6,-18],[2,-18],[2,-21],[6,-21]],'fox',1);
- metrics.npcs=npcs.length;metrics.species=3;metrics.materials=mats.size;metrics.textures=tex.size;
+ metrics.npcs=npcs.length;metrics.actorTypes=3;metrics.materials=mats.size;metrics.textures=tex.size;
  function beforeStep(dt){for(const a of npcs){const p=a.body.translation(),t=a.route[a.index],dx=t[0]-p.x,dz=t[1]-p.z,d=Math.hypot(dx,dz);if(d<.22){a.index=(a.index+1)%a.route.length;continue}const speed=Math.min(a.speed*dt,d);a.cc.computeColliderMovement(a.collider,{x:dx/d*speed,y:-.04,z:dz/d*speed});const m=a.cc.computedMovement();a.body.setNextKinematicTranslation({x:p.x+m.x,y:p.y+m.y,z:p.z+m.z});a.distance+=Math.hypot(m.x,m.z);a.v.rotation.y=Math.atan2(dx,dz)+Math.PI;a.mix.update(dt);}}
  function afterStep(){for(const a of npcs){const p=a.body.translation();a.v.position.set(p.x,p.y-a.offset,p.z);}}
  return {metrics,beforeStep,afterStep,snapshot:()=>({metrics,npcs:npcs.map(a=>({kind:a.kind,position:a.v.position.toArray(),distance:a.distance,routeIndex:a.index}))})};

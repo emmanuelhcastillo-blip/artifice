@@ -98,6 +98,7 @@ jobs:
           npm exec vite -- preview --host 127.0.0.1 --port 4173 >/tmp/artifice-architecture.log 2>&1 &
           for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node architecture-qa.mjs
+          node builder-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -127,7 +128,7 @@ jobs:
           python3 fetch_model.py public/world-assets/fort modular_fort_01
           python3 fetch_model.py public/world-assets/barrels wooden_barrels_01
           python3 fetch_model.py public/world-assets/crate wooden_crate_01
-          python3 fetch_model.py public/world-assets/tree tree_small_02
+          python3 fetch_model.py public/world-assets/tree shrub_02
           python3 fetch_sky.py public/world-assets
           curl -fL --retry 2 https://raw.githubusercontent.com/mrdoob/three.js/r180/examples/textures/terrain/grasslight-big.jpg -o public/lab-assets/grass.jpg
           curl -fL --retry 2 https://raw.githubusercontent.com/mrdoob/three.js/r180/examples/models/gltf/Soldier.glb -o public/lab-assets/Soldier.glb
