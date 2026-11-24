@@ -22,6 +22,7 @@ jobs:
       - name: Download real textured character and PBR prop fixtures
         run: |
           mkdir -p public/lab-assets
+          curl -fL --retry 2 https://raw.githubusercontent.com/mrdoob/three.js/r180/examples/textures/terrain/grasslight-big.jpg -o public/lab-assets/grass.jpg
           curl -fL --retry 2 https://raw.githubusercontent.com/mrdoob/three.js/r180/examples/models/gltf/Soldier.glb -o public/lab-assets/Soldier.glb
           for model in Lantern DamagedHelmet; do
             curl -fL --retry 2 "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/$model/glTF-Binary/$model.glb" -o "public/lab-assets/$model.glb"
@@ -42,8 +43,10 @@ jobs:
         run: |
           npm exec vite -- preview --host 127.0.0.1 --port 4173 > /tmp/artifice-studio.log 2>&1 &
           for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
-          node browser-qa.mjs
-          node play-qa.mjs
+          status=0
+          node browser-qa.mjs || status=1
+          node play-qa.mjs || status=1
+          exit "$status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
