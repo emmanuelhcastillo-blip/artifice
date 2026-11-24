@@ -19,7 +19,7 @@ for name,loc,power,size in [('Key',(-1,-2,2),1400,1.5),('Fill',(2,-1,.5),750,2),
 scene.world=bpy.data.worlds.new('Preview environment');scene.world.use_nodes=True
 scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.13,.15,.18,1)
 scene.world.node_tree.nodes['Background'].inputs[1].default_value=.5
-scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=24;scene.cycles.use_denoising=True
+scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=48;scene.cycles.use_denoising=False
 scene.render.resolution_x=720;scene.render.resolution_y=720;scene.render.resolution_percentage=100
 scene.render.image_settings.file_format='JPEG';scene.render.image_settings.quality=95
 scene.render.filepath=out
