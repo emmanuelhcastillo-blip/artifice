@@ -1,0 +1,59 @@
+{
+ "tParseMs": 8733,
+ "muestras": [
+  {
+   "label": "ciudad",
+   "frames": 40,
+   "dcPorFrame": 172.425,
+   "triPorFrame": 360040,
+   "triSombraPorFrame": 137750,
+   "dcSombraPorFrame": 60,
+   "calidad": "alto",
+   "resolucion": "960x540",
+   "uniformsPorFrame": 545,
+   "cambiosTexturaPorFrame": 1,
+   "cpuMsMediana": 1,
+   "cpuMsP95": 4.8,
+   "fpsSoftware": 0.4,
+   "heapMB": 37.8,
+   "ents": 11,
+   "chunks": 25
+  },
+  {
+   "label": "ciudad-giro",
+   "frames": 40,
+   "dcPorFrame": 204.85,
+   "triPorFrame": 406338,
+   "triSombraPorFrame": 143838,
+   "dcSombraPorFrame": 74,
+   "calidad": "alto",
+   "resolucion": "960x540",
+   "uniformsPorFrame": 607,
+   "cambiosTexturaPorFrame": 1,
+   "cpuMsMediana": 0.9,
+   "cpuMsP95": 3.3,
+   "fpsSoftware": 0.4,
+   "heapMB": 37.8,
+   "ents": 14,
+   "chunks": 25
+  },
+  {
+   "label": "mundo-2",
+   "frames": 40,
+   "dcPorFrame": 63.65,
+   "triPorFrame": 440537,
+   "triSombraPorFrame": 163830,
+   "dcSombraPorFrame": 19,
+   "calidad": "alto",
+   "resolucion": "960x540",
+   "uniformsPorFrame": 272,
+   "cambiosTexturaPorFrame": 1,
+   "cpuMsMediana": 0.7,
+   "cpuMsP95": 4.4,
+   "fpsSoftware": 0.4,
+   "heapMB": 37.8,
+   "ents": 4,
+   "chunks": 25
+  }
+ ]
+}
