@@ -318,3 +318,33 @@ jobs:
         with:
           name: ARTIFICE-workbench-M1-experimental
           path: tools/asset-studio/dist/
+  body:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
+      - name: Fetch pinned original CC0 body, rig, weights and shape targets
+        run: |
+          mkdir -p body-source body-evidence
+          base=https://raw.githubusercontent.com/makehumancommunity/mpfb2/650c5c53bd6989a8ac264f31fa1d11d4a0c7bd8a
+          curl -fL --retry 2 "$base/LICENSE.md" -o body-evidence/SOURCE-LICENSE.md
+          curl -fL --retry 2 "$base/src/mpfb/data/3dobjs/base.obj" -o body-source/base.obj
+          for file in rig.game_engine.json weights.game_engine.json; do
+            curl -fL --retry 2 "$base/src/mpfb/data/rigs/standard/$file" -o "body-source/$file"
+          done
+          for target in nose/nose-scale-horiz-incr nose/nose-scale-horiz-decr chin/chin-width-incr chin/chin-width-decr mouth/mouth-scale-horiz-incr mouth/mouth-scale-horiz-decr head/head-fat-incr head/head-fat-decr torso/torso-scale-horiz-incr torso/torso-scale-horiz-decr arms/l-upperarm-muscle-incr arms/r-upperarm-muscle-incr; do
+            curl -fL --retry 2 "$base/src/mpfb/data/targets/$target.target.gz" -o "body-source/${target##*/}.target.gz"
+          done
+      - name: Construct Blender human base, bind authored rig and verify deformation
+        run: |
+          env -u PYTHONHOME -u PYTHONPATH blender -b --python-exit-code 1 -P tools/blender/body_study.py -- body-source body-evidence
+          node tools/asset-studio/body-qa.mjs body-evidence/human-base.glb body-evidence/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTIFICE-human-base-evidence
+          path: body-evidence/
