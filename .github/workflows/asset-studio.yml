@@ -348,3 +348,38 @@ jobs:
         with:
           name: ARTIFICE-human-base-evidence
           path: body-evidence/
+  dressed-human:
+    needs: [body]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTIFICE-human-base-evidence
+          path: body-evidence
+      - run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
+      - name: Acquire official CC0 system art pack and select only required assets
+        run: |
+          mkdir -p body-source dressed-source dressed-evidence
+          base=https://raw.githubusercontent.com/makehumancommunity/mpfb2/650c5c53bd6989a8ac264f31fa1d11d4a0c7bd8a
+          curl -fL --retry 2 "$base/src/mpfb/data/3dobjs/base.obj" -o body-source/base.obj
+          curl -fL --retry 2 "$base/src/mpfb/data/rigs/standard/weights.game_engine.json" -o body-source/weights.game_engine.json
+          for target in nose/nose-scale-horiz-incr nose/nose-scale-horiz-decr chin/chin-width-incr chin/chin-width-decr mouth/mouth-scale-horiz-incr mouth/mouth-scale-horiz-decr head/head-fat-incr head/head-fat-decr torso/torso-scale-horiz-incr torso/torso-scale-horiz-decr arms/l-upperarm-muscle-incr arms/r-upperarm-muscle-incr; do
+            curl -fL --retry 2 "$base/src/mpfb/data/targets/$target.target.gz" -o "body-source/${target##*/}.target.gz"
+          done
+          curl -fL --retry 2 --max-time 240 https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip -o /tmp/system-assets.zip || curl -fL --retry 2 --max-time 240 https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip -o /tmp/system-assets.zip
+          python3 tools/blender/select_system_assets.py /tmp/system-assets.zip dressed-source
+          cp dressed-source/selected-manifest.json dressed-evidence/
+      - name: Fit original hair and clothes and transfer morphs and skinning
+        run: |
+          env -u PYTHONHOME -u PYTHONPATH blender -b body-evidence/human-base.blend --python-exit-code 1 -P tools/blender/dressed_human.py -- body-source dressed-source dressed-evidence
+          node tools/asset-studio/dressed-qa.mjs dressed-evidence/dressed-human.glb dressed-evidence/report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTIFICE-dressed-human-evidence
+          path: dressed-evidence/
