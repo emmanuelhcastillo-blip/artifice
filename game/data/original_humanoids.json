@@ -1,0 +1,502 @@
+[
+  {
+    "id": "rey",
+    "name": "Rey",
+    "aliases": [
+      "rey"
+    ],
+    "hp": 110,
+    "spd": 3.8,
+    "dmg": 12,
+    "fly": 0
+  },
+  {
+    "id": "reina",
+    "name": "Reina",
+    "aliases": [
+      "reina",
+      "princesa"
+    ],
+    "hp": 90,
+    "spd": 4.2,
+    "dmg": 10,
+    "fly": 0
+  },
+  {
+    "id": "caballero",
+    "name": "Caballero",
+    "aliases": [
+      "caballero",
+      "paladin",
+      "templario"
+    ],
+    "hp": 150,
+    "spd": 3.4,
+    "dmg": 14,
+    "fly": 0
+  },
+  {
+    "id": "ninja",
+    "name": "Ninja",
+    "aliases": [
+      "ninja",
+      "asesino"
+    ],
+    "hp": 70,
+    "spd": 7,
+    "dmg": 12,
+    "fly": 0
+  },
+  {
+    "id": "samurai",
+    "name": "Samurái",
+    "aliases": [
+      "samurai",
+      "ronin"
+    ],
+    "hp": 100,
+    "spd": 5.2,
+    "dmg": 15,
+    "fly": 0
+  },
+  {
+    "id": "pirata",
+    "name": "Pirata",
+    "aliases": [
+      "pirata",
+      "corsario"
+    ],
+    "hp": 90,
+    "spd": 4.5,
+    "dmg": 11,
+    "fly": 0
+  },
+  {
+    "id": "vaquero",
+    "name": "Vaquero",
+    "aliases": [
+      "vaquero",
+      "cowboy"
+    ],
+    "hp": 80,
+    "spd": 4.6,
+    "dmg": 9,
+    "fly": 0
+  },
+  {
+    "id": "payaso",
+    "name": "Payaso",
+    "aliases": [
+      "payaso",
+      "clown"
+    ],
+    "hp": 60,
+    "spd": 4.4,
+    "dmg": 8,
+    "fly": 0
+  },
+  {
+    "id": "astronauta",
+    "name": "Astronauta",
+    "aliases": [
+      "astronauta",
+      "cosmonauta"
+    ],
+    "hp": 100,
+    "spd": 4,
+    "dmg": 8,
+    "fly": 0
+  },
+  {
+    "id": "bombero",
+    "name": "Bombero",
+    "aliases": [
+      "bombero"
+    ],
+    "hp": 110,
+    "spd": 4.2,
+    "dmg": 9,
+    "fly": 0
+  },
+  {
+    "id": "doctor",
+    "name": "Doctor",
+    "aliases": [
+      "doctor",
+      "medico",
+      "enfermero"
+    ],
+    "hp": 70,
+    "spd": 4.4,
+    "dmg": 5,
+    "fly": 0
+  },
+  {
+    "id": "policia",
+    "name": "Policía",
+    "aliases": [
+      "policia"
+    ],
+    "hp": 90,
+    "spd": 4.8,
+    "dmg": 9,
+    "fly": 0
+  },
+  {
+    "id": "mago",
+    "name": "Mago",
+    "aliases": [
+      "mago",
+      "hechicero",
+      "brujo"
+    ],
+    "hp": 70,
+    "spd": 4,
+    "dmg": 14,
+    "fly": 0
+  },
+  {
+    "id": "bruja",
+    "name": "Bruja",
+    "aliases": [
+      "bruja"
+    ],
+    "hp": 70,
+    "spd": 4.2,
+    "dmg": 13,
+    "fly": 0
+  },
+  {
+    "id": "vampiro",
+    "name": "Vampiro",
+    "aliases": [
+      "vampiro",
+      "dracula"
+    ],
+    "hp": 100,
+    "spd": 6,
+    "dmg": 14,
+    "fly": 0
+  },
+  {
+    "id": "momia",
+    "name": "Momia",
+    "aliases": [
+      "momia"
+    ],
+    "hp": 70,
+    "spd": 2.6,
+    "dmg": 10,
+    "fly": 0
+  },
+  {
+    "id": "alien",
+    "name": "Alien",
+    "aliases": [
+      "alien",
+      "extraterrestre",
+      "marciano"
+    ],
+    "hp": 70,
+    "spd": 5,
+    "dmg": 9,
+    "fly": 0
+  },
+  {
+    "id": "ogro",
+    "name": "Ogro",
+    "aliases": [
+      "ogro",
+      "trol",
+      "troll"
+    ],
+    "hp": 220,
+    "spd": 2.6,
+    "dmg": 22,
+    "fly": 0
+  },
+  {
+    "id": "enano",
+    "name": "Enano",
+    "aliases": [
+      "enano"
+    ],
+    "hp": 90,
+    "spd": 3.6,
+    "dmg": 11,
+    "fly": 0
+  },
+  {
+    "id": "nino",
+    "name": "Niño",
+    "aliases": [
+      "nino",
+      "chico",
+      "kid"
+    ],
+    "hp": 35,
+    "spd": 5.4,
+    "dmg": 4,
+    "fly": 0
+  },
+  {
+    "id": "chef",
+    "name": "Chef",
+    "aliases": [
+      "chef",
+      "cocinero"
+    ],
+    "hp": 70,
+    "spd": 4.4,
+    "dmg": 8,
+    "fly": 0
+  },
+  {
+    "id": "futbolista",
+    "name": "Futbolista",
+    "aliases": [
+      "futbolista",
+      "jugador"
+    ],
+    "hp": 70,
+    "spd": 7,
+    "dmg": 8,
+    "fly": 0
+  },
+  {
+    "id": "boxeador",
+    "name": "Boxeador",
+    "aliases": [
+      "boxeador",
+      "luchador"
+    ],
+    "hp": 130,
+    "spd": 5,
+    "dmg": 16,
+    "fly": 0
+  },
+  {
+    "id": "minero",
+    "name": "Minero",
+    "aliases": [
+      "minero"
+    ],
+    "hp": 100,
+    "spd": 3.8,
+    "dmg": 12,
+    "fly": 0
+  },
+  {
+    "id": "granjero",
+    "name": "Granjero",
+    "aliases": [
+      "granjero",
+      "campesino"
+    ],
+    "hp": 80,
+    "spd": 4,
+    "dmg": 10,
+    "fly": 0
+  },
+  {
+    "id": "buzo",
+    "name": "Buzo",
+    "aliases": [
+      "buzo"
+    ],
+    "hp": 90,
+    "spd": 3.8,
+    "dmg": 9,
+    "fly": 0
+  },
+  {
+    "id": "cientifico",
+    "name": "Científico",
+    "aliases": [
+      "cientifico"
+    ],
+    "hp": 60,
+    "spd": 4,
+    "dmg": 6,
+    "fly": 0
+  },
+  {
+    "id": "santa",
+    "name": "Papá Noel",
+    "aliases": [
+      "santa",
+      "noel"
+    ],
+    "hp": 120,
+    "spd": 3.4,
+    "dmg": 10,
+    "fly": 0
+  },
+  {
+    "id": "superheroe",
+    "name": "Superhéroe",
+    "aliases": [
+      "superheroe",
+      "heroe"
+    ],
+    "hp": 140,
+    "spd": 6.5,
+    "dmg": 16,
+    "fly": 2.6
+  },
+  {
+    "id": "demonio",
+    "name": "Demonio",
+    "aliases": [
+      "demonio",
+      "diablo"
+    ],
+    "hp": 130,
+    "spd": 5,
+    "dmg": 16,
+    "fly": 0
+  },
+  {
+    "id": "angel",
+    "name": "Ángel",
+    "aliases": [
+      "angel"
+    ],
+    "hp": 90,
+    "spd": 5,
+    "dmg": 11,
+    "fly": 2.4
+  },
+  {
+    "id": "duende",
+    "name": "Duende",
+    "aliases": [
+      "duende",
+      "elfo",
+      "hada"
+    ],
+    "hp": 45,
+    "spd": 6.4,
+    "dmg": 7,
+    "fly": 0
+  },
+  {
+    "id": "guerrero",
+    "name": "Guerrero",
+    "aliases": [
+      "guerrero",
+      "barbaro",
+      "vikingo"
+    ],
+    "hp": 150,
+    "spd": 4.4,
+    "dmg": 16,
+    "fly": 0
+  },
+  {
+    "id": "arquero",
+    "name": "Arquero",
+    "aliases": [
+      "arquero",
+      "cazador"
+    ],
+    "hp": 70,
+    "spd": 5.2,
+    "dmg": 8,
+    "fly": 0
+  },
+  {
+    "id": "cavernicola",
+    "name": "Cavernícola",
+    "aliases": [
+      "cavernicola"
+    ],
+    "hp": 110,
+    "spd": 4.2,
+    "dmg": 14,
+    "fly": 0
+  },
+  {
+    "id": "ladron",
+    "name": "Ladrón",
+    "aliases": [
+      "ladron",
+      "bandido"
+    ],
+    "hp": 60,
+    "spd": 6.2,
+    "dmg": 8,
+    "fly": 0
+  },
+  {
+    "id": "rockero",
+    "name": "Rockero",
+    "aliases": [
+      "rockero",
+      "cantante",
+      "roquero"
+    ],
+    "hp": 70,
+    "spd": 5,
+    "dmg": 9,
+    "fly": 0
+  },
+  {
+    "id": "mariachi",
+    "name": "Mariachi",
+    "aliases": [
+      "mariachi",
+      "charro"
+    ],
+    "hp": 80,
+    "spd": 4.6,
+    "dmg": 8,
+    "fly": 0
+  },
+  {
+    "id": "torero",
+    "name": "Torero",
+    "aliases": [
+      "torero",
+      "matador"
+    ],
+    "hp": 80,
+    "spd": 5.8,
+    "dmg": 10,
+    "fly": 0
+  },
+  {
+    "id": "mesero",
+    "name": "Mesero",
+    "aliases": [
+      "mesero",
+      "camarero"
+    ],
+    "hp": 60,
+    "spd": 5.4,
+    "dmg": 5,
+    "fly": 0
+  },
+  {
+    "id": "yeti",
+    "name": "Yeti",
+    "aliases": [
+      "yeti"
+    ],
+    "hp": 200,
+    "spd": 4,
+    "dmg": 20,
+    "fly": 0
+  },
+  {
+    "id": "zombi_nino",
+    "name": "Zombi Niño",
+    "aliases": [
+      "zombinino"
+    ],
+    "hp": 30,
+    "spd": 3.2,
+    "dmg": 5,
+    "fly": 0
+  }
+]
