@@ -48,9 +48,9 @@ def readmat(path,kind):
   if socket=='Normal':
    normal=nt.nodes.new('ShaderNodeNormalMap');nt.links.new(tex.outputs['Color'],normal.inputs['Color']);nt.links.new(normal.outputs['Normal'],bs.inputs['Normal'])
   else:nt.links.new(tex.outputs['Color'],bs.inputs[socket])
-  if socket=='Base Color' and kind=='hair':
-   if im.channels!=4:raise ValueError('Hair texture lacks alpha channel')
-   nt.links.new(tex.outputs['Alpha'],bs.inputs['Alpha'])
+  if socket=='Base Color' and kind in ('hair','eyes'):
+   if kind=='hair' and im.channels!=4:raise ValueError('Hair texture lacks alpha channel')
+   if im.channels==4:nt.links.new(tex.outputs['Alpha'],bs.inputs['Alpha'])
    if hasattr(mat,'surface_render_method'):mat.surface_render_method='DITHERED'
    elif hasattr(mat,'blend_method'):mat.blend_method='HASHED'
   maps[socket]={'file':f.name,'size':list(im.size),'sha256':hashlib.sha256(f.read_bytes()).hexdigest()}
@@ -125,7 +125,7 @@ def attach(name,kind):
    for bone,value in by[j].items():weights[bone]=weights.get(bone,0)+w*value
   best=sorted(((n,w) for n,w in weights.items() if w>1e-7),key=lambda a:a[1],reverse=True)[:4]
   if not best:
-   if kind=='hair':best=[('head',1.)];fallback+=1
+   if kind in ('hair','eyes'):best=[('head',1.)];fallback+=1
    else:raise ValueError('Unweighted fitted asset '+name+' vertex '+str(i))
   total=sum(w for n,w in best)
   for n,w in best:vg[n].add([i],w/total,'REPLACE')
@@ -143,6 +143,8 @@ def attach(name,kind):
  return ob
 clothes=attach('male_casualsuit01','clothes')
 hair=attach('short01','hair')
+eyes=attach('low-poly','eyes')
+eyes.data.materials[0].node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value=.22
 # Hide covered body faces with an explicit mask, keeping source vertex IDs and shapes intact.
 # GLTF export does not apply arbitrary modifiers with shape keys, so remove polygons in BMesh
 # would break shape keys. Instead rebuild body material visibility through a transparent material

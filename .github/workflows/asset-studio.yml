@@ -374,6 +374,15 @@ jobs:
           curl -fL --retry 2 --max-time 240 https://files2.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip -o /tmp/system-assets.zip || curl -fL --retry 2 --max-time 240 https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip -o /tmp/system-assets.zip
           python3 tools/blender/select_system_assets.py /tmp/system-assets.zip dressed-source
           cp dressed-source/selected-manifest.json dressed-evidence/
+          eye=https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/eyes
+          mkdir -p dressed-source/artifice-eyes/low-poly dressed-source/artifice-eyes/materials
+          for name in low-poly.obj low-poly.mhclo; do
+            curl -fL --retry 2 "$eye/low-poly/$name" -o "dressed-source/artifice-eyes/low-poly/$name"
+          done
+          for name in brown.mhmat brown_eye.png; do
+            curl -fL --retry 2 "$eye/materials/$name" -o "dressed-source/artifice-eyes/materials/$name"
+          done
+          find dressed-source/artifice-eyes -type f -print0 | sort -z | xargs -0 sha256sum > dressed-evidence/eye-source.sha256
       - name: Fit original hair and clothes and transfer morphs and skinning
         run: |
           env -u PYTHONHOME -u PYTHONPATH blender -b body-evidence/human-base.blend --python-exit-code 1 -P tools/blender/dressed_human.py -- body-source dressed-source dressed-evidence
