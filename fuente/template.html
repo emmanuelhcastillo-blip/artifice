@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0c1624"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ARTÍFICE · crea mientras juegas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--o:#ff6a1f;--o2:#ffb02a;--bg:#0c1624;--bg2:#13233a;--tx:#eaf2fb;--mu:#8fa6c0;--ok:#4be39a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0c1624;overflow:hidden;color:var(--tx);font-family:'Rajdhani','Barlow Condensed','Segoe UI',system-ui,sans-serif;font-weight:600;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;display:block;touch-action:none}
+.hide{display:none!important}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(5,12,24,.45) 100%)}
+#red{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(255,30,30,.55) 100%);opacity:0;transition:opacity .25s}#red.on{opacity:1;transition:none}
+#hud{position:fixed;inset:0;pointer-events:none}
+#xh{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px}
+#xh:before,#xh:after{content:"";position:absolute;background:#fff;box-shadow:0 0 3px #000a}#xh:before{left:10px;top:0;width:2px;height:22px;clip-path:polygon(0 0,100% 0,100% 38%,0 38%,0 62%,100% 62%,100% 100%,0 100%)}
+#xh:after{top:10px;left:0;height:2px;width:22px;clip-path:polygon(0 0,38% 0,38% 100%,0 100%,62% 0,100% 0,100% 100%,62% 100%)}
+#hm{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border:3px solid #ff4a3a;transform:rotate(45deg) scale(.6);opacity:0;border-radius:3px;transition:all .12s}#hm.on{opacity:1;transform:rotate(45deg) scale(1)}
+#bars{position:absolute;left:max(16px,env(safe-area-inset-left));top:14px;width:min(300px,42vw);display:grid;gap:7px}
+.bar{position:relative;height:22px;background:#0b1626d9;border:2px solid #213550;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.bar i{position:absolute;left:0;top:0;bottom:0;transition:width .15s}
+.bar.hp i{background:linear-gradient(90deg,#d62d2d,#ff6b4a)}.bar.en i{background:linear-gradient(90deg,#1e90ff,#6fe3ff)}
+.bar b{position:absolute;right:12px;top:0;font-size:15px;line-height:20px;text-shadow:0 1px 2px #000}
+.bar span{position:absolute;left:12px;top:0;font-size:12px;line-height:20px;letter-spacing:.14em;color:#dfeaf7;text-shadow:0 1px 2px #000}
+#score{position:absolute;right:max(16px,env(safe-area-inset-right));top:12px;text-align:right;text-shadow:0 2px 6px #000}
+#wv{font-size:15px;letter-spacing:.2em;color:var(--o2)}#sc{font-size:40px;line-height:1;font-weight:700}
+#stat{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);text-align:center;min-width:240px;text-shadow:0 2px 6px #000}
+#stat .l1{font-size:19px;letter-spacing:.16em;color:var(--o2)}#stat .l2{font-size:14px;color:#dfeaf7;margin-top:3px;letter-spacing:.06em}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--o);margin-right:6px;animation:pl .8s infinite}@keyframes pl{50%{opacity:.25}}
+.bar2{display:block;margin:6px auto 0;width:220px;height:6px;background:#0b1626;border:1px solid #2a4468}.bar2 i{display:block;height:100%;background:linear-gradient(90deg,var(--o),var(--o2))}
+#slots{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;pointer-events:auto}
+.slot{position:relative;width:min(120px,15.5vw);height:60px;padding:7px 6px 0 26px;background:#0b1626e0;border:2px solid #213550;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);cursor:pointer;transition:transform .12s}
+.slot em{position:absolute;left:11px;top:5px;font-style:normal;font-size:22px;color:#ff6a1f}
+.slot span{display:block;font-size:13px;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slot small{display:block;font-size:12px;color:var(--mu);letter-spacing:.1em;margin-top:2px;white-space:nowrap}
+.slot.empty span{color:#5d7390}.slot.sel{border-color:var(--o);background:linear-gradient(180deg,#3a1b0f,#1c120e);transform:translateY(-5px)}.slot.fus{border-color:#6fe3ff;animation:fz .6s infinite alternate}@keyframes fz{to{box-shadow:inset 0 0 18px #6fe3ff88}}
+#tips{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:14px;font-size:13px;line-height:1.5;color:#cfe0f3;text-shadow:0 1px 3px #000;letter-spacing:.05em;opacity:.9}#tips b{color:var(--o2)}
+#toast{position:absolute;left:50%;top:76px;transform:translate(-50%,-8px);max-width:min(560px,90vw);text-align:center;padding:9px 18px;background:#0b1626ea;border:2px solid var(--o);font-size:18px;letter-spacing:.04em;opacity:0;transition:all .2s;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}#toast.on{opacity:1;transform:translate(-50%,0)}
+#mk{position:fixed;left:50%;top:6px;max-height:calc(100vh - 12px);overflow:auto;transform:translateX(-50%);width:min(680px,94vw);padding:14px;background:#0b1626f2;border:2px solid var(--o);pointer-events:auto;z-index:5;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+#mk h3{margin:0 0 8px;font-size:14px;letter-spacing:.2em;color:var(--o2);font-weight:700}
+#mk .row{display:flex;gap:8px}#ti{flex:1;min-width:0;background:#06101c;border:2px solid #2a4468;color:#fff;font:600 21px 'Rajdhani',sans-serif;padding:9px 12px;outline:none}#ti:focus{border-color:var(--o)}
+button{font:700 17px 'Rajdhani',sans-serif;letter-spacing:.12em;cursor:pointer;color:#fff;border:0}
+.btn{background:linear-gradient(180deg,var(--o),#d9480f);padding:11px 20px;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}.btn:hover{filter:brightness(1.15)}.btn.alt{background:linear-gradient(180deg,#27486e,#183150)}
+#hint{min-height:20px;margin-top:6px;font-size:15px;color:#8fe0a8;letter-spacing:.02em}#vnote{align-self:center;font-size:12px;color:#7f97b4;margin-left:8px}
+#dic{position:fixed;inset:0;z-index:9;background:#0000;display:flex;justify-content:flex-end}.dp{width:min(440px,56vw);height:100%;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 12px 14px;background:#0b1626f5;border-left:3px solid var(--o)}.dp .row:first-child{position:sticky;top:0;z-index:2;background:#0b1626;padding:8px 0;margin:0 0 6px!important}#dicx{min-width:96px;min-height:48px;font-size:18px;font-weight:800}body.uiopen #touch{display:none}#dq{flex:1;min-width:0;background:#06101c;border:2px solid #2a4468;color:#fff;font:600 18px 'Rajdhani',sans-serif;padding:7px 10px}#dtabs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}#dtabs button{background:#16294400;border:1px solid #2f4c73;padding:3px 9px;font-size:14px;color:#bcd3ec}#dtabs button.on{background:var(--o);color:#fff;border-color:var(--o)}#dlist{display:flex;flex-wrap:wrap;gap:6px}#dlist button{background:#162944;border:1px solid #2f4c73;padding:5px 10px;font-size:15px;color:#fff;font-weight:600}#dlist button:hover{border-color:var(--o)}.dn{font-size:13px;color:#8aa3c0;margin:10px 0 0}
+#chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#chips button{background:#16294400;border:1px solid #2f4c73;padding:4px 10px;font-size:14px;letter-spacing:.04em;color:#bcd3ec;font-weight:600}#chips button:hover{border-color:var(--o);color:#fff}
+#menu,#pause,#dead{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 30% 40%,#0c162499,#050b14e6);z-index:9;overflow:auto}
+.panel{width:min(760px,94vw);padding:28px 30px;text-align:left}
+h1{margin:0;font-size:clamp(46px,9vw,84px);line-height:.9;letter-spacing:.06em;font-weight:700;background:linear-gradient(180deg,#fff,#ffcf9a 60%,var(--o));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6a2a0a)}
+.sub{margin:10px 0 18px;font-size:clamp(17px,2.6vw,22px);color:#cfe0f3;max-width:600px;line-height:1.3}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;margin:0 0 18px;font-size:15px;color:#bcd3ec}.keys b{display:inline-block;min-width:34px;text-align:center;background:#1a2c47;border:1px solid #34527c;padding:0 6px;margin-right:8px;color:#fff}
+#loading{max-width:420px}#lbar{height:10px;background:#0b1626;border:1px solid #2a4468;margin-top:8px}#lfill{height:100%;width:0;background:linear-gradient(90deg,var(--o),var(--o2));transition:width .1s}
+#mbtns{display:flex;gap:12px;flex-wrap:wrap}.key{margin-top:18px;font-size:13px;color:var(--mu);letter-spacing:.04em}.key input{width:100%;margin-top:6px;background:#06101c;border:1px solid #2a4468;color:#fff;font:600 14px monospace;padding:7px 9px}
+#dead .panel,#pause .panel{text-align:center}#dead h1{font-size:clamp(40px,8vw,72px)}.big{font-size:22px;margin:10px 0 20px;color:#dfeaf7}.big b{color:var(--o2);font-size:30px}
+#rot{position:fixed;inset:0;z-index:50;background:#0c1624;display:flex;align-items:center;justify-content:center;text-align:center;font-size:30px;letter-spacing:.1em;color:var(--o2)}
+@media(orientation:portrait){body.touch #rot{display:flex!important}}
+#touch{position:fixed;inset:0;pointer-events:none;z-index:4}#joy{position:absolute;left:22px;bottom:50px;width:130px;height:130px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff44;pointer-events:auto;touch-action:none}#knob{position:absolute;left:35px;top:35px;width:60px;height:60px;border-radius:50%;background:#ffffff55}
+#touch .tb{position:absolute;pointer-events:auto;touch-action:none;width:62px;height:62px;border-radius:50%;background:#0b1626cc;border:2px solid #ffffff55;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:.06em;text-align:center;line-height:1}
+#tFire{right:max(20px,env(safe-area-inset-right));bottom:22px;width:96px;height:96px;background:#d9480fcc;font-size:15px}#tJump{right:132px;bottom:34px;width:68px;height:68px}#touch #tAlt{display:none;right:140px;bottom:108px;width:60px;height:60px;font-size:10px;background:#7a2aa0cc}#touch #tAlt.on{display:flex}#touch .tb.sm{width:50px;height:50px;font-size:9px}#tDash{right:126px;top:100px;background:#8a3aa0cc}#tMap{right:126px;top:154px;background:#2a6a8acc}#tMk{right:70px;top:100px;background:#1e5fa6cc}#tUse{right:14px;top:100px;background:#2a7a5acc}#tFuse{right:70px;top:154px}#tRel{right:14px;top:154px}#mis{position:absolute;left:112px;top:76px;max-width:min(230px,34vw);padding:5px 10px;background:#0b1626cc;border-left:3px solid var(--o2);font-size:13px;line-height:1.3;text-shadow:0 1px 2px #000}#mis b{display:block;color:var(--o2);letter-spacing:.06em}#misA{display:inline-block;margin-right:6px;color:#ffd23a;font-style:normal}#talkp{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);padding:9px 20px;background:#1e5fa6ee;border:2px solid #9fd0ff;font-size:17px;letter-spacing:.06em;pointer-events:auto;cursor:pointer;white-space:nowrap}#dlg{position:fixed;left:50%;top:34px;transform:translateX(-50%);width:min(580px,92vw);padding:12px 14px;background:#0b1626f7;border:2px solid var(--o);z-index:9;pointer-events:auto}#dlg h4{margin:0 0 4px;font-size:14px;letter-spacing:.14em;color:var(--o2)}#dlg p{margin:4px 0 10px;font-size:17px;line-height:1.3}#dlg .dr{display:flex;gap:8px;flex-wrap:wrap}#dlg .btn{min-height:44px;font-size:16px}#joy2{position:absolute;display:none;width:120px;height:120px;border-radius:50%;background:#ffffff10;border:2px solid #ffffff3a;pointer-events:none}#knob2{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#ffffff4d}#radar{position:absolute;left:max(16px,env(safe-area-inset-left));top:74px;width:88px;height:88px;border-radius:50%;background:#0b1626aa;border:2px solid #2a4468}#clk{position:absolute;left:50%;top:8px;transform:translateX(-50%);padding:3px 14px;background:#0b1626cc;border:2px solid #213550;font-size:14px;letter-spacing:.14em;white-space:nowrap;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}#inf{font-size:12px;letter-spacing:.12em;color:#bcd3ec;margin-top:2px}#warp{position:fixed;inset:0;background:radial-gradient(circle,#fff,#a8d8ff 60%,#6a3aff);opacity:0;pointer-events:none;z-index:30;transition:none}.sensw{margin:12px 0 0;font-size:14px;color:#bcd3ec}.sensw input{width:200px;vertical-align:middle;margin-left:8px}
+body.touch #toast{top:46px;max-width:46vw;font-size:15px;padding:6px 12px}body.touch #tips{display:none}body.touch #slots{bottom:6px;transform:translateX(-50%) scale(.82)}body.touch #stat{bottom:84px}
+@media(max-width:700px){#bars{width:46vw}#sc{font-size:30px}}
+.by{margin-top:10px;font-size:11px;letter-spacing:.14em;opacity:.55;text-align:center}#brand{position:fixed;right:8px;bottom:2px;z-index:30;font-size:9px;letter-spacing:.12em;opacity:.4;pointer-events:none;color:#fff;text-shadow:0 1px 2px #000}#menu .panel{max-height:98vh;overflow:auto}@media(max-height:480px){#menu .panel{padding:8px 16px}#menu h1{font-size:34px;margin:0}#menu .sub{font-size:12px;margin:2px 0 6px;line-height:1.25}#menu .keys{gap:4px 10px}#menu .keys div{font-size:11px;line-height:1.2}#menu .keys b{font-size:10px;padding:1px 5px}#menu .sensw{margin:4px 0;font-size:11px}#menu .btn{padding:7px 12px;font-size:14px}}#touch button{transform:scale(var(--bs,1))}#chap{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:30;background:#000c;color:#ffe9a8;padding:14px 26px;border:2px solid #ffd060;border-radius:10px;font:700 20px system-ui;text-align:center;pointer-events:none;opacity:0;transition:opacity .6s}#chap.on{opacity:1}#wx{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:4}</style>
+
+
+</head>
+<body>
+<canvas id="c"></canvas><div id="vig"></div><div id="red"></div>
+<div id="hud" class="hide">
+ <div id="bars"><div class="bar hp"><i id="hpf" style="width:100%"></i><span>SALUD</span><b id="hpt">100</b></div><div class="bar en"><i id="enf" style="width:100%"></i><span>ENERGÍA</span><b id="ent">100</b></div></div>
+ <div id="gear"></div><div id="clk">DÍA 08:00</div><canvas id="radar" width="88" height="88"></canvas><div id="score"><div id="wv">OLEADA 1</div><div id="sc">0</div><div id="inf"></div></div>
+ <div id="xh"></div><div id="hm"></div>
+ <div id="mis" class="hide"><b id="misT"></b><i id="misA">▲</i><span id="misD"></span></div><div id="talkp" class="hide"></div><div id="toast"></div><div id="stat"></div>
+ <div id="slots"><div class="slot"><em>1</em><span>VACÍO</span><small></small></div><div class="slot"><em>2</em><span>VACÍO</span><small></small></div><div class="slot"><em>3</em><span>VACÍO</span><small></small></div><div class="slot"><em>4</em><span>VACÍO</span><small></small></div><div class="slot"><em>5</em><span>VACÍO</span><small></small></div><div class="slot"><em>6</em><span>VACÍO</span><small></small></div></div>
+</div>
+<div id="mk" class="hide"><h3>¿QUÉ QUIERES CREAR?</h3><div class="row"><input id="ti" type="text" maxlength="70" autocomplete="off" placeholder="Ej: bicicleta voladora de fuego"><button class="btn" id="mic" type="button">VOZ</button><button class="btn alt" id="mkx" type="button">X</button></div><div id="hint"></div><div id="chips"></div><div class="row" style="margin-top:10px"><button class="btn alt" id="dicb" type="button">DICCIONARIO</button><span id="vnote">Sin voz en tu app: toca la caja y usa el micrófono 🎤 de tu teclado.</span></div></div>
+<div id="dic" class="hide"><div class="dp"><div class="row" style="margin-bottom:8px"><input id="dq" type="text" placeholder="Buscar en el diccionario…" autocomplete="off"><button class="btn alt" id="dicx" type="button">✕ CERRAR</button></div><div id="dtabs"></div><div id="dlist"></div><p class="dn">Puedes escribir cualquier palabra: si no está aquí, el juego la inventa. Combina con «con», «y»: <i>ninja con bazuca</i>, <i>caballo de fuego con alas</i>. Colores, tamaños y materiales (oro, cristal, lava, neón…) cambian su aspecto.</p></div></div>
+<div id="touch" class="hide"><div id="joy"><div id="knob"></div></div><div id="joy2"><div id="knob2"></div></div><div class="tb" id="tFire">FUEGO</div><div class="tb" id="tJump">SALTO</div><div class="tb" id="tAlt">ALT</div><div class="tb sm" id="tMk">CREAR</div><div class="tb sm" id="tUse">MONTAR</div><div class="tb sm" id="tFuse">FUSIÓN</div><div class="tb sm" id="tDash">ESQUIVA</div><div class="tb sm" id="tMap">MAPA</div><div class="tb sm" id="tRel">RECARGA</div></div>
+<div id="dlg" class="hide"></div><div id="warp"></div><div id="brand">Emmanuel H. Castillo</div>
+<div id="rot" class="hide"><div>Gira el teléfono<br>a horizontal</div></div>
+<div id="menu"><div class="panel">
+ <h1>ARTÍFICE</h1>
+ <p class="sub">Un shooter en una ciudad de bloques donde tú inventas lo que usas. Habla o escribe, el juego lo arma mientras sigues peleando. Y luego fusiona tus creaciones.</p>
+ <div class="keys"><div><b>Joystick izq.</b>moverte</div><div><b>Arrastra a la derecha</b>mirar</div><div><b>CREAR</b>escribe o habla: lo que pidas aparece en tu inventario</div><div><b>Inventario 1-6</b>toca un espacio para elegirlo</div><div><b>FUEGO</b>usar lo elegido: disparar, invocar, colocar · frente a la computadora, abre el menú</div><div><b>FUSIÓN</b>elige dos objetos y se mezclan</div><div><b>MONTAR</b>subir o bajar de animales y vehículos</div><div><b>SALTO · RECARGA · ALT</b>saltar, recargar, disparo alterno o comprar</div></div><div class="sensw">Sensibilidad de cámara<input class="sensr" type="range" min=".4" max="2.4" step=".05" value="1"></div>
+ <div id="loading"><div id="ltxt">Levantando la ciudad… 0%</div><div id="lbar"><div id="lfill"></div></div></div>
+ <div id="mbtns" class="hide"><button class="btn" id="bStory" type="button">HISTORIA</button><button class="btn" id="bOpen" type="button">MUNDO ABIERTO</button><button class="btn" id="bSurv" type="button">SUPERVIVENCIA</button><button class="btn alt" id="bTrain" type="button">ENTRENAMIENTO</button></div>
+<div id="mm"></div><div class="by">Un juego de Emmanuel H. Castillo</div></div></div>
+<canvas id="wx"></canvas><div id="chap"></div><div id="pause" class="hide"><div class="panel"><h1 style="font-size:54px">PAUSA</h1><p class="big">Toca para continuar</p><div class="sensw">Sensibilidad de cámara<input class="sensr" type="range" min=".4" max="2.4" step=".05" value="1"></div></div></div>
+<div id="dead" class="hide"><div class="panel"><h1>CAÍSTE</h1><p class="big">Puntos <b id="dscore">0</b> · Oleada <b id="dwave">1</b></p><button class="btn" id="bAgain" type="button">OTRA VEZ</button></div></div>
+<script>
+/*GAME*/
+</script>
+</body>
+</html>

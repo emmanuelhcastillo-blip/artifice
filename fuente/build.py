@@ -1,0 +1,14 @@
+# Reconstruye ../www/index.html a partir de los módulos (opcional: npm i -g esbuild para minificar)
+import os,subprocess,shutil
+d=os.path.dirname(os.path.abspath(__file__))+os.sep
+mods=['engine.js', 'matpack.js', 'mats.js', 'sdf.js', 'ciudad.js', 'game1.js', 'lex1.js', 'lex2.js', 'lex2b.js', 'lex3.js', 'fusion.js', 'lex4.js', 'events.js', 'game2.js', 'game4.js', 'game5.js', 'shadow.js', 'music.js', 'debris.js', 'space.js', 'extras.js', 'game3.js', 'settings.js', 'organico.js', 'mejoras.js', 'juego2.js', 'lore.js', 'juego3.js', 'juego4.js', 'juego5.js', 'juego6.js', 'juego7.js', 'juego8.js', 'modelos.js', 'juego9.js']
+js=''.join(open(d+f,encoding='utf8').read()+'\n' for f in mods)
+es=shutil.which('esbuild')
+if es:
+    open(d+'_all.js','w',encoding='utf8').write(js)
+    r=subprocess.run([es,d+'_all.js','--minify','--target=es2019'],capture_output=True,text=True)
+    if r.returncode==0 and len(r.stdout)>1000: js=r.stdout
+    os.remove(d+'_all.js')
+t=open(d+'template.html',encoding='utf8').read().replace('/*GAME*/',js.replace('</script>','<\\/script>'))
+open(d+'../www/index.html','w',encoding='utf8').write(t)
+print('listo',len(t))

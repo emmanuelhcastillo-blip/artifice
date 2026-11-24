@@ -1,0 +1,6 @@
+{
+  "appId": "com.matan2media.artifice",
+  "appName": "ARTÍFICE",
+  "webDir": "www",
+  "android": { "backgroundColor": "#000000" }
+}
