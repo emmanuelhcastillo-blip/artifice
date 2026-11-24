@@ -14,7 +14,10 @@ async function load(name){
  const s=await p.evaluate(()=>window.__assetQA.snapshot());
  assert(s.meshes>0&&s.draws>1&&s.triangles>2&&s.colors>3,name+' must render geometry with visible color variation');
  assert.equal(s.glError,0,name+' GL error');
- await p.screenshot({path:'qa-evidence/'+name+'.png'});
+ await p.locator('#viewport').scrollIntoViewIfNeeded();
+ await p.evaluate(()=>window.scrollTo(0,0));
+ await p.screenshot({path:'qa-evidence/'+name+'.jpg',type:'jpeg',quality:94});
+ await p.locator('#viewport').screenshot({path:'qa-evidence/'+name+'-viewport.jpg',type:'jpeg',quality:96});
  report.push({model:name,...s});return s;
 }
 try{
@@ -49,6 +52,13 @@ try{
  report.push({touchDiagnostics:{area,start:[x,y],delta,before:before.camera,after:after.camera,trace}});
  assert(trace.some(e=>e.type==='pointerdown'&&e.pointerType==='touch')&&trace.some(e=>e.type==='pointermove'&&e.pointerType==='touch'),'touch input did not reach canvas');
  assert(delta>1e-4,'touch orbit failed: '+JSON.stringify({delta,trace}));
- report.push({touchOrbit:true,shaderErrors:errors});assert.equal(errors.length,0,errors.join('\n'));
+ report.push({touchOrbit:true,shaderErrors:errors});
+ // Compare the same asset before and after repeated replacement; do not confuse different assets with leaks.
+ const baseline=await load('DamagedHelmet');
+ for(let i=0;i<3;i++){await load('CesiumMan');await load('DamagedHelmet');}
+ const final=await p.evaluate(()=>window.__assetQA.snapshot());
+ report.push({reloadCycles:3,baseline:baseline.gpuMemory,final:final.gpuMemory});
+ assert(final.gpuMemory.geometries<=baseline.gpuMemory.geometries+1,'geometry leak after replacement');
+ assert(final.gpuMemory.textures<=baseline.gpuMemory.textures+1,'texture leak after replacement');assert.equal(errors.length,0,errors.join('\n'));
  console.log('PASS: PBR, 2 rigged assets with real vertex deformation, textured alpha, touch orbit and quality controls');
 }finally{fs.writeFileSync('qa-evidence/report.json',JSON.stringify({report,errors},null,2));await browser.close()}
