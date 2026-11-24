@@ -91,6 +91,14 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: python3 fetch_architecture.py public/architecture-assets
+      - name: Fetch character lab fixtures for saved scene testing
+        run: |
+          mkdir -p public/lab-assets
+          curl -fL --retry 2 https://raw.githubusercontent.com/mrdoob/three.js/r180/examples/textures/terrain/grasslight-big.jpg -o public/lab-assets/grass.jpg
+          curl -fL --retry 2 https://raw.githubusercontent.com/mrdoob/three.js/r180/examples/models/gltf/Soldier.glb -o public/lab-assets/Soldier.glb
+          for model in Lantern DamagedHelmet; do
+            curl -fL --retry 2 "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/$model/glTF-Binary/$model.glb" -o "public/lab-assets/$model.glb"
+          done
       - run: npm run build
       - run: npm install --no-save --package-lock=false playwright@1.56.1 && npx playwright install --with-deps chromium
       - name: Architecture render and triangle collision QA
@@ -99,6 +107,7 @@ jobs:
           for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node architecture-qa.mjs
           node builder-qa.mjs
+          node saved-world-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
