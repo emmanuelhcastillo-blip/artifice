@@ -1,0 +1,1 @@
+{"name":"artifice-blender","private":true,"description":"Herramientas de la fábrica de arte (compresión GLB)","dependencies":{"gltfpack":"^1.3.0","meshoptimizer":"^1.3.0"}}
