@@ -137,6 +137,7 @@ jobs:
         run: |
           mkdir -p public/world-assets public/lab-assets
           python3 fetch_terrain.py public/terrain-assets
+          curl -fL --retry 2 https://raw.githubusercontent.com/mrdoob/three.js/r180/examples/models/gltf/Michelle.glb -o public/world-assets/Michelle.glb
           python3 fetch_model.py public/world-assets/fort modular_fort_01
           python3 fetch_model.py public/world-assets/barrels wooden_barrels_01
           python3 fetch_model.py public/world-assets/crate wooden_crate_01

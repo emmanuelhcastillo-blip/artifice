@@ -69,6 +69,7 @@ def build(root):
   add(root/'lab-assets'/name,source,QA,'reference-fixture')
  for name in ['Michelle','Soldier','DamagedHelmet']:
   add(root/'character-assets'/(name+'.glb'),KHR+'/DamagedHelmet' if name=='DamagedHelmet' else THREE,QA,'reference-fixture')
+ add(root/'world-assets/Michelle.glb',THREE,QA,'reference-fixture')
  for name in ['Fox','CesiumMan']:
   add(root/'world-assets'/(name+'.glb'),KHR+'/'+name,QA,'reference-fixture')
  for d in GROUPS:
