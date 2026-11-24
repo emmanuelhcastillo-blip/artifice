@@ -1,0 +1,1 @@
+V4 isolated carry and blocked release passed. Legacy throw test attempted release into stack; now tests open space independently. Carry render pose temporarily hides on overlap. Low/balanced terrain retains three diffuse textures and omits six normal/roughness samples per pixel. High retains nine-map PBR. Builder unchanged. Pending CI; no physical device certification.
