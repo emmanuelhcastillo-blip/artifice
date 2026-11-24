@@ -1,0 +1,209 @@
+{
+  "schema": 1,
+  "baseline": {
+    "sha": "c95a53e3ebab7327d54a79c1b3bf4c79ab46d0c2",
+    "run": 45497322987,
+    "verifiedJobs": [
+      "studio",
+      "anatomy",
+      "character",
+      "blender",
+      "architecture",
+      "world"
+    ]
+  },
+  "tasks": [
+    {
+      "owner": "LEAD",
+      "scope": "integration architecture",
+      "paths": [
+        "tools/asset-studio/vite.config.js",
+        ".github/workflows/asset-studio.yml"
+      ],
+      "id": "LEAD-01",
+      "milestone": "M1",
+      "depends": [],
+      "acceptance": "Unify offline artifact and verify six existing jobs + new tasks; exact SHA/run, no stable APK edits.",
+      "status": "proposed"
+    },
+    {
+      "owner": "GPU",
+      "scope": "renderer",
+      "paths": [
+        "tools/asset-studio/terrain-material.mjs",
+        "runtime/render/"
+      ],
+      "id": "GPU-01",
+      "milestone": "M2",
+      "depends": [
+        "PIPE-01"
+      ],
+      "acceptance": "PBR terrain/skin materials and shadow profiles; framebuffer no GL error; per-pass metrics.",
+      "status": "proposed"
+    },
+    {
+      "owner": "ART",
+      "scope": "asset production",
+      "paths": [
+        "assets/source/",
+        "assets/catalog/"
+      ],
+      "id": "ART-01",
+      "milestone": "M2",
+      "depends": [
+        "PIPE-01"
+      ],
+      "acceptance": "12 objects, weapon, settlement/interior and creature source meshes with UV/PBR/LOD, CC0 or cleared rights.",
+      "status": "proposed"
+    },
+    {
+      "owner": "BIO",
+      "scope": "anatomy hair skin",
+      "paths": [
+        "tools/blender/face_study.py",
+        "tools/asset-studio/face*"
+      ],
+      "id": "BIO-01",
+      "milestone": "M1",
+      "depends": [],
+      "acceptance": "Eight original morphs runtime, four sliders, persistent preset, measured vertex displacement, screenshot.",
+      "status": "implemented_unverified"
+    },
+    {
+      "owner": "ANIM",
+      "scope": "rig and movement",
+      "paths": [
+        "runtime/animation/"
+      ],
+      "id": "ANIM-01",
+      "milestone": "M2",
+      "depends": [
+        "BIO-01",
+        "ART-01"
+      ],
+      "acceptance": "Retarget idle/walk/run/jump/attack; foot contact and hand socket tests.",
+      "status": "proposed"
+    },
+    {
+      "owner": "WORLD",
+      "scope": "terrain scene editor",
+      "paths": [
+        "tools/asset-studio/scene-data.mjs",
+        "tools/asset-studio/builder*",
+        "tools/asset-studio/saved-world.mjs"
+      ],
+      "id": "WORLD-02",
+      "milestone": "M1",
+      "depends": [
+        "LEAD-01"
+      ],
+      "acceptance": "Versioned shared scene loader, paint/terrain/props, 64m saved scene playable and collision verified.",
+      "status": "proposed"
+    },
+    {
+      "owner": "PHYS",
+      "scope": "simulation and hit volumes",
+      "paths": [
+        "tools/asset-studio/physics.mjs",
+        "runtime/physics/"
+      ],
+      "id": "PHYS-01",
+      "milestone": "M2",
+      "depends": [
+        "ANIM-01"
+      ],
+      "acceptance": "60Hz motion and anatomical hit volumes; attack hit/miss, no tunnelling, collision tests.",
+      "status": "proposed"
+    },
+    {
+      "owner": "AI",
+      "scope": "navigation behavior",
+      "paths": [
+        "runtime/ai/"
+      ],
+      "id": "AI-01",
+      "milestone": "M2",
+      "depends": [
+        "WORLD-02",
+        "PHYS-01"
+      ],
+      "acceptance": "Navmesh path, avoid blocked route, patrol, detect player, recover stuck NPC, test 12 actors.",
+      "status": "proposed"
+    },
+    {
+      "owner": "GAME",
+      "scope": "RPG gameplay",
+      "paths": [
+        "runtime/game/"
+      ],
+      "id": "GAME-01",
+      "milestone": "M2",
+      "depends": [
+        "PHYS-01",
+        "AI-01"
+      ],
+      "acceptance": "One complete quest combat inventory loop, damage and persistence; deterministic end-to-end test.",
+      "status": "proposed"
+    },
+    {
+      "owner": "UX",
+      "scope": "touch and UI",
+      "paths": [
+        "runtime/ui/"
+      ],
+      "id": "UX-01",
+      "milestone": "M2",
+      "depends": [
+        "WORLD-02",
+        "BIO-01"
+      ],
+      "acceptance": "Android landscape HUD + creator UI, touch tests without keyboard, accessible labels.",
+      "status": "proposed"
+    },
+    {
+      "owner": "MOBILE",
+      "scope": "Android release",
+      "paths": [
+        "android/",
+        "runtime/perf/"
+      ],
+      "id": "MOBILE-01",
+      "milestone": "M3",
+      "depends": [
+        "LEAD-01",
+        "GAME-01",
+        "UX-01"
+      ],
+      "acceptance": "Offline ARM64 APK, physical 15-minute low and mid tier profile, p95 and memory report.",
+      "status": "proposed"
+    },
+    {
+      "owner": "PIPE",
+      "scope": "catalog and import",
+      "paths": [
+        "tools/blender/",
+        "assets/catalog/"
+      ],
+      "id": "PIPE-01",
+      "milestone": "M1",
+      "depends": [],
+      "acceptance": "Versioned asset provenance with SHA256, license, UV/material/rig/morph/LOD/collision metadata; reject unlicensed production.",
+      "status": "proposed"
+    },
+    {
+      "owner": "QA",
+      "scope": "release certification",
+      "paths": [
+        "tools/asset-studio/*-qa.mjs",
+        "docs/evidence/"
+      ],
+      "id": "QA-01",
+      "milestone": "M3",
+      "depends": [
+        "MOBILE-01"
+      ],
+      "acceptance": "Full regressions, independent visual review, device performance, no critical open defects.",
+      "status": "proposed"
+    }
+  ]
+}
