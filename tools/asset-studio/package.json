@@ -5,10 +5,11 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "test": "node --test audit.test.mjs"
+    "test": "node --test audit.test.mjs physics.test.mjs"
   },
   "dependencies": {
-    "three": "0.180.0"
+    "three": "0.180.0",
+    "@dimforge/rapier3d-compat": "0.19.3"
   },
   "devDependencies": {
     "vite": "6.3.6"
