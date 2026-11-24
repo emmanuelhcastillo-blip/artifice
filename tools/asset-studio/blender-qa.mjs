@@ -1,0 +1,3 @@
+import {readGLB,audit} from './audit.mjs';import fs from 'node:fs';import assert from 'node:assert/strict';
+const path=process.argv[2],buf=fs.readFileSync(path),a=audit(readGLB(buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength)).json,buf.length);
+assert(a.vertices>0&&a.joints>0&&a.weighted>0&&a.uv>0&&a.images>0&&a.maps.base>0&&a.animations>0);assert.equal(a.errors.length,0);console.log('BLENDER EXPORT VERIFIED',JSON.stringify(a));

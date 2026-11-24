@@ -19,6 +19,13 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm test
       - run: mkdir -p public/draco && cp node_modules/three/examples/jsm/libs/draco/gltf/* public/draco/
+      - name: Download real textured character and PBR prop fixtures
+        run: |
+          mkdir -p public/lab-assets
+          curl -fL --retry 2 https://raw.githubusercontent.com/mrdoob/three.js/r180/examples/models/gltf/Soldier.glb -o public/lab-assets/Soldier.glb
+          for model in Lantern DamagedHelmet; do
+            curl -fL --retry 2 "https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/$model/glTF-Binary/$model.glb" -o "public/lab-assets/$model.glb"
+          done
       - run: npm run build
       - name: Install pinned browser on supported Ubuntu 24.04
         run: |
@@ -36,6 +43,7 @@ jobs:
           npm exec vite -- preview --host 127.0.0.1 --port 4173 > /tmp/artifice-studio.log 2>&1 &
           for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node browser-qa.mjs
+          node play-qa.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -45,3 +53,22 @@ jobs:
         with:
           name: ARTIFICE-asset-studio
           path: tools/asset-studio/dist/
+  blender:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y blender
+      - run: |
+          mkdir -p /tmp/artifice-blender evidence-blender
+          curl -fL --retry 2 https://raw.githubusercontent.com/mrdoob/three.js/r180/examples/models/gltf/Soldier.glb -o /tmp/artifice-blender/Soldier.glb
+          blender -b -P tools/blender/asset_roundtrip.py -- /tmp/artifice-blender/Soldier.glb evidence-blender
+          node tools/asset-studio/blender-qa.mjs evidence-blender/character-roundtrip.glb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTIFICE-blender-roundtrip
+          path: evidence-blender/
