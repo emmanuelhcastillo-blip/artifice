@@ -30,7 +30,7 @@ Reconstruir el HTML: `python3 fuente/build.py` (esbuild opcional).
 4. El entorno donde se desarrolló solo tiene render por software y se cae a ratos: lo visual casi no se ha podido ver en vivo.
 5. Esqueletos, robots y criaturas siguen con el modelado viejo (chibi).
 6. `experimental/engine3/engine3.js` es un borrador de motor con Three.js, escrito pero nunca ejecutado.
-7. **"ARTÍFICE 20"** (la versión que el dueño llama así) NO se pudo localizar en la sesión que subió este repo. Esta rama contiene la build del 15-nov. Si el dueño aporta el HTML 20, ponlo en `archive/ARTIFICE-20.html` y compáralo antes de nada.
+7. **Versión base confirmada:** el dueño aportó su último HTML (archivo "ARTIFICE_9.html", lo que él llama ARTÍFICE 20) y es idéntico byte a byte (md5 86642de1f738b8fc4f809a776e8ec0ed) a `www/index.html`. No hay nada más nuevo: `www/index.html` ES la base.
 
 ## Cómo trabajar
 - Verifica con evidencia (captura, log, prueba). Nunca digas "listo" sin haberlo corrido.

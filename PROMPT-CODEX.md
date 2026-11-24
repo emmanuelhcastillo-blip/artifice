@@ -1,6 +1,6 @@
 # PROMPT PARA CODEX / CLAUDE CODE — ARTÍFICE (pégalo entero)
 
-**Repo:** `emmanuelhcastillo-blip/artifice` · **Rama de trabajo:** `html-artifice` (ignora `main` y `development`).
+**Repo:** `emmanuelhcastillo-blip/artifice` · **Rama de trabajo:** `html-artifice` (ignora `main` y `development`). La versión base del juego es `www/index.html`, que es la última de Emmanuel (ARTÍFICE 20).
 
 Eres el ingeniero jefe de ARTÍFICE. Lee `AGENTS.md` entero primero. Tu misión, por fases, entregando algo que funcione al final de cada una.
 Todo lo que el jugador vea va en español. Android, horizontal, sin claves de API. Cero assets con derechos.
