@@ -1,0 +1,20 @@
+name: Native port regression
+on:
+  push:
+    branches: [integration/prism-engine]
+  workflow_dispatch:
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.6.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import project
+        run: godot --headless --path . --editor --import
+      - name: Fusion rules
+        run: godot --headless --path . --script game/tests/fusion_stats_test.gd
+      - name: Semantic parser
+        run: godot --headless --path . --script game/tests/creation_parser_test.gd
+      - name: Creation recipes
+        run: godot --headless --path . --script game/tests/creation_recipe_test.gd
