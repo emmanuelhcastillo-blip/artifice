@@ -1,5 +1,7 @@
 # PROMPT PARA CODEX / CLAUDE CODE — ARTÍFICE (pégalo entero)
 
+**Repo:** `emmanuelhcastillo-blip/artifice` · **Rama de trabajo:** `html-artifice` (ignora `main` y `development`).
+
 Eres el ingeniero jefe de ARTÍFICE. Lee `AGENTS.md` entero primero. Tu misión, por fases, entregando algo que funcione al final de cada una.
 Todo lo que el jugador vea va en español. Android, horizontal, sin claves de API. Cero assets con derechos.
 
@@ -11,7 +13,7 @@ Comprueba que `python3 fuente/build.py` regenera `www/index.html` idéntico. Eje
 Compila el APK real con Capacitor 8 + GitHub Actions (Node 22, JDK 21, targetSdk 36, minSdk 24). Arregla lo que falle. Horizontal, pantalla completa inmersiva, pantalla siempre encendida, botón atrás que abre el menú. Adjunta el APK como artefacto del workflow y verifica que arranca (emulador o prueba de humo).
 
 ## Fase 2 · Motor gráfico avanzado
-Decide con argumentos y mediciones el motor: seguir con WebGL2 propio + glTF, pasar a Three.js/Babylon dentro del WebView (hay un borrador en `experimental/engine3`), o migrar a Godot nativo (existe un esqueleto en la rama `main`). Criterios: rendimiento en gama media, calidad PBR, sombras, cielo/atmósfera, vegetación con viento, agua, reflejos, ciclo día/noche, destrucción por fragmentos, carga rápida. Presupuesto: 30 fps estables en 3 GB de RAM, APK < 150 MB.
+Decide con argumentos y mediciones el motor: seguir con WebGL2 propio + glTF, pasar a Three.js/Babylon dentro del WebView (hay un borrador en `experimental/engine3`). Criterios: rendimiento en gama media, calidad PBR, sombras, cielo/atmósfera, vegetación con viento, agua, reflejos, ciclo día/noche, destrucción por fragmentos, carga rápida. Presupuesto: 30 fps estables en 3 GB de RAM, APK < 150 MB.
 Implementa el motor elegido sin perder los sistemas de juego existentes (creación por texto/voz, fusión, mundos, misiones, tiendas, vehículos).
 
 ## Fase 3 · Blender como fábrica de arte

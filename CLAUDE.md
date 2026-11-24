@@ -36,4 +36,4 @@ Reconstruir el HTML: `python3 fuente/build.py` (esbuild opcional).
 - Verifica con evidencia (captura, log, prueba). Nunca digas "listo" sin haberlo corrido.
 - Entrega por fases, cada fase con su informe corto en `docs/` y su build.
 - No inventes datos ni rendimiento. Si no puedes comprobar algo, dilo.
-- El repo tiene además la rama `main`/`development` con un esqueleto nativo en Godot 4.6.3 (reconstrucción aparte, de otra sesión). No lo borres sin preguntar.
+- Trabaja SOLO en la rama `html-artifice`. Ignora `main` y `development` (un intento anterior en Godot, descartado por el dueño).
