@@ -55,10 +55,11 @@ function mdlBox(pt,cols,main){const d=mdlDec(pt),nv=pt.nv,pv=pt.pv,p=new Float32
  if(!BASES.deportivo)def('deportivo','Deportivo','vehiculo','vehicle','deportivo superauto coche deportivo',[0xe8481f],{hp:200,spd:30},p=>vehModel(((p.m>>>0)%2)?'deportivo2':'deportivo',p.m));
  if(!BASES.autobus_escolar)def('autobus_escolar','Autobús escolar','vehiculo','vehicle','autobus escolar bus escolar',[0xf5c02a],{hp:380,spd:14},p=>vehModel('escolar',null))}
 /* ---- armas ---- */
+{const mk0=makeItem;makeItem=function(id,...a){const pr=window.__mkId;window.__mkId=id;try{return mk0(id,...a)}finally{window.__mkId=pr}}}
 {const gm0=gunModel,GM={pistola:'g_pistola',revolver:'g_revolver',subfusil:'g_subfusil',ametralladora:'g_rifle',fusil:'g_rifle',rifle:'g_rifle',escopeta:'g_escopeta',francotirador:'g_franco'},SF=['gs_rayo','gs_larga','gs_pistola','gs_ray','gs_rifle','gs_franco'];
  gunModel=function(p,o){const r=gm0(p,o);if(typeof MDLS==='undefined')return r;try{
-  const ex=extents(r.parts),long=ex.d>.75;let k=GM[o.id];
-  if(!k){const h=((p.m>>>0)^((o.id||'').length*97))>>>0,pool=long?['gs_rifle','gs_franco','gs_rayo']:['gs_pistola','gs_larga','gs_ray'];k=pool[h%pool.length]}
+  const ex=extents(r.parts),long=ex.d>.75;let k=(window.__mkId&&window.__mkId!==o.id)?null:GM[o.id];/* 24-nov: solo las armas que SON pistola/rifle/… usan el modelo realista; las que heredan su plantilla conservan su diseño */
+  if(!k)return r;/* 24-nov: las armas sin modelo propio conservan su diseño único (antes recibían 1 de 6 modelos genéricos y quedaban repetidas) */
   const M=MDLS[k];if(!M)return r;const e=M.ext,Lm=e[5]-e[2],s=ex.d/Lm;
   const cols=k.startsWith('gs_')?[null,null,null,null,null,null,null,p.m,shade(p.m,.6)]:null;
   const bx=mdlBox(M.parts.body,cols,k.startsWith('gs_')?p.m:0x2a2c30);bx[0]=(ex.x0+ex.x1)/2;bx[1]=(ex.y0+ex.y1)/2;bx[2]=(ex.z0+ex.z1)/2;bx[3]=(e[3]-e[0])*s;bx[4]=(e[4]-e[1])*s;bx[5]=ex.d;
