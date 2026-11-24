@@ -32,7 +32,7 @@ require('node:fs').mkdirSync(path.dirname(out),{recursive:true});
  });
  const sample=()=>p.evaluate(()=>new Promise(resolve=>{
    let n=0, d=window.__draw;d.main=d.shadow=d.n=0;
-   const tick=()=>{if(n++<4)requestAnimationFrame(tick);else resolve({tri:d.main/n,shadow:d.shadow/n,calls:d.n/n,gl:gl.getError(),rigs:ents.filter(e=>e.rigU).length,chunks:chunks.size,paisajes:[...chunks.values()].filter(c=>c.terrain).length})};
+   const tick=()=>{if(n++<4)requestAnimationFrame(tick);else resolve({tri:d.main/n,shadow:d.shadow/n,calls:d.n/n,gl:gl.getError(),rigs:ents.filter(e=>e.rigU).length,actores:ents.map(e=>[e.it.id,!!e.rigU]),chunks:chunks.size,paisajes:[...chunks.values()].filter(c=>c.terrain).length})};
    requestAnimationFrame(tick);
  }));
  const city=await sample(); console.log('Ciudad',city);

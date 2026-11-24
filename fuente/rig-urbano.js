@@ -18,7 +18,17 @@ const TRAJES_URBANOS = {
 };
 const PIEL_URBANA = [0xbc8464,0x905c43,0xdba583,0x6f4739,0xb87954,0xa87c6a];
 const PELO_URBANO = [0x2e211d,0x281e27,0x4b3024,0x634432,0x362c2d,0x59524c];
-const RIG_CACHE = new Map();
+const RIG_CACHE = new Map(), ROPA_VECINAL = new Map();
+function ropaUrbana(id){
+ if(TRAJES_URBANOS[id])return TRAJES_URBANOS[id];
+ if(!/^civv[0-9]+$/.test(id))return null;
+ let ropa=ROPA_VECINAL.get(id);
+ if(!ropa){
+  const o=civOpts(Number(id.slice(4)));
+  ropa=[o.shirt,o.pants,o.shoe,0,o.skin,o.hair,o.w,o.fem,o.bald,o.shorts];ROPA_VECINAL.set(id,ropa);
+ }
+ return ropa;
+}
 const RIG_MUNDO = ARTICULACIONES.map(mat);
 const RIG_POSE = new Float32Array(16 * ARTICULACIONES.length);
 const RIG_LOCAL = mat(), RIG_MODELO = mat();
@@ -26,10 +36,10 @@ const RIG_LOCAL = mat(), RIG_MODELO = mat();
 function crearMallaUrbana(ropa, variante, cerca) {
  const g = new GB();
  g.joints=[]; g.weights=[];
- const [camisa, pantalon, detalle, casco] = ropa;
- const piel = ropa===TRAJES_URBANOS.zombi ? 0x879875 : PIEL_URBANA[variante];
- const pelo = PELO_URBANO[variante];
- const ancho = [.96,1.08,.85,1.16,.92,1.01][variante];
+ const [camisa,pantalon,detalle,casco,tono,cabello,contextura=1,silueta=false,calvo=false,bermuda=false] = ropa;
+ const piel = ropa===TRAJES_URBANOS.zombi ? 0x879875 : (tono??PIEL_URBANA[variante]);
+ const pelo = cabello??PELO_URBANO[variante];
+ const ancho = [.96,1.08,.85,1.16,.92,1.01][variante]*contextura;
  const vestido = casco===2 ? .017 : 0;
  const lados = cerca ? 12 : 6;
  // Secciones elípticas: altura, centro X/Z, radios, dos articulaciones y peso de la segunda.
@@ -63,7 +73,7 @@ function crearMallaUrbana(ropa, variante, cerca) {
  }
  forma([
   [.88,0,0,.14*ancho,.10,0],[.96,0,.005,.177*ancho,.12,0],
-  [1.07,0,0,(.152+vestido)*ancho,.108,0,1,.55],[1.22,0,0,(.169+vestido)*ancho,.124,1,2,.30],
+  [1.07,0,0,(.152+vestido-(silueta?.019:0))*ancho,.108,0,1,.55],[1.22,0,0,(.169+vestido)*ancho,.124,1,2,.30],
   [1.38,0,.003,.219*ancho,.135,2],[1.47,0,.015,.215*ancho,.105,2],[1.54,0,.008,.08,.075,2,3,.3]
  ],camisa,1);
  forma([[.87,0,0,.153*ancho,.084,0],[.95,0,0,.181*ancho,.116,0],[1.015,0,0,.172*ancho,.112,0,1,.15]],pantalon,2);
@@ -87,9 +97,9 @@ function crearMallaUrbana(ropa, variante, cerca) {
   volumen(0,1.649,-.079,.034,.013,.013,shade(piel,.92),23);
  }
  const peinado = [1.91,1.88,1.96,1.90,1.93,1.88][variante];
- forma([[1.802,0,.014,.112*cara,.098,4],[1.855,0,.014,.102*cara,.093,4],
+ if(!calvo)forma([[1.802,0,.014,.112*cara,.098,4],[1.855,0,.014,.102*cara,.093,4],
   [peinado-.025,variante===2?.022:0,.018,.067,.067,4],[peinado,0,.02,.007,.009,4]],pelo,3);
- if(variante===2||variante===4)volumen(0,1.71,.083,.105,.127,.062,pelo,4,3,8);
+ if(!calvo&&(silueta||variante===2||variante===4))volumen(0,1.71,.083,.105,.127,.062,pelo,4,3,8);
  if(casco){
   const col=casco===1?0xeddfc2:detalle;
   volumen(0,casco===1?1.933:1.855,.006,.128,casco===1?.142:.074,.121,col,4,1);
@@ -109,7 +119,8 @@ function crearMallaUrbana(ropa, variante, cerca) {
   forma([[.093,s*.13,0,.054,.063,rodilla,pie,.75],[.23,s*.13,.015,.057,.068,rodilla],
    [.38,s*.13,.01,.073,.082,rodilla],[.51,s*.13,-.02,.072,.075,muslo,rodilla,.58],
    [.64,s*.13,-.004,.091,.086,muslo],[.79,s*.135,0,.108*ancho,.096,muslo],
-   [.925,s*.107,0,.098*ancho,.091,0,muslo,.54]],pantalon,2);
+   [.925,s*.107,0,.098*ancho,.091,0,muslo,.54]],bermuda?piel:pantalon,bermuda?0:2);
+  if(bermuda)forma([[.45,s*.13,-.02,.08,.09,muslo,rodilla,.78],[.6,s*.132,-.01,.091,.094,muslo,rodilla,.08],[.79,s*.135,0,.111*ancho,.099,muslo],[.926,s*.107,0,.10*ancho,.093,0,muslo,.54]],pantalon,2);
   forma([[.028,s*.13,-.059,.071,.127,pie,punta,.55],[.049,s*.13,-.057,.073,.128,pie,punta,.52],
    [.112,s*.13,-.022,.064,.072,pie],[.155,s*.13,.005,.056,.057,rodilla,pie,.8]],0x352d30,3);
   if(cerca){
@@ -124,7 +135,7 @@ function crearMallaUrbana(ropa, variante, cerca) {
 
 function avanzarRigUrbano(e, dt) {
  const id = e.it.id;
- if (!TRAJES_URBANOS[id] || e.it.god || e.it.size!==1 || e.it.fused || e.it.recipe || e.team==='ally' || e.it.parts.some(p=>p.role==='wingL'||p.role==='tail')) return;
+ if (!ropaUrbana(id) || e.it.god || e.it.size!==1 || e.it.fused || e.it.recipe || e.team==='ally' || e.it.parts.some(p=>p.role==='wingL'||p.role==='tail')) return;
  if(e.rigU===undefined)e.rigU={variante:hstr(e.name||id+'|'+e.x+'|'+e.z)%PIEL_URBANA.length,fase:e.yaw,mv:0};
  const a=e.rigU;
  a.mv=lerp(a.mv,e.mv,Math.min(1,dt*9));
@@ -132,7 +143,7 @@ function avanzarRigUrbano(e, dt) {
 }
 
 function dibujarRigUrbano(e, modelo, profundidad) {
- const a=e.rigU, ropa=TRAJES_URBANOS[e.it.id];
+ const a=e.rigU, ropa=ropaUrbana(e.it.id);
  if(!a||!ropa)return false;
  const dx=e.x-cam.x,dz=e.z-cam.z,dy=e.y-cam.y;
  const cerca=!profundidad && dx*dx+dz*dz+dy*dy<(GFX.lo?13:23)**2;
