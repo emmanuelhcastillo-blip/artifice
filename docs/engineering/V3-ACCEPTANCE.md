@@ -1,0 +1,2 @@
+# V3 acceptance tests
+Add numeric governor, strike cone, capsule/fixed barrier and dynamic push tests. Browser QA samples actual wrist world positions from all three authored action clips and checks buffered combo sequence. World QA saves last state and phase even on timeout. These are functional checks, not proof of realistic animation, visually perfect contacts, or physical phone FPS. Device review remains required.
