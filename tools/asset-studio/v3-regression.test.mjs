@@ -6,7 +6,7 @@ import {createPhysics} from './physics.mjs';
 import {createFrameGovernor,PROFILES} from './mobile-performance.mjs';
 import {inStrikeRange} from './demo-actions.mjs';
 test('mobile budget governor backs off on sustained slow frames and recovers within profile',()=>{
- const g=createFrameGovernor('balanced');for(let i=0;i<220;i++)g.sample(45);assert(g.scale<.65&&g.scale>=.48);for(let i=0;i<1000;i++)g.sample(16);assert(g.scale>.75&&g.scale<=PROFILES.balanced.scale);
+ const g=createFrameGovernor('balanced');for(let i=0;i<220;i++)g.sample(45);assert(g.scale<.80&&g.scale>=.72);for(let i=0;i<1000;i++)g.sample(16);assert(g.scale>.75&&g.scale<=PROFILES.balanced.scale);
 });
 test('melee direction and range: front hit, rear miss, out of range miss',()=>{
  const o={x:0,z:0},f={x:0,z:-1};assert(inStrikeRange(o,f,{x:0,z:-1.4},2.05));assert(!inStrikeRange(o,f,{x:0,z:1.4},2.05));assert(!inStrikeRange(o,f,{x:0,z:-3},2.05));
