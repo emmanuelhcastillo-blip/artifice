@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><canvas id="c" width="960" height="540"></canvas>
+<script>
+// Micro-benchmark del patrón de dibujo de ARTÍFICE: N objetos con su matriz y color, cada frame.
+// modo=raw  → WebGL2 directo (como fuente/engine.js)   modo=three → Three.js r170 con N mallas en la escena
+const Q=new URLSearchParams(location.search),N=+Q.get('n')||300,MODO=Q.get('modo')||'raw';
+window.resultado=null;
+function medir(frame){const t=[];let k=0;function f(){const s=performance.now();frame(k);t.push(performance.now()-s);if(++k<60)requestAnimationFrame(f);else{t.sort((a,b)=>a-b);window.resultado={modo:MODO,n:N,cpuMsMediana:+t[30].toFixed(3),cpuMsP95:+t[57].toFixed(3)}}}requestAnimationFrame(f)}
+</script>
+<script>var exports={};</script><script src="three.min.js"></script><script>window.THREE=exports;</script>
+<script>
+if(MODO==='raw'){const gl=document.getElementById('c').getContext('webgl2');
+ const vs=`#version 300 es
+ layout(location=0) in vec3 p;uniform mat4 uM,uVP;void main(){gl_Position=uVP*uM*vec4(p,1.);}`,fs=`#version 300 es
+ precision highp float;uniform vec3 uC;out vec4 o;void main(){o=vec4(uC,1.);}`;
+ const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x},pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+ const v=new Float32Array([-1,-1,-1,1,-1,-1,1,1,-1,-1,1,-1,-1,-1,1,1,-1,1,1,1,1,-1,1,1]),ix=new Uint16Array([0,1,2,0,2,3,4,5,6,4,6,7,0,4,7,0,7,3,1,5,6,1,6,2,3,2,6,3,6,7,0,1,5,0,5,4]);
+ const va=gl.createVertexArray();gl.bindVertexArray(va);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+ const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STATIC_DRAW);
+ const uM=gl.getUniformLocation(pr,'uM'),uVP=gl.getUniformLocation(pr,'uVP'),uC=gl.getUniformLocation(pr,'uC'),M=new Float32Array(16),VP=new Float32Array([.05,0,0,0,0,.08,0,0,0,0,-.01,0,0,0,0,1]);
+ gl.enable(gl.DEPTH_TEST);
+ medir(k=>{gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(uVP,false,VP);for(let i=0;i<N;i++){const a=i*.37+k*.02;M.fill(0);M[0]=M[5]=M[10]=.3;M[15]=1;M[12]=Math.cos(a)*(i%17);M[13]=Math.sin(a)*(i%11);M[14]=0;gl.uniformMatrix4fv(uM,false,M);gl.uniform3f(uC,(i%7)/7,(i%5)/5,.5);gl.drawElements(gl.TRIANGLES,36,gl.UNSIGNED_SHORT,0)}})}
+else{const R=new THREE.WebGLRenderer({canvas:document.getElementById('c')}),sc=new THREE.Scene(),cam=new THREE.OrthographicCamera(-20,20,12,-12,-100,100);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x444444,1));const dl=new THREE.DirectionalLight(0xffffff,2);dl.position.set(3,5,2);sc.add(dl);
+ const g=new THREE.BoxGeometry(.6,.6,.6),ms=[];for(let i=0;i<N;i++){const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:new THREE.Color((i%7)/7,(i%5)/5,.5)}));sc.add(m);ms.push(m)}
+ medir(k=>{for(let i=0;i<N;i++){const a=i*.37+k*.02;ms[i].position.set(Math.cos(a)*(i%17),Math.sin(a)*(i%11),0)}R.render(sc,cam)})}
+</script>

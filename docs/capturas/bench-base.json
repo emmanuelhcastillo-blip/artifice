@@ -1,0 +1,47 @@
+{
+ "tParseMs": 7055,
+ "muestras": [
+  {
+   "label": "ciudad",
+   "frames": 40,
+   "dcPorFrame": 220.475,
+   "triPorFrame": 449397,
+   "uniformsPorFrame": 625,
+   "cambiosTexturaPorFrame": 2,
+   "cpuMsMediana": 0.9,
+   "cpuMsP95": 4,
+   "fpsSoftware": 0.6,
+   "heapMB": 92.9,
+   "ents": 11,
+   "chunks": 25
+  },
+  {
+   "label": "ciudad-giro",
+   "frames": 40,
+   "dcPorFrame": 271.9,
+   "triPorFrame": 509144,
+   "uniformsPorFrame": 719,
+   "cambiosTexturaPorFrame": 2,
+   "cpuMsMediana": 1,
+   "cpuMsP95": 5.2,
+   "fpsSoftware": 0.7,
+   "heapMB": 92.9,
+   "ents": 14,
+   "chunks": 25
+  },
+  {
+   "label": "mundo-2",
+   "frames": 40,
+   "dcPorFrame": 93.575,
+   "triPorFrame": 617348,
+   "uniformsPorFrame": 305,
+   "cambiosTexturaPorFrame": 2,
+   "cpuMsMediana": 0.7,
+   "cpuMsP95": 3.1,
+   "fpsSoftware": 0.9,
+   "heapMB": 92.9,
+   "ents": 4,
+   "chunks": 25
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "r": {
+  "mdl": [
+   "b_escopeta",
+   "b_francotirador",
+   "b_pistola",
+   "b_rifle",
+   "b_subfusil",
+   "b_bombero",
+   "b_cientifico",
+   "b_civil",
+   "b_doctor",
+   "b_policia",
+   "b_rockero",
+   "b_banca",
+   "b_farola",
+   "b_papelera",
+   "b_auto",
+   "b_autobus",
+   "b_camioneta",
+   "b_moto"
+  ],
+  "arma": "Rifle",
+  "personasNuevas": 4
+ },
+ "log": []
+}

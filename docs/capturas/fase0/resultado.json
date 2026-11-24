@@ -1,0 +1,56 @@
+{
+ "info": {
+  "tLoad": 36961,
+  "gl": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "perf_ciudad": {
+   "fps": 0.6429834431763382,
+   "heap": 86400000,
+   "ents": 9,
+   "chunks": 25
+  },
+  "crear_ms_a,dragón de fuego": 7609,
+  "crear_ms_b,espada de hielo": 7004,
+  "crear_ms_c,camión volador": 7152,
+  "fusion": 5,
+  "slots": [
+   "Pistola",
+   "Pistola",
+   "Rifle",
+   "Escopeta",
+   "Francotirador",
+   null
+  ],
+  "tiendas": 9,
+  "mision": "\"sin misión activa\"",
+  "mundo_1": "Tierra Espejo",
+  "perf_mundo1": {
+   "fps": 0.5829883985308534,
+   "heap": 86400000,
+   "ents": 2,
+   "chunks": 25
+  },
+  "mundo_2": "Marte Óxido",
+  "mundo_3": "Mundo de Hielo",
+  "mundo_4": "Infierno Volcánico",
+  "mundo_5": "Mundo Caramelo",
+  "mundo_6": "Selva Jurásica",
+  "perf_espacio": {
+   "fps": 0.5769563628670936,
+   "heap": 86400000,
+   "ents": 1,
+   "chunks": 25
+  },
+  "errors": null
+ },
+ "log": [
+  "[warning] [.WebGL-0x35a4003b4800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[warning] [.WebGL-0x35a4003b4800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[warning] [.WebGL-0x35a4003b4800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[warning] [.WebGL-0x35a4003b4800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+  "[qa:crear] page.evaluate: TypeError: (A || \"\").trim is not a function\n    at requestCreate (file:///home/user/artifice/www/index.html:201:4649019)\n    at eval (eval at evaluate (:311:30), <anonymous>:1:6)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)",
+  "[qa:crear] page.evaluate: TypeError: (A || \"\").trim is not a function\n    at requestCreate (file:///home/user/artifice/www/index.html:201:4649019)\n    at eval (eval at evaluate (:311:30), <anonymous>:1:6)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)",
+  "[qa:crear] page.evaluate: TypeError: (A || \"\").trim is not a function\n    at requestCreate (file:///home/user/artifice/www/index.html:201:4649019)\n    at eval (eval at evaluate (:311:30), <anonymous>:1:6)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)",
+  "[qa] fusión no terminó",
+  "[qa:espacio] page.evaluate: TypeError: Cannot set properties of null (setting 'x')\n    at spaceInit (file:///home/user/artifice/www/index.html:201:4712111)\n    at eval (eval at evaluate (:311:30), <anonymous>:1:7)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:"
+ ]
+}

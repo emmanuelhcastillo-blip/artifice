@@ -1,0 +1,103 @@
+{
+ "info": {
+  "crear_espada de hielo": {
+   "ms": 62360,
+   "slots": [
+    "Pistola",
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "ents": [],
+   "vehs": [
+    "Buggy",
+    "Buggy",
+    "Kart",
+    "Camioneta",
+    "Jeep",
+    "Autobús",
+    "Autobús",
+    "Autobús",
+    "Camión",
+    "Buggy",
+    "Patrulla",
+    "Kart"
+   ]
+  },
+  "crear_dragón de fuego": {
+   "ms": 61045,
+   "slots": [
+    "Pistola",
+    "Espada de hielo",
+    null,
+    null,
+    null,
+    null
+   ],
+   "ents": [],
+   "vehs": [
+    "Buggy",
+    "Buggy",
+    "Kart",
+    "Camioneta",
+    "Jeep",
+    "Autobús",
+    "Autobús",
+    "Autobús",
+    "Camión",
+    "Buggy",
+    "Patrulla",
+    "Kart"
+   ]
+  },
+  "crear_auto volador": {
+   "ms": 53927,
+   "slots": [
+    "Pistola",
+    "Espada de hielo",
+    "Dragón de fuego",
+    "Auto volador",
+    null,
+    null
+   ],
+   "ents": [],
+   "vehs": [
+    "Buggy",
+    "Buggy",
+    "Kart",
+    "Camioneta",
+    "Jeep",
+    "Autobús",
+    "Autobús",
+    "Autobús",
+    "Camión",
+    "Buggy",
+    "Patrulla",
+    "Kart"
+   ]
+  },
+  "fusion": [
+   "Pistola",
+   "Auto volador"
+  ],
+  "trasFusion": [
+   "Auto + Pistola",
+   "Espada de hielo",
+   "Dragón de fuego",
+   null,
+   null,
+   null
+  ],
+  "mision": "Marta (da misiones)",
+  "misionTxt": "MARTA · VECINO\n\n«Hay una tienda a unos 80 m al oeste. Entra y descansa, allí te curas y recargas munición. Te pago $70.»\n\nACEPTAR\nAHORA NO",
+  "misActiva": "{\"type\":\"explorar\",\"x\":-44,\"z\":39,\"reward\":70,\"title\":\"Visita la tienda\",\"text\":\"«Hay una tienda a unos 80 m al oeste. E",
+  "espacio": true,
+  "enEspacio": true
+ },
+ "log": [
+  "creación no terminó: espada de hielo",
+  "creación no terminó: dragón de fuego"
+ ]
+}

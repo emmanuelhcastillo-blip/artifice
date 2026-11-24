@@ -1,0 +1,26 @@
+[
+ {
+  "modo": "raw",
+  "n": 300,
+  "cpuMsMediana": 0.2,
+  "cpuMsP95": 0.5
+ },
+ {
+  "modo": "three",
+  "n": 300,
+  "cpuMsMediana": 1.2,
+  "cpuMsP95": 3.6
+ },
+ {
+  "modo": "raw",
+  "n": 1000,
+  "cpuMsMediana": 0.3,
+  "cpuMsP95": 1.8
+ },
+ {
+  "modo": "three",
+  "n": 1000,
+  "cpuMsMediana": 3.2,
+  "cpuMsP95": 8.4
+ }
+]
