@@ -6,6 +6,8 @@ import {createPhysics} from './physics.mjs';
 import './play.css';
 import {createWorld} from './world.mjs';
 import {loadSavedScene} from './saved-world.mjs';
+import {readProfile,applyProfile,retargetLocomotion} from './creator-profile.mjs';
+const customMode=new URLSearchParams(location.search).get('custom')==='1';let customProfile=null,customApplied=null;
 const savedMode=new URLSearchParams(location.search).get('saved')==='1';
 let savedLayer=null,spawn={x:0,y:.86,z:0};
 const worldMode=new URLSearchParams(location.search).get('world')==='1';
@@ -26,8 +28,9 @@ function spawnProp(gltf,x,z,height){const v=visual({scene:gltf.scene.clone(true)
 async function start(){
  try{physics=await createPhysics();if(!savedMode){physics.floor();const grass=await new T.TextureLoader().loadAsync('./lab-assets/grass.jpg');grass.colorSpace=T.SRGBColorSpace;grass.wrapS=grass.wrapT=T.RepeatWrapping;grass.repeat.set(36,36);grass.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());const floor=new T.Mesh(new T.PlaneGeometry(180,180),new T.MeshStandardMaterial({map:grass,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);}
  const [human,lantern,helmet]=await Promise.all([loader.loadAsync('./lab-assets/Soldier.glb'),loader.loadAsync('./lab-assets/Lantern.glb'),loader.loadAsync('./lab-assets/DamagedHelmet.glb')]);
- const g=visual(human);fitHeight(g,1.8);actor=new T.Group();actor.add(g);scene.add(actor);mixer=new T.AnimationMixer(g);
- for(const clip of human.animations){const n=clip.name.toLowerCase();if(/idle|walk|run/.test(n))actions[n.match(/idle|walk|run/)[0]]=mixer.clipAction(clip);}
+ let chosen=human,clips=human.animations;if(customMode){chosen=await loader.loadAsync('./creator-assets/dressed-human.glb');clips=retargetLocomotion(human.scene,chosen.scene,human.animations);customProfile=readProfile();customApplied=applyProfile(chosen.scene,customProfile)}
+ const g=visual(chosen);fitHeight(g,1.8);actor=new T.Group();actor.add(g);scene.add(actor);mixer=new T.AnimationMixer(g);
+ for(const clip of clips){const n=clip.name.toLowerCase();if(/idle|walk|run/.test(n))actions[n.match(/idle|walk|run/)[0]]=mixer.clipAction(clip);}
  if(!actions.idle||!actions.walk||!actions.run)throw Error('The fixture must contain Idle, Walk and Run clips: '+human.animations.map(a=>a.name));
  animation('idle');
  if(savedMode){savedLayer=await loadSavedScene(scene,physics,renderer);spawn=savedLayer.spawn;}else if(worldMode){worldLayer=await createWorld({scene,physics,human,renderer});$('status').textContent='Fortaleza · mundo vivo';}
@@ -52,5 +55,5 @@ function fixed(dt){
  state.textContent=(grounded?'SUELO':'AIRE')+' · '+(mag>.05?(fast?'CORRER':'CAMINAR'):'REPOSO');
 }
 renderer.setAnimationLoop(t=>{if(last===null)last=t;const dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;if(ready){debt=Math.min(debt+dt,5/60);while(debt>=1/60){fixed(1/60);debt-=1/60}target.copy(actor.position).add(new T.Vector3(0,1.25,0));dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));const ray=new RAPIER.Ray({x:target.x,y:target.y,z:target.z},{x:dir.x,y:dir.y,z:dir.z});const hit=physics.world.castRay(ray,4.2,true,undefined,undefined,collider,body);const distance=hit?Math.max(.45,hit.timeOfImpact-.2):4.2;look.copy(target).addScaledVector(dir,distance);camera.position.lerp(look,1-Math.exp(-dt*(hit?24:10)));camera.lookAt(target);worldLayer?.updateGraphics(camera.position)}renderer.render(scene,camera);frames++;time+=dt;if(time>=1){$('fps').textContent=Math.round(frames/time)+' FPS';frames=0;time=0}});
-if(new URLSearchParams(location.search).get('qa')==='1')window.__playQA={snapshot:()=>({ready,steps,inputSteps,grounded,position:actor?.position.toArray(),camera:camera.position.toArray(),animation:active?.getClip().name,skinned:actor?.getObjectsByProperty('isSkinnedMesh',true).length,props:props.length,world:worldLayer?.snapshot(),saved:savedLayer,triangles:renderer.info.render.triangles,draws:renderer.info.render.calls,glError:renderer.getContext().getError()})};
+if(new URLSearchParams(location.search).get('qa')==='1')window.__playQA={snapshot:()=>({ready,steps,inputSteps,grounded,position:actor?.position.toArray(),camera:camera.position.toArray(),animation:active?.getClip().name,skinned:actor?.getObjectsByProperty('isSkinnedMesh',true).length,props:props.length,world:worldLayer?.snapshot(),saved:savedLayer,custom:customProfile,customApplied,triangles:renderer.info.render.triangles,draws:renderer.info.render.calls,glError:renderer.getContext().getError()})};
 start();

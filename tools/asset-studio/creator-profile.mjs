@@ -1,0 +1,34 @@
+import * as T from 'three';
+export const PROFILE_KEY='artifice-creator-v1';
+export const FEATURES={nose:'nose-scale-horiz',chin:'chin-width',mouth:'mouth-scale-horiz',face:'head-fat',torso:'torso-scale-horiz'};
+export const DEFAULT_COLORS={skin:'#ffffff',hair:'#ffffff',clothes:'#ffffff'};
+export const freshProfile=()=>({version:1,name:'Aventurero',nose:0,chin:0,mouth:0,face:0,torso:0,muscle:0,...DEFAULT_COLORS});
+export function validateProfile(p){if(!p||p.version!==1)throw Error('Versión de perfil incompatible');const q=freshProfile();if(typeof p.name!=='string'||p.name.length>40||!p.name.trim())throw Error('Nombre inválido');q.name=p.name.trim();for(const k of [...Object.keys(FEATURES),'muscle']){const v=p[k];if(!Number.isFinite(v)||v<(k==='muscle'?0:-1)||v>1)throw Error('Rasgo inválido: '+k);q[k]=v}for(const k of Object.keys(DEFAULT_COLORS)){if(typeof p[k]!=='string'||!/^#[0-9a-f]{6}$/i.test(p[k]))throw Error('Color inválido: '+k);q[k]=p[k].toLowerCase()}return q}
+export function profileWeights(p){p=validateProfile(p);const result={};for(const [k,n] of Object.entries(FEATURES)){result[n+'-incr']=Math.max(0,p[k]);result[n+'-decr']=Math.max(0,-p[k])}result['l-upperarm-muscle-incr']=p.muscle;result['r-upperarm-muscle-incr']=p.muscle;return result}
+export function readProfile(){try{const s=localStorage.getItem(PROFILE_KEY);return s?validateProfile(JSON.parse(s)):freshProfile()}catch{return freshProfile()}}
+export function saveProfile(p){localStorage.setItem(PROFILE_KEY,JSON.stringify(validateProfile(p)))}
+export function applyProfile(root,p){p=validateProfile(p);const weights=profileWeights(p);let affected=0;const tintMaterials={skin:new Set(),hair:new Set(),clothes:new Set()};const roles={Artifice_Anatomy_Base:'skin',short01:'hair',male_casualsuit01:'clothes'};
+ root.traverse(m=>{if(!m.isMesh)return;if(m.morphTargetInfluences){for(const [n,w] of Object.entries(weights)){const i=m.morphTargetDictionary?.[n];if(Number.isInteger(i))m.morphTargetInfluences[i]=w}affected++}
+ let role=null;for(let o=m;o&&!role;o=o.parent)role=roles[o.name];if(role)for(const a of Array.isArray(m.material)?m.material:[m.material])if(a?.map&&a.color)tintMaterials[role].add(a)});
+ for(const [role,materials] of Object.entries(tintMaterials))for(const m of materials)m.color.set(p[role]);return {affected,materials:Object.fromEntries(Object.entries(tintMaterials).map(([k,v])=>[k,v.size]))}
+}
+const MAP={pelvis:'Hips',spine_01:'Spine',spine_02:'Spine1',spine_03:'Spine2',neck_01:'Neck',head:'Head',clavicle_l:'LeftShoulder',clavicle_r:'RightShoulder',upperarm_l:'LeftArm',upperarm_r:'RightArm',lowerarm_l:'LeftForeArm',lowerarm_r:'RightForeArm',hand_l:'LeftHand',hand_r:'RightHand',thigh_l:'LeftUpLeg',thigh_r:'RightUpLeg',calf_l:'LeftLeg',calf_r:'RightLeg',foot_l:'LeftFoot',foot_r:'RightFoot',ball_l:'LeftToeBase',ball_r:'RightToeBase'};
+for(const [side,long] of [['l','Left'],['r','Right']])for(const [finger,source] of [['thumb','Thumb'],['index','Index'],['middle','Middle'],['ring','Ring'],['pinky','Pinky']])for(let i=1;i<=3;i++)MAP[finger+'_0'+i+'_'+side]=long+'Hand'+source+i;
+const norm=n=>n.replace(/^mixamorig[:_]?/i,'').replace(/[^a-z0-9]/gi,'').toLowerCase();
+function bones(root){const a=new Map();root.traverse(o=>{if(o.isBone)a.set(o.name,o)});return a}
+export function retargetLocomotion(source,target,clips){
+ source.updateMatrixWorld(true);target.updateMatrixWorld(true);
+ const sb=bones(source),tb=bones(target),byName=new Map([...sb].map(([n,b])=>[norm(n),b]));const output=[];
+ for(const clip of clips){const mode=clip.name.toLowerCase().match(/idle|walk|run/)?.[0];if(!mode)continue;const tracks=[];
+  for(const [name,srcName] of Object.entries(MAP)){const a=byName.get(norm(srcName)),b=tb.get(name);if(!a||!b)continue;const track=clip.tracks.find(t=>t.name.endsWith('.quaternion')&&norm(t.name.slice(0,-11))===norm(a.name));if(!track||track.getValueSize()!==4)continue;
+   const aRest=a.quaternion.clone(),bRest=b.quaternion.clone(),A=a.getWorldQuaternion(new T.Quaternion()),B=b.getWorldQuaternion(new T.Quaternion());
+   const c=B.clone().invert().multiply(A),ci=c.clone().invert(),inv=aRest.clone().invert(),values=new Float32Array(track.values.length),v=new T.Quaternion();
+   for(let i=0;i<track.values.length;i+=4){v.fromArray(track.values,i);const delta=inv.clone().multiply(v);const q=bRest.clone().multiply(c).multiply(delta).multiply(ci).normalize();q.toArray(values,i)}
+   tracks.push(new T.QuaternionKeyframeTrack(name+'.quaternion',track.times.slice(),values));
+  }
+  if(tracks.length<18)throw Error('Retarget insuficiente '+clip.name+': '+tracks.length);
+  output.push(new T.AnimationClip(mode,clip.duration,tracks));
+ }
+ if(!['idle','walk','run'].every(n=>output.some(c=>c.name===n)))throw Error('Faltan clips de locomoción');
+ return output;
+}
