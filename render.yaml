@@ -1,0 +1,9 @@
+# Render (Blueprint): servidor de salas de ARTÍFICE
+services:
+  - type: web
+    name: artifice-salas
+    runtime: docker
+    dockerfilePath: ./servidor/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /estado
