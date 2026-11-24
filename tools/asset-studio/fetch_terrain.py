@@ -6,7 +6,10 @@ assets=['aerial_grass_rock','rock_path','gravel'];manifest=[]
 for i,asset in enumerate(assets):
  d=json.loads(get('https://api.polyhaven.com/files/'+asset))
  for k in ('diff','nor_gl','rough'):
-  info=d[k]['1k']['jpg'];url=info['url'];u=urllib.parse.urlparse(url)
+  aliases={'diff':('Diffuse','diff','diffuse'),'nor_gl':('nor_gl','Normal','normal'),'rough':('Rough','rough','Roughness','roughness')}
+  key=next((x for x in aliases[k] if x in d),None)
+  if key is None:raise ValueError(f'{asset}: missing {k}; available {list(d)}')
+  info=d[key]['1k']['jpg'];url=info['url'];u=urllib.parse.urlparse(url)
   assert u.scheme=='https' and u.hostname=='dl.polyhaven.org'
   b=get(url);assert len(b)==info['size']
   if info.get('md5'):assert hashlib.md5(b).hexdigest()==info['md5']
