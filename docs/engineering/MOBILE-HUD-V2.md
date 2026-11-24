@@ -1,0 +1,2 @@
+# Mobile HUD v2
+Three permanent actions: attack (or pulse when armed), jump, contextual use (pickup, talk, carry, throw). Sprint at outer stick ring, configurable. Diagnostics and reset in compact options. Camera pitch is actual viewing direction, ±80 degrees with unrestricted yaw, adjustable sensitivity and inversion; collision-clamped camera origin prevents underground camera while looking at sky. 832×384 landscape browser QA exercises touch up/down/side movement and screenshots. Not validated on physical device yet. Previous stable APK untouched.
