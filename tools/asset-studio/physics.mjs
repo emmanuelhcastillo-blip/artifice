@@ -29,8 +29,8 @@ export async function createPhysics(opts={}){
   if(mesh.matrixWorld.determinant()<0)for(let i=0;i<count;i+=3){const a=indices[i];indices[i]=indices[i+2];indices[i+2]=a;}
   const c=world.createCollider(RAPIER.ColliderDesc.trimesh(vertices,indices).setCollisionGroups(solid));staticColliders.add(c);return c;
  }
- function floor(y=0){requireOpen();if(!finite(y))throw Error('Invalid floor');
-  const c=world.createCollider(RAPIER.ColliderDesc.cuboid(50,.1,50).setTranslation(0,y-.1,0).setCollisionGroups(solid));staticColliders.add(c);return c;
+ function floor(y=0,halfExtent=90){requireOpen();if(!finite(y))throw Error('Invalid floor');positive(halfExtent,'floor extent');
+  const c=world.createCollider(RAPIER.ColliderDesc.cuboid(halfExtent,.2,halfExtent).setTranslation(0,y-.2,0).setCollisionGroups(solid));staticColliders.add(c);return c;
  }
  function bodyCapsule({position=[0,2,0],radius=.3,halfHeight=.55}={}){
   requireOpen();const p=vector(position,'position');positive(radius,'radius');positive(halfHeight,'halfHeight');

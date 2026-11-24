@@ -1,0 +1,3 @@
+export function safePosition(p,{flat=true}={}){return !!p&&[p.x,p.y,p.z].every(Number.isFinite)&&Math.abs(p.x)<86&&Math.abs(p.z)<86&&p.y>(flat?.60:-5)&&p.y<50}
+export function boundedMotion(m,dt){return !!m&&[m.x,m.y,m.z].every(Number.isFinite)&&Math.hypot(m.x,m.z)<=7*dt+.035&&Math.abs(m.y)<=23*dt+.06}
+export function makePlayerGuard(spawn,{flat=true}={}){let last={...spawn},recoveries=0;return {remember(p,grounded){if(grounded&&safePosition(p,{flat}))last={...p}},resolve(p,m,dt){const next={x:p.x+m.x,y:p.y+m.y,z:p.z+m.z};if(!safePosition(p,{flat})||!boundedMotion(m,dt)||!safePosition(next,{flat})){recoveries++;return {position:{...last},recovered:true}}return {position:next,recovered:false}},get recoveries(){return recoveries},get last(){return {...last}}}}
