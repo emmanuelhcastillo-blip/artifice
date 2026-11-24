@@ -209,3 +209,30 @@ jobs:
         with:
           name: ARTIFICE-character-blender
           path: tools/asset-studio/character-blender/
+  anatomy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
+      - name: Fetch pinned CC0 human mesh and anatomical targets
+        run: |
+          mkdir -p anatomy-source anatomy-evidence
+          base=https://raw.githubusercontent.com/makehumancommunity/mpfb2/650c5c53bd6989a8ac264f31fa1d11d4a0c7bd8a
+          curl -fL --retry 2 "$base/src/mpfb/data/3dobjs/base.obj" -o anatomy-source/base.obj
+          curl -fL --retry 2 "$base/LICENSE.md" -o anatomy-evidence/SOURCE-LICENSE.md
+          for target in nose/nose-scale-horiz-incr nose/nose-scale-horiz-decr chin/chin-width-incr chin/chin-width-decr mouth/mouth-scale-horiz-incr mouth/mouth-scale-horiz-decr head/head-fat-incr head/head-fat-decr; do
+            curl -fL --retry 2 "$base/src/mpfb/data/targets/$target.target.gz" -o "anatomy-source/${target##*/}.target.gz"
+          done
+      - name: Construct original topology, UVs and eight shape keys in Blender
+        run: |
+          env -u PYTHONHOME -u PYTHONPATH blender -b --python-exit-code 1 -P tools/blender/face_study.py -- anatomy-source anatomy-evidence
+          node tools/asset-studio/anatomy-qa.mjs anatomy-evidence/face-study.glb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTIFICE-anatomy-evidence
+          path: anatomy-evidence/

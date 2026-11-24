@@ -1,0 +1,3 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';const file=fs.readFileSync(process.argv[2]);assert.equal(file.readUInt32LE(0),0x46546c67);const json=JSON.parse(file.subarray(20,20+file.readUInt32LE(12)).toString());let targets=0,uv=0;
+for(const m of json.meshes){for(const p of m.primitives){assert(p.attributes.POSITION!==undefined);assert(p.attributes.TEXCOORD_0!==undefined);uv++;assert.equal(p.targets.length,8);for(const t of p.targets){assert(t.POSITION!==undefined);assert.equal(json.accessors[t.POSITION].count,json.accessors[p.attributes.POSITION].count)}targets+=p.targets.length}}
+assert(targets>=8&&uv>0);console.log('PASS GLB exports eight actual vertex morphs and UVs',targets);
