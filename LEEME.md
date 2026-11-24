@@ -1,43 +1,47 @@
-# ARTÍFICE · paquete completo para GitHub y APK
-Un juego de Emmanuel H. Castillo.
+# ARTÍFICE · guía para Emmanuel (todo desde el teléfono)
 
-## Qué hay en la carpeta
+## Qué hay en el repositorio
 | Carpeta / archivo | Para qué sirve |
 |---|---|
-| `www/index.html` | El juego completo, listo para jugar (un solo archivo). |
-| `fuente/` | El código por módulos, para seguir mejorándolo. |
-| `iconos/` | `icono-1024.png` (icono), `icono-tienda-512.png` (Google Play), `icono-adaptivo-*.png` (Android moderno), `pantalla-carga.png`, `grafico-destacado-1024x500.png` (Google Play), `generar_icono.py` (código que dibuja el icono). |
-| `android-res/` | Iconos ya recortados en todos los tamaños de Android. |
-| `android-patch/` | Pantalla horizontal, modo inmersivo, pantalla siempre encendida, y aplica el icono. |
-| `.github/workflows/android.yml` | La receta con la que GitHub compila el APK. |
-| `package.json`, `capacitor.config.json` | Configuración de Capacitor (lo que convierte la web en app). |
+| `www/index.html` | El juego completo (un solo archivo). Es lo que va dentro del APK. |
+| `fuente/` | El código por módulos. `python3 fuente/build.py` vuelve a armar `www/index.html`. |
+| `servidor/` | Servidor para jugar EN LÍNEA (Wi-Fi o internet). Guía: `docs/online.md`. |
+| `tools/blender/` | Fábrica de modelos 3D con Blender (sin ventana). Guía: `docs/fase3-blender.md`. |
+| `tools/qa/` | Pruebas automáticas con capturas. |
+| `arte/modelos/` | Modelos 3D generados (GLB). |
+| `iconos/`, `android-res/`, `android-patch/` | Icono, pantalla de carga y ajustes de Android (horizontal, pantalla completa, pantalla encendida, botón ATRÁS). |
+| `AUDITORIA.md`, `docs/` | Estado real, fallos conocidos e informes por fase. |
+| `CREDITOS.md` | Licencias de todo lo que usa el juego. |
 
-## Paso a paso: subir a GitHub y obtener el APK
-1. Entra a **github.com** e inicia sesión (o crea la cuenta gratis).
-2. Arriba a la derecha toca **+ → New repository**. Nombre: `artifice`. Elige **Private**. **Create repository**.
-3. Descomprime este paquete en tu computadora o celular.
-4. En el repositorio nuevo toca **uploading an existing file** y arrastra **todo el contenido** de la carpeta
-   (incluida la carpeta oculta `.github`). 
-   - En celular las carpetas ocultas a veces no se ven: usa el navegador en modo "sitio de escritorio", o crea a mano
-     el archivo `.github/workflows/android.yml` (botón *Add file → Create new file*, escribe esa ruta completa y pega el contenido).
-5. Abajo toca **Commit changes**. GitHub empieza a compilar solo.
-6. Ve a la pestaña **Actions** → **Construir APK**. Espera de 6 a 12 minutos hasta ver el check verde ✅.
-7. Abre esa ejecución. Abajo, en **Artifacts**, descarga **ARTIFICE-apk** (es un .zip con el .apk).
-8. Pasa el .apk al teléfono, ábrelo y permite *Instalar apps de origen desconocido* cuando Android lo pida.
-9. Si sale una ❌ roja: abre la ejecución, copia el texto del error y mándaselo a Claude.
+## Obtener el APK (sin computadora)
+1. Abre **github.com** en el navegador del teléfono (mejor en modo *sitio de escritorio*) y entra al repositorio `artifice`.
+2. Arriba elige la rama **html-artifice** (botón con el nombre de la rama).
+3. Toca la pestaña **Actions** → **Construir APK**.
+   - Se compila solo cada vez que cambias algo en esta rama.
+   - Para compilar a mano: **Run workflow** → rama `html-artifice` → **Run workflow**.
+4. Espera el check verde ✅ (unos 8–15 minutos; hay dos pasos: `apk` y `prueba-emulador`).
+5. Entra a la ejecución → abajo, en **Artifacts**:
+   - **ARTIFICE-apk**: el .zip con `ARTIFICE-debug.apk`.
+   - **prueba-emulador**: capturas del juego abriéndose en un Android de prueba, el log y la memoria usada.
+6. Descomprime, abre el `.apk` y permite *Instalar apps de origen desconocido*.
+7. Si sale ❌: abre el paso en rojo, copia las últimas líneas y mándaselas a Claude.
 
-## Cómo actualizar el juego
-Cuando Claude te entregue una versión nueva, entra al repositorio → `www/index.html` → lápiz (editar) → **borra todo y pega el nuevo**, o usa *Add file → Upload files* y reemplaza `www/index.html`. Haz commit y se compila solo.
-También reemplaza la carpeta `fuente/` si quieres guardar el código por módulos.
+## Cambiar el juego desde el teléfono
+- Para cambios pequeños: abre el archivo en `fuente/`, toca el lápiz ✏️, edita y **Commit changes**. Después alguien (o Claude) debe correr `python3 fuente/build.py` para regenerar `www/index.html`.
+- Si Claude te da un `www/index.html` nuevo: entra a `www/` → **Add file → Upload files** → súbelo (reemplaza el viejo) → **Commit changes**. El APK se recompila solo.
 
-## Subir a Google Play (cuando quieras publicar)
+## Jugar EN LÍNEA
+- Menú principal → **EN LÍNEA**. Para jugar en casa, alguien abre el servidor en una PC (`cd servidor`, `npm install`, `npm start`) o en un teléfono con Termux (`bash servidor/termux.sh`) y los demás escriben la IP que aparece.
+- Para jugar por internet hay que subir el servidor a Fly.io, Render o Railway: pasos y costos en `docs/online.md`.
+
+## Google Play (cuando quieras publicar)
 - Cuenta de desarrollador: pago único de 25 USD.
-- Google Play pide un archivo **AAB** firmado, no el APK de prueba. Cuando llegue ese momento, pídele a Claude el flujo de firma (se crea una llave `.jks` y se guarda en los *Secrets* del repositorio). **Guarda esa llave en dos sitios: si la pierdes no podrás actualizar la app.**
-- Archivos de la ficha de tienda que ya tienes: icono 512 (`icono-tienda-512.png`), gráfico destacado 1024×500 (`grafico-destacado-1024x500.png`). Faltan capturas de pantalla horizontales (haz 4 a 8 jugando), la descripción y la política de privacidad.
+- Google Play pide un **AAB firmado**; el APK de Actions es de prueba (clave de depuración). Pide a Claude el flujo de firma: se crea una llave `.jks` y se guarda en *Settings → Secrets* del repositorio. **Guarda la llave en dos sitios: si la pierdes no podrás actualizar la app.**
+- Ya tienes icono 512 (`iconos/icono-tienda-512.png`) y gráfico destacado 1024×500. Faltan capturas horizontales (4 a 8), descripción y política de privacidad.
 
-## Cambiar el icono
-Los PNG de `iconos/` son los originales. Si quieres otro diseño, reemplaza `icono-1024.png`, `icono-adaptivo-primer-plano.png` (fondo transparente, dibujo dentro del 60 % central) y `icono-adaptivo-fondo.png`, y vuelve a generar `android-res/` (pídeselo a Claude).
-
-## Si quieres recompilar el HTML desde `fuente/`
-Necesitas Python 3 y `esbuild` (`npm i -g esbuild`). Desde la carpeta del paquete: `python3 fuente/build.py`.
-(El `build.py` está en `fuente/` y genera `ARTIFICE.html`; copia ese archivo a `www/index.html`.)
+## Modelos 3D (para quien tenga PC)
+```
+pip install bpy
+bash tools/blender/fabricar.sh --previa
+```
+Genera los modelos, los comprime, los mete en el juego y deja renders en `docs/capturas/blender/`.

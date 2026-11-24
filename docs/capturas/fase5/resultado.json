@@ -1,0 +1,22 @@
+{
+ "r": {
+  "ver": "3",
+  "respaldo": true,
+  "rotoApartado": true,
+  "dinero": 777,
+  "dispositivo": {
+   "c": "bajo",
+   "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+   "mem": 16,
+   "nuc": 4
+  },
+  "calidad": "bajo",
+  "auto": true,
+  "dineroEnJuego": 777
+ },
+ "errs": [],
+ "cons": [
+  "[ARTÍFICE] guardado dañado apartado: art_up",
+  "[ARTÍFICE] calidad inicial: bajo · GPU ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver) · memoria 16 GB · 4 núcleos"
+ ]
+}
