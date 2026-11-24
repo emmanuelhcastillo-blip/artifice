@@ -1,0 +1,5 @@
+# Taller de modelado 3D (lote 01)
+
+Rama de integración aislada desde ab3661b. Mallas originales procedurales indexadas, sin activos externos ni licencias adicionales. Reutiliza MDL_REG y el adaptador tipo 9 del motor. 10 modelos completos (espada, katana, daga, barril, cofre, caja, cristal, casa, torre, templo) y detalles sobre 3 criaturas (dragón, lobo, araña). Los objetos existentes mantienen el ID, estadísticas, anclajes y límites originales; las crestas de criaturas se añaden a la pieza corporal y conservan sus roles. No son modelos AAA, no incluyen UV/normal maps nuevos, interiores ni animaciones nuevas. Una geometría compartida por ID; el color principal se puede modificar, los materiales secundarios son fijos. No hay LOD específico todavía; requiere prueba de rendimiento y revisión visual en dispositivo real.
+
+Validación: `node tools/qa/modelado-taller.js`; `python3 fuente/build.py`. Revisar armas en mano y fusiones, colisiones y escala, criaturas en movimiento y rendimiento antes de integrar a html-artifice.
