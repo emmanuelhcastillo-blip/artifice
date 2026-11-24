@@ -3,7 +3,7 @@ p=pathlib.Path(sys.argv[1]);p.mkdir(parents=True,exist_ok=True)
 ua="ARTIFICE Asset Studio / noncommercial development QA"
 def get(url):
  with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":ua}),timeout=90) as f:return f.read()
-a=json.loads(get("https://api.polyhaven.com/files/kloofendal_48d_partly_cloudy_puresky"))["hdr"]["1k"]["hdr"]
+a=json.loads(get("https://api.polyhaven.com/files/kloofendal_48d_partly_cloudy_puresky"))["hdri"]["1k"]["hdr"]
 u=urllib.parse.urlparse(a["url"])
 assert u.scheme=="https" and u.hostname=="dl.polyhaven.org"
 b=get(a["url"])
