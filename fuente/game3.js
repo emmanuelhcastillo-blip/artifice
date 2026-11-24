@@ -17,7 +17,7 @@ function render(){
  gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform1f(U.uDay,(G.day===undefined?1:G.day)*(1-.5*(G.storm||0))*(1-.4*(G.wxd||0)));gl.uniform1f(U.uLo,GFX.lo?1:0);gl.uniform3f(U.uCamP,cam.x,cam.y,cam.z);gl.uniform3f(U.uSun,SUN[0],SUN[1],SUN[2]);gl.uniform3f(U.uFogC,FOGC[0],FOGC[1],FOGC[2]);setFog(70-48*(G.wxf||0),255-195*(G.wxf||0));gl.uniform1f(U.uTime,TIME);gl.uniform1i(U.uInst,0);gl.depthMask(true);gl.uniform4f(U.uPL,PL[0],PL[1],PL[2],PL[3]);
  setFog(1e5,2e5);drawStars();setFog(70,255);gl.uniformMatrix4fv(U.uM,false,Id);const gt=WORLD.gnd;setU(0,0,1,gt[0],gt[1],gt[2],0);gl.uniform1f(U.uRoad,G.world>0?0:1);gl.uniform1f(U.uBr,2);groundM.draw();sandM.draw();gl.uniform1f(U.uBr,0);setU(1,0,1,Math.min(1.4,gt[0]*.8+.2),Math.min(1.4,gt[1]*.8+.2),Math.min(1.4,gt[2]*.8+.2),0);seaM.draw();
  gl.uniform1f(U.uBr,1);for(const c of chunks.values()){if(behind(c.i*BLK,c.j*BLK,40))continue;const sy=Math.max(.001,ease(c.t));trs(Mt,0,0,0,0,0,1,sy,1);gl.uniformMatrix4fv(U.uM,false,Mt);
-  if(c.walls){setU(0,1,1,1,1,1,0);c.walls.draw()}if(c.plain){setU(0,0,1,1,1,1,0);c.plain.draw()}}gl.uniform1f(U.uBr,0);
+  if(c.walls){setU(0,1,1,1,1,1,0);c.walls.draw()}if(c.plain){setU(0,0,1,1,1,1,0);c.plain.draw()}if(c.grass&&Math.abs(c.i*BLK-cam.x)<BLK*1.3&&Math.abs(c.j*BLK-cam.z)<BLK*1.3)c.grass.draw()}gl.uniform1f(U.uBr,0);
  drawObjs(false);
  /* proyectiles y trazas */
  gl.uniformMatrix4fv(U.uM,false,Mt);
