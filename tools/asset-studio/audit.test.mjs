@@ -1,0 +1,5 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {audit,readGLB} from './audit.mjs';
+test('reject invalid GLB',()=>assert.throws(()=>readGLB(new ArrayBuffer(10))));
+test('preserves audit categories',()=>{const a=audit({accessors:[{count:100},{count:300}],meshes:[{primitives:[{attributes:{POSITION:0,TEXCOORD_0:0,JOINTS_0:0,WEIGHTS_0:0},indices:1}]}],skins:[{joints:[1,2,3]}],animations:[{}],materials:[{pbrMetallicRoughness:{baseColorTexture:{}},normalTexture:{},alphaMode:'MASK'}]});assert.equal(a.triangles,100);assert.equal(a.joints,3);assert.equal(a.maps.normal,1);assert.equal(a.maps.alpha,1);assert.equal(a.errors.length,0)});
+test('external URI rejected',()=>assert.equal(audit({images:[{uri:'external.png'}]}).errors.length,1));
+test('valid glb container',()=>{const j=new TextEncoder().encode('{"asset":{"version":"2.0"}}'.padEnd(28,' '));const b=new ArrayBuffer(20+j.length),v=new DataView(b);v.setUint32(0,0x46546c67,true);v.setUint32(4,2,true);v.setUint32(8,b.byteLength,true);v.setUint32(12,j.length,true);v.setUint32(16,0x4e4f534a,true);new Uint8Array(b,20).set(j);assert.equal(readGLB(b).json.asset.version,'2.0')});

@@ -1,0 +1,25 @@
+name: Asset Studio QA
+on:
+  push:
+    branches: ['assets/modelado-3d']
+    paths: ['tools/asset-studio/**', '.github/workflows/asset-studio.yml']
+  workflow_dispatch:
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/asset-studio
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: mkdir -p public/draco && cp node_modules/three/examples/jsm/libs/draco/gltf/* public/draco/
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTIFICE-asset-studio
+          path: tools/asset-studio/dist/
