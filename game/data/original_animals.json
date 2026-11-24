@@ -1,0 +1,643 @@
+[
+  {
+    "id": "vaca",
+    "name": "Vaca",
+    "aliases": [
+      "vaca",
+      "toro"
+    ],
+    "hp": 90,
+    "spd": 3.4,
+    "dmg": 10,
+    "fly": 0
+  },
+  {
+    "id": "caballo",
+    "name": "Caballo",
+    "aliases": [
+      "caballo",
+      "yegua",
+      "potro"
+    ],
+    "hp": 100,
+    "spd": 8.5,
+    "dmg": 10,
+    "fly": 0
+  },
+  {
+    "id": "cerdo",
+    "name": "Cerdo",
+    "aliases": [
+      "cerdo",
+      "puerco",
+      "chancho"
+    ],
+    "hp": 70,
+    "spd": 3.6,
+    "dmg": 7,
+    "fly": 0
+  },
+  {
+    "id": "oveja",
+    "name": "Oveja",
+    "aliases": [
+      "oveja",
+      "borrego"
+    ],
+    "hp": 50,
+    "spd": 4,
+    "dmg": 5,
+    "fly": 0
+  },
+  {
+    "id": "cabra",
+    "name": "Cabra",
+    "aliases": [
+      "cabra",
+      "chivo"
+    ],
+    "hp": 55,
+    "spd": 5.5,
+    "dmg": 9,
+    "fly": 0
+  },
+  {
+    "id": "conejo",
+    "name": "Conejo",
+    "aliases": [
+      "conejo",
+      "liebre"
+    ],
+    "hp": 25,
+    "spd": 7.5,
+    "dmg": 4,
+    "fly": 0
+  },
+  {
+    "id": "zorro",
+    "name": "Zorro",
+    "aliases": [
+      "zorro"
+    ],
+    "hp": 45,
+    "spd": 7,
+    "dmg": 8,
+    "fly": 0
+  },
+  {
+    "id": "lobo",
+    "name": "Lobo",
+    "aliases": [
+      "lobo"
+    ],
+    "hp": 75,
+    "spd": 7.5,
+    "dmg": 13,
+    "fly": 0
+  },
+  {
+    "id": "oso",
+    "name": "Oso",
+    "aliases": [
+      "oso"
+    ],
+    "hp": 200,
+    "spd": 4.5,
+    "dmg": 20,
+    "fly": 0
+  },
+  {
+    "id": "panda",
+    "name": "Panda",
+    "aliases": [
+      "panda"
+    ],
+    "hp": 180,
+    "spd": 3.8,
+    "dmg": 15,
+    "fly": 0
+  },
+  {
+    "id": "tigre",
+    "name": "Tigre",
+    "aliases": [
+      "tigre"
+    ],
+    "hp": 120,
+    "spd": 7.2,
+    "dmg": 18,
+    "fly": 0
+  },
+  {
+    "id": "leon",
+    "name": "León",
+    "aliases": [
+      "leon"
+    ],
+    "hp": 130,
+    "spd": 7,
+    "dmg": 18,
+    "fly": 0
+  },
+  {
+    "id": "elefante",
+    "name": "Elefante",
+    "aliases": [
+      "elefante"
+    ],
+    "hp": 400,
+    "spd": 3.6,
+    "dmg": 30,
+    "fly": 0
+  },
+  {
+    "id": "jirafa",
+    "name": "Jirafa",
+    "aliases": [
+      "jirafa"
+    ],
+    "hp": 140,
+    "spd": 6,
+    "dmg": 10,
+    "fly": 0
+  },
+  {
+    "id": "mono",
+    "name": "Mono",
+    "aliases": [
+      "mono",
+      "chimpance",
+      "simio"
+    ],
+    "hp": 60,
+    "spd": 6.5,
+    "dmg": 9,
+    "fly": 0
+  },
+  {
+    "id": "gorila",
+    "name": "Gorila",
+    "aliases": [
+      "gorila"
+    ],
+    "hp": 260,
+    "spd": 4.4,
+    "dmg": 24,
+    "fly": 0
+  },
+  {
+    "id": "canguro",
+    "name": "Canguro",
+    "aliases": [
+      "canguro"
+    ],
+    "hp": 90,
+    "spd": 7,
+    "dmg": 11,
+    "fly": 0
+  },
+  {
+    "id": "cebra",
+    "name": "Cebra",
+    "aliases": [
+      "cebra"
+    ],
+    "hp": 95,
+    "spd": 8,
+    "dmg": 9,
+    "fly": 0
+  },
+  {
+    "id": "rinoceronte",
+    "name": "Rinoceronte",
+    "aliases": [
+      "rinoceronte",
+      "rino"
+    ],
+    "hp": 300,
+    "spd": 5,
+    "dmg": 28,
+    "fly": 0
+  },
+  {
+    "id": "hipopotamo",
+    "name": "Hipopótamo",
+    "aliases": [
+      "hipopotamo",
+      "hipo"
+    ],
+    "hp": 280,
+    "spd": 3.8,
+    "dmg": 24,
+    "fly": 0
+  },
+  {
+    "id": "camello",
+    "name": "Camello",
+    "aliases": [
+      "camello",
+      "dromedario"
+    ],
+    "hp": 110,
+    "spd": 5,
+    "dmg": 8,
+    "fly": 0
+  },
+  {
+    "id": "ciervo",
+    "name": "Ciervo",
+    "aliases": [
+      "ciervo",
+      "venado",
+      "reno"
+    ],
+    "hp": 70,
+    "spd": 8,
+    "dmg": 9,
+    "fly": 0
+  },
+  {
+    "id": "burro",
+    "name": "Burro",
+    "aliases": [
+      "burro",
+      "asno"
+    ],
+    "hp": 70,
+    "spd": 5.5,
+    "dmg": 8,
+    "fly": 0
+  },
+  {
+    "id": "tortuga",
+    "name": "Tortuga",
+    "aliases": [
+      "tortuga"
+    ],
+    "hp": 150,
+    "spd": 1.6,
+    "dmg": 6,
+    "fly": 0
+  },
+  {
+    "id": "cocodrilo",
+    "name": "Cocodrilo",
+    "aliases": [
+      "cocodrilo",
+      "caiman",
+      "lagarto"
+    ],
+    "hp": 150,
+    "spd": 5,
+    "dmg": 22,
+    "fly": 0
+  },
+  {
+    "id": "serpiente",
+    "name": "Serpiente",
+    "aliases": [
+      "serpiente",
+      "culebra"
+    ],
+    "hp": 40,
+    "spd": 5.5,
+    "dmg": 12,
+    "fly": 0
+  },
+  {
+    "id": "rana",
+    "name": "Rana",
+    "aliases": [
+      "rana",
+      "sapo"
+    ],
+    "hp": 25,
+    "spd": 6,
+    "dmg": 4,
+    "fly": 0
+  },
+  {
+    "id": "unicornio",
+    "name": "Unicornio",
+    "aliases": [
+      "unicornio"
+    ],
+    "hp": 110,
+    "spd": 9,
+    "dmg": 14,
+    "fly": 0
+  },
+  {
+    "id": "pegaso",
+    "name": "Pegaso",
+    "aliases": [
+      "pegaso"
+    ],
+    "hp": 110,
+    "spd": 9,
+    "dmg": 12,
+    "fly": 3
+  },
+  {
+    "id": "dinosaurio",
+    "name": "Dinosaurio",
+    "aliases": [
+      "dinosaurio",
+      "dino"
+    ],
+    "hp": 200,
+    "spd": 5.5,
+    "dmg": 22,
+    "fly": 0
+  },
+  {
+    "id": "trex",
+    "name": "T-Rex",
+    "aliases": [
+      "trex",
+      "tiranosaurio",
+      "rex"
+    ],
+    "hp": 380,
+    "spd": 6,
+    "dmg": 35,
+    "fly": 0
+  },
+  {
+    "id": "triceratops",
+    "name": "Triceratops",
+    "aliases": [
+      "triceratops"
+    ],
+    "hp": 300,
+    "spd": 4.4,
+    "dmg": 26,
+    "fly": 0
+  },
+  {
+    "id": "perro_lobo",
+    "name": "Hiena",
+    "aliases": [
+      "hiena"
+    ],
+    "hp": 80,
+    "spd": 7.4,
+    "dmg": 13,
+    "fly": 0
+  },
+  {
+    "id": "murcielago",
+    "name": "Murciélago",
+    "aliases": [
+      "murcielago"
+    ],
+    "hp": 20,
+    "spd": 7,
+    "dmg": 5,
+    "fly": 3
+  },
+  {
+    "id": "aguila",
+    "name": "Águila",
+    "aliases": [
+      "aguila",
+      "halcon"
+    ],
+    "hp": 35,
+    "spd": 7.5,
+    "dmg": 9,
+    "fly": 4
+  },
+  {
+    "id": "loro",
+    "name": "Loro",
+    "aliases": [
+      "loro",
+      "guacamayo",
+      "papagayo"
+    ],
+    "hp": 20,
+    "spd": 5.5,
+    "dmg": 3,
+    "fly": 2.6
+  },
+  {
+    "id": "buho",
+    "name": "Búho",
+    "aliases": [
+      "buho",
+      "lechuza"
+    ],
+    "hp": 30,
+    "spd": 5.5,
+    "dmg": 6,
+    "fly": 3
+  },
+  {
+    "id": "pinguino",
+    "name": "Pingüino",
+    "aliases": [
+      "pinguino"
+    ],
+    "hp": 40,
+    "spd": 3.4,
+    "dmg": 4,
+    "fly": 0
+  },
+  {
+    "id": "gallina",
+    "name": "Gallina",
+    "aliases": [
+      "gallina",
+      "pollo"
+    ],
+    "hp": 20,
+    "spd": 4,
+    "dmg": 3,
+    "fly": 0
+  },
+  {
+    "id": "gallo",
+    "name": "Gallo",
+    "aliases": [
+      "gallo"
+    ],
+    "hp": 28,
+    "spd": 4.6,
+    "dmg": 5,
+    "fly": 0
+  },
+  {
+    "id": "pato",
+    "name": "Pato",
+    "aliases": [
+      "pato"
+    ],
+    "hp": 20,
+    "spd": 4,
+    "dmg": 3,
+    "fly": 0
+  },
+  {
+    "id": "flamenco",
+    "name": "Flamenco",
+    "aliases": [
+      "flamenco"
+    ],
+    "hp": 30,
+    "spd": 5,
+    "dmg": 4,
+    "fly": 2.2
+  },
+  {
+    "id": "cuervo",
+    "name": "Cuervo",
+    "aliases": [
+      "cuervo"
+    ],
+    "hp": 22,
+    "spd": 6,
+    "dmg": 5,
+    "fly": 3
+  },
+  {
+    "id": "pavo",
+    "name": "Pavo",
+    "aliases": [
+      "pavo",
+      "pavorreal"
+    ],
+    "hp": 40,
+    "spd": 4,
+    "dmg": 4,
+    "fly": 0
+  },
+  {
+    "id": "fenix",
+    "name": "Fénix",
+    "aliases": [
+      "fenix"
+    ],
+    "hp": 140,
+    "spd": 7.5,
+    "dmg": 18,
+    "fly": 4
+  },
+  {
+    "id": "hormiga",
+    "name": "Hormiga",
+    "aliases": [
+      "hormiga"
+    ],
+    "hp": 12,
+    "spd": 6,
+    "dmg": 3,
+    "fly": 0
+  },
+  {
+    "id": "mariposa",
+    "name": "Mariposa",
+    "aliases": [
+      "mariposa"
+    ],
+    "hp": 10,
+    "spd": 4.5,
+    "dmg": 2,
+    "fly": 2.4
+  },
+  {
+    "id": "mosca",
+    "name": "Mosca",
+    "aliases": [
+      "mosca",
+      "mosquito",
+      "zancudo"
+    ],
+    "hp": 8,
+    "spd": 7,
+    "dmg": 2,
+    "fly": 2
+  },
+  {
+    "id": "cangrejo",
+    "name": "Cangrejo",
+    "aliases": [
+      "cangrejo"
+    ],
+    "hp": 50,
+    "spd": 4,
+    "dmg": 10,
+    "fly": 0
+  },
+  {
+    "id": "caracol",
+    "name": "Caracol",
+    "aliases": [
+      "caracol"
+    ],
+    "hp": 25,
+    "spd": 1.2,
+    "dmg": 2,
+    "fly": 0
+  },
+  {
+    "id": "pez",
+    "name": "Pez",
+    "aliases": [
+      "pez",
+      "pescado"
+    ],
+    "hp": 15,
+    "spd": 5,
+    "dmg": 3,
+    "fly": 1.6
+  },
+  {
+    "id": "ballena",
+    "name": "Ballena",
+    "aliases": [
+      "ballena",
+      "orca"
+    ],
+    "hp": 500,
+    "spd": 4,
+    "dmg": 30,
+    "fly": 3
+  },
+  {
+    "id": "pulpo",
+    "name": "Pulpo",
+    "aliases": [
+      "pulpo",
+      "calamar"
+    ],
+    "hp": 80,
+    "spd": 4,
+    "dmg": 12,
+    "fly": 0
+  },
+  {
+    "id": "fantasma",
+    "name": "Fantasma",
+    "aliases": [
+      "fantasma",
+      "espiritu"
+    ],
+    "hp": 40,
+    "spd": 4.5,
+    "dmg": 8,
+    "fly": 1.8
+  },
+  {
+    "id": "peluche",
+    "name": "Peluche",
+    "aliases": [
+      "peluche",
+      "osito"
+    ],
+    "hp": 40,
+    "spd": 4,
+    "dmg": 3,
+    "fly": 0
+  }
+]
