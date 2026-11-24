@@ -70,6 +70,12 @@ function roadDetail(PG,r,cx,cz){const A=0x30333a,Y=0xe0b930,Wh=0xe8e8e2;
  for(const s of[-9,9])for(const q of[18.5,25.5]){fq(PG,cx+q-.2,cz+s-.4,cx+q+.2,cz+s+.4,.0095,0x121417);for(let k=-1;k<=1;k++)fq(PG,cx+q-.2,cz+s+k*.22-.02,cx+q+.2,cz+s+k*.22+.02,.0105,0x3a3d44);
   fq(PG,cx+s-.4,cz+q-.2,cx+s+.4,cz+q+.2,.0095,0x121417);for(let k=-1;k<=1;k++)fq(PG,cx+s+k*.22-.02,cz+q-.2,cx+s+k*.22+.02,cz+q+.2,.0105,0x3a3d44)}
  for(let t=-16;t<=16;t+=2){for(const s of[-1,1]){fq(PG,cx+t,cz+s*14.6-.03,cx+t+.07,cz+s*17+.0,.1605,0x9aa4b0);fq(PG,cx+s*14.6,cz+t,cx+s*17,cz+t+.07,.1605,0x9aa4b0)}}
+ // Pasos de peatones en el cruce que comunica este sector con los vecinos.
+ for(let n=0;n<7;n++){
+  const a=18.8+n*.94;
+  fq(PG,cx+a,cz+16.3,cx+a+.47,cz+17.75,.014,0xbcb8ae);
+  fq(PG,cx+16.3,cz+a,cx+17.75,cz+a+.47,.014,0xbcb8ae);
+ }
  for(const s of[-1,1]){fq(PG,cx-17,cz+s*14.6-.03,cx+17,cz+s*14.6+.03,.1605,0x9aa4b0);fq(PG,cx+s*14.6-.03,cz-17,cx+s*14.6+.03,cz+17,.1605,0x9aa4b0)}}
 /* ---- detalles de fachada y azotea (piezas modeladas) ---- */
 function tanqueSc(PG,x,y,z){putGB(PG,scu('tanque',G=>{for(const[sx,sz]of[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]])tubeG(G,[[sx,0,sz],[sx*.85,1.2,sz*.85]],.05,0x4a4f58,5);

@@ -1,7 +1,7 @@
 # Reconstruye ../www/index.html a partir de los módulos (opcional: npm i -g esbuild para minificar)
 import os,subprocess,shutil
 d=os.path.dirname(os.path.abspath(__file__))+os.sep
-mods=['guardado.js', 'engine.js', 'matpack.js', 'mats.js', 'sdf.js', 'ciudad.js', 'game1.js', 'lex1.js', 'lex2.js', 'lex2b.js', 'lex3.js', 'fusion.js', 'lex4.js', 'events.js', 'game2.js', 'game4.js', 'game5.js', 'shadow.js', 'music.js', 'debris.js', 'space.js', 'extras.js', 'game3.js', 'settings.js', 'organico.js', 'mejoras.js', 'optimiza.js', 'juego2.js', 'lore.js', 'juego3.js', 'juego4.js', 'juego5.js', 'juego6.js', 'juego7.js', 'juego8.js', 'modelos.js', 'juego9.js', 'modelos_blender.js', 'blender.js', 'armeria.js', 'online.js', 'dispositivo.js', 'android.js']
+mods=['guardado.js', 'engine.js', 'matpack.js', 'mats.js', 'sdf.js', 'ciudad.js', 'game1.js', 'lex1.js', 'lex2.js', 'lex2b.js', 'lex3.js', 'fusion.js', 'lex4.js', 'events.js', 'game2.js', 'game4.js', 'game5.js', 'shadow.js', 'music.js', 'debris.js', 'space.js', 'extras.js', 'game3.js', 'settings.js', 'organico.js', 'mejoras.js', 'optimiza.js', 'rig-urbano.js', 'paisajes.js', 'visibilidad.js', 'transito.js', 'juego2.js', 'lore.js', 'juego3.js', 'juego4.js', 'juego5.js', 'juego6.js', 'juego7.js', 'juego8.js', 'modelos.js', 'juego9.js', 'modelos_blender.js', 'blender.js', 'armeria.js', 'online.js', 'dispositivo.js', 'android.js']
 js=''.join(open(d+f,encoding='utf8').read()+'\n' for f in mods)
 es=shutil.which('esbuild')
 if es:

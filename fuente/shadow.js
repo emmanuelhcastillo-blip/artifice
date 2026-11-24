@@ -19,7 +19,7 @@ let SHF=0;function shadowPass(){if(isTouch&&GFX.q!=='ultra'&&(SHF++&1)&&shTex&&G
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
  gl.bindFramebuffer(gl.FRAMEBUFFER,shFB);gl.viewport(0,0,SHN,SHN);gl.clear(gl.DEPTH_BUFFER_BIT);gl.colorMask(false,false,false,false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2.5,5);
  gl.uniformMatrix4fv(U.uVP,false,LVP);gl.uniform1f(U.uSP,1);gl.uniform1i(U.uInst,0);gl.depthMask(true);
- for(const c of chunks.values()){if(Math.abs(c.i*BLK-cx)>SHE+BLK*.5+6||Math.abs(c.j*BLK-cz)>SHE+BLK*.5+6)continue;/* 24-nov: antes +34 m dibujaba bloques fuera del mapa de sombras */const sy=Math.max(.001,ease(c.t));trs(Mt,0,0,0,0,0,1,sy,1);gl.uniformMatrix4fv(U.uM,false,Mt);if(c.walls)c.walls.draw();if(c.plain)c.plain.draw()}
+ for(const c of chunks.values()){if(Math.abs(c.i*BLK-cx)>SHE+BLK*.5+6||Math.abs(c.j*BLK-cz)>SHE+BLK*.5+6)continue;/* 24-nov: antes +34 m dibujaba bloques fuera del mapa de sombras */const sy=Math.max(.001,ease(c.t));trs(Mt,0,0,0,0,0,1,sy,1);gl.uniformMatrix4fv(U.uM,false,Mt);if(isTouch&&GFX.q!=='ultra')sombraSector(c);else{if(c.walls)c.walls.draw();if(c.plain)c.plain.draw()}}
  drawObjs(true);
  gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.activeTexture(gl.TEXTURE0);gl.viewport(0,0,canvas.width,canvas.height);gl.uniform1f(U.uSP,0);gl.uniform1f(U.uShOn,1);
  gl.uniformMatrix4fv(U.uLVP,false,LVP)}

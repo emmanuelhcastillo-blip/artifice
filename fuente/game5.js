@@ -104,10 +104,10 @@ function spawnAround(){for(let t=0;t<10;t++){const a=rnd()*6.283,d=45+rnd()*75;l
   if(wild){if(ents.filter(e=>e.animal).length>=8)return false;if(!freeSpot(x,z,.8))continue;const id=b==='bosque'?ANIM_B[(rnd()*ANIM_B.length)|0]:ANIM_C[(rnd()*ANIM_C.length)|0];spawnCiv(id,x,z,{animal:true});return true}
   if(rnd()<.5)x=laneOf(x)+(rnd()<.5?-1:1)*(2.4+rnd()*1.4);else z=laneOf(z)+(rnd()<.5?-1:1)*(2.4+rnd()*1.4);
   if(!freeSpot(x,z,.6))continue;const id=CIVS[(rnd()*CIVS.length)|0];spawnCiv(id,x,z,{giver:rnd()<.22});return true}return false}
-function manageVehs(){if(G.world>0)return;const amb=vehs.filter(v=>v.ambient);for(const v of amb)if(v!==P.veh&&Math.hypot(v.x-P.x,v.z-P.z)>260){vehs.splice(vehs.indexOf(v),1)}
+function manageVehs(){if(G.world>0)return;for(let i=vehs.length-1;i>=0;i--)if(vehs[i].trafficExpired&&vehs[i]!==P.veh)vehs.splice(i,1);const amb=vehs.filter(v=>v.ambient);for(const v of amb)if(v!==P.veh&&Math.hypot(v.x-P.x,v.z-P.z)>260){vehs.splice(vehs.indexOf(v),1)}
  if(vehs.filter(v=>v.ambient).length<6&&!G.noVeh){for(let t=0;t<8;t++){const a=rnd()*6.283,d=40+rnd()*110;let x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;if(Math.abs(x)>LIM-20||Math.abs(z)>LIM-20)continue;const alongZ=rnd()<.5;
-   if(alongZ)x=laneOf(x)+(rnd()<.5?-1:1)*5;else z=laneOf(z)+(rnd()<.5?-1:1)*5;const b=bioAt(x,z);if(b==='bosque'||b==='campo')continue;if(!freeSpot(x,z,2.4))continue;
-   const v=makeVeh(makeItem(CARS[(rnd()*CARS.length)|0],{}),x,z,alongZ?(rnd()<.5?0:Math.PI):(rnd()<.5?1.5708:-1.5708));if(v){v.ambient=true}break}}}
+   if(alongZ)x=laneOf(x)+(rnd()<.5?-1:1)*2.4;else z=laneOf(z)+(rnd()<.5?-1:1)*2.4;const b=bioAt(x,z);if(b==='bosque'||b==='campo')continue;if(!freeSpot(x,z,2.4))continue;
+   const v=makeVeh(makeItem(CARS[(rnd()*CARS.length)|0],{}),x,z,alongZ?(rnd()<.5?0:Math.PI):(rnd()<.5?1.5708:-1.5708));if(v){v.ambient=true;v.trafico=true}break}}}
 function managePop(){if(G.world>0){wildlife();return}const night=(G.day===undefined?1:G.day)<.25,want=night?7:16,civs=ents.filter(e=>e.team==='civil');
  for(const e of civs)if(!e.keep&&!e.recv&&d2(e,P)>175)removeEnt(e);
  if(civs.filter(e=>!e.animal).length<want)spawnAround();else if(civs.filter(e=>e.animal).length<5)spawnAround();manageVehs()}

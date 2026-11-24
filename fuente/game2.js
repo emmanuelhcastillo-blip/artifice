@@ -204,7 +204,7 @@ function updVeh(v,dt,ridden){v.t+=dt;v.pop=Math.min(1,v.pop+dt*3);
   if(v.fly){const up=(keys.Space||tm.up?1:0)-(keys.ShiftLeft||keys.ControlLeft?1:0);v.y=clamp(v.y+up*(v.y>55&&v.space?42:9)*dt,0,v.space?340:60)}
   const o={x:v.x,z:v.z};if(pushOut(o,v.r,v.y)){if(Math.abs(v.speed)>8&&(HEAVY.has(v.it.id)||v.it.size>=2)){hurtBuildings(o.x-Math.sin(v.yaw)*v.r*1.4,1.5,o.z-Math.cos(v.yaw)*v.r*1.4,v.r+1,Math.abs(v.speed)*14);G.shake=Math.min(1,G.shake+.3)}v.x=o.x;v.z=o.z;v.speed*=.5}
   if(Math.abs(v.speed)>7)for(const e of ents)if((e.team==='enemy'||e.team==='civil')&&Math.hypot(e.x-v.x,e.z-v.z)<e.r+v.r+.6&&(!e.rammed||G.time-e.rammed>.4)&&v.y<e.y+e.h+1){e.rammed=G.time;dmgEnt(e,Math.abs(v.speed)*3,elemOf(v.it.traits),'player');if(v.it.traits.includes('explosivo'))explode(e.x,e.y+1,e.z,4,40,'player')}
- }else{v.speed*=Math.exp(-2*dt);if(v.fly&&v.y>0)v.y=Math.max(0,v.y-4*dt)}
+ }else if(v.ambient&&v.trafico){actualizarTransito(v,dt)}else{v.speed*=Math.exp(-2*dt);if(v.fly&&v.y>0)v.y=Math.max(0,v.y-4*dt)}
  v.spin+=v.speed*dt/.4;{const ms=Math.abs(v.speed),k=Math.min(1,ms/2.5),sn=Math.sin(v.t*(2+ms*1.1))*.85*k,air=v.fly&&(v.y>.3||ridden);
   v.it.parts.forEach((p,i)=>{const r=v.pr[i],ro=p.role;if(ro==='wheel')r.rx=-v.spin;else if(ro==='legR'||ro==='armL')r.rx=sn;else if(ro==='legL'||ro==='armR')r.rx=-sn;
    else if(ro==='wingR')r.rz=-Math.sin(v.t*(air?9:2))*(air?.8:.15);else if(ro==='wingL')r.rz=Math.sin(v.t*(air?9:2))*(air?.8:.15);else if(ro==='tail')r.rz=Math.sin(v.t*3)*.4;

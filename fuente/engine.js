@@ -15,15 +15,19 @@ if(!gl){document.body.innerHTML='<p style="color:#fff;padding:24px;font:18px san
 const VS=`#version 300 es
 layout(location=0) in vec3 aPos;layout(location=1) in vec3 aNor;layout(location=2) in vec3 aCol;layout(location=3) in vec2 aUV;
 layout(location=4) in vec4 aI;layout(location=5) in vec3 aIC;
+layout(location=6) in vec2 aJoint;layout(location=7) in vec2 aWeight;
+uniform mat4 uBones[24];uniform highp int uSkin;
 uniform mat4 uVP,uM,uLVP;uniform int uInst;uniform float uTime;
 out vec3 vC,vN,vW,vO;out vec2 vUV;out float vD;out highp vec4 vS;
-void main(){vec4 w;if(uInst==1){w=vec4(aPos*aI.w+aI.xyz,1.);vC=aIC;vN=aNor;}else{w=uM*vec4(aPos,1.);vC=aCol;vN=mat3(uM)*aNor;}
+void main(){vec4 w;if(uInst==1){w=vec4(aPos*aI.w+aI.xyz,1.);vC=aIC;vN=aNor;}else{mat4 m=uM;
+ if(uSkin==1){m=uM*(uBones[int(aJoint.x)]*aWeight.x+uBones[int(aJoint.y)]*aWeight.y);}
+ w=m*vec4(aPos,1.);vC=aCol;vN=mat3(m)*aNor;}
 if(uInst!=1&&uM[3][0]==0.&&uM[3][2]==0.&&uM[0][0]==1.&&vC.g>vC.r*1.12&&vC.g>vC.b*1.05){float hh=w.y-.2;if(hh>0.){float k=hh<1.1?hh*.28:hh*.022;float ph=w.x*.35+w.z*.3;w.x+=(sin(uTime*1.7+ph)+.5*sin(uTime*3.1+ph*2.3))*k*.6;w.z+=sin(uTime*1.3+ph*1.4)*k*.35;}}
 vUV=aUV;vW=w.xyz;vO=aPos;{vec4 lp=uLVP*w;vS=vec4(lp.xyz*.5+.5,1.);}gl_Position=uVP*w;vD=gl_Position.w;}`;
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 vC,vN,vW,vO;in vec2 vUV;in float vD;in highp vec4 vS;uniform sampler2DShadow uSh;uniform float uShOn,uSP,uShSize;
-uniform sampler2D uTex;uniform int uUseTex,uMode;uniform vec3 uSun,uFogC,uMul,uCamP;uniform vec2 uFog;uniform float uAlpha,uTime,uFlash,uDay;uniform vec4 uPL;uniform vec4 uLP[4];uniform float uAmb;uniform float uBr,uLo,uRoad;uniform highp sampler2DArray uMA,uMN;uniform float uMatOn;
+uniform sampler2D uTex;uniform int uUseTex,uMode;uniform highp int uSkin;uniform vec3 uSun,uFogC,uMul,uCamP;uniform vec2 uFog;uniform float uAlpha,uTime,uFlash,uDay;uniform vec4 uPL;uniform vec4 uLP[4];uniform float uAmb;uniform float uBr,uLo,uRoad;uniform highp sampler2DArray uMA,uMN;uniform float uMatOn,uSceneMat;
 out vec4 o;
 float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float hn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=h3(vec3(i,1.)),b=h3(vec3(i+vec2(1.,0.),1.)),c=h3(vec3(i+vec2(0.,1.),1.)),d=h3(vec3(i+1.,1.));return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
@@ -53,9 +57,23 @@ void main(){
   c=mix(c*tx.rgb,tx.rgb,tx.a*.92);
   float lit=step(.62,h3(vec3(cu.x,fl,sd+5.)))*(1.-smoothstep(.08,.35,uDay));em=vec3(1.,.82,.5)*lit*gm*.9;}
  vec3 n=normalize(vN);vec3 L=vec3(1.);float hgt=.5;
+ if(uSkin==1){
+  float kind=floor(vUV.y*.125);
+  vec2 uv=vec2(vUV.x,mod(vUV.y,8.));
+  float weave=sin(uv.x*85.)*sin(uv.y*121.);
+  float seam=1.-smoothstep(.065,.13,abs(fract(uv.x)-.5));
+  float fade=1.-smoothstep(.1,.32,length(fwidth(uv)));
+  if(kind>.5&&kind<2.5)c*=1.+fade*(weave*.075-seam*.11);
+  if(kind>2.5)c*=1.+fade*sin(uv.x*70.+sin(uv.y*2.))*.07;
+ }
  float mw=0.,mr=.85;float mL=-1.,msc=.5;vec3 mp=vW,mt=vec3(1.);
  if(uMatOn>.5&&uMode==0){
-  if(uBr>1.5&&n.y>.9){if(uRoad>.5&&abs(vW.y)<.02){mL=0.;msc=.3;mt=vec3(1.25);}else if(abs(vW.y+.06)<.02){mL=5.;msc=.28;}}
+  if(uBr>2.5&&uSceneMat>=0.){
+   vec3 a=texture(uMA,vec3(vW.xz*.27,uSceneMat)).rgb;
+   c*=mix(vec3(.85),a*2.05,.55);
+   if(uSceneMat==8.&&vC.r>vC.g*2.0)em=vC*.42*(.9+.1*sin(vW.z*.9+uTime*1.7));
+  }
+  else if(uBr>1.5&&n.y>.9){if(uRoad>.5&&abs(vW.y)<.02){mL=0.;msc=.3;mt=vec3(1.25);}else if(abs(vW.y+.06)<.02){mL=5.;msc=.28;}}
   else if(uBr>.5&&uBr<1.5&&uUseTex==0&&n.y>.9){
    if(abs(vW.y-.16)<.02&&vC.r>.7&&vC.b>vC.r&&vC.b>.78){mL=1.;msc=.45;mt=vec3(1.1);}
    else if(abs(vW.y-.24)<.02&&vC.g>vC.r*1.25&&vC.g>vC.b*1.5){mL=2.;msc=.38;}
@@ -64,7 +82,7 @@ void main(){
   else if(uBr>.5&&uBr<1.5&&uUseTex==1&&abs(n.y)<.5&&vW.y>.3){float bh=h3(vec3(floor(vW.x*.09),floor(vW.z*.09),4.));mL=bh<.4?7.:bh<.72?8.:9.;msc=bh<.4?.55:.4;float lc=dot(vC,vec3(.3,.59,.11));mt=mix(vec3(1.),vC/(lc+.04),.8)*(.55+.9*lc);if(mL==7.)mt=mix(vec3(1.),mt,.5);}
   else if(uBr<.5&&uUseTex==0&&abs(vC.r-.54)<.04&&abs(vC.g-.353)<.035&&abs(vC.b-.212)<.035){mL=12.;mp=vO;msc=2.2;}
   if(mL>=0.){vec3 a,nn;float r;pbm(mL,mp,msc,n,a,nn,r);float wt=uUseTex==1?1.-gm:1.;if(mL==12.)wt=.9;if(mL==2.)a=mix(vC,vec3(.3,.47,.16),.75)*uMul*(a/(dot(a,vec3(.333))+.03))*.95;c=mix(c,a*mt,wt);n=normalize(mix(n,nn,wt));mw=wt;mr=r;}}
- if(uMode==0&&uUseTex==0&&uLo<.5&&mw<.5){vec3 q=uBr>.5?vW:vO;float bs=.006;
+ if(uMode==0&&uUseTex==0&&uLo<.5&&mw<.5&&uSkin==0&&uBr<2.5&&vD<52.){vec3 q=uBr>.5?vW:vO;float bs=.006;
   if(uBr<.5){float mx=max(vC.r,max(vC.g,vC.b)),mn=min(vC.r,min(vC.g,vC.b)),sat=mx-mn;float fine=vn3(q*90.)*.6+vn3(q*230.)*.4,pat;
    if(sat<.14)pat=.5+.5*sin(q.y*260.+vn3(q*25.)*5.);
    else if(vC.g>vC.r*1.1&&vC.g>vC.b*1.05){vec3 s=abs(fract(q*45.+vec3(0.,q.x*12.,0.))-.5);pat=1.-smoothstep(.1,.45,length(s.xy+s.yz*.5));}
@@ -130,6 +148,7 @@ function prog(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHAD
 const PL=[0,0,0,0];const PM=prog(VS,FS),PS=prog(SVS,SFS);
 const U={};['uVP','uM','uInst','uUseTex','uMode','uSun','uFogC','uMul','uFog','uAlpha','uTime','uFlash','uDay','uCamP','uTex','uLVP','uSh','uShOn','uSP','uShSize','uPL','uLP','uBr','uAmb','uLo','uRoad','uMA','uMN','uMatOn'].forEach(n=>U[n]=gl.getUniformLocation(PM,n));
 const SU={};['uTop','uHz','uBot','uR','uU','uF','uSunD','uTan','uTime','uDay','uCl'].forEach(n=>SU[n]=gl.getUniformLocation(PS,n));
+U.uSceneMat=gl.getUniformLocation(PM,'uSceneMat');U.uBones=gl.getUniformLocation(PM,'uBones[0]');U.uSkin=gl.getUniformLocation(PM,'uSkin');
 gl.useProgram(PM);gl.uniform1f(U.uAmb,1);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
 
 /* ---- matrices (column-major) ---- */
@@ -170,6 +189,7 @@ class GB{constructor(){this.p=[];this.n=[];this.c=[];this.u=[];this.i=[]}
 class Mesh{constructor(g){this.vao=gl.createVertexArray();gl.bindVertexArray(this.vao);this.bufs=[];
  const add=(loc,data,sz)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,sz,gl.FLOAT,false,0,0);this.bufs.push(b)};
  add(0,g.p,3);add(1,g.n,3);add(2,g.c,3);add(3,g.u,2);
+ if(g.joints){add(6,g.joints,2);add(7,g.weights,2)}
  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);const big=g.p.length/3>65535;gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,big?new Uint32Array(g.i):new Uint16Array(g.i),gl.STATIC_DRAW);this.ib=ib;this.type=big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;this.count=g.i.length;gl.bindVertexArray(null)}
  draw(){gl.bindVertexArray(this.vao);gl.drawElements(gl.TRIANGLES,this.count,this.type,0)}
  dispose(){this.bufs.forEach(b=>gl.deleteBuffer(b));gl.deleteBuffer(this.ib);gl.deleteVertexArray(this.vao)}}
@@ -250,7 +270,8 @@ function setFog(a,b){gl.uniform2f(U.uFog,a,b)}
 const NP=1100,pbuf=new Float32Array(NP*7);
 const pVao=gl.createVertexArray();gl.bindVertexArray(pVao);
 const cubeBufs=(()=>{const g=unitBoxG,add=(loc,data,sz)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,sz,gl.FLOAT,false,0,0)};
- add(0,g.p,3);add(1,g.n,3);add(2,g.c,3);add(3,g.u,2);const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(g.i),gl.STATIC_DRAW);return g.i.length})();
+ add(0,g.p,3);add(1,g.n,3);add(2,g.c,3);add(3,g.u,2);
+ if(g.joints){add(6,g.joints,2);add(7,g.weights,2)}const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(g.i),gl.STATIC_DRAW);return g.i.length})();
 const pInst=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,pInst);gl.bufferData(gl.ARRAY_BUFFER,pbuf.byteLength,gl.DYNAMIC_DRAW);
 gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,4,gl.FLOAT,false,28,0);gl.vertexAttribDivisor(4,1);
 gl.enableVertexAttribArray(5);gl.vertexAttribPointer(5,3,gl.FLOAT,false,28,16);gl.vertexAttribDivisor(5,1);

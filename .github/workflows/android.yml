@@ -28,6 +28,9 @@ jobs:
       - name: Instalar dependencias
         run: npm install --no-audit --no-fund
 
+      - name: Generar el juego desde fuente
+        run: python3 fuente/build.py
+
       - name: Crear proyecto Android
         run: npx cap add android
 
@@ -81,3 +84,27 @@ jobs:
         with:
           name: prueba-emulador
           path: qa-out/
+
+  prueba-visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Preparar navegador y juego
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          python3 fuente/build.py
+      - name: Verificar ciudad, esqueleto y seis planetas
+        run: |
+          set -o pipefail
+          mkdir -p qa-web
+          node tools/qa/android-visual.js | tee qa-web/resultados.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prueba-visual
+          path: qa-web/
