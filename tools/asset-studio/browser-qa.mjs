@@ -30,9 +30,25 @@ try{
  await p.locator('#quality').selectOption('low');s=await p.evaluate(()=>window.__assetQA.snapshot());assert.equal(s.pixelRatio,1);assert.equal(s.shadow,false);
  await p.locator('#quality').selectOption('mobile');assert((await p.evaluate(()=>window.__assetQA.snapshot())).shadow);
  const alpha=await load('AlphaBlendModeTest');assert(alpha.alpha>0&&alpha.alphaTextured>0,'alpha textured material not loaded');
- const cdp=await context.newCDPSession(p);const rect=await p.locator('canvas').boundingBox();const x=Math.round(rect.x+rect.width*.5),y=Math.round(rect.y+rect.height*.5);
- const before=await p.evaluate(()=>window.__assetQA.snapshot());await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:0}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+90,y:y+25,id:0}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(400);
- const after=await p.evaluate(()=>window.__assetQA.snapshot());assert(Math.hypot(...before.camera.map((x,i)=>x-after.camera[i]))>1e-4,'touch orbit failed');
+ // File inputs and quality selectors can scroll the mobile layout.
+ // Scroll the actual viewport into view before sending screen-coordinate CDP events.
+ const cdp=await context.newCDPSession(p);
+ await p.locator('canvas').scrollIntoViewIfNeeded();
+ await p.evaluate(()=>{window.__touchTrace=[];const canvas=document.querySelector('canvas');for(const type of ['pointerdown','pointermove','pointerup','pointercancel'])canvas.addEventListener(type,e=>window.__touchTrace.push({type,pointerType:e.pointerType,x:e.clientX,y:e.clientY}));});
+ const area=await p.evaluate(()=>{const c=document.querySelector('canvas'),r=c.getBoundingClientRect(),v=window.visualViewport;const left=Math.max(0,r.left),right=Math.min(v?.width||innerWidth,r.right),top=Math.max(0,r.top),bottom=Math.min(v?.height||innerHeight,r.bottom);return {left,right,top,bottom,width:innerWidth,height:innerHeight,scrollY:scrollY}});
+ const x=Math.round(area.left+(area.right-area.left)*.35),y=Math.round(area.top+(area.bottom-area.top)*.48),dx=Math.min(100,Math.floor((area.right-area.left)*.28)),dy=Math.min(30,Math.floor((area.bottom-area.top)*.15));
+ assert(dx>=30&&dy>=5,'canvas not sufficiently visible: '+JSON.stringify(area));
+ assert(await p.evaluate(({x,y})=>document.elementFromPoint(x,y)===document.querySelector('canvas'),{x,y}),'gesture start must hit canvas');
+ const before=await p.evaluate(()=>window.__assetQA.snapshot());
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:0}]});
+ for(let i=1;i<=8;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:Math.round(x+dx*i/8),y:Math.round(y+dy*i/8),id:0}]});await p.waitForTimeout(30);}
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await p.waitForTimeout(450);
+ const after=await p.evaluate(()=>window.__assetQA.snapshot()),trace=await p.evaluate(()=>window.__touchTrace);
+ const delta=Math.hypot(...before.camera.map((x,i)=>x-after.camera[i]));
+ report.push({touchDiagnostics:{area,start:[x,y],delta,before:before.camera,after:after.camera,trace}});
+ assert(trace.some(e=>e.type==='pointerdown'&&e.pointerType==='touch')&&trace.some(e=>e.type==='pointermove'&&e.pointerType==='touch'),'touch input did not reach canvas');
+ assert(delta>1e-4,'touch orbit failed: '+JSON.stringify({delta,trace}));
  report.push({touchOrbit:true,shaderErrors:errors});assert.equal(errors.length,0,errors.join('\n'));
  console.log('PASS: PBR, 2 rigged assets with real vertex deformation, textured alpha, touch orbit and quality controls');
 }finally{fs.writeFileSync('qa-evidence/report.json',JSON.stringify({report,errors},null,2));await browser.close()}
