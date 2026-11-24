@@ -37,3 +37,11 @@ Reconstruir el HTML: `python3 fuente/build.py` (esbuild opcional).
 - Entrega por fases, cada fase con su informe corto en `docs/` y su build.
 - No inventes datos ni rendimiento. Si no puedes comprobar algo, dilo.
 - Trabaja SOLO en la rama `html-artifice`. Ignora `main` y `development` (un intento anterior en Godot, descartado por el dueño).
+
+## Estado tras la sesión del 24-nov-2026 (ver AUDITORIA.md y docs/)
+- APK: el workflow corre en `html-artifice`; trabajo `prueba-emulador` instala y abre el APK en Android 13 y guarda capturas/log/memoria.
+- Motor: se mantiene el WebGL2 propio (medido: Three.js 6–10× más CPU). Cuello real: 450–620 mil triángulos/frame.
+- Arte: `tools/blender/` (bpy headless) genera personajes riggeados, armas, vehículos, tienda y props → `tools/glb2mdl.js` → `fuente/modelos_blender.js`.
+- Online: `servidor/` (Node + ws, 20 ticks/s, 6 modos) y `fuente/online.js`. Probado en local; nube sin probar.
+- Pendiente urgente: mundos distintos de verdad (hoy recoloreados), fusión de armas dibuja dos, voz nativa en APK, bajar triángulos.
+- Reconstruir: `python3 fuente/build.py` (con esbuild). El orden de módulos está en `fuente/build.py` (guardado.js va primero).
