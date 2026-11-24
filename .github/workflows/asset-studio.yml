@@ -64,12 +64,15 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: sudo apt-get update && sudo apt-get install -y blender
+      - run: sudo apt-get update && sudo apt-get install -y blender python3-numpy
       - run: |
           mkdir -p /tmp/artifice-blender evidence-blender
           curl -fL --retry 2 https://raw.githubusercontent.com/mrdoob/three.js/r180/examples/models/gltf/Soldier.glb -o /tmp/artifice-blender/Soldier.glb
-          blender -b -P tools/blender/asset_roundtrip.py -- /tmp/artifice-blender/Soldier.glb evidence-blender
+          env -u PYTHONHOME -u PYTHONPATH blender -b --python-exit-code 1 --python-expr 'import numpy; print(numpy.__version__)'
+          env -u PYTHONHOME -u PYTHONPATH blender -b --python-exit-code 1 -P tools/blender/asset_roundtrip.py -- /tmp/artifice-blender/Soldier.glb evidence-blender
           node tools/asset-studio/blender-qa.mjs evidence-blender/character-roundtrip.glb
+      - name: Render imported model in Blender Cycles (CPU)
+        run: env -u PYTHONHOME -u PYTHONPATH blender -b evidence-blender/character-source.blend --python-exit-code 1 -P tools/blender/asset_preview.py -- evidence-blender/character-blender.jpg
       - uses: actions/upload-artifact@v4
         if: always()
         with:
