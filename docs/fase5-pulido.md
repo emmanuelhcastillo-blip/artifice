@@ -17,7 +17,7 @@
 4. No probado en un teléfono real: la tabla Adreno/Mali se basa en conocimiento general, no en mediciones propias.
 5. Textos del menú corregidos; el resto del juego ya estaba en español (no se hizo una revisión línea a línea de los ~1079 objetos).
 6. Pendiente urgente: mundos distintos de verdad (hoy son la misma ciudad recoloreada).
-7. Pendiente urgente: fusión de dos armas dibuja ambas.
+7. Corregido: fusionar dos armas da UNA sola arma (`tools/qa/fusion.js`, captura `02-fusion-una-sola-arma.jpg`).
 8. Pendiente: voz nativa sin API dentro del APK.
 9. Pendiente: bajar triángulos por frame (rendimiento en gama media).
 10. Pendiente: APK firmado para Google Play (hoy es APK de prueba firmado con clave de depuración).

@@ -19,7 +19,7 @@ Fecha: 24-nov-2026 · Base auditada: `www/index.html` (md5 `86642de1f738b8fc4f80
 | U3 | **LEEME.md miente**: dice que `build.py` genera `ARTIFICE.html`; en realidad escribe directamente `www/index.html`. | `fuente/build.py` línea final | Corregido |
 | U4 | **Botón ATRÁS de Android cierra el juego**: no había manejo; Capacitor sin el plugin App deja el comportamiento por defecto (salir de la actividad). | `android-patch/MainActivity.java` original | Corregido en Fase 1 |
 | U5 | **Los mundos son la misma ciudad recoloreada** (rompe la regla del dueño). Marte, Hielo y Caramelo tienen exactamente el mismo trazado de campos, árboles y la misma casa. | `10-mundo-2-Marte_xido.jpg`, `10-mundo-3-Mundo_de_Hielo.jpg`, `10-mundo-5-Mundo_Caramelo.jpg` | **Pendiente** |
-| U6 | **La fusión de dos armas dibuja las dos armas superpuestas** en la mano (rompe "una sola cosa, sin duplicar"). | `08-interior-tienda.jpg` (fusión Francotirador + Escopeta) | **Pendiente** |
+| U6 | **La fusión de dos armas dibuja las dos armas superpuestas** en la mano (rompe "una sola cosa, sin duplicar"). | `08-interior-tienda.jpg` (antes) → `docs/capturas/fase5/02-fusion-una-sola-arma.jpg` (después: 1 pieza) | Corregido (`fuente/blender.js`, `tools/qa/fusion.js`) |
 | U7 | **Texto del menú contradice la dirección artística**: "Un shooter en una ciudad de bloques". | `01-menu.jpg` | Corregido ("Un juego de disparos en mundo abierto…") |
 | U8 | **Falta `CREDITOS.md`** aunque se usan texturas de Polyhaven y modelos de Quaternius (ambos CC0). | `AGENTS.md` lo exige | Corregido |
 | U9 | **Voz en el APK**: el WebView de Android no trae `SpeechRecognition`. El juego lo dice con honestidad ("usa el micrófono de tu teclado"), pero "creación por voz" no funciona como tal dentro del APK. | `fuente/game2.js:297` | Pendiente (plugin nativo de voz sin API, ver plan) |
@@ -97,4 +97,4 @@ Micro-benchmark con el mismo patrón de dibujo del juego (`tools/qa/motor/`, `do
 | 2 | Motor: decisión medida; LOD, instancias, cielo/agua/día-noche ya existentes; reducir triángulos | 4–6 días | Decisión + integración glTF hecha; reducción de triángulos **pendiente** |
 | 3 | Blender headless: personajes con esqueleto y 7 animaciones, armas, vehículos, tienda con interior, props | 5–8 días | Tubería y 18 modelos hechos; criaturas, edificios de ciudad y mundos **pendientes** |
 | 4 | Online: servidor autoritativo, salas por código, 6 modos, cliente | 4–6 días | Servidor + cliente hechos y probados en local; despliegue en la nube **sin probar** |
-| 5 | Pulido: calidad automática, guardado versionado, carga con icono, créditos, LEEME | 2–3 días | Hecho lo básico; mundos distintos (U5) y fusión de armas (U6) **pendientes** |
+| 5 | Pulido: calidad automática, guardado versionado, carga con icono, créditos, LEEME | 2–3 días | Hecho lo básico y la fusión de armas (U6); mundos distintos (U5) **pendiente** |

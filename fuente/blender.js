@@ -20,3 +20,8 @@ if(typeof MDLS!=='undefined'&&typeof MDLS_B!=='undefined'){Object.assign(MDLS,MD
    bx[0]=(ex.x0+ex.x1)/2;bx[1]=(ex.y0+ex.y1)/2;bx[2]=(ex.z0+ex.z1)/2;bx[3]=(e[3]-e[0])*s;bx[4]=(e[4]-e[1])*s;bx[5]=ex.d;
    const pv=r.parts[0]?r.parts[0].pv.slice():[0,0,0];return{...r,parts:[Pt('body',pv,[bx])]}}catch(x){LOGE(x);return r}}}
  for(const k of Object.keys(eCache))delete eCache[k]}
+/* ---- fusión de dos armas con modelo de malla real: UNA sola arma (antes se dibujaban las dos superpuestas) ---- */
+{const f1=fuse1;fuse1=function(a,b,nt){try{if(a&&b&&a.kind==='weapon'&&b.kind==='weapon'&&a.id!==b.id){const malla=it=>it.parts.some(p=>p.boxes.some(x=>x[7]===9));
+  if(malla(a)||malla(b)){const P=(a.gun&&b.gun&&(b.gun.dmg||0)>(a.gun.dmg||0))?b:a,S=P===a?b:a,parts=cloneParts(P.parts,1);
+   const sc=S.parts[0]&&S.parts[0].boxes[0]?S.parts[0].boxes[0][6]:null;if(sc!=null)for(const p of parts)for(const bx of p.boxes)bx[6]=mixc(bx[6],sc,.35);
+   return mkFused(P,S,parts,{name:P.sn+' '+S.sn,nameText:nt,size:P.size})}}}catch(e){LOGE(e)}return f1(a,b,nt)}}

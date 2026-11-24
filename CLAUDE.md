@@ -43,5 +43,5 @@ Reconstruir el HTML: `python3 fuente/build.py` (esbuild opcional).
 - Motor: se mantiene el WebGL2 propio (medido: Three.js 6–10× más CPU). Cuello real: 450–620 mil triángulos/frame.
 - Arte: `tools/blender/` (bpy headless) genera personajes riggeados, armas, vehículos, tienda y props → `tools/glb2mdl.js` → `fuente/modelos_blender.js`.
 - Online: `servidor/` (Node + ws, 20 ticks/s, 6 modos) y `fuente/online.js`. Probado en local; nube sin probar.
-- Pendiente urgente: mundos distintos de verdad (hoy recoloreados), fusión de armas dibuja dos, voz nativa en APK, bajar triángulos.
+- Pendiente urgente: mundos distintos de verdad (hoy recoloreados), voz nativa en APK, bajar triángulos.
 - Reconstruir: `python3 fuente/build.py` (con esbuild). El orden de módulos está en `fuente/build.py` (guardado.js va primero).
