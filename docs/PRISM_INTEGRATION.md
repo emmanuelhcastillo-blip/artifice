@@ -1,0 +1,2 @@
+# PRISM integration stage 1
+Source: forja-prism-engine commit e6259248ac5062b1e5215375788886af031119ce. Imported 20 script/shader modules unchanged. Preserve ARTIFICE development renderer and gameplay. Native binaries, native source and assets not yet imported. Do not activate runtime globally until renderer and scene compatibility tests pass. Next: headless import, test optional native bridge, add 3D lab, measure Android GPU. No APK or performance claim.
