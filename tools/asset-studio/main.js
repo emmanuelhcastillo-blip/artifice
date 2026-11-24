@@ -28,3 +28,22 @@ $('clips').onchange=()=>{mixer?.stopAllAction();const i=Number($('clips').value)
 function stats(a,bytes){const vals={'Vértices':a.vertices,'Triángulos':a.triangles,'Primitivas':a.primitives,'Materiales':a.materials,'Texturas':a.textures,'Mapas normales':a.maps.normal,'Materiales alpha':a.maps.alpha,'Huesos':a.joints,'Animaciones':a.animations,'Tamaño MiB':(bytes/1048576).toFixed(2)};$('stats').replaceChildren();for(const [k,v] of Object.entries(vals)){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=typeof v==='number'?v.toLocaleString('es'):v;$('stats').append(dt,dd)}$('warnings').textContent=a.warnings.join(' · ')}
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const ticket=++epoch;status.textContent='Inspeccionando '+f.name;try{if(f.size>100*1024*1024)throw Error('Límite de inspección: 100 MiB');const data=await f.arrayBuffer(),a=audit(readGLB(data).json,f.size);if(a.errors.length)throw Error(a.errors.join('; '));const gltf=await loader.parseAsync(data,'');if(ticket!==epoch){dispose(gltf.scene);return}clear();root=gltf.scene;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(root);root.updateMatrixWorld(true);box=new THREE.Box3().setFromObject(root,true);if(box.isEmpty())throw Error('Modelo sin geometría visible');const hasSkin=root.getObjectsByProperty('isSkinnedMesh',true).length;if(hasSkin){const h=new THREE.SkeletonHelper(root);scene.add(h);helpers.push(h)}boundsHelper=new THREE.Box3Helper(box,0x78e8a8);scene.add(boundsHelper);clips=gltf.animations||[];if(clips.length){mixer=new THREE.AnimationMixer(root);$('clips').replaceChildren(...clips.map((x,i)=>new Option(x.name||'Clip '+i,i)));$('clips').disabled=false;mixer.clipAction(clips[0]).play()}fit();toggles();stats(a,f.size);$('empty').style.display='none';status.textContent=f.name+' · importado';}catch(err){if(ticket===epoch)status.textContent='Error: '+err.message}};
 renderer.setAnimationLoop(t=>{const dt=Math.min((t-last)/1000,.1);last=t;mixer?.update(Math.max(dt,0));controls.update();renderer.render(scene,camera);if(++frame&&t-start>=1000){$('fps').textContent=Math.round(frame*1000/(t-start))+' FPS';frame=0;start=t}});
+
+/* Test-only instrumentation, enabled explicitly in the URL. No effect on normal UI. */
+if(new URLSearchParams(location.search).get('qa')==='1'){
+ window.__assetQA={
+  snapshot(){
+   const materials=new Set(), skinned=[];let meshes=0;
+   root?.traverse(o=>{if(o.isMesh){meshes++;for(const m of(Array.isArray(o.material)?o.material:[o.material]))materials.add(m)}if(o.isSkinnedMesh)skinned.push(o)});
+   renderer.render(scene,camera);const gl=renderer.getContext(),sample=new Uint8Array(32*32*4);gl.readPixels(Math.max(0,Math.floor(gl.drawingBufferWidth/2)-16),Math.max(0,Math.floor(gl.drawingBufferHeight/2)-16),32,32,gl.RGBA,gl.UNSIGNED_BYTE,sample);
+   const colors=new Set();for(let i=0;i<sample.length;i+=4)colors.add(sample[i]+','+sample[i+1]+','+sample[i+2]);
+   const ms=[...materials];return {meshes,skinned:skinned.length,joints:skinned.reduce((n,o)=>n+o.skeleton.bones.length,0),clips:clips.map(x=>x.name),maps:ms.filter(m=>m.map).length,normals:ms.filter(m=>m.normalMap).length,roughness:ms.filter(m=>m.roughnessMap||m.metalnessMap).length,alpha:ms.filter(m=>m.alphaTest>0||m.transparent).length,alphaTextured:ms.filter(m=>(m.alphaTest>0||m.transparent)&&(m.map||m.alphaMap)).length,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,colors:colors.size,glError:gl.getError(),camera:camera.position.toArray(),target:controls.target.toArray(),pixelRatio:renderer.getPixelRatio(),shadow:renderer.shadowMap.enabled,bonesVisible:helpers.some(h=>h.visible),boundsVisible:!!boundsHelper?.visible,wire:ms.some(m=>m.wireframe)};
+  },
+  deformation(){
+   if(!mixer||!clips.length)return 0;
+   const objects=[];root.traverse(o=>{if(o.isSkinnedMesh)objects.push(o)});
+   const capture=()=>{root.updateMatrixWorld(true);const out=[];for(const o of objects){o.skeleton.update();const p=o.geometry.attributes.position,step=Math.max(1,Math.floor(p.count/512));for(let i=0;i<p.count;i+=step){const v=new THREE.Vector3().fromBufferAttribute(p,i);o.applyBoneTransform(i,v);out.push(...v.toArray())}}return out};
+   mixer.setTime(0);const a=capture();mixer.setTime(Math.min(.42,clips[Number($('clips').value)||0].duration*.35));const b=capture();return a.reduce((n,x,i)=>Math.max(n,Math.abs(x-b[i])),0);
+  }
+ };
+}
