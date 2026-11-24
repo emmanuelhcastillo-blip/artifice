@@ -3,17 +3,18 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {facingYaw,inStrikeRange} from './demo-actions.mjs';
 import {createVegetation} from './vegetation.mjs';
 const loader=new GLTFLoader();
 const rootDir='./world-assets/';
-export async function createWorld({scene,physics,human,renderer}){
+export async function createWorld({scene,physics,human,renderer,lantern,helmet}){
  const [fort,barrels,crate,tree,fox,civil,sky,lod]=await Promise.all([
  loader.loadAsync(rootDir+'fort/fort.gltf'),loader.loadAsync(rootDir+'barrels/fort.gltf'),loader.loadAsync(rootDir+'crate/fort.gltf'),loader.loadAsync(rootDir+'tree/fort.gltf'),
  loader.loadAsync(rootDir+'Fox.glb'),loader.loadAsync(rootDir+'CesiumMan.glb'),new RGBELoader().loadAsync(rootDir+'sky.hdr'),loader.loadAsync(rootDir+'tree/lod.glb')]);
  sky.mapping=T.EquirectangularReflectionMapping;scene.background=sky;
  const pm=new T.PMREMGenerator(renderer);const old=scene.environment;scene.environment=pm.fromEquirectangular(sky).texture;pm.dispose();old?.dispose();scene.environmentIntensity=.85;scene.backgroundIntensity=.8;
  const metrics={architecturePieces:0,staticColliders:0,props:0,npcs:0,species:0,triangles:0,materials:0,textures:0,sky:true};
- const mats=new Set(),tex=new Set(),npcs=[];
+ const mats=new Set(),tex=new Set(),npcs=[],items=[];
  function track(o){o.traverse(m=>{if(!m.isMesh)return;m.castShadow=true;m.receiveShadow=true;metrics.triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;for(const a of Array.isArray(m.material)?m.material:[m.material]){mats.add(a);for(const t of Object.values(a))if(t?.isTexture)tex.add(t)}});}
  function piece(name,x,z,angle=0){
   const original=fort.scene.getObjectByName('modular_fort_01_'+name);if(!original)throw Error('Missing modular piece '+name);
@@ -32,13 +33,16 @@ export async function createWorld({scene,physics,human,renderer}){
  }
  for(const [x,z,a] of [[-6,-5,.2],[7,-7,1.2],[-8,-20,.5],[9,-22,2]])prop(barrels,x,z,1.35,a);
  for(const [x,z,a] of [[-5,-5,.8],[7,-9,.2],[-9,-21,1.5],[9,-23,.4]])prop(crate,x,z,.8,a);
+ for(const [x,z,a] of [[-3,-10,.7],[4,-11,1.2],[-15,-18,0],[13,-19,2],[-13,3,.7],[13,3,.5]])prop(crate,x,z,.75,a);for(const [x,z,a] of [[-4,-11,.7],[5,-11,1.2],[-15,-20,0],[13,-21,2]])prop(barrels,x,z,1.25,a);
+ function collectible(model,name,x,z,h){const v=model.scene.clone(true);v.updateMatrixWorld(true);const b=new T.Box3().setFromObject(v,true);v.scale.multiplyScalar(h/b.getSize(new T.Vector3()).y);v.updateMatrixWorld(true);b.setFromObject(v,true);const c=b.getCenter(new T.Vector3());v.position.add(new T.Vector3(x-c.x,.03-b.min.y,z-c.z));scene.add(v);track(v);items.push({name,v,collected:false})}
+ collectible(lantern,'Farol',.8,-.7,.42);collectible(helmet,'Yelmo',-2,-2,.45);collectible(lantern,'Farol',-8,-17,.42);collectible(helmet,'Yelmo',8,-23,.45);metrics.collectibles=items.length;
  const vegetation=createVegetation(scene,tree.scene,lod.scene);vegetation.update(new T.Vector3(0,2,4));metrics.vegetation=vegetation.metrics;metrics.props+=6;
  function npc(model,x,z,h,route,kind,speed){
   const original=clone(model.scene);original.updateMatrixWorld(true);const b=new T.Box3().setFromObject(original,true),s=b.getSize(new T.Vector3());original.scale.multiplyScalar(h/Math.max(.01,s.y));original.updateMatrixWorld(true);b.setFromObject(original,true);original.position.y-=b.min.y;const v=new T.Group();v.add(original);v.position.set(x,.025,z);scene.add(v);track(v);
-  const mix=new T.AnimationMixer(original),clip=model.animations.find(a=>/walk/i.test(a.name))||model.animations.find(a=>/run|survey/i.test(a.name))||model.animations[0];if(!clip)throw Error('Missing NPC animation '+kind);mix.clipAction(clip).play();
+  const mix=new T.AnimationMixer(original),clip=model.animations.find(a=>/walk/i.test(a.name))||model.animations.find(a=>/run|survey/i.test(a.name))||model.animations[0];if(!clip)throw Error('Missing NPC animation '+kind);const action=mix.clipAction(clip).play();const idleClip=model.animations.find(a=>/idle|survey/i.test(a.name));const idle=idleClip&&idleClip!==clip?mix.clipAction(idleClip):null;
   const half=kind==='fox'?.12:.55,r=kind==='fox'?.18:.28,offset=half+r;
   const body=physics.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(x,offset+.025,z));const collider=physics.world.createCollider(RAPIER.ColliderDesc.capsule(half,r),body);const cc=physics.world.createCharacterController(.025);cc.enableSnapToGround(.12);
-  npcs.push({v,mix,body,collider,cc,route,index:0,offset,speed,kind,distance:0});
+  npcs.push({v,mix,body,collider,cc,route,index:0,offset,speed,kind,distance:0,action,idle,forwardOffset:0,hp:100,state:'patrol',stuck:0,wait:0,alert:0,headingDot:1});
  }
  npc(human,-3,-5,1.8,[[-3,-8],[-8,-8],[-8,-3],[-3,-3]],'guard',1.2);
  npc(human,4,-6,1.8,[[4,-9],[9,-9],[9,-3],[4,-3]],'guard',1.25);
@@ -47,7 +51,19 @@ export async function createWorld({scene,physics,human,renderer}){
  npc(fox,-7,1,.65,[[-7,4],[-3,4],[-3,1],[-7,1]],'fox',1.1);
  npc(fox,6,-20,.65,[[6,-18],[2,-18],[2,-21],[6,-21]],'fox',1);
  metrics.npcs=npcs.length;metrics.actorTypes=3;metrics.materials=mats.size;metrics.textures=tex.size;
- function beforeStep(dt){for(const a of npcs){const p=a.body.translation(),t=a.route[a.index],dx=t[0]-p.x,dz=t[1]-p.z,d=Math.hypot(dx,dz);if(d<.22){a.index=(a.index+1)%a.route.length;continue}const speed=Math.min(a.speed*dt,d);a.cc.computeColliderMovement(a.collider,{x:dx/d*speed,y:-.04,z:dz/d*speed});const m=a.cc.computedMovement();a.body.setNextKinematicTranslation({x:p.x+m.x,y:p.y+m.y,z:p.z+m.z});a.distance+=Math.hypot(m.x,m.z);a.v.rotation.y=Math.atan2(dx,dz)+Math.PI;a.mix.update(dt);}}
+ function beforeStep(dt,player){for(const a of npcs){const p=a.body.translation();let t=a.route[a.index],speed=a.speed;const pd=player?Math.hypot(p.x-player.x,p.z-player.z):Infinity;a.alert=Math.max(0,a.alert-dt);a.wait=Math.max(0,a.wait-dt);a.state='patrol';
+ if(player&&((a.kind==='fox'&&pd<2.7)||a.alert>0)){a.state='flee';const dx=p.x-player.x,dz=p.z-player.z,d=Math.max(.1,pd);t=[p.x+dx/d*4,p.z+dz/d*4];speed*=1.65}
+ else if(player&&a.kind==='guard'&&pd<3.2&&a.distance>1){a.state='observe';t=[player.x,player.z];speed=0}
+ else if(a.wait>0){a.state='wait';speed=0}
+ let dx=t[0]-p.x,dz=t[1]-p.z,d=Math.hypot(dx,dz);if(d<.22&&a.state==='patrol'){a.index=(a.index+1)%a.route.length;a.wait=.3;speed=0}
+ const step=Math.min(speed*dt,d);a.cc.computeColliderMovement(a.collider,{x:d>.001?dx/d*step:0,y:-.04,z:d>.001?dz/d*step:0});const m=a.cc.computedMovement();a.body.setNextKinematicTranslation({x:p.x+m.x,y:p.y+m.y,z:p.z+m.z});const traveled=Math.hypot(m.x,m.z);a.distance+=traveled;
+ if(traveled>.0002||a.state==='observe'){const vx=traveled>.0002?m.x:dx,vz=traveled>.0002?m.z:dz;const yaw=facingYaw(vx,vz,a.forwardOffset);const delta=Math.atan2(Math.sin(yaw-a.v.rotation.y),Math.cos(yaw-a.v.rotation.y));a.v.rotation.y+=delta*Math.min(1,dt*14);a.headingDot=(Math.sin(a.v.rotation.y-a.forwardOffset)*vx+Math.cos(a.v.rotation.y-a.forwardOffset)*vz)/Math.max(.00001,Math.hypot(vx,vz))}
+ if(step>.001&&traveled<step*.1)a.stuck+=dt;else a.stuck=0;if(a.stuck>1){a.index=(a.index+1)%a.route.length;a.stuck=0;a.wait=.2}
+ if(a.idle){if(speed===0&&!a.idle.isRunning()){a.action.fadeOut(.15);a.idle.reset().fadeIn(.15).play()}else if(speed>0&&!a.action.isRunning()){a.idle.fadeOut(.15);a.action.reset().fadeIn(.15).play()}}a.action.timeScale=speed>0?Math.max(.4,speed/a.speed):0;a.mix.update(dt);
+ }}
+ function strike(origin,forward){const a=npcs.filter(a=>inStrikeRange(origin,forward,a.v.position)).sort((a,b)=>a.v.position.distanceTo(origin)-b.v.position.distanceTo(origin))[0];if(!a)return null;a.hp=Math.max(0,a.hp-20);a.alert=5;return {kind:a.kind,hp:a.hp}}
+ function interact(origin){const i=items.find(i=>!i.collected&&i.v.position.distanceTo(origin)<2);if(i){i.collected=true;i.v.visible=false;return {collected:true,message:'Recogido: '+i.name}}const a=npcs.find(a=>a.v.position.distanceTo(origin)<2.5);if(a){a.wait=3;return {collected:false,message:a.kind==='guard'?'Guardia: Explora la fortaleza.':a.kind==='fox'?'El zorro se mantiene alerta.':'Viajero: Hay objetos junto a las murallas.'}}return null}
+
  function afterStep(){for(const a of npcs){const p=a.body.translation();a.v.position.set(p.x,p.y-a.offset,p.z);}}
- return {metrics,beforeStep,afterStep,updateGraphics:vegetation.update,snapshot:()=>({metrics,npcs:npcs.map(a=>({kind:a.kind,position:a.v.position.toArray(),distance:a.distance,routeIndex:a.index}))})};
+ return {metrics,beforeStep,afterStep,strike,interact,updateGraphics:vegetation.update,snapshot:()=>({metrics,npcs:npcs.map(a=>({kind:a.kind,position:a.v.position.toArray(),distance:a.distance,routeIndex:a.index,state:a.state,hp:a.hp,headingDot:a.headingDot,rotation:a.v.rotation.y}))})};
 }

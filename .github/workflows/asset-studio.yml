@@ -136,6 +136,7 @@ jobs:
       - name: Fetch authored world assets and retain source manifests
         run: |
           mkdir -p public/world-assets public/lab-assets
+          python3 fetch_terrain.py public/terrain-assets
           python3 fetch_model.py public/world-assets/fort modular_fort_01
           python3 fetch_model.py public/world-assets/barrels wooden_barrels_01
           python3 fetch_model.py public/world-assets/crate wooden_crate_01
@@ -420,7 +421,7 @@ jobs:
           cp staging/dressed/selected-manifest.json tools/asset-studio/public/creator-assets/
           cp staging/dressed/eye-source.sha256 tools/asset-studio/public/creator-assets/
           cp -a staging/studio/lab-assets tools/asset-studio/public/
-          cp -a staging/world/world-assets tools/asset-studio/public/
+          cp -a staging/world/world-assets staging/world/terrain-assets tools/asset-studio/public/
       - name: Build and test standalone Character Creator
         working-directory: tools/asset-studio
         run: |
