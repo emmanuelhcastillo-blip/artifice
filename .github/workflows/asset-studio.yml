@@ -197,6 +197,10 @@ jobs:
         with:
           name: ARTIFICE-character-evidence
           path: tools/asset-studio/qa-evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTIFICE-character-assets
+          path: tools/asset-studio/public/character-assets/
       - name: Verify Michelle in Blender and render
         run: |
           sudo apt-get update && sudo apt-get install -y blender python3-numpy
@@ -253,3 +257,64 @@ jobs:
         with:
           name: ARTIFICE-anatomy-evidence
           path: anatomy-evidence/
+  workbench:
+    needs: [studio, blender, architecture, world, character, anatomy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTIFICE-asset-studio
+          path: staging/studio
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTIFICE-architecture-lab
+          path: staging/architecture
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTIFICE-world-experimental
+          path: staging/world
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTIFICE-character-assets
+          path: staging/character
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTIFICE-anatomy-evidence
+          path: staging/anatomy
+      - name: Assemble only validated public assets
+        run: |
+          mkdir -p tools/asset-studio/public/anatomy-assets
+          cp -a staging/studio/lab-assets staging/studio/draco tools/asset-studio/public/
+          cp -a staging/architecture/architecture-assets staging/architecture/terrain-assets tools/asset-studio/public/
+          cp -a staging/world/world-assets tools/asset-studio/public/
+          cp -a staging/character tools/asset-studio/public/character-assets
+          cp staging/anatomy/face-study.glb tools/asset-studio/public/anatomy-assets/
+      - name: Catalog integrity and production guard
+        working-directory: tools/asset-studio
+        run: |
+          python3 asset_catalog.py public
+          if python3 asset_catalog.py public --production; then echo "QA assets incorrectly permitted"; exit 1; fi
+      - name: Compile and verify unified offline-capable package
+        working-directory: tools/asset-studio
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+          npm exec vite -- preview --host 127.0.0.1 --port 4173 >/tmp/artifice-workbench.log 2>&1 &
+          for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node workbench-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTIFICE-workbench-evidence
+          path: tools/asset-studio/qa-evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTIFICE-workbench-M1-experimental
+          path: tools/asset-studio/dist/
