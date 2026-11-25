@@ -36,7 +36,8 @@
         {
           "id": "T00-05",
           "title": "Comparar los tres manifests de dependencias y registrar licencias pendientes.",
-          "status": "pending"
+          "status": "verified",
+          "evidence": "docs/TRIADA-INFINITY.md#dependencias-y-procedencia"
         },
         {
           "id": "T00-06",
@@ -185,7 +186,8 @@
         {
           "id": "T03-01",
           "title": "Definir un recorrido cerrado con cámara reproducible para Palimpsesto.",
-          "status": "pending"
+          "status": "verified",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/artifice/actions/runs/45527677331"
         },
         {
           "id": "T03-02",

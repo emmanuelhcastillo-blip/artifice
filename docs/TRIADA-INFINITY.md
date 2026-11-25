@@ -51,6 +51,14 @@ Corte del 24 de noviembre de 2026 en Boa Vista. Se fijaron los 19 árboles remot
 - Prism conserva ramas apiladas para extensión nativa, compute, Studio y simulación secundaria. El adaptador de gestos del piloto se validó por separado. [Infinity de Prism](https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/8) · [Nativo](https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45526816241) · [Integración de gestos](https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/11).
 - Mythos ejecuta pruebas de narrativa en Node y conserva un adaptador nativo con fixtures de paridad. El catálogo de ediciones requiere una revisión comercial de cada traducción y territorio. [Suite completa](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/actions/runs/45526806094) · [Fixture Godot](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/actions/runs/45526805633).
 
+## Dependencias y procedencia
+
+| Sistema | Evidencia y punto pendiente |
+| --- | --- |
+| Artífice / Palimpsesto | El puerto documenta veinte módulos Prism y el piloto documenta los adaptadores vendorizados. Para distribución, verificar el inventario de componentes y avisos presentes dentro del APK, incluidos Godot y la plantilla de exportación. [Licencia del repo](https://github.com/emmanuelhcastillo-blip/artifice/blob/891e0e2d446c306fad46e2d452b6372ec7f2eb76/LICENSE) · [Importación Prism](https://github.com/emmanuelhcastillo-blip/artifice/blob/891e0e2d446c306fad46e2d452b6372ec7f2eb76/docs/PRISM_INTEGRATION.md). |
+| Prism | El catálogo lista herramientas y candidatos. CesiumMan, Fox y Humanoid tienen procedencia documental por activo. El índice global no contiene esas fichas. Auditar por separado cada referencia cargada o empaquetada y los avisos de atribución. [Dependencias](https://github.com/emmanuelhcastillo-blip/forja-prism-engine/blob/79ac77fb0523702c57201f7cfcad5b18e053dc10/docs/DEPENDENCIES.md) · [Activos de referencia](https://github.com/emmanuelhcastillo-blip/forja-prism-engine/tree/79ac77fb0523702c57201f7cfcad5b18e053dc10/assets/reference). |
+| Mythos | `inkjs` figura con rango sin lockfile en el snapshot inventariado. El recorrido nativo utiliza la sesión GDScript. El corpus tiene avisos por directorio y dos discrepancias de huella que requieren aclaración. [Manifest](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/blob/cc7ee4184c5db995ce4666531493649da034c9ee/package.json) · [Licencia inkjs](https://github.com/y-lohse/inkjs/blob/master/LICENSE.md) · [Auditoría corpus](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/4). |
+
 ## Investigación inicial
 
 | Fuente | Experimento propuesto |
