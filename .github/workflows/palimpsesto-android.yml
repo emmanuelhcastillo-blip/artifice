@@ -1,7 +1,7 @@
 name: Palimpsesto Android
 on:
   push:
-    branches: [demo/palimpsesto-vidrio, triad-infinity/palimpsesto-stability]
+    branches: [demo/palimpsesto-vidrio, triad-infinity/palimpsesto-stability, triad-infinity/palimpsesto-android-profile]
     paths: ['palimpsesto/**', '.github/workflows/palimpsesto-android.yml']
   workflow_dispatch:
 
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   apk:
-    if: github.ref == 'refs/heads/demo/palimpsesto-vidrio' || github.ref == 'refs/heads/triad-infinity/palimpsesto-stability'
+    if: github.ref == 'refs/heads/demo/palimpsesto-vidrio' || github.ref == 'refs/heads/triad-infinity/palimpsesto-stability' || github.ref == 'refs/heads/triad-infinity/palimpsesto-android-profile'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -63,6 +63,14 @@ jobs:
           sed -i 's/^package\/unique_name="com.rcastlegames.palimpsesto.vidrio"$/package\/unique_name="com.rcastlegames.palimpsesto.vidrio.preview"/' palimpsesto/export_presets.cfg
           sed -i 's/^package\/name="Palimpsesto"$/package\/name="Palimpsesto Preview"/' palimpsesto/export_presets.cfg
           bash palimpsesto/tools/build_android.sh "dist/Palimpsesto-Marea-de-Vidrio-Preview.apk"
+      - name: Verify deterministic route and export ARM64 profiler
+        if: github.ref == 'refs/heads/triad-infinity/palimpsesto-android-profile'
+        run: |
+          sed -i 's|^run/main_scene=.*|run/main_scene="res://profiling/route.tscn"|' palimpsesto/project.godot
+          sed -i 's/^package\/unique_name="com.rcastlegames.palimpsesto.vidrio"$/package\/unique_name="com.rcastlegames.palimpsesto.vidrio.profile"/' palimpsesto/export_presets.cfg
+          sed -i 's/^package\/name="Palimpsesto"$/package\/name="Palimpsesto Perfil"/' palimpsesto/export_presets.cfg
+          bash palimpsesto/tools/build_android.sh "dist/Palimpsesto-Android-Profile.apk"
+          bash palimpsesto/tools/check_profile.sh
       - uses: actions/upload-artifact@v4
         with:
           name: Palimpsesto-Android-ARM64

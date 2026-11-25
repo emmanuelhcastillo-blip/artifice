@@ -47,6 +47,7 @@ var effects: Array[Dictionary] = []
 var audio: Dictionary = {}
 var _valid_primary_path := ""
 var _beacon_light: OmniLight3D
+var profiling := false
 
 func _ready() -> void:
 	island = Island.new()
@@ -92,7 +93,7 @@ func _ready() -> void:
 	hud.game = self
 	hud.touch = OS.has_feature("mobile") or "--touch" in OS.get_cmdline_user_args()
 	layer.add_child(hud)
-	if not "--qa" in OS.get_cmdline_user_args():
+	if not profiling and not "--qa" in OS.get_cmdline_user_args():
 		_load_game()
 	_say("NERIA", "El faro lleva tres días llamando con la voz de los ahogados.", 6.0)
 	_prepare_sounds()
@@ -402,7 +403,7 @@ func _pulse(at: Vector3, color: Color, radius: float) -> void:
 	effects.append({"node": ring, "life": 0.35, "speed": 12.5})
 
 func _save_game() -> void:
-	if "--qa" in OS.get_cmdline_user_args():
+	if profiling or "--qa" in OS.get_cmdline_user_args():
 		return
 	if not write_checkpoint(SAVE):
 		push_warning("No se pudo guardar la partida de Palimpsesto.")
