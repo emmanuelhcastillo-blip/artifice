@@ -1,23 +1,110 @@
-# ARTÍFICE — Master engineering charter v1
-Date: 2026-11-24. Baseline: c95a53e3ebab7327d54a79c1b3bf4c79ab46d0c2; Actions run 45497322987, all six jobs successful. This is the certified experimental browser baseline, not a validated Android release. Preserve the original html-artifice stable APK and save formats. Do not merge until release gate passes.
+# ARTÍFICE TITAN — Plan maestro v2
+Fecha: 2026-11-24. Sustituye el plan operativo v1, que permanece archivado. Alcance: exclusivamente ARTÍFICE, con interoperabilidad obligatoria con PRISM y MYTHOS.
+## Meta máxima
+Construir un motor 3D profesional, extensible, Android-first, capaz de competir y superar a Godot en escenarios equivalentes y métricas definidas: creación de seres, calidad visual escalable, simulación, animación y rendimiento móvil. A largo plazo competir con motores generalistas en tooling, editor, extensibilidad y estabilidad. No confundir aspiración con superioridad demostrada ni prometer calendario. 
+## Ecosistema inseparable
+ARTÍFICE posee render, activos, rig, morphs, animación, física, navegación ejecutiva, input y runtime. PRISM posee reglas, mundos lógicos, progresión, inventario, habilidades y combate como regla. MYTHOS posee lore, narrativa, diálogos, estados y consecuencias de historia. Nexus usa contratos versionados y no dependencias circulares: JSON/GLTF, metros Y-up, Euler radianes XYZ, SHA256, licencias, IDs estables, ticks, comandos, eventos, capabilities y errores. No evaluar scripts remotos. Inspeccionar APIs reales de los otros repos antes de adoptar formatos; no editar los repos hermanos desde aquí. Integración unilateral no equivale a integración verificada.
+## Base comprobada
+V4.3, SHA b2a135c68d5ab1764d4ece0240cd60087fc6afcc, run 45517324166: 10 jobs verdes, 19 unitarias, 84 llamadas potenciales agrupadas, personaje de 53 huesos y 47.278 triángulos. Sin certificación física ni paridad HTML autónoma. APK estable intacta.
+## Hitos
+### A0 — Fundación estable
+Depende de: base existente. Aceptación: Paridad HTML local/servido, pruebas prolongadas y Android físico, ninguna regresión crítica.
 
-## Product goal and non-goals
-Android-first reusable 3D RPG/sandbox engine plus first game ARTÍFICE. A coherent small third-person RPG vertical slice first, then scalable streaming worlds. No primitive stand-ins as final art. Real source meshes, PBR materials, original UVs, weighted skeletons, licensed art. A wireframe or collider may be geometric only as a debug overlay. Visual ambition: quality of a well-directed 2011-era commercial RPG in small controlled scenes, improved material quality where feasible. Not a claim of equivalence to Skyrim, GTA V/VI, AAA, or Godot. No billions of live vertices on mobile: bake high-poly source to optimized meshes; maintain visual silhouette and material detail. No paid assets/API/cloud expenditure without owner approval.
+### A1 — Núcleo y laboratorio
+Depende de: A0. Aceptación: Runtime modular, medición real, integridad de activos y replay por ticks.
 
-## Architecture
-Runtime: current Three.js r180/WebGL2 + Rapier 0.19.3, fixed simulation 60Hz with capped catch-up. Vite builds offline static assets. Capacitor/Android target, validate on actual hardware. Reassess native Vulkan/Godot or WebGPU only via measured benchmark and migration ADR, not a rewrite by assertion. Modules communicate via scene, character and asset manifests, versioned save data, and deterministic commands. Units metres, Y up, glTF PBR metallic-roughness. No direct dependency on editor DOM in runtime. Keep gameplay, simulation, assets, presentation separate. Visual meshes and collision proxies independent. Retain skin weights, UVs, normals, tangents, morph names, textures, animation clips. Asset catalog includes id, version, source URI, license, attribution, sha256, bounds, triangle count, material count, texture dimensions, skeleton, LOD and collider. Production allowlist only; sample assets remain QA until license checked. All network assets fetched at build; no network required during play.
+### A2 — Nexus: integración de los tres motores
+Depende de: A1. Aceptación: Un proyecto de PRISM y una historia MYTHOS ejecutados en ARTÍFICE; persistencia y prueba bilateral.
 
-## Responsibility matrix (agent work packets)
-LEAD owns interface contracts, task graph, merge and release; delegates disjoint changes, records ADRs, fixes integration. GPU owns render/material/lighting modules: photometric tone map, texture memory, shadow cascades where affordable, AA, post FX, weather, water. ART owns source Blender production and catalog: real authored architecture, weapons, vegetation, creatures, PBR textures and offline LOD. BIO owns humanoid mesh, authored morphs, skin/eyes, hair cards, clothes fitting, race presets. ANIM owns rig mapping, state machine, retargeting, IK, foot/hand contacts, animation events and combat clips. WORLD owns scene serialization, terrain height/material data, editor tools, modular scenes, chunk streaming and navmesh generation interfaces. PHYS owns fixed step, collision groups, capsule controller, hit volumes, dynamic rigid bodies and query APIs. AI owns navigation, perception, finite state/behavior trees, schedules, aggro, encounters. GAME owns ECS/domain logic, attributes, equipment, combat, inventory, quests, save migration and progression. UX owns touch input, HUD, mobile-first editor and accessible menus. MOBILE owns profiling, device tiers, Android packaging, offline support, crash/thermal/size metrics. PIPE owns Blender/glTF export, asset auditing, validation, build reproducibility and licenses. QA independently evaluates unit/integration/visual/device evidence, can block release. Each packet names owner, dependencies, affected paths, acceptance and evidence; no invented agent execution. GitHub Actions jobs are test workers, not autonomous coding agents.
+### A3 — Genesis: anatomía y personajes
+Depende de: A1. Aceptación: Humanos, razas, criaturas, morfología, atuendos, cabello y exportación interoperable.
 
-## Quality budgets (targets, not measured device performance)
-Reference low tier: Android 11+, ARM64, 4 GB RAM, Adreno 610-class; mid: 6 GB RAM, Adreno 642L-class; high: 8 GB, recent flagship. Confirm actual device GPU and driver. Low 30 fps target (p95 frame <= 40ms), mid 30 stable / 60 optional, high 60 target (p95 <= 22ms). 15-minute representative play run after warm-up; report median, p95, 1% low, thermal throttling, crash, peak process RSS. Initial low-tier limits: <=200 draw submissions main pass, <=300k visible main-pass triangles, <=128 MiB resident decoded textures, <=450 MiB peak process RSS, <= 150 MB experimental install (measure APK separately from zip), max 8 nearby fully animated humans, max 24 active NPC simulation, up to 2 shadowed lights. Per production human hero LOD0 35-60k triangles, LOD1 15-25k, LOD2 4-10k; NPC LOD0 12-25k, LOD1 5-10k, LOD2 1-3k. Hair cards 2-6k hero, 1-2k NPC; 1k maps on low, 2k hero high, atlas/material reuse. Target 4 weights/vertex; normal/bone/morph deformation QA. Environment LOD and instancing by chunk, screen-space size and distance; collider simplification independent. Low 1k terrain textures; use KTX2/Basis when supported and check fallback. Profile total pass costs incl shadows; triangle targets are not FPS proofs. Desktop SwiftShader only functional QA, not a device benchmark.
+### A4 — Kinesis y Dynamics
+Depende de: A1, A3. Aceptación: Movimiento profesional, IK, contacto, combate, cuerpos articulados, ropa y cabello estable.
 
-## Milestones and acceptance
-M0 baseline certified: six jobs pass (done). M1 integrated tools: browser face morph preset, common catalog, editor-to-game terrain/props, save migration, one downloadable offline artifact; automated geometry/animation/collision checks plus actual JPGs. M2 vertical slice: original licensed art for one 64-128m settlement + interior, 1 customizable fully rigged hero, two civilian archetypes, 1 creature, 12+ objects, 1 weapon, 1 quest, combat and damage/hitboxes, patrol and navigation, inventory and persistent save, touch UI. No fixture art in release unless cleared. M3 device release: actual ARM64 build install, 15-minute low/mid profiling, no critical crashes, persistence, no network, budget report, 30fps target met or scope reduced. M4 world expansion: chunk streaming, terrain LOD, navmesh sectors, vegetation density, more NPC schedules and art kits, 3 biomes, 3 creature types, quest editor. M5 creator engine: extensible data-driven systems, scene editor, custom asset packs, rig library, ability editor, versioned mod API; test building second game without core rewrite. M6 high visual tier: advanced hair, skin, dynamic weather, fog, water, higher texture tier, scalable shadows, benchmark quality/perf versus earlier milestone. Every milestone may iterate rather than promise a date.
+### A5 — Cognition y World Core
+Depende de: A2, A4. Aceptación: Mundos sectorizados, navegación, rutinas, percepción, multitudes, interiores y biomas.
 
-## Integration protocol
-Read this charter and workstreams.json. Each coding agent branches from certified baseline with task id, commits narrowly, writes tests and records exact SHA, run id, artifacts, metrics and limitations. Assign one owner per shared file; coordinate interfaces first. Before merge run all applicable tests and full regression suite on integration branch; verify actual files exist in git tree. Never mark a task complete on code presence alone. Avoid overwriting unrelated tree entries. Visual QA compares controlled camera screenshots, GPU framebuffer tests and manual review; no generated mockups as evidence. Check asset license provenance. Rollback to last green SHA on regression. Use status proposed/in_progress/implemented_unverified/verified/blocked; verified requires evidence. Actual device gate is non-negotiable for Android performance claims. Work/Codex agent prompt: implement one ready task, read ownership and constraints, run tests, attach evidence, report blockers, stop at contract boundary. Do not launch paid services or merge production without explicit authorization.
+### A6 — Render Core
+Depende de: A1. Aceptación: Render avanzado, iluminación, materiales, postprocesado, compresión, LOD y presupuestos.
 
-## First implementation sprint
-BIO-01 interactive eight original MakeHuman facial morphs with paired controls, preset serialization, vertex displacement test, actual screenshots. PIPE-01 record model provenance and catalog schema. LEAD-01 consolidate artifacts and regression gates; WORLD-02 reusable scene loader contracts. MOBILE-01 prepare installable integration APK after M1; measure actual device. ART-01 audit production art rights then select coherent style. ANIM/PHYS/AI/GAME start vertical slice contracts after character/scene interfaces. Current experimental scene validated, not final art and not release-ready.
+### A7 — Mobile Runtime
+Depende de: A1, A6. Aceptación: Backend decidido por benchmark, Android ARM64, memoria, energía, temperatura y ciclo de vida.
+
+### A8 — Forge Studio
+Depende de: A2, A3, A4, A5, A6. Aceptación: Editor profesional extensible, herramientas, SDK, importación y exportación.
+
+### A9 — Tres juegos demostradores
+Depende de: A5, A7, A8. Aceptación: RPG, simulador de seres y aventura narrativa creados sin bifurcar el núcleo.
+
+### A10 — Competencia verificable
+Depende de: A9. Aceptación: Comparación reproducible con Godot, documentación, distribución y compatibilidad.
+
+### A11 — Motor de referencia de nueva generación
+Depende de: A10. Aceptación: Escalar mundos, personajes y proyectos externos según mediciones; mantenimiento del ecosistema.
+## 58 paquetes de trabajo
+Fuente operativa: titan-roadmap.json. Orden topológico, estados y dependencias. Trabajo aislado de investigación puede realizarse en paralelo con excepción documentada; no saltar compuertas de publicación.
+- **BASE** (A0/QA): Congelar base verde V4.3. Dep: ninguna. Aceptación: 10 jobs, SHA y artefactos reproducibles. Estado: verified.
+- **OFFLINE** (A0/PIPE): HTML autónomo y paridad. Dep: BASE. Aceptación: Abrir file:// sin red; texturas, físicas, controles y escena equivalentes. Estado: proposed.
+- **DEVICE** (A0/MOBILE): Prueba Android física. Dep: OFFLINE. Aceptación: 15 minutos, hardware identificado, cero crashes y recuperaciones. Estado: proposed.
+- **SOAK** (A0/QA): Estrés y regresión. Dep: BASE. Aceptación: 100 ciclos de agarre, lanzamiento, salto y combate; cero NaN. Estado: proposed.
+- **TELEM** (A1/GPU): Telemetría de fotogramas. Dep: BASE. Aceptación: JSON acotado, p95/p99 y tiempos CPU separados del tiempo GPU. Estado: proposed.
+- **BENCH** (A1/QA): Escenas de referencia. Dep: TELEM. Aceptación: Hash de escena, cámara y calidad reproducibles. Estado: proposed.
+- **MODULE** (A1/LEAD): Runtime modular. Dep: BASE. Aceptación: Importable sin DOM; ciclo de vida, APIs públicas y tests. Estado: proposed.
+- **CLOCK** (A1/PHYS): Reloj y replay. Dep: MODULE. Aceptación: Entrada por tick, semilla, registro de tiempo perdido. Estado: proposed.
+- **HASH** (A1/PIPE): Integridad de activos. Dep: MODULE. Aceptación: SHA256 verificado, rutas seguras, licencias y dependencias glTF. Estado: proposed.
+- **MEM** (A1/GPU): Presupuesto de memoria. Dep: TELEM. Aceptación: Memoria nativa medida y estimación de textura diferenciadas. Estado: proposed.
+- **ABI** (A2/NEXUS): ABI v1. Dep: BASE. Aceptación: Manifiestos, comandos, eventos, permisos y versión. Estado: implemented_unverified.
+- **PORT** (A2/NEXUS): Adaptador runtime. Dep: ABI, MODULE. Aceptación: PRISM controla actor; MYTHOS emite diálogo; retornan eventos. Estado: proposed.
+- **PEERS** (A2/NEXUS): Compatibilidad bilateral. Dep: PORT. Aceptación: Inspección de APIs reales y fixtures compartidos con ambos repos. Estado: proposed.
+- **SAVE** (A2/NEXUS): Persistencia interoperable. Dep: PORT, CLOCK. Aceptación: Migraciones, IDs estables, rollback y estado de tres dominios. Estado: proposed.
+- **E2E** (A2/NEXUS): Quest integrada. Dep: PEERS, SAVE. Aceptación: PRISM regla, ARTÍFICE acción, MYTHOS consecuencia y save/load. Estado: proposed.
+- **HUMAN** (A3/BIO): Humano editable existente. Dep: BASE. Aceptación: 53 huesos, ropa, cabello, ojos, morphs y locomoción. Estado: verified.
+- **MORPH** (A3/BIO): Morfología avanzada. Dep: HUMAN, HASH. Aceptación: Proporciones, rostro y cuerpo sin artefactos críticos. Estado: proposed.
+- **RACES** (A3/BIO): Razas y criaturas. Dep: MORPH. Aceptación: 3 anatomías no humanas, rigs, perfiles y LOD. Estado: proposed.
+- **FIT** (A3/BIO): Ropa y accesorios. Dep: MORPH. Aceptación: Ajuste por morph, ocultación y prueba de clipping. Estado: proposed.
+- **HAIR** (A3/BIO): Cabello, piel y ojos. Dep: HUMAN. Aceptación: Hair cards y materiales escalables. Estado: proposed.
+- **LIB** (A3/ART): Biblioteca de arte. Dep: HASH. Aceptación: Licencias, armas ficticias, arquitectura, criaturas, UV/PBR/LOD. Estado: proposed.
+- **GENEXPORT** (A3/BIO): Exportar seres. Dep: RACES, FIT, HAIR. Aceptación: glTF, rig, morphs, perfil y materiales reimportables. Estado: proposed.
+- **CLIPS** (A4/ANIM): Clips de calidad. Dep: HUMAN, HASH. Aceptación: Fuentes licenciadas, catálogo y retarget verificable. Estado: proposed.
+- **GRAPH** (A4/ANIM): Grafo de animación. Dep: CLIPS, MODULE. Aceptación: Blend trees, transiciones, eventos y root motion. Estado: proposed.
+- **IK** (A4/ANIM): IK manos y pies. Dep: GRAPH. Aceptación: Error de contacto menor de 5 cm en fixtures. Estado: proposed.
+- **CONTACT** (A4/PHYS): Física y consultas. Dep: CLOCK. Aceptación: Sweep, CCD, sensores, grupos y colisiones compuestas. Estado: proposed.
+- **CARRY** (A4/PHYS): Agarre y lanzamiento robustos. Dep: CONTACT, IK. Aceptación: 100 ciclos, pared, velocidad acotada y cero recuperación. Estado: proposed.
+- **FIGHT** (A4/ANIM): Combos y reacciones. Dep: GRAPH, IK, CONTACT. Aceptación: Eventos de impacto, respuesta esquelética y pruebas de alcance. Estado: proposed.
+- **RAG** (A4/PHYS): Ragdoll. Dep: CONTACT, GRAPH. Aceptación: Límites, estabilidad y recuperación a animación. Estado: proposed.
+- **CLOTH** (A4/PHYS): Ropa y cabello físicos. Dep: RAG, FIT, HAIR. Aceptación: XPBD o alternativa medida, restricciones, LOD y estrés. Estado: proposed.
+- **SCENE** (A5/WORLD): Escena serializable. Dep: PORT, HASH. Aceptación: Jerarquía, componentes, triggers, persistencia. Estado: proposed.
+- **TERRAIN** (A5/WORLD): Terreno y biomas. Dep: SCENE. Aceptación: 3 biomas, altura, material y collider sincronizados. Estado: proposed.
+- **NAV** (A5/AI): Navegación. Dep: CONTACT, SCENE. Aceptación: Navmesh, replan y obstáculos. Estado: proposed.
+- **BEHAVE** (A5/AI): NPC con objetivos. Dep: NAV, E2E. Aceptación: Percepción, rutinas, diálogo, combate y estado. Estado: proposed.
+- **CHUNK** (A5/WORLD): Streaming sectorial. Dep: TERRAIN, NAV. Aceptación: Escenario de 1 km², sin fugas al cargar/descargar. Estado: proposed.
+- **CROWD** (A5/AI): Multitudes. Dep: BEHAVE, CHUNK. Aceptación: 8 humanos detallados cercanos y 24 NPC simulados, medir escala. Estado: proposed.
+- **LOD** (A6/GPU): LOD y culling. Dep: LIB, BENCH. Aceptación: Geometría visible, draws y calidad medidos. Estado: proposed.
+- **COMPRESS** (A6/GPU): Compresión. Dep: HASH, MEM. Aceptación: KTX2/Basis, meshopt y fallback. Estado: proposed.
+- **GRAPHICS** (A6/GPU): Render graph. Dep: MODULE, BENCH. Aceptación: Pases instrumentados y recursos gestionados. Estado: proposed.
+- **LIGHT** (A6/GPU): Iluminación escalable. Dep: GRAPHICS. Aceptación: PBR, probes/lightmaps y sombras. Estado: proposed.
+- **FX** (A6/GPU): FX y atmósfera. Dep: LIGHT. Aceptación: Agua, clima, partículas, niebla y presupuesto. Estado: proposed.
+- **SKIN** (A6/GPU): Render de seres. Dep: LIGHT, GENEXPORT. Aceptación: Piel, cabello, ojos y materiales por perfil. Estado: proposed.
+- **BACKEND** (A7/MOBILE): Decisión de backend. Dep: GRAPHICS, BENCH, DEVICE. Aceptación: ADR WebGL2 vs Vulkan/WebGPU con prototipo medido. Estado: proposed.
+- **NATIVE** (A7/MOBILE): Runtime Android. Dep: BACKEND. Aceptación: ARM64, lifecycle, térmica, recuperación y offline. Estado: proposed.
+- **INPUT** (A7/MOBILE): Entrada adaptable. Dep: NATIVE. Aceptación: Táctil, mando, accesibilidad y reasignación. Estado: proposed.
+- **PERF** (A7/MOBILE): Rendimiento físico. Dep: NATIVE, LOD, COMPRESS. Aceptación: 30 FPS básico y 60 FPS medio, p95 y 15 min. Estado: proposed.
+- **EDITOR** (A8/UX): Editor de escenas. Dep: SCENE, GENEXPORT, GRAPHICS. Aceptación: Inspector, transformaciones, undo/redo y exportación. Estado: proposed.
+- **ANIMEDIT** (A8/UX): Editor de animación. Dep: EDITOR, GRAPH, IK. Aceptación: Timeline, clips, retarget y preview. Estado: proposed.
+- **CHARACTER** (A8/UX): Editor de seres. Dep: EDITOR, GENEXPORT. Aceptación: Razas, morphs, ropa, cabello y presets. Estado: proposed.
+- **SDK** (A8/PIPE): SDK y extensiones. Dep: EDITOR, PEERS. Aceptación: Plugins aislados, semver, ejemplos y documentación. Estado: proposed.
+- **BUILD** (A8/QA): Construcción reproducible. Dep: SDK, NATIVE. Aceptación: HTML/APK, hashes, SBOM, licencias. Estado: proposed.
+- **RPG** (A9/GAME): Demo RPG abierto. Dep: CHUNK, BEHAVE, FIGHT, E2E, BUILD. Aceptación: Quest ramificada, combate, exploración, inventario. Estado: proposed.
+- **SIM** (A9/GAME): Demo simulador. Dep: CHARACTER, CLOTH, CROWD, BUILD. Aceptación: Seres, rutinas, relaciones con PRISM/MYTHOS. Estado: proposed.
+- **STORY** (A9/GAME): Demo aventura narrativa. Dep: E2E, ANIMEDIT, BUILD. Aceptación: Diálogo, cámaras, decisiones y consecuencias. Estado: proposed.
+- **COMPARE** (A10/QA): Benchmark contra Godot. Dep: RPG, SIM, STORY, PERF. Aceptación: Mismo hardware, escena, resolución, calidad y duración. Estado: proposed.
+- **RELEASE** (A10/PIPE): Candidato de publicación. Dep: COMPARE, SDK. Aceptación: Regresión, licencias, docs, rollback y feedback físico. Estado: proposed.
+- **SCALE** (A11/LEAD): Escala siguiente generación. Dep: RELEASE. Aceptación: Más entidades y superficie según evidencia, no promesas. Estado: proposed.
+- **ECOSYSTEM** (A11/LEAD): Ecosistema mantenible. Dep: RELEASE. Aceptación: Dos proyectos externos reproducibles, compatibilidad y SDK. Estado: proposed.
+## Presupuestos y pruebas
+Android básico ARM64 4 GB, Adreno 610-class: 30 fps objetivo, p95 <=40ms, <=450 MiB RSS, <=128 MiB texturas decodificadas estimadas, <=200 draws y <=300k triángulos visibles del pass principal como presupuesto inicial, 8 humanos detallados cercanos y 24 NPC simulados. Medio 6GB: 60fps p95 <=22ms objetivo; alto 8GB escala gráfica. Prueba física de 15 min tras calentamiento; 1% low, p99, memoria, energía, temperatura, crashes y pérdida de ticks. Comparar igual hardware/escena/calidad/resolución. CPU submit no es tiempo GPU y software rasterizer no es Android. Cero penetraciones críticas y recuperaciones en pruebas normales.
+## Gobierno de ejecución
+Leer este plan y JSON, consultar HEAD/CI, seleccionar tarea habilitada, implementar, probar, registrar SHA/run/artifact/métricas y limitaciones; actualizar estado a verified solo con evidencia. Bloquear release ante fallos. Feedback físico invalida un verde insuficiente. Guardar última revisión verde, no tocar main/APK estable sin autorización. Assets con licencias y atribución; no gasto ni agentes autónomos ficticios. Decisiones de arquitectura mediante ADR y benchmark. Compatibilidad Nexus en cada cambio de contrato.
+## Prioridad inmediata
+OFFLINE, TELEM, SOAK y DEVICE; MODULE y CLOCK; después PORT, PEERS, SAVE y E2E. No ofrecer otra demo certificada hasta cumplir la compuerta pertinente.

@@ -1,209 +1,766 @@
 {
-  "schema": 1,
+  "schema": 2,
+  "source": "titan-roadmap.json",
   "baseline": {
-    "sha": "c95a53e3ebab7327d54a79c1b3bf4c79ab46d0c2",
-    "run": 45497322987,
-    "verifiedJobs": [
-      "studio",
-      "anatomy",
-      "character",
-      "blender",
-      "architecture",
-      "world"
+    "sha": "b2a135c68d5ab1764d4ece0240cd60087fc6afcc",
+    "run": 45517324166,
+    "jobs": 10,
+    "unitTests": 19,
+    "limitations": [
+      "Physical Android not certified",
+      "Standalone HTML parity not certified",
+      "No competitive benchmark"
     ]
   },
   "tasks": [
     {
-      "owner": "LEAD",
-      "scope": "integration architecture",
-      "paths": [
-        "tools/asset-studio/vite.config.js",
-        ".github/workflows/asset-studio.yml"
-      ],
-      "id": "LEAD-01",
-      "milestone": "M1",
-      "depends": [],
-      "acceptance": "Unify offline artifact and verify six existing jobs + new tasks; exact SHA/run, no stable APK edits.",
-      "status": "proposed"
-    },
-    {
-      "owner": "GPU",
-      "scope": "renderer",
-      "paths": [
-        "tools/asset-studio/terrain-material.mjs",
-        "runtime/render/"
-      ],
-      "id": "GPU-01",
-      "milestone": "M2",
-      "depends": [
-        "PIPE-01"
-      ],
-      "acceptance": "PBR terrain/skin materials and shadow profiles; framebuffer no GL error; per-pass metrics.",
-      "status": "proposed"
-    },
-    {
-      "owner": "ART",
-      "scope": "asset production",
-      "paths": [
-        "assets/source/",
-        "assets/catalog/"
-      ],
-      "id": "ART-01",
-      "milestone": "M2",
-      "depends": [
-        "PIPE-01"
-      ],
-      "acceptance": "12 objects, weapon, settlement/interior and creature source meshes with UV/PBR/LOD, CC0 or cleared rights.",
-      "status": "proposed"
-    },
-    {
-      "owner": "BIO",
-      "scope": "anatomy hair skin",
-      "paths": [
-        "tools/blender/face_study.py",
-        "tools/asset-studio/face*"
-      ],
-      "id": "BIO-01",
-      "milestone": "M1",
-      "depends": [],
-      "acceptance": "Eight original morphs runtime, four sliders, persistent preset, measured vertex displacement, screenshot.",
-      "status": "implemented_unverified"
-    },
-    {
-      "owner": "ANIM",
-      "scope": "rig and movement",
-      "paths": [
-        "runtime/animation/"
-      ],
-      "id": "ANIM-01",
-      "milestone": "M2",
-      "depends": [
-        "BIO-01",
-        "ART-01"
-      ],
-      "acceptance": "Retarget idle/walk/run/jump/attack; foot contact and hand socket tests.",
-      "status": "proposed"
-    },
-    {
-      "owner": "WORLD",
-      "scope": "terrain scene editor",
-      "paths": [
-        "tools/asset-studio/scene-data.mjs",
-        "tools/asset-studio/builder*",
-        "tools/asset-studio/saved-world.mjs"
-      ],
-      "id": "WORLD-02",
-      "milestone": "M1",
-      "depends": [
-        "LEAD-01"
-      ],
-      "acceptance": "Versioned shared scene loader, paint/terrain/props, 64m saved scene playable and collision verified.",
-      "status": "proposed"
-    },
-    {
-      "owner": "PHYS",
-      "scope": "simulation and hit volumes",
-      "paths": [
-        "tools/asset-studio/physics.mjs",
-        "runtime/physics/"
-      ],
-      "id": "PHYS-01",
-      "milestone": "M2",
-      "depends": [
-        "ANIM-01"
-      ],
-      "acceptance": "60Hz motion and anatomical hit volumes; attack hit/miss, no tunnelling, collision tests.",
-      "status": "proposed"
-    },
-    {
-      "owner": "AI",
-      "scope": "navigation behavior",
-      "paths": [
-        "runtime/ai/"
-      ],
-      "id": "AI-01",
-      "milestone": "M2",
-      "depends": [
-        "WORLD-02",
-        "PHYS-01"
-      ],
-      "acceptance": "Navmesh path, avoid blocked route, patrol, detect player, recover stuck NPC, test 12 actors.",
-      "status": "proposed"
-    },
-    {
-      "owner": "GAME",
-      "scope": "RPG gameplay",
-      "paths": [
-        "runtime/game/"
-      ],
-      "id": "GAME-01",
-      "milestone": "M2",
-      "depends": [
-        "PHYS-01",
-        "AI-01"
-      ],
-      "acceptance": "One complete quest combat inventory loop, damage and persistence; deterministic end-to-end test.",
-      "status": "proposed"
-    },
-    {
-      "owner": "UX",
-      "scope": "touch and UI",
-      "paths": [
-        "runtime/ui/"
-      ],
-      "id": "UX-01",
-      "milestone": "M2",
-      "depends": [
-        "WORLD-02",
-        "BIO-01"
-      ],
-      "acceptance": "Android landscape HUD + creator UI, touch tests without keyboard, accessible labels.",
-      "status": "proposed"
-    },
-    {
-      "owner": "MOBILE",
-      "scope": "Android release",
-      "paths": [
-        "android/",
-        "runtime/perf/"
-      ],
-      "id": "MOBILE-01",
-      "milestone": "M3",
-      "depends": [
-        "LEAD-01",
-        "GAME-01",
-        "UX-01"
-      ],
-      "acceptance": "Offline ARM64 APK, physical 15-minute low and mid tier profile, p95 and memory report.",
-      "status": "proposed"
-    },
-    {
-      "owner": "PIPE",
-      "scope": "catalog and import",
-      "paths": [
-        "tools/blender/",
-        "assets/catalog/"
-      ],
-      "id": "PIPE-01",
-      "milestone": "M1",
-      "depends": [],
-      "acceptance": "Versioned asset provenance with SHA256, license, UV/material/rig/morph/LOD/collision metadata; reject unlicensed production.",
-      "status": "proposed"
-    },
-    {
+      "id": "BASE",
+      "milestone": "A0",
       "owner": "QA",
-      "scope": "release certification",
-      "paths": [
-        "tools/asset-studio/*-qa.mjs",
-        "docs/evidence/"
-      ],
-      "id": "QA-01",
-      "milestone": "M3",
+      "title": "Congelar base verde V4.3",
+      "depends": [],
+      "acceptance": "10 jobs, SHA y artefactos reproducibles",
+      "status": "verified",
+      "evidence": {
+        "sha": "b2a135c68d5ab1764d4ece0240cd60087fc6afcc",
+        "run": 45517324166
+      }
+    },
+    {
+      "id": "OFFLINE",
+      "milestone": "A0",
+      "owner": "PIPE",
+      "title": "HTML autónomo y paridad",
       "depends": [
-        "MOBILE-01"
+        "BASE"
       ],
-      "acceptance": "Full regressions, independent visual review, device performance, no critical open defects.",
-      "status": "proposed"
+      "acceptance": "Abrir file:// sin red; texturas, físicas, controles y escena equivalentes",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "DEVICE",
+      "milestone": "A0",
+      "owner": "MOBILE",
+      "title": "Prueba Android física",
+      "depends": [
+        "OFFLINE"
+      ],
+      "acceptance": "15 minutos, hardware identificado, cero crashes y recuperaciones",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "SOAK",
+      "milestone": "A0",
+      "owner": "QA",
+      "title": "Estrés y regresión",
+      "depends": [
+        "BASE"
+      ],
+      "acceptance": "100 ciclos de agarre, lanzamiento, salto y combate; cero NaN",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "TELEM",
+      "milestone": "A1",
+      "owner": "GPU",
+      "title": "Telemetría de fotogramas",
+      "depends": [
+        "BASE"
+      ],
+      "acceptance": "JSON acotado, p95/p99 y tiempos CPU separados del tiempo GPU",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "BENCH",
+      "milestone": "A1",
+      "owner": "QA",
+      "title": "Escenas de referencia",
+      "depends": [
+        "TELEM"
+      ],
+      "acceptance": "Hash de escena, cámara y calidad reproducibles",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "MODULE",
+      "milestone": "A1",
+      "owner": "LEAD",
+      "title": "Runtime modular",
+      "depends": [
+        "BASE"
+      ],
+      "acceptance": "Importable sin DOM; ciclo de vida, APIs públicas y tests",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "CLOCK",
+      "milestone": "A1",
+      "owner": "PHYS",
+      "title": "Reloj y replay",
+      "depends": [
+        "MODULE"
+      ],
+      "acceptance": "Entrada por tick, semilla, registro de tiempo perdido",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "HASH",
+      "milestone": "A1",
+      "owner": "PIPE",
+      "title": "Integridad de activos",
+      "depends": [
+        "MODULE"
+      ],
+      "acceptance": "SHA256 verificado, rutas seguras, licencias y dependencias glTF",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "MEM",
+      "milestone": "A1",
+      "owner": "GPU",
+      "title": "Presupuesto de memoria",
+      "depends": [
+        "TELEM"
+      ],
+      "acceptance": "Memoria nativa medida y estimación de textura diferenciadas",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "ABI",
+      "milestone": "A2",
+      "owner": "NEXUS",
+      "title": "ABI v1",
+      "depends": [
+        "BASE"
+      ],
+      "acceptance": "Manifiestos, comandos, eventos, permisos y versión",
+      "status": "implemented_unverified",
+      "evidence": {
+        "sha": "86dfb2f534c6387ee1d6639a46f2805dd9a47681"
+      }
+    },
+    {
+      "id": "PORT",
+      "milestone": "A2",
+      "owner": "NEXUS",
+      "title": "Adaptador runtime",
+      "depends": [
+        "ABI",
+        "MODULE"
+      ],
+      "acceptance": "PRISM controla actor; MYTHOS emite diálogo; retornan eventos",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "PEERS",
+      "milestone": "A2",
+      "owner": "NEXUS",
+      "title": "Compatibilidad bilateral",
+      "depends": [
+        "PORT"
+      ],
+      "acceptance": "Inspección de APIs reales y fixtures compartidos con ambos repos",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "SAVE",
+      "milestone": "A2",
+      "owner": "NEXUS",
+      "title": "Persistencia interoperable",
+      "depends": [
+        "PORT",
+        "CLOCK"
+      ],
+      "acceptance": "Migraciones, IDs estables, rollback y estado de tres dominios",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "E2E",
+      "milestone": "A2",
+      "owner": "NEXUS",
+      "title": "Quest integrada",
+      "depends": [
+        "PEERS",
+        "SAVE"
+      ],
+      "acceptance": "PRISM regla, ARTÍFICE acción, MYTHOS consecuencia y save/load",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "HUMAN",
+      "milestone": "A3",
+      "owner": "BIO",
+      "title": "Humano editable existente",
+      "depends": [
+        "BASE"
+      ],
+      "acceptance": "53 huesos, ropa, cabello, ojos, morphs y locomoción",
+      "status": "verified",
+      "evidence": {
+        "sha": "b2a135c68d5ab1764d4ece0240cd60087fc6afcc",
+        "run": 45517324166
+      }
+    },
+    {
+      "id": "MORPH",
+      "milestone": "A3",
+      "owner": "BIO",
+      "title": "Morfología avanzada",
+      "depends": [
+        "HUMAN",
+        "HASH"
+      ],
+      "acceptance": "Proporciones, rostro y cuerpo sin artefactos críticos",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "RACES",
+      "milestone": "A3",
+      "owner": "BIO",
+      "title": "Razas y criaturas",
+      "depends": [
+        "MORPH"
+      ],
+      "acceptance": "3 anatomías no humanas, rigs, perfiles y LOD",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "FIT",
+      "milestone": "A3",
+      "owner": "BIO",
+      "title": "Ropa y accesorios",
+      "depends": [
+        "MORPH"
+      ],
+      "acceptance": "Ajuste por morph, ocultación y prueba de clipping",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "HAIR",
+      "milestone": "A3",
+      "owner": "BIO",
+      "title": "Cabello, piel y ojos",
+      "depends": [
+        "HUMAN"
+      ],
+      "acceptance": "Hair cards y materiales escalables",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "LIB",
+      "milestone": "A3",
+      "owner": "ART",
+      "title": "Biblioteca de arte",
+      "depends": [
+        "HASH"
+      ],
+      "acceptance": "Licencias, armas ficticias, arquitectura, criaturas, UV/PBR/LOD",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "GENEXPORT",
+      "milestone": "A3",
+      "owner": "BIO",
+      "title": "Exportar seres",
+      "depends": [
+        "RACES",
+        "FIT",
+        "HAIR"
+      ],
+      "acceptance": "glTF, rig, morphs, perfil y materiales reimportables",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "CLIPS",
+      "milestone": "A4",
+      "owner": "ANIM",
+      "title": "Clips de calidad",
+      "depends": [
+        "HUMAN",
+        "HASH"
+      ],
+      "acceptance": "Fuentes licenciadas, catálogo y retarget verificable",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "GRAPH",
+      "milestone": "A4",
+      "owner": "ANIM",
+      "title": "Grafo de animación",
+      "depends": [
+        "CLIPS",
+        "MODULE"
+      ],
+      "acceptance": "Blend trees, transiciones, eventos y root motion",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "IK",
+      "milestone": "A4",
+      "owner": "ANIM",
+      "title": "IK manos y pies",
+      "depends": [
+        "GRAPH"
+      ],
+      "acceptance": "Error de contacto menor de 5 cm en fixtures",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "CONTACT",
+      "milestone": "A4",
+      "owner": "PHYS",
+      "title": "Física y consultas",
+      "depends": [
+        "CLOCK"
+      ],
+      "acceptance": "Sweep, CCD, sensores, grupos y colisiones compuestas",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "CARRY",
+      "milestone": "A4",
+      "owner": "PHYS",
+      "title": "Agarre y lanzamiento robustos",
+      "depends": [
+        "CONTACT",
+        "IK"
+      ],
+      "acceptance": "100 ciclos, pared, velocidad acotada y cero recuperación",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "FIGHT",
+      "milestone": "A4",
+      "owner": "ANIM",
+      "title": "Combos y reacciones",
+      "depends": [
+        "GRAPH",
+        "IK",
+        "CONTACT"
+      ],
+      "acceptance": "Eventos de impacto, respuesta esquelética y pruebas de alcance",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "RAG",
+      "milestone": "A4",
+      "owner": "PHYS",
+      "title": "Ragdoll",
+      "depends": [
+        "CONTACT",
+        "GRAPH"
+      ],
+      "acceptance": "Límites, estabilidad y recuperación a animación",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "CLOTH",
+      "milestone": "A4",
+      "owner": "PHYS",
+      "title": "Ropa y cabello físicos",
+      "depends": [
+        "RAG",
+        "FIT",
+        "HAIR"
+      ],
+      "acceptance": "XPBD o alternativa medida, restricciones, LOD y estrés",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "SCENE",
+      "milestone": "A5",
+      "owner": "WORLD",
+      "title": "Escena serializable",
+      "depends": [
+        "PORT",
+        "HASH"
+      ],
+      "acceptance": "Jerarquía, componentes, triggers, persistencia",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "TERRAIN",
+      "milestone": "A5",
+      "owner": "WORLD",
+      "title": "Terreno y biomas",
+      "depends": [
+        "SCENE"
+      ],
+      "acceptance": "3 biomas, altura, material y collider sincronizados",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "NAV",
+      "milestone": "A5",
+      "owner": "AI",
+      "title": "Navegación",
+      "depends": [
+        "CONTACT",
+        "SCENE"
+      ],
+      "acceptance": "Navmesh, replan y obstáculos",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "BEHAVE",
+      "milestone": "A5",
+      "owner": "AI",
+      "title": "NPC con objetivos",
+      "depends": [
+        "NAV",
+        "E2E"
+      ],
+      "acceptance": "Percepción, rutinas, diálogo, combate y estado",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "CHUNK",
+      "milestone": "A5",
+      "owner": "WORLD",
+      "title": "Streaming sectorial",
+      "depends": [
+        "TERRAIN",
+        "NAV"
+      ],
+      "acceptance": "Escenario de 1 km², sin fugas al cargar/descargar",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "CROWD",
+      "milestone": "A5",
+      "owner": "AI",
+      "title": "Multitudes",
+      "depends": [
+        "BEHAVE",
+        "CHUNK"
+      ],
+      "acceptance": "8 humanos detallados cercanos y 24 NPC simulados, medir escala",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "LOD",
+      "milestone": "A6",
+      "owner": "GPU",
+      "title": "LOD y culling",
+      "depends": [
+        "LIB",
+        "BENCH"
+      ],
+      "acceptance": "Geometría visible, draws y calidad medidos",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "COMPRESS",
+      "milestone": "A6",
+      "owner": "GPU",
+      "title": "Compresión",
+      "depends": [
+        "HASH",
+        "MEM"
+      ],
+      "acceptance": "KTX2/Basis, meshopt y fallback",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "GRAPHICS",
+      "milestone": "A6",
+      "owner": "GPU",
+      "title": "Render graph",
+      "depends": [
+        "MODULE",
+        "BENCH"
+      ],
+      "acceptance": "Pases instrumentados y recursos gestionados",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "LIGHT",
+      "milestone": "A6",
+      "owner": "GPU",
+      "title": "Iluminación escalable",
+      "depends": [
+        "GRAPHICS"
+      ],
+      "acceptance": "PBR, probes/lightmaps y sombras",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "FX",
+      "milestone": "A6",
+      "owner": "GPU",
+      "title": "FX y atmósfera",
+      "depends": [
+        "LIGHT"
+      ],
+      "acceptance": "Agua, clima, partículas, niebla y presupuesto",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "SKIN",
+      "milestone": "A6",
+      "owner": "GPU",
+      "title": "Render de seres",
+      "depends": [
+        "LIGHT",
+        "GENEXPORT"
+      ],
+      "acceptance": "Piel, cabello, ojos y materiales por perfil",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "BACKEND",
+      "milestone": "A7",
+      "owner": "MOBILE",
+      "title": "Decisión de backend",
+      "depends": [
+        "GRAPHICS",
+        "BENCH",
+        "DEVICE"
+      ],
+      "acceptance": "ADR WebGL2 vs Vulkan/WebGPU con prototipo medido",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "NATIVE",
+      "milestone": "A7",
+      "owner": "MOBILE",
+      "title": "Runtime Android",
+      "depends": [
+        "BACKEND"
+      ],
+      "acceptance": "ARM64, lifecycle, térmica, recuperación y offline",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "INPUT",
+      "milestone": "A7",
+      "owner": "MOBILE",
+      "title": "Entrada adaptable",
+      "depends": [
+        "NATIVE"
+      ],
+      "acceptance": "Táctil, mando, accesibilidad y reasignación",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "PERF",
+      "milestone": "A7",
+      "owner": "MOBILE",
+      "title": "Rendimiento físico",
+      "depends": [
+        "NATIVE",
+        "LOD",
+        "COMPRESS"
+      ],
+      "acceptance": "30 FPS básico y 60 FPS medio, p95 y 15 min",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "EDITOR",
+      "milestone": "A8",
+      "owner": "UX",
+      "title": "Editor de escenas",
+      "depends": [
+        "SCENE",
+        "GENEXPORT",
+        "GRAPHICS"
+      ],
+      "acceptance": "Inspector, transformaciones, undo/redo y exportación",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "ANIMEDIT",
+      "milestone": "A8",
+      "owner": "UX",
+      "title": "Editor de animación",
+      "depends": [
+        "EDITOR",
+        "GRAPH",
+        "IK"
+      ],
+      "acceptance": "Timeline, clips, retarget y preview",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "CHARACTER",
+      "milestone": "A8",
+      "owner": "UX",
+      "title": "Editor de seres",
+      "depends": [
+        "EDITOR",
+        "GENEXPORT"
+      ],
+      "acceptance": "Razas, morphs, ropa, cabello y presets",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "SDK",
+      "milestone": "A8",
+      "owner": "PIPE",
+      "title": "SDK y extensiones",
+      "depends": [
+        "EDITOR",
+        "PEERS"
+      ],
+      "acceptance": "Plugins aislados, semver, ejemplos y documentación",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "BUILD",
+      "milestone": "A8",
+      "owner": "QA",
+      "title": "Construcción reproducible",
+      "depends": [
+        "SDK",
+        "NATIVE"
+      ],
+      "acceptance": "HTML/APK, hashes, SBOM, licencias",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "RPG",
+      "milestone": "A9",
+      "owner": "GAME",
+      "title": "Demo RPG abierto",
+      "depends": [
+        "CHUNK",
+        "BEHAVE",
+        "FIGHT",
+        "E2E",
+        "BUILD"
+      ],
+      "acceptance": "Quest ramificada, combate, exploración, inventario",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "SIM",
+      "milestone": "A9",
+      "owner": "GAME",
+      "title": "Demo simulador",
+      "depends": [
+        "CHARACTER",
+        "CLOTH",
+        "CROWD",
+        "BUILD"
+      ],
+      "acceptance": "Seres, rutinas, relaciones con PRISM/MYTHOS",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "STORY",
+      "milestone": "A9",
+      "owner": "GAME",
+      "title": "Demo aventura narrativa",
+      "depends": [
+        "E2E",
+        "ANIMEDIT",
+        "BUILD"
+      ],
+      "acceptance": "Diálogo, cámaras, decisiones y consecuencias",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "COMPARE",
+      "milestone": "A10",
+      "owner": "QA",
+      "title": "Benchmark contra Godot",
+      "depends": [
+        "RPG",
+        "SIM",
+        "STORY",
+        "PERF"
+      ],
+      "acceptance": "Mismo hardware, escena, resolución, calidad y duración",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "RELEASE",
+      "milestone": "A10",
+      "owner": "PIPE",
+      "title": "Candidato de publicación",
+      "depends": [
+        "COMPARE",
+        "SDK"
+      ],
+      "acceptance": "Regresión, licencias, docs, rollback y feedback físico",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "SCALE",
+      "milestone": "A11",
+      "owner": "LEAD",
+      "title": "Escala siguiente generación",
+      "depends": [
+        "RELEASE"
+      ],
+      "acceptance": "Más entidades y superficie según evidencia, no promesas",
+      "status": "proposed",
+      "evidence": null
+    },
+    {
+      "id": "ECOSYSTEM",
+      "milestone": "A11",
+      "owner": "LEAD",
+      "title": "Ecosistema mantenible",
+      "depends": [
+        "RELEASE"
+      ],
+      "acceptance": "Dos proyectos externos reproducibles, compatibilidad y SDK",
+      "status": "proposed",
+      "evidence": null
     }
   ]
 }
