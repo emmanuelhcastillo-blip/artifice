@@ -1,0 +1,186 @@
+{
+  "male": {
+    "vertices": 14517,
+    "targets": [
+      {
+        "name": "nose-scale-horiz-decr",
+        "sourceBlob": "1e1bdd6e53d61c7a03593ec643c8311d23df916b",
+        "changedVertices": 312,
+        "changedNormals": 5082,
+        "maxDisplacement_m": 0.0046
+      },
+      {
+        "name": "nose-scale-horiz-incr",
+        "sourceBlob": "abc36f4e9813600c89414fd64edcab332332c753",
+        "changedVertices": 448,
+        "changedNormals": 5164,
+        "maxDisplacement_m": 0.0034000000000000002
+      },
+      {
+        "name": "nose-scale-vert-decr",
+        "sourceBlob": "6ae733a320701da48e11b080ae08df86e27aaa01",
+        "changedVertices": 335,
+        "changedNormals": 5086,
+        "maxDisplacement_m": 0.0077
+      },
+      {
+        "name": "nose-scale-vert-incr",
+        "sourceBlob": "27e807475d76583e5dfade11c24d6dfd33d7ba1b",
+        "changedVertices": 397,
+        "changedNormals": 5130,
+        "maxDisplacement_m": 0.0055000000000000005
+      },
+      {
+        "name": "chin-width-decr",
+        "sourceBlob": "5dcb2e236c7fe8c28b2e21b4ae5d0abd8510a2f4",
+        "changedVertices": 142,
+        "changedNormals": 5056,
+        "maxDisplacement_m": 0.005108815909777921
+      },
+      {
+        "name": "chin-width-incr",
+        "sourceBlob": "ce13cc1c443cf705c5ef50ac6360a73801315fd7",
+        "changedVertices": 198,
+        "changedNormals": 5106,
+        "maxDisplacement_m": 0.011903780911962385
+      },
+      {
+        "name": "mouth-scale-horiz-decr",
+        "sourceBlob": "10bf9d864e59ca075fe0ff195653a008c3a0afaa",
+        "changedVertices": 746,
+        "changedNormals": 5333,
+        "maxDisplacement_m": 0.0055000000000000005
+      },
+      {
+        "name": "mouth-scale-horiz-incr",
+        "sourceBlob": "d066e8ef5312242765c9ca3dd8cbbb04119da278",
+        "changedVertices": 870,
+        "changedNormals": 5399,
+        "maxDisplacement_m": 0.005008991914547278
+      },
+      {
+        "name": "head-fat-decr",
+        "sourceBlob": "f373e9d9fcdf33261258fe5d0cc8752ed0d6da9c",
+        "changedVertices": 790,
+        "changedNormals": 5886,
+        "maxDisplacement_m": 0.007431688906298486
+      },
+      {
+        "name": "head-fat-incr",
+        "sourceBlob": "529dac99fe294f54c39d0951ba3e4a8cefe2bf32",
+        "changedVertices": 769,
+        "changedNormals": 5824,
+        "maxDisplacement_m": 0.01423411395205195
+      },
+      {
+        "name": "torso-scale-horiz-decr",
+        "sourceBlob": "41377d31b764d5530b82ad2a7f9dd7aebd60c66a",
+        "changedVertices": 6390,
+        "changedNormals": 6743,
+        "maxDisplacement_m": 0.033800000000000004
+      },
+      {
+        "name": "torso-scale-horiz-incr",
+        "sourceBlob": "f428c36c65c2bd2b43136c95ffd571c9579d0501",
+        "changedVertices": 6038,
+        "changedNormals": 6457,
+        "maxDisplacement_m": 0.0342
+      }
+    ],
+    "baselineNormalError": 0.00005954928505003121,
+    "bytes": 2170972,
+    "blob": "c7d135e364ae7db07ffbb9b4c16191d309c395d1"
+  },
+  "female": {
+    "vertices": 14517,
+    "targets": [
+      {
+        "name": "nose-scale-horiz-decr",
+        "sourceBlob": "1e1bdd6e53d61c7a03593ec643c8311d23df916b",
+        "changedVertices": 312,
+        "changedNormals": 4658,
+        "maxDisplacement_m": 0.0046
+      },
+      {
+        "name": "nose-scale-horiz-incr",
+        "sourceBlob": "abc36f4e9813600c89414fd64edcab332332c753",
+        "changedVertices": 448,
+        "changedNormals": 4754,
+        "maxDisplacement_m": 0.0034000000000000002
+      },
+      {
+        "name": "nose-scale-vert-decr",
+        "sourceBlob": "6ae733a320701da48e11b080ae08df86e27aaa01",
+        "changedVertices": 335,
+        "changedNormals": 4656,
+        "maxDisplacement_m": 0.0077
+      },
+      {
+        "name": "nose-scale-vert-incr",
+        "sourceBlob": "27e807475d76583e5dfade11c24d6dfd33d7ba1b",
+        "changedVertices": 397,
+        "changedNormals": 4694,
+        "maxDisplacement_m": 0.0055000000000000005
+      },
+      {
+        "name": "chin-width-decr",
+        "sourceBlob": "5dcb2e236c7fe8c28b2e21b4ae5d0abd8510a2f4",
+        "changedVertices": 142,
+        "changedNormals": 4626,
+        "maxDisplacement_m": 0.005108815909777921
+      },
+      {
+        "name": "chin-width-incr",
+        "sourceBlob": "ce13cc1c443cf705c5ef50ac6360a73801315fd7",
+        "changedVertices": 198,
+        "changedNormals": 4666,
+        "maxDisplacement_m": 0.011903780911962385
+      },
+      {
+        "name": "mouth-scale-horiz-decr",
+        "sourceBlob": "10bf9d864e59ca075fe0ff195653a008c3a0afaa",
+        "changedVertices": 746,
+        "changedNormals": 4888,
+        "maxDisplacement_m": 0.0055000000000000005
+      },
+      {
+        "name": "mouth-scale-horiz-incr",
+        "sourceBlob": "d066e8ef5312242765c9ca3dd8cbbb04119da278",
+        "changedVertices": 870,
+        "changedNormals": 4942,
+        "maxDisplacement_m": 0.005008991914547278
+      },
+      {
+        "name": "head-fat-decr",
+        "sourceBlob": "f373e9d9fcdf33261258fe5d0cc8752ed0d6da9c",
+        "changedVertices": 790,
+        "changedNormals": 5388,
+        "maxDisplacement_m": 0.007431688906298486
+      },
+      {
+        "name": "head-fat-incr",
+        "sourceBlob": "529dac99fe294f54c39d0951ba3e4a8cefe2bf32",
+        "changedVertices": 769,
+        "changedNormals": 5328,
+        "maxDisplacement_m": 0.01423411395205195
+      },
+      {
+        "name": "torso-scale-horiz-decr",
+        "sourceBlob": "41377d31b764d5530b82ad2a7f9dd7aebd60c66a",
+        "changedVertices": 6390,
+        "changedNormals": 6233,
+        "maxDisplacement_m": 0.033800000000000004
+      },
+      {
+        "name": "torso-scale-horiz-incr",
+        "sourceBlob": "f428c36c65c2bd2b43136c95ffd571c9579d0501",
+        "changedVertices": 6038,
+        "changedNormals": 5983,
+        "maxDisplacement_m": 0.0342
+      }
+    ],
+    "baselineNormalError": 0.00005790405129324494,
+    "bytes": 2094696,
+    "blob": "b013b5454118b7c46689cad276d4ce2ddf187e36"
+  }
+}
