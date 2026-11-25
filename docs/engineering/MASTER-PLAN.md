@@ -48,7 +48,7 @@ Fuente operativa: titan-roadmap.json. Orden topológico, estados y dependencias.
 - **OFFLINE** (A0/PIPE): HTML autónomo y paridad. Dep: BASE. Aceptación: Abrir file:// sin red; texturas, físicas, controles y escena equivalentes. Estado: proposed.
 - **DEVICE** (A0/MOBILE): Prueba Android física. Dep: OFFLINE. Aceptación: 15 minutos, hardware identificado, cero crashes y recuperaciones. Estado: proposed.
 - **SOAK** (A0/QA): Estrés y regresión. Dep: BASE. Aceptación: 100 ciclos de agarre, lanzamiento, salto y combate; cero NaN. Estado: proposed.
-- **TELEM** (A1/GPU): Telemetría de fotogramas. Dep: BASE. Aceptación: JSON acotado, p95/p99 y tiempos CPU separados del tiempo GPU. Estado: proposed.
+- **TELEM** (A1/GPU): Telemetría de fotogramas. Dep: BASE. Aceptación: JSON acotado, p95/p99 y tiempos CPU separados del tiempo GPU. Estado: implemented_unverified.
 - **BENCH** (A1/QA): Escenas de referencia. Dep: TELEM. Aceptación: Hash de escena, cámara y calidad reproducibles. Estado: proposed.
 - **MODULE** (A1/LEAD): Runtime modular. Dep: BASE. Aceptación: Importable sin DOM; ciclo de vida, APIs públicas y tests. Estado: proposed.
 - **CLOCK** (A1/PHYS): Reloj y replay. Dep: MODULE. Aceptación: Entrada por tick, semilla, registro de tiempo perdido. Estado: proposed.

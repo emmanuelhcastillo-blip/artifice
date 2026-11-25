@@ -191,8 +191,15 @@
         "BASE"
       ],
       "acceptance": "JSON acotado, p95/p99 y tiempos CPU separados del tiempo GPU",
-      "status": "proposed",
-      "evidence": null
+      "status": "implemented_unverified",
+      "evidence": {
+        "files": [
+          "tools/asset-studio/runtime-telemetry.mjs",
+          "tools/asset-studio/runtime-telemetry.test.mjs",
+          "tools/asset-studio/play-qa.mjs"
+        ],
+        "note": "Implementation in this change; browser CI pending."
+      }
     },
     {
       "id": "BENCH",
