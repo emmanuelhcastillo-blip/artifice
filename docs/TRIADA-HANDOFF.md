@@ -12,15 +12,28 @@
 
 Las copias Prism y Mythos en Artífice tienen los mismos Git blob SHA que sus versiones upstream. [APK ARM64 preview (ZIP)](https://github.com/emmanuelhcastillo-blip/artifice/actions/runs/45526935887/artifacts/14982866576). Tiene paquete Android independiente frente a la 0.1.0, de forma que ambas pueden instalarse en paralelo. Hardware físico, estabilidad térmica y evaluación visual sostenida quedan pendientes.
 
+## Ciclo T03-02 — perfiles fijos
+
+| Cambio | Evidencia |
+| --- | --- |
+| `balanced_30` | Salida lógica 1280×720, búfer 3D 960×540, escala bilineal 0,75 y objetivo 30 FPS. |
+| `quality_60` | Salida y búfer 3D 1280×720, escala 1,00 y objetivo 60 FPS. |
+| Repetibilidad | Godot 4.7.2 headless completó 2 vueltas por perfil con los mismos checkpoints y combate. El archivo de partida de control quedó intacto. |
+| Código | [commit cdac30e](https://github.com/emmanuelhcastillo-blip/artifice/commit/cdac30e5ca9e07572019143c63fc66b98d57ae70) · [PR borrador #5](https://github.com/emmanuelhcastillo-blip/artifice/pull/5). |
+| CI / APK | [Actions 45619628945](https://github.com/emmanuelhcastillo-blip/artifice/actions/runs/45619628945) terminó en 3 segundos sin ejecutar pasos, logs ni artefactos. No hay APK nuevo verificable. La exportación local está bloqueada por ausencia de SDK, plantillas Android y adb. |
+
+El JSONL distingue resolución configurada, salida lógica, superficie del sistema, búfer 3D, escala y frecuencia objetivo. No confunde el tope configurado con frames presentados. No se añadieron dependencias ni activos de terceros.
+
 ## Siguiente tarea ejecutable
 
-T03-02. Fijar dos perfiles de resolución y frecuencia para el mismo recorrido. Partir de `triad-infinity/palimpsesto-android-profile` y trabajar en una rama propia. Registrar resolución interna, resolución de salida y frecuencia objetivo en JSONL. Probar dos vueltas por perfil sin escribir partidas. En Android físico se medirán tiempos de presentación, PSS y calentamiento con el APK de perfil.
+1. Si Actions vuelve a iniciar jobs, reejecutar el workflow de `cdac30e`, confirmar Godot 4.6.3, prueba de cuatro vueltas, APK ARM64 y SHA-256; después marcar T03-02 como `verified`.
+2. Si el runner continúa terminando sin pasos, ejecutar T00-06: inventariar en la rama de perfiles cada activo como propio, derivado, tercero permitido o laboratorio, con ruta, procedencia, licencia y decisión de producción. Es una tarea documental verificable que no requiere créditos de Actions.
+
+No hacer mediciones de rendimiento en headless. T03-03, PSS, temperatura y frames presentados continúan bloqueados hasta disponer de Android físico.
 
 ```sh
-git fetch origin triad-infinity/palimpsesto-android-profile
-git switch -c triad-infinity/palimpsesto-profile-presets FETCH_HEAD
+git fetch origin triad-infinity/palimpsesto-profile-presets
+git switch --detach FETCH_HEAD
 godot --headless --path palimpsesto --editor --import
 bash palimpsesto/tools/check_profile.sh
 ```
-
-Quedan también la repetición de agarre en Titan (T02-01) y la auditoría de ediciones Mythos (T08-01). El primer Android físico disponible desbloquea T00-04.

@@ -192,7 +192,10 @@
         {
           "id": "T03-02",
           "title": "Fijar dos perfiles con resolución, frecuencia y escala render claramente registradas.",
-          "status": "pending"
+          "status": "in_progress",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/artifice/pull/5",
+          "verification": "Godot 4.7.2 headless: 2 perfiles x 2 vueltas, mismos checkpoints y combate; partida de control intacta.",
+          "blocker": "Actions run 45619628945 terminó antes de ejecutar pasos y no produjo logs ni APK. El entorno local no tiene SDK ni plantillas Android."
         },
         {
           "id": "T03-03",
