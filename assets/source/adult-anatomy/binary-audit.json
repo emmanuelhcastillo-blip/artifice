@@ -1,0 +1,26 @@
+{
+  "male": {
+    "vertices": 14517,
+    "triangles": 26756,
+    "bones": 53,
+    "maxInverseBindResidual": 4.8814914999084635e-8,
+    "maxSerializedRestSkinError_m": 8.917930809626712e-8,
+    "maxWeightError": 4.842877388000488e-8,
+    "nonfinite": 0,
+    "visualApproved": false,
+    "blob": "2583d8f597a24559892796b44f8aba9b209c4d4c",
+    "bytes": 989592
+  },
+  "female": {
+    "vertices": 14517,
+    "triangles": 26756,
+    "bones": 53,
+    "maxInverseBindResidual": 4.099276014815634e-8,
+    "maxSerializedRestSkinError_m": 8.563056636298976e-8,
+    "maxWeightError": 4.842877388000488e-8,
+    "nonfinite": 0,
+    "visualApproved": false,
+    "blob": "8b247d035777273794da4fb00df44e2b4d74700f",
+    "bytes": 989632
+  }
+}
