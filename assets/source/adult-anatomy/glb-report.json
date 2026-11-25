@@ -1,0 +1,38 @@
+{
+  "male": {
+    "body": "male",
+    "bytes": 989592,
+    "vertices": 14517,
+    "triangles": 26756,
+    "bones": 53,
+    "skinnedVertices": 14517,
+    "degenerateTrianglesRemoved": 0,
+    "maxWeightError": 2.220446049250313e-16,
+    "maxDiscardedWeight": 0.03359999880194664,
+    "maxRestSkinError_m": 4.44969252134527e-16,
+    "maxJointHierarchyError_m": 3.3601732543084987e-16,
+    "height_m": 1.7304,
+    "morphTargets": 0,
+    "animations": 0,
+    "visualApproved": false,
+    "blob": "2583d8f597a24559892796b44f8aba9b209c4d4c"
+  },
+  "female": {
+    "body": "female",
+    "bytes": 989632,
+    "vertices": 14517,
+    "triangles": 26756,
+    "bones": 53,
+    "skinnedVertices": 14517,
+    "degenerateTrianglesRemoved": 0,
+    "maxWeightError": 2.220446049250313e-16,
+    "maxDiscardedWeight": 0.03359999880194664,
+    "maxRestSkinError_m": 4.44969252134527e-16,
+    "maxJointHierarchyError_m": 2.220513810852149e-16,
+    "height_m": 1.5897900000000003,
+    "morphTargets": 0,
+    "animations": 0,
+    "visualApproved": false,
+    "blob": "8b247d035777273794da4fb00df44e2b4d74700f"
+  }
+}
