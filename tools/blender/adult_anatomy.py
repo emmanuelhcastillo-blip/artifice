@@ -2,6 +2,8 @@
 Neutral anatomy research mesh, not a production character. No generated substitute geometry.
 """
 import bpy, sys, pathlib, json, gzip, math
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
+from anatomy_preflight import shape,joint_indices,offset_obj
 from mathutils import Vector
 src,out=map(pathlib.Path,sys.argv[sys.argv.index('--')+1:sys.argv.index('--')+3])
 sex=sys.argv[sys.argv.index('--')+3]
@@ -28,21 +30,9 @@ if not 8000<=len(ids)<=19158:raise ValueError('Unexpected original human body si
 def convert(v):return Vector((v[0]*.1,-v[2]*.1,v[1]*.1))
 # MPFB macro target families are additive. Equal ancestry weights avoid selecting one ancestry by default.
 neutral=[Vector(v) for v in verts]
-shaped=[v.copy() for v in neutral]
-macro=[(f'{ancestry}-{sex}-young',1/3) for ancestry in ('african','asian','caucasian')]
-macro.append((f'universal-{sex}-young-averagemuscle-averageweight',1.0))
-macro_report={}
-for name,weight in macro:
- count=0
- with gzip.open(src/'macro'/f'{name}.target.gz','rt') as stream:
-  for line in stream:
-   p=line.split()
-   if not p or p[0].startswith('#'):continue
-   i=int(p[0]);d=Vector(tuple(map(float,p[1:4])))
-   if not 0<=i<len(shaped) or not all(math.isfinite(x) for x in d):raise ValueError('Invalid macro target')
-   shaped[i]+=d*weight;count+=1
- if count<100:raise ValueError('Empty macro '+name)
- macro_report[name]={'weight':weight,'vertices':count}
+shaped_values,macro_report=shape(verts,src/'macro',sex)
+shaped=[Vector(v) for v in shaped_values]
+offset_obj(src/'base.obj',out/'fitted-source.obj',shaped_values)
 positions=[convert(shaped[i]) for i in ids]
 macro_moved=sum((shaped[i]-neutral[i]).length>.01 for i in ids)
 if macro_moved<1000:raise ValueError('Adult anatomical target not applied')
@@ -53,10 +43,7 @@ for group,corners in faces:
   if g.startswith('joint-'):joint_groups.setdefault(g,set()).update(a[0] for a in corners)
 def fit(spec):
  strategy=spec['strategy']
- if strategy=='CUBE':indices=joint_groups.get(spec['cube_name'])
- elif strategy=='MEAN':indices=spec['vertex_indices']
- else:raise ValueError('Unknown joint strategy '+strategy)
- if not indices:raise ValueError('Missing joint helper '+str(spec))
+ indices=joint_indices(spec,joint_groups,len(shaped))
  delta=sum((convert(shaped[i]-neutral[i]) for i in indices),Vector())/len(indices)
  return Vector(spec['default_position'])+delta+offset
 floor=min(v.z for v in positions);height=max(v.z for v in positions)-floor

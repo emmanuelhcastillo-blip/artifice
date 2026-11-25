@@ -2,7 +2,7 @@ name: Adult Anatomy Rebuild
 on:
   push:
     branches: ['creator/portrait-02']
-    paths: ['tools/blender/adult_anatomy.py', '.github/workflows/adult-anatomy.yml', 'tools/asset-studio/adult-anatomy-qa.mjs']
+    paths: ['tools/blender/adult_anatomy.py', '.github/workflows/adult-anatomy.yml', 'tools/asset-studio/adult-anatomy-qa.mjs', 'tools/blender/anatomy_preflight.py', 'tools/blender/test_anatomy_preflight.py']
   workflow_dispatch:
 jobs:
   anatomy:
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: sudo apt-get update && sudo apt-get install -y blender
+      - run: python3 tools/blender/test_anatomy_preflight.py
       - name: Fetch pinned source and adult macro targets
         env:
           BODY: ${{ matrix.body }}
@@ -32,10 +32,15 @@ jobs:
           for target in nose/nose-scale-horiz-incr nose/nose-scale-horiz-decr chin/chin-width-incr chin/chin-width-decr mouth/mouth-scale-horiz-incr mouth/mouth-scale-horiz-decr head/head-fat-incr head/head-fat-decr torso/torso-scale-horiz-incr torso/torso-scale-horiz-decr arms/l-upperarm-muscle-incr arms/r-upperarm-muscle-incr nose/nose-scale-depth-incr nose/nose-scale-depth-decr nose/nose-scale-vert-incr nose/nose-scale-vert-decr chin/chin-height-incr chin/chin-height-decr mouth/mouth-upperlip-volume-incr mouth/mouth-upperlip-volume-decr mouth/mouth-lowerlip-volume-incr mouth/mouth-lowerlip-volume-decr cheek/l-cheek-bones-incr cheek/l-cheek-bones-decr cheek/r-cheek-bones-incr cheek/r-cheek-bones-decr ears/l-ear-shape-pointed ears/r-ear-shape-pointed chin/chin-bones-decr chin/chin-bones-incr chin/chin-prognathism-decr chin/chin-prognathism-incr chin/chin-jaw-drop-decr chin/chin-jaw-drop-incr ears/l-ear-scale-decr ears/l-ear-scale-incr ears/r-ear-scale-decr ears/r-ear-scale-incr; do
             curl -fL --retry 2 "$base/src/mpfb/data/targets/$target.target.gz" -o "body-source/${target##*/}.target.gz"
           done
-          for name in african-$BODY-young asian-$BODY-young caucasian-$BODY-young universal-$BODY-young-averagemuscle-averageweight; do
-            curl -fL --retry 2 "$base/src/mpfb/data/targets/macrodetails/$name.target.gz" -o "body-source/macro/$name.target.gz"
+          for sex in male female; do
+            for name in african-$sex-young asian-$sex-young caucasian-$sex-young universal-$sex-young-averagemuscle-averageweight; do
+              curl -fL --retry 2 "$base/src/mpfb/data/targets/macrodetails/$name.target.gz" -o "body-source/macro/$name.target.gz"
+            done
           done
           find body-source -type f -print0 | sort -z | xargs -0 sha256sum > body-evidence/source.sha256
+      - name: Preflight both adult macro geometries and joint helpers
+        run: python3 tools/blender/anatomy_preflight.py body-source | tee body-evidence/preflight.json
+      - run: sudo apt-get update && sudo apt-get install -y blender
       - name: Build independent adult body and refitted skeleton
         env:
           BODY: ${{ matrix.body }}
