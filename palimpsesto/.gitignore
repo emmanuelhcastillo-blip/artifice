@@ -2,3 +2,5 @@
 dist/
 *.keystore
 *.apk
+
+/media/

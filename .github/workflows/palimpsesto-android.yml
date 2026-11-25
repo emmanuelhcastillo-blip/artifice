@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: palimpsesto-android
@@ -18,8 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      GAME_TAG: palimpsesto-v0.1.0
-      APK: Palimpsesto-Marea-de-Vidrio-0.1.0.apk
+      GAME_TAG: palimpsesto-v0.2.0
+      APK: Palimpsesto-Marea-de-Vidrio-0.2.0.apk
       GODOT_BIN: /usr/local/bin/godot
     steps:
       - uses: actions/checkout@v4
@@ -54,6 +55,30 @@ jobs:
           fi
           printf '5cd4cfc1a8fc23ed45be5f0a36a6cc279d15b50a40c6ef69c89276895441cd1d  %s\n' "$template_dir/android_debug.apk" | sha256sum -c -
           printf '4.6.3.stable\n' > "$template_dir/version.txt"
+      - name: Provision and validate Artifice media
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/artifice-media"
+          if gh release view "$GAME_TAG" >/dev/null 2>&1; then
+            gh release download "$GAME_TAG" --pattern 'Palimpsesto-Medios-0.2.0.zip' --dir "$RUNNER_TEMP/artifice-media"
+            unzip -q "$RUNNER_TEMP/artifice-media/Palimpsesto-Medios-0.2.0.zip" -d palimpsesto
+          else
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/14981586569/zip" > "$RUNNER_TEMP/artifice-media/dressed.zip"
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/14979749796/zip" > "$RUNNER_TEMP/artifice-media/world.zip"
+            (cd "$RUNNER_TEMP/artifice-media" && sha256sum -c <<'HASHES'
+          9cb25f764167f9fdb229ca3c160152c50fa0fca857b3dd2bfe7ff54d3f602eb1  dressed.zip
+          b4f42528f33db7d04a481d892f94e252d9883a7db9209bdf6d6448a389c53beb  world.zip
+          HASHES
+            )
+            python3 -m venv "$RUNNER_TEMP/artifice-media/venv"
+            "$RUNNER_TEMP/artifice-media/venv/bin/pip" install Pillow==11.3.0
+            "$RUNNER_TEMP/artifice-media/venv/bin/python" palimpsesto/tools/prepare_media.py \
+              "$RUNNER_TEMP/artifice-media/dressed.zip" "$RUNNER_TEMP/artifice-media/world.zip" palimpsesto/media
+          fi
+          mkdir -p dist
+          (cd palimpsesto && zip -q -r ../dist/Palimpsesto-Medios-0.2.0.zip media -x '*.import')
       - name: Playthrough and signed ARM64 APK
         run: bash palimpsesto/tools/build_android.sh "dist/$APK"
       - uses: actions/upload-artifact@v4
@@ -67,10 +92,10 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$GAME_TAG" >/dev/null 2>&1; then
-            echo "Esta versión ya está publicada. Cambia la versión para publicar otra compilación." >&2
-            exit 1
+            echo "Esta versión ya está publicada. Se conserva la APK original de la versión."
+            exit 0
           fi
-          gh release create "$GAME_TAG" "dist/$APK" "dist/$APK.sha256" \
+          gh release create "$GAME_TAG" "dist/$APK" "dist/$APK.sha256" dist/Palimpsesto-Medios-0.2.0.zip \
             --target "$GITHUB_SHA" --prerelease \
-            --title "Palimpsesto · La Marea de Vidrio 0.1.0" \
-            --notes "Demo 3D de Artífice, Forja Prism y Mythos. APK ARM64 de prueba firmada para instalación directa. Juego sin conexión."
+            --title "Palimpsesto · La Marea de Vidrio 0.2.0" \
+            --notes "Revisión con mallas deformables de 53 huesos, morfos de Prism, fusión, puzle vertical, duelo o tregua y diálogo ramificado de Mythos. APK ARM64 firmada para instalación directa. Se instala junto a 0.1.0."

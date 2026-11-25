@@ -6,32 +6,31 @@ const Rig = preload("res://game/scripts/actors/salt_rig.gd")
 const Traveler = preload("res://game/scripts/player/traveler.gd")
 const NexusHost = preload("res://game/scripts/core/nexus_host.gd")
 const Story = preload("res://game/story.gd")
-const Skimmer = preload("res://game/skimmer.gd")
+const Expedition = preload("res://game/expedition.gd")
+const MythosDialogue = preload("res://addons/mythos/mythos_bridge.gd")
+const AnimationBudget = preload("res://addons/prism/motion/animation_budget.gd")
 const HUD = preload("res://game/hud.gd")
 const WORLD := "vidrio"
 const PLAYER := "neria"
-const SAVE := "user://palimpsesto.json"
-const ECHOES := [Vector2(-15, -11), Vector2(17, -13), Vector2(18, 15)]
-const ECHO_NAMES := ["El archivo hundido", "Jardín de las agujas", "La orilla muda"]
+const SAVE := "user://palimpsesto-v2.json"
 const NPCS := {"veda": Vector2(-5, 7), "taro": Vector2(7, 7)}
-const ACTORS: Array[String] = ["neria", "veda", "taro", "drone0", "drone1", "drone2"]
+const ACTORS: Array[String] = ["neria", "veda", "taro", "warden"]
 
 var island: Node3D
 var player: CharacterBody3D
 var hud: Control
 var nexus := NexusHost.new()
 var npcs: Dictionary = {}
-var sentries: Array[Node3D] = []
-var crystals: Array[Node3D] = []
-var signs: Array[Label3D] = []
-var collected := [false, false, false]
+var expedition: Node3D
+var dialogue := MythosDialogue.new()
+var conversation_actor := ""
+var conversation_ready := 0
+var animation_budget := AnimationBudget.new()
 var ticks := 0
 var health := 5
 var restored := false
 var ending := ""
 var recipient := ""
-var choice_focus := ""
-var confirm_after := 0
 var message := ""
 var speaker := ""
 var message_left := 0.0
@@ -54,8 +53,15 @@ func _ready() -> void:
 	player.position = Island.point(Vector2(0, 15), 0.10)
 	add_child(player)
 	player.enabled = true
+	player.shoulder.spring_length = 4.80
+	player.camera.fov = 59
+	player.pitch = -0.205
+	animation_budget.observer = player
+	animation_budget.profile = 2
+	add_child(animation_budget)
 	player.damaged.connect(func(_impact: float) -> void: _hurt())
 	nexus.configure(WORLD, ACTORS)
+	dialogue.load_bundle(FileAccess.get_file_as_string("res://game/quests/vidrio.json"))
 	for actor in NPCS:
 		var person := Rig.new()
 		person.configure({"character": actor})
@@ -64,25 +70,15 @@ func _ready() -> void:
 		add_child(person)
 		npcs[actor] = person
 		nexus.bind_gestures(actor, person.anim, {"acknowledge": "nod"})
+		animation_budget.register_visual(person.anim, person)
+		person.anim.animation_finished.connect(func(clip: StringName) -> void:
+			if clip == &"nod":
+				person.anim.play("idle", 0.2)
+		)
 		_label(person, Vector3(0, 2.25, 0), actor.capitalize(), Color("#ffdaa1"))
-	for i in ECHOES.size():
-		var point := Island.point(ECHOES[i], 0.02)
-		var mat := Art.material(Color("#b1ffe3"), "", 0.12, 0.94)
-		var obsidian := Art.material(Color("#526962"), "stone")
-		Art.cylinder(self, point, 1.34, 1.24, 0.17, 8, obsidian)
-		Art.cylinder(self, point + Vector3.UP * 0.29, 0.47, 0.32, 0.56, 7, obsidian)
-		for j in 3:
-			var a := TAU * j / 3.0
-			var p := point + Vector3(sin(a) * 1.1, 0.34, cos(a) * 1.1)
-			Art.crystal(self, p, 0.12, 0.59, mat)
-		var crystal := Art.crystal(self, point + Vector3.UP * 1.13, 0.25, 0.87, mat)
-		crystals.append(crystal)
-		signs.append(_label(self, point + Vector3.UP * 2.2, ECHO_NAMES[i], Color("#f6e9ba")))
-		var guard := Skimmer.new()
-		guard.phase = 1.83 * i
-		guard.position = Island.point(ECHOES[i] + Vector2(1.6, 1.08))
-		add_child(guard)
-		sentries.append(guard)
+	expedition = Expedition.new()
+	expedition.game = self
+	add_child(expedition)
 	_label(self, Island.point(Vector2(0, -16), 7.85), "Faro de Vidrio", Color("#d4fff2"))
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -92,7 +88,7 @@ func _ready() -> void:
 	layer.add_child(hud)
 	if not "--qa" in OS.get_cmdline_user_args():
 		_load_game()
-	_say("NERIA", "El faro lleva tres días llamando con la voz de los ahogados.", 6.0)
+	_say("NERIA", "El faro lleva tres noches apagado. Veda y Taro me esperan al otro lado del arco.", 6.0)
 	_prepare_sounds()
 	print("PALIMPSESTO_READY")
 
@@ -114,15 +110,16 @@ func _physics_process(delta: float) -> void:
 		return
 	ticks += 1
 	message_left = maxf(0.0, message_left - delta)
-	if message_left == 0.0:
+	if message_left == 0.0 and conversation_actor.is_empty():
 		message = ""
 	var keys := Vector2(
 		int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)),
 		int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
 	)
 	player.controls = (keys + move_input).limit_length()
-	if not choice_focus.is_empty() and not _near(npcs[choice_focus].position, 3.8):
-		choice_focus = ""
+	if not conversation_actor.is_empty() and not _near(npcs[conversation_actor].position, 3.65):
+		conversation_actor = ""
+		message = ""
 	attack_cd = maxf(0.0, attack_cd - delta)
 	dodge_cd = maxf(0.0, dodge_cd - delta)
 	immunity = maxf(0.0, immunity - delta)
@@ -132,12 +129,8 @@ func _physics_process(delta: float) -> void:
 			_resolve_strike()
 	if not player.position.is_finite() or player.position.y < -1.32:
 		_return_to_shore("La marea te dejó en tierra firme.")
-	for i in sentries.size():
-		var guard = sentries[i]
-		if guard.advance(delta, player.position, Island.height_at):
-			_hurt()
-		if is_instance_valid(crystals[i]):
-			crystals[i].rotate_y(delta * 0.9)
+	if expedition.advance(delta):
+		_hurt()
 
 func _process(delta: float) -> void:
 	for i in range(effects.size() - 1, -1, -1):
@@ -208,12 +201,15 @@ func _move_stick(at: Vector2) -> void:
 func _command(command: String) -> void:
 	if not ending.is_empty():
 		return
+	if not conversation_actor.is_empty() and command in ["act", "attack"]:
+		_choose_dialogue(0 if command == "act" else 1)
+		return
 	match command:
 		"attack":
 			if attack_cd == 0.0:
 				attack_cd = 0.44
 				attack_timer = 0.12
-				player.perform("strike", 0.36)
+				player.perform("strike", 0.48)
 				_sound("slash")
 		"jump": player.jump_requested = true
 		"dodge":
@@ -221,31 +217,13 @@ func _command(command: String) -> void:
 				dodge_cd = 0.76
 				immunity = maxf(immunity, 0.3)
 				player.dodge_requested = true
+				player.perform("dodge", 0.42)
 				_sound("slash")
 		"act": interact()
 
 func _resolve_strike() -> void:
-	var target = null
-	var nearest := 2.75
-	for guard in sentries:
-		if guard.health <= 0:
-			continue
-		var d: float = guard.position.distance_to(player.position)
-		if d < nearest:
-			nearest = d
-			target = guard
-	var tint := Color("#9af7db") if target == null else Color("#ffcb78")
-	_pulse(player.position + Vector3.UP * 0.68, tint, 0.89)
-	if target == null:
-		return
-	var flat: Vector3 = target.position - player.position
-	player.rig.rotation.y = atan2(-flat.x, -flat.z)
-	_pulse(target.position + Vector3.UP * 0.96, tint, 0.72)
-	_sound("hit")
-	if target.hit():
-		var index := sentries.find(target)
-		_event("guard.%d" % index, "combat.resolved", [], {"target": "drone%d" % index})
-		_save_game()
+	_pulse(player.position + Vector3.UP * 0.82, Color("#9af7db"), 0.61)
+	expedition.strike()
 
 func _hurt() -> void:
 	if immunity > 0.0:
@@ -271,66 +249,72 @@ func _near(at: Vector3, radius: float = 2.56) -> bool:
 	return player.position.distance_squared_to(at) < radius * radius
 
 func interact() -> bool:
-	for i in ECHOES.size():
-		if collected[i] or not _near(Island.point(ECHOES[i])):
-			continue
-		if sentries[i].health > 0:
-			_say("NERIA", "Ese vigía sigue despierto. Tengo que derribarlo.", 3.5)
-			return false
-		if not _event("echo.%d" % i, "item.transferred", [], {"from": "altar", "to": PLAYER, "itemId": "echo.%d" % i}):
-			return false
-		_take(i)
-		_sound("echo")
-		_say("ECO RECUPERADO", ECHO_NAMES[i], 3.8)
-		_save_game()
+	if expedition.interact():
 		return true
-	if _near(Island.point(Vector2(0, -16)), 3.3) and not restored:
+	if _near(Island.point(Vector2(0, -16)), 3.15) and not restored:
 		if count_echoes() < 3:
-			_say("FARO", "Tres cavidades vacías. El vidrio vibra al acercarte.", 3.5)
-			return false
-		var witnesses: Array = []
-		for actor in NPCS:
-			if _near(npcs[actor].position, 28.0) and actor == "veda":
-				witnesses.append(actor)
-		if not _event("beacon", "world.changed", witnesses, {"state": "relit"}):
+			_say("FARO", "La cerradura pide un sello, una señal y el permiso del custodio.", 4.5)
+			return true
+		if not _event("beacon", "world.changed", ["veda"], {"state": "relit"}):
 			return false
 		_relight()
 		_sound("echo")
-		_say("FARO DE VIDRIO", "Solo queda una voz. Dos personas la esperan en la orilla.", 6.0)
+		_say("FARO DE VIDRIO", "Solo queda una voz. Veda y Taro la esperan en la orilla.", 6.0)
 		_save_game()
 		return true
 	for actor in NPCS:
-		if not _near(npcs[actor].position):
-			continue
-		var witness := nexus.remembers(actor, "beacon")
-		if restored and choice_focus == actor and ticks >= confirm_after:
-			if not _event("ending", "quest.action", [actor], {"recipient": actor}):
-				return false
-			_finish(actor)
+		if _near(npcs[actor].position):
+			_open_dialogue(actor)
+			return true
+	return false
+
+func _open_dialogue(actor: String) -> void:
+	conversation_actor = actor
+	conversation_ready = ticks + 24
+	dialogue.current = actor + ("_final" if restored else "_intro")
+	dialogue.flags["can_offer"] = restored
+	var toward: Vector3 = player.position - npcs[actor].position
+	npcs[actor].rotation.y = atan2(-toward.x, -toward.z)
+	if nexus.remembers(actor, "beacon"):
+		nexus.request_gesture(actor, "beacon", "acknowledge")
+	_show_dialogue(actor)
+
+func _show_dialogue(actor: String) -> void:
+	var lines := dialogue.lines()
+	if not lines.is_empty():
+		var line: Dictionary = lines[0]
+		_say(line["speaker"].to_upper(), line["text"], 26.0 if not conversation_actor.is_empty() else 8.0)
+	elif not actor.is_empty():
+		message = ""
+
+func dialogue_options() -> Array:
+	return [] if conversation_actor.is_empty() else dialogue.choices()
+
+func _choose_dialogue(index: int) -> void:
+	if ticks < conversation_ready:
+		return
+	var options := dialogue_options()
+	if index >= options.size():
+		return
+	var actor := conversation_actor
+	var choice: Dictionary = options[index]
+	if not dialogue.choose(choice["id"]):
+		return
+	conversation_actor = ""
+	if choice["id"] == "give":
+		var selected: String = dialogue.flags["recipient"]
+		if _event("ending", "quest.action", [actor], {"recipient": selected}):
+			_finish(selected)
 			_save_game()
 			_sound("echo")
-			return true
-		_say(actor.to_upper(), Story.line(actor, count_echoes(), restored, witness), 10.0)
-		if witness:
-			nexus.request_gesture(actor, "beacon", "acknowledge")
-		if restored and choice_focus != actor:
-			choice_focus = actor
-			confirm_after = ticks + 24
-		elif not restored:
-			_event("talk.%s.%d" % [actor, ticks], "interaction", [actor], {"scene": "camp"})
-		return true
-	return false
+	elif choice["id"] == "ask":
+		_event("advice." + actor, "interaction", [actor], {"option": choice["id"]})
+	_show_dialogue(actor)
 
 func _event(id: String, type: String, witnesses: Array, facts: Dictionary) -> bool:
 	return nexus.ingest({"schema": "nexus.event", "version": 1, "source": "artifice",
 		"worldId": WORLD, "id": id, "type": type, "tick": ticks, "actor": PLAYER,
 		"witnesses": witnesses, "facts": facts}) == "accepted"
-
-func _take(index: int) -> void:
-	collected[index] = true
-	crystals[index].hide()
-	signs[index].hide()
-	_pulse(crystals[index].position, Color("#acffe3"), 1.13)
 
 func _relight() -> void:
 	restored = true
@@ -351,31 +335,31 @@ func ending_detail() -> String:
 	return Story.ENDINGS[recipient][1] if Story.ENDINGS.has(recipient) else ""
 
 func count_echoes() -> int:
-	return int(collected[0]) + int(collected[1]) + int(collected[2])
+	return int(expedition.seals[0]) + int(expedition.seals[1]) + int(expedition.seals[2])
 
 func objective() -> String:
 	if restored:
-		return "Entrega la memoria a Veda o Taro"
+		return "Elige quién conserva la memoria"
 	if count_echoes() == 3:
 		return "Enciende el Faro de Vidrio"
-	return "Derrota a los vigías y recoge sus ecos"
+	return "Consigue el sello, la señal y el permiso"
 
 func context_caption() -> String:
-	for i in ECHOES.size():
-		if not collected[i] and _near(Island.point(ECHOES[i])):
-			return "Recoger eco" if sentries[i].health == 0 else "El vigía protege el eco"
-	if not restored and _near(Island.point(Vector2(0, -16)), 3.3):
+	if not conversation_actor.is_empty():
+		return ""
+	var caption: String = expedition.caption()
+	if not caption.is_empty():
+		return caption
+	if not restored and _near(Island.point(Vector2(0, -16)), 3.15):
 		return "Encender el faro" if count_echoes() == 3 else "Examinar el faro"
 	for actor in NPCS:
 		if _near(npcs[actor].position):
-			return "Entregar memoria a %s" % actor.capitalize() if choice_focus == actor else "Hablar con %s" % actor.capitalize()
+			return "Hablar con %s" % actor.capitalize()
 	return ""
 
 func map_points() -> Array[Dictionary]:
-	var points: Array[Dictionary] = [{"pos": Vector2(0, -16), "active": count_echoes() == 3 and not restored}]
-	for i in ECHOES.size():
-		if not collected[i]:
-			points.append({"pos": ECHOES[i], "active": true})
+	var points: Array[Dictionary] = expedition.map_points()
+	points.append({"pos": Vector2(0, -16), "active": count_echoes() == 3 and not restored})
 	for actor in NPCS:
 		points.append({"pos": NPCS[actor], "active": restored})
 	return points
@@ -413,19 +397,12 @@ func restore(replay: Variant) -> bool:
 	for event in replay["events"]:
 		ticks = maxi(ticks, int(event["tick"]))
 		var identifier: String = event["id"]
-		if identifier.begins_with("guard."):
-			var i := int(identifier.get_slice(".", 1))
-			if i in range(ECHOES.size()):
-				sentries[i].health = 0
-				sentries[i].hide()
-		elif identifier.begins_with("echo."):
-			var i := int(identifier.get_slice(".", 1))
-			if i in range(ECHOES.size()):
-				_take(i)
-		elif identifier == "beacon" and not restored:
+		if identifier == "beacon" and not restored:
 			_relight()
 		elif identifier == "ending" and NPCS.has(event["facts"].get("recipient")):
 			_finish(event["facts"]["recipient"])
+		else:
+			expedition.replay_event(identifier, event["facts"])
 	return true
 
 func _restart() -> void:

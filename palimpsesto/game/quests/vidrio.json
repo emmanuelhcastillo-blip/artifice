@@ -1,0 +1,55 @@
+{
+  "schema": "mythos.exchange",
+  "version": 1,
+  "worldId": "vidrio",
+  "graph": {
+    "start": "veda_intro",
+    "nodes": [
+      {
+        "id": "veda_intro",
+        "lines": [{"speaker":"Veda","text":"No cruzarán otra noche sin luz. Si ves dos piezas de cerrajería en las ruinas, llévalas al banco."}],
+        "choices": [
+          {"id":"ask","text":"Preguntar por la puerta","to":"veda_forge"},
+          {"id":"leave","text":"Ir a las ruinas","to":"exit"}
+        ]
+      },
+      {
+        "id": "veda_forge",
+        "lines": [{"speaker":"Veda","text":"Cobre y vidrio. Júntalos en el banco. El resonador cabe en la cerradura aunque parezca demasiado grande."}],
+        "choices": []
+      },
+      {
+        "id":"taro_intro",
+        "lines":[{"speaker":"Taro","text":"Mi hermana está grabada en el faro. El custodio sabe su nombre. A veces creo que es el único que lo recuerda."}],
+        "choices":[
+          {"id":"ask","text":"Preguntar por el custodio","to":"taro_truce"},
+          {"id":"leave","text":"Volver al camino","to":"exit"}
+        ]
+      },
+      {
+        "id":"taro_truce",
+        "lines":[{"speaker":"Taro","text":"Muéstrale el sello del archivo y la señal de las agujas. Con esos dos, te escuchará aunque lleves el filo en la mano."}],
+        "choices":[]
+      },
+      {
+        "id":"veda_final",
+        "lines":[{"speaker":"Veda","text":"Te vi encender el faro. Dame la memoria. Puedo guiar a los barcos aunque sus mapas hayan borrado esta isla."}],
+        "choices":[
+          {"id":"give","text":"Entregar la memoria","to":"veda_end","requires":{"can_offer":true},"effects":{"recipient":"veda"}},
+          {"id":"leave","text":"Aún no","to":"exit"}
+        ]
+      },
+      {
+        "id":"taro_final",
+        "lines":[{"speaker":"Taro","text":"¿Sonó la campana? Dame la memoria. Enterraré los nombres aquí. Nadie volverá a venderlos."}],
+        "choices":[
+          {"id":"give","text":"Entregar la memoria","to":"taro_end","requires":{"can_offer":true},"effects":{"recipient":"taro"}},
+          {"id":"leave","text":"Aún no","to":"exit"}
+        ]
+      },
+      {"id":"exit","lines":[],"choices":[]},
+      {"id":"veda_end","lines":[],"choices":[]},
+      {"id":"taro_end","lines":[],"choices":[]}
+    ]
+  }
+}

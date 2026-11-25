@@ -42,7 +42,7 @@ func _draw() -> void:
 	for i in 5:
 		var p := top_left + Vector2(23 + i * 19, 72)
 		_diamond(p, 6, TEAL if i < game.health else Color("#48625d"))
-	_text(font, "ECOS  %d / 3" % game.count_echoes(), top_left + Vector2(130, 78), 14, QUIET)
+	_text(font, "LLAVES DEL FARO  %d / 3" % game.count_echoes(), top_left + Vector2(130, 78), 14, QUIET)
 
 	draw_circle(map, 68, Color("#102629e6"), true, -1, true)
 	draw_arc(map, 67, 0, TAU, 56, Color("#688e83"), 1.5, true)
@@ -86,13 +86,18 @@ func _draw() -> void:
 func _dialogue(font: Font) -> void:
 	var width := minf(533, size.x - 490) if touch else minf(660, size.x - 70)
 	width = maxf(width, 340)
-	var p := Vector2((size.x - width) * 0.5, size.y - 193)
-	_panel(Rect2(p, Vector2(width, 132)), Color("#142b2df5"))
+	var options: Array = game.dialogue_options()
+	var p := Vector2((size.x - width) * 0.5, size.y - (221 if options.size() else 193))
+	_panel(Rect2(p, Vector2(width, 161 if options.size() else 132)), Color("#142b2df5"))
 	_text(font, game.speaker, p + Vector2(18, 32), 16, GOLD)
 	var rows := _wrap(font, game.message, width - 35, 19)
 	for i in rows.size():
 		_text(font, rows[i], p + Vector2(18, 61 + i * 24), 19, CREAM)
-	if game.context_caption() != "":
+	if not options.is_empty():
+		for i in options.size():
+			var prefix := ("ACCIÓN" if touch else "E") if i == 0 else ("GOLPE" if touch else "F")
+			_text(font, prefix + "   " + options[i]["text"], p + Vector2(18, 118 + i * 24), 15, TEAL)
+	elif game.context_caption() != "":
 		_text(font, game.context_caption(), p + Vector2(18, 116), 14, TEAL)
 
 func _touch_controls(font: Font) -> void:

@@ -6,7 +6,7 @@ godot="${GODOT_BIN:-godot}"
 sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Set ANDROID_SDK_ROOT or ANDROID_HOME}}"
 jdk="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")}"
 build_tools="${ANDROID_BUILD_TOOLS:-$sdk/build-tools/36.0.0}"
-output="${1:-$project_dir/dist/Palimpsesto-Marea-de-Vidrio-0.1.0.apk}"
+output="${1:-$project_dir/dist/Palimpsesto-Marea-de-Vidrio-0.2.0.apk}"
 preset="${2:-Android arm64}"
 case "$output" in /*) ;; *) output="$PWD/$output" ;; esac
 

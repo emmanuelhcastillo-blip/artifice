@@ -3,6 +3,8 @@ extends Node3D
 const Art = preload("res://game/art.gd")
 const Quality = preload("res://addons/prism/quality.gd")
 const GROUND = preload("res://game/salt_ground.gdshader")
+const FORT = preload("res://media/fort/fort.gltf")
+const SHRUB = preload("res://media/shrub/lod.glb")
 const SKY = preload("res://game/salt_sky.gdshader")
 const WATER = preload("res://addons/prism/shaders/water_mobile.gdshader")
 
@@ -38,12 +40,11 @@ func _ready() -> void:
 	_lighthouse(Vector2(0, -16))
 	_camp(Vector2(-7, 8), true)
 	_camp(Vector2(9, 7), false)
-	_gate(Vector2(0, 8), 3.7)
-	_gate(Vector2(-14, -7), 2.7)
-	_gate(Vector2(16, -8), 2.8)
+	_architecture()
 	_landmarks()
 	_outcrops()
 	_reeds()
+	_shrubs()
 
 func _atmosphere() -> void:
 	var environment := Environment.new()
@@ -82,11 +83,15 @@ func _terrain() -> void:
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var faces := PackedInt32Array()
+	var uvs := PackedVector2Array()
+	var tangents := PackedFloat32Array()
 	const N := 88
 	for z in N + 1:
 		for x in N + 1:
 			var p := Vector2(x - N / 2.0, z - N / 2.0)
 			vertices.append(point(p))
+			uvs.append(p * 0.63)
+			tangents.append_array(PackedFloat32Array([1, 0, 0, 1]))
 			normals.append(Vector3(
 				height_at(p.x - 0.15, p.y) - height_at(p.x + 0.15, p.y), 0.30,
 				height_at(p.x, p.y - 0.15) - height_at(p.x, p.y + 0.15)
@@ -101,10 +106,19 @@ func _terrain() -> void:
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_TANGENT] = tangents
 	arrays[Mesh.ARRAY_INDEX] = faces
 	geometry.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var material := ShaderMaterial.new()
 	material.shader = GROUND
+	var maps := {
+		"meadow": preload("res://media/0-diff.jpg"), "trail": preload("res://media/1-diff.jpg"), "salt": preload("res://media/2-diff.jpg"),
+		"meadow_normal": preload("res://media/0-nor_gl.jpg"), "trail_normal": preload("res://media/1-nor_gl.jpg"),
+		"salt_normal": preload("res://media/2-nor_gl.jpg"),
+	}
+	for channel in maps:
+		material.set_shader_parameter(channel, maps[channel])
 	var ground := Art.part(self, geometry, Vector3.ZERO, material)
 	ground.name = "SaltHeightfield"
 	ground.create_trimesh_collision()
@@ -128,26 +142,27 @@ func _coast() -> void:
 		var rock := Art.cylinder(self, at, rng.randf_range(4.0, 10), rng.randf_range(0.2, 2.8), h, 5, distant)
 		rock.rotation.z = rng.randf_range(-0.32, 0.32)
 
-func _gate(p: Vector2, width: float) -> void:
-	var at := point(p)
-	var ruin := Node3D.new()
-	add_child(ruin)
-	ruin.position = at
-	ruin.rotation.y = 0.12 * sin(p.x)
-	for side in [-1, 1]:
-		var x: float = side * width * 0.5
-		for i in 4:
-			var slab := Art.box(ruin, Vector3(x, i * 0.66 + 0.28, 0), Vector3(0.59, 0.62, 0.70), basalt)
-			slab.rotate_y(rng.randf_range(-0.11, 0.11))
-			if i == 0:
-				slab.create_trimesh_collision()
-		Art.box(ruin, Vector3(x, 2.65, 0), Vector3(0.79, 0.16, 0.87), brass)
-		Art.crystal(ruin, Vector3(x, 2.93, 0), 0.13, 0.46, glass)
-	for i in 7:
-		var a := PI * i / 6.0
-		var tile := Art.box(ruin, Vector3(cos(a) * width * 0.5, 2.76 + sin(a) * 0.86, 0), Vector3(0.53, 0.32, 0.55), basalt)
-		tile.rotation.z = a - PI * 0.5
-	Art.crystal(ruin, Vector3(0, 3.64, 0), 0.18, 0.58, glass)
+func _architecture() -> void:
+	var kit := FORT.instantiate()
+	var meshes := {}
+	for model: MeshInstance3D in kit.find_children("*", "MeshInstance3D", true, false):
+		meshes[str(model.name).replace("modular_fort_01_", "")] = model.mesh
+	kit.free()
+	_fort_piece(meshes["wall_thin_gate_01"], Vector2(3.8, 6.8), 0.90, PI * 0.5, 0.64)
+	_fort_piece(meshes["wall_thin_straight_04"], Vector2(8.25, 7.05), 0.91, PI * 0.5, 0.53)
+	_fort_piece(meshes["wall_thin_straight_03"], Vector2(-7.0, 4.0), 0.75, PI * 0.44, 0.60)
+	_fort_piece(meshes["tower_round"], Vector2(-23.9, -13.1), 0.58, 0.23)
+	_fort_piece(meshes["wall_thick_straight_01"], Vector2(-22.4, -15.8), 0.71, PI * 0.53, 0.57)
+	_fort_piece(meshes["wall_thin_gate_01"], Vector2(-12.2, -18.5), 0.85, PI * 0.31, 0.67)
+	_fort_piece(meshes["tower_round"], Vector2(24.4, -21.9), 0.55, 0.55)
+	_fort_piece(meshes["wall_thin_straight_03"], Vector2(21.1, -20), 0.64, 0.55, 0.68)
+	_fort_piece(meshes["wall_thick_end_02"], Vector2(19.2, 20.6), 0.80, 2.6, 0.65)
+
+func _fort_piece(mesh: Mesh, p: Vector2, scale_factor: float, yaw: float, squash := 1.0) -> void:
+	var instance := Art.part(self, mesh, point(p, -0.23), null)
+	instance.scale = Vector3(scale_factor, scale_factor * squash, scale_factor)
+	instance.rotation.y = yaw
+	instance.create_trimesh_collision()
 
 func _camp(p: Vector2, veda: bool) -> void:
 	var at := point(p)
@@ -247,6 +262,19 @@ func _reeds() -> void:
 	add_child(mesh)
 	mesh.build(rng, height_at)
 
+func _shrubs() -> void:
+	var source := SHRUB.instantiate()
+	var models := source.find_children("*", "MeshInstance3D", true, false)
+	for i in range(39):
+		var p := Vector2(rng.randf_range(-35, 35), rng.randf_range(-29, 27))
+		if absf(p.x) < 3.7 or height_at(p.x, p.y) < -0.17 or p.distance_to(Vector2(15.6, -11.5)) < 5:
+			continue
+		for model: MeshInstance3D in models:
+			var bush := Art.part(self, model.mesh, point(p, -0.07), null)
+			bush.scale = Vector3.ONE * rng.randf_range(0.48, 1.15)
+			bush.rotate_y(rng.randf() * TAU)
+	source.free()
+
 func _process(delta: float) -> void:
 	if beacon == null:
 		return
@@ -270,7 +298,7 @@ class PrismGrass extends MultiMeshInstance3D:
 			var scale_factor := seed_random.randf_range(0.42, 1.23)
 			var basis := Basis(Vector3.UP, a).scaled(Vector3.ONE * scale_factor)
 			points.append(Transform3D(basis, Vector3(x, y - 0.025, z)))
-			colors.append(Color("#81965a").lerp(Color("#d7b176"), seed_random.randf()))
+			colors.append(Color("#536948").lerp(Color("#96825b"), seed_random.randf()))
 		var mesh_data := ArrayMesh.new()
 		var parts := []
 		parts.resize(Mesh.ARRAY_MAX)
