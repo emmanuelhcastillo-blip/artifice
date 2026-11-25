@@ -1,0 +1,91 @@
+{
+  "source": {
+    "objBlob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "mpfbCommit": "650c5c53bd6989a8ac264f31fa1d11d4a0c7bd8a",
+    "makehumanCommit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+    "units": "source decimetres",
+    "quantum": 0.0001
+  },
+  "vertices": 19158,
+  "bodyVertices": 13380,
+  "bodyFaces": 13378,
+  "anatomies": {
+    "male": {
+      "sources": [
+        {
+          "name": "african-male-young",
+          "blob": "dd5743e48700267d76596f575bf17b4b5cc3b3e0",
+          "count": 19150,
+          "weight": 0.3333333333333333
+        },
+        {
+          "name": "asian-male-young",
+          "blob": "8cd3ef3e9ddb06ee2d166f75f9ac10871251f938",
+          "count": 19150,
+          "weight": 0.3333333333333333
+        },
+        {
+          "name": "caucasian-male-young",
+          "blob": "c3b82f92c5ced85599199cd184b0faf3b3fc6881",
+          "count": 19150,
+          "weight": 0.3333333333333333
+        },
+        {
+          "name": "universal-male-young-averagemuscle-averageweight",
+          "blob": "3f92e2939e50403aa89607e4889639ab337bcead",
+          "count": 0,
+          "weight": 1
+        }
+      ],
+      "height_m": 1.7304000000000004,
+      "movedBodyVertices": 13380,
+      "bones": 53,
+      "maxJointShift_m": 0.08844572802320953,
+      "edgeRatioP01": 0.6034557773886374,
+      "edgeRatioP99": 1.814778849960075,
+      "edgeRatioMin": 0.2283650061095671,
+      "edgeRatioMax": 3.6633287471781975,
+      "maxQuantizationError_m": 0.0000033333333333551707,
+      "deltaBlob": "90f6859bc71eaef4368c9d71d8476f75ceb01ad3"
+    },
+    "female": {
+      "sources": [
+        {
+          "name": "african-female-young",
+          "blob": "a7d2b130667cc81ecd1ca0598da9be27bec1864a",
+          "count": 19158,
+          "weight": 0.3333333333333333
+        },
+        {
+          "name": "asian-female-young",
+          "blob": "f862c96add11c31ab1ca75c69e1c67ae5e0e3d5f",
+          "count": 19150,
+          "weight": 0.3333333333333333
+        },
+        {
+          "name": "caucasian-female-young",
+          "blob": "9d1f0cbeedc9a6a51abe33f1ebb5fa7c5a7edbf1",
+          "count": 19150,
+          "weight": 0.3333333333333333
+        },
+        {
+          "name": "universal-female-young-averagemuscle-averageweight",
+          "blob": "3f92e2939e50403aa89607e4889639ab337bcead",
+          "count": 0,
+          "weight": 1
+        }
+      ],
+      "height_m": 1.589786666666667,
+      "movedBodyVertices": 13380,
+      "bones": 53,
+      "maxJointShift_m": 0.10100440154738032,
+      "edgeRatioP01": 0.4933360680281379,
+      "edgeRatioP99": 1.8666321055935002,
+      "edgeRatioMin": 0.13011512117736196,
+      "edgeRatioMax": 3.755717388916969,
+      "maxQuantizationError_m": 0.000003333333333366273,
+      "deltaBlob": "507fde1632b22fa547593f05379dec1cd63193fd"
+    }
+  },
+  "differentBodyVertices": 13380
+}
