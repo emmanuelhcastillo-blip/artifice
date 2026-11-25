@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "test": "node --test audit.test.mjs physics.test.mjs physics-lab.test.mjs v3-regression.test.mjs v4-stability.test.mjs"
+    "test": "node --test audit.test.mjs physics.test.mjs physics-lab.test.mjs v3-regression.test.mjs v4-stability.test.mjs static-batching.test.mjs"
   },
   "dependencies": {
     "three": "0.180.0",

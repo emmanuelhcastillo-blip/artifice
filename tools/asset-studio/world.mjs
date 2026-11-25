@@ -3,6 +3,8 @@ import RAPIER from '@dimforge/rapier3d-compat';
 import {clone} from 'three/addons/utils/SkeletonUtils.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {batchStaticMeshes} from './static-batching.mjs';
+import {contactShadow} from './contact-shadow.mjs';
 import {createPhysicsLab} from './physics-lab.mjs';
 import {facingYaw,inStrikeRange} from './demo-actions.mjs';
 import {createVegetation} from './vegetation.mjs';
@@ -15,11 +17,11 @@ export async function createWorld({scene,physics,human,renderer,lantern,helmet,c
  sky.mapping=T.EquirectangularReflectionMapping;scene.background=sky;
  const pm=new T.PMREMGenerator(renderer);const old=scene.environment;scene.environment=pm.fromEquirectangular(sky).texture;pm.dispose();old?.dispose();scene.environmentIntensity=.85;scene.backgroundIntensity=.8;
  const metrics={architecturePieces:0,staticColliders:0,props:0,npcs:0,species:0,triangles:0,materials:0,textures:0,sky:true};
- const mats=new Set(),tex=new Set(),npcs=[],items=[];
+ const mats=new Set(),tex=new Set(),npcs=[],items=[],staticRoots=[];
  function track(o){o.traverse(m=>{if(!m.isMesh)return;m.castShadow=quality.shadows;m.receiveShadow=quality.shadows;metrics.triangles+=(m.geometry.index?.count??m.geometry.attributes.position.count)/3;for(const a of Array.isArray(m.material)?m.material:[m.material]){mats.add(a);for(const t of Object.values(a))if(t?.isTexture)tex.add(t)}});}
  function piece(name,x,z,angle=0){
   const original=fort.scene.getObjectByName('modular_fort_01_'+name);if(!original)throw Error('Missing modular piece '+name);
-  const v=original.clone(true);v.position.set(x,0,z);v.rotation.set(0,angle,0);scene.add(v);v.updateMatrixWorld(true);track(v);v.traverse(m=>{if(m.isMesh){physics.fixedMesh(m,{maxTriangles:60000});metrics.staticColliders++}});metrics.architecturePieces++;
+  const v=original.clone(true);v.position.set(x,0,z);v.rotation.set(0,angle,0);scene.add(v);v.updateMatrixWorld(true);track(v);staticRoots.push(v);v.traverse(m=>{if(m.isMesh){physics.fixedMesh(m,{maxTriangles:60000});metrics.staticColliders++}});metrics.architecturePieces++;
  }
  const q=Math.PI/2;
  // Original asset is a kit; compose its authored modules into a coherent courtyard.
@@ -29,7 +31,7 @@ export async function createWorld({scene,physics,human,renderer,lantern,helmet,c
  piece('wall_thin_straight_01',-18.525,-27,q);piece('wall_thin_straight_01',-3.705,-27,q);piece('wall_thin_straight_04',11.115,-27,q);
  piece('tower_round',-18,-13,0);piece('tower_round',18,-13,0);
  function prop(model,x,z,h,angle=0,collision=true){
-  const v=model.scene.clone(true);v.rotation.y=angle;v.updateMatrixWorld(true);let b=new T.Box3().setFromObject(v,true),s=b.getSize(new T.Vector3());v.scale.multiplyScalar(h/Math.max(.01,s.y));v.updateMatrixWorld(true);b.setFromObject(v,true);let c=b.getCenter(new T.Vector3());v.position.add(new T.Vector3(x-c.x,-b.min.y,z-c.z));scene.add(v);v.updateMatrixWorld(true);b.setFromObject(v,true);s=b.getSize(new T.Vector3());c=b.getCenter(new T.Vector3());track(v);
+  const v=model.scene.clone(true);v.rotation.y=angle;v.updateMatrixWorld(true);let b=new T.Box3().setFromObject(v,true),s=b.getSize(new T.Vector3());v.scale.multiplyScalar(h/Math.max(.01,s.y));v.updateMatrixWorld(true);b.setFromObject(v,true);let c=b.getCenter(new T.Vector3());v.position.add(new T.Vector3(x-c.x,-b.min.y,z-c.z));scene.add(v);v.updateMatrixWorld(true);b.setFromObject(v,true);s=b.getSize(new T.Vector3());c=b.getCenter(new T.Vector3());track(v);staticRoots.push(v);
   if(collision){v.traverse(m=>{if(!m.isMesh)return;const bounds=new T.Box3().setFromObject(m,true),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());if(size.y<.06)return;physics.world.createCollider(RAPIER.ColliderDesc.cuboid(Math.max(.035,size.x/2),Math.max(.035,size.y/2),Math.max(.035,size.z/2)).setTranslation(center.x,center.y,center.z));metrics.staticColliders++})}metrics.props++;
  }
  for(const [x,z,a] of [[-6,-5,.2],[7,-7,1.2],[-8,-20,.5],[9,-22,2]])prop(barrels,x,z,1.35,a);
@@ -44,7 +46,7 @@ export async function createWorld({scene,physics,human,renderer,lantern,helmet,c
   const mix=new T.AnimationMixer(original),clip=model.animations.find(a=>/walk/i.test(a.name))||model.animations.find(a=>/run|survey/i.test(a.name))||model.animations[0];if(!clip)throw Error('Missing NPC animation '+kind);const action=mix.clipAction(clip).play();const idleClip=model.animations.find(a=>/idle|survey/i.test(a.name));const idle=idleClip&&idleClip!==clip?mix.clipAction(idleClip):null;
   const half=kind==='fox'?.12:.55,r=kind==='fox'?.18:.28,offset=half+r;
   const body=physics.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(x,offset+.025,z));const collider=physics.world.createCollider(RAPIER.ColliderDesc.capsule(half,r),body);const cc=physics.world.createCharacterController(.025);cc.enableSnapToGround(.12);
-  npcs.push({v,mix,body,collider,cc,route,index:0,offset,speed,kind,distance:0,action,idle,forwardOffset:0,hp:100,state:'patrol',stuck:0,wait:0,alert:0,headingDot:1,animDebt:0,hitTime:0,hitCount:0,hitDir:new T.Vector3(),staggerTilt:0});
+  npcs.push({v,mix,shadow:quality.shadows?null:contactShadow(scene,kind==='fox'?.24:.35),body,collider,cc,route,index:0,offset,speed,kind,distance:0,action,idle,forwardOffset:0,hp:100,state:'patrol',stuck:0,wait:0,alert:0,headingDot:1,animDebt:0,hitTime:0,hitCount:0,hitDir:new T.Vector3(),staggerTilt:0});
  }
  npc(human,-3,-5,1.8,[[-3,-8],[-8,-8],[-8,-3],[-3,-3]],'guard',1.2);
  npc(human,4,-6,1.8,[[4,-9],[9,-9],[9,-3],[4,-3]],'guard',1.25);
@@ -54,7 +56,7 @@ export async function createWorld({scene,physics,human,renderer,lantern,helmet,c
  npc(fox,6,-20,.65,[[6,-18],[2,-18],[2,-21],[6,-21]],'fox',1);
  npc(performer,2,-7,1.7,[[2,-7]],'performer',0);
  if(customHuman){npc(customHuman,-8,3,1.8,[[-8,3],[-8,7],[-5,7],[-5,3]],'traveler',.9);npc(customHuman,10,-18,1.8,[[10,-18],[10,-20],[7,-20],[7,-18]],'traveler',1.0);}
- metrics.npcs=npcs.length;metrics.actorTypes=customHuman?5:4;metrics.materials=mats.size;metrics.textures=tex.size;
+ metrics.batching=batchStaticMeshes(scene,staticRoots).metrics;metrics.npcs=npcs.length;metrics.actorTypes=customHuman?5:4;metrics.materials=mats.size;metrics.textures=tex.size;
  function beforeStep(dt,player){for(const a of npcs){const p=a.body.translation();let t=a.route[a.index],speed=a.speed;const pd=player?Math.hypot(p.x-player.x,p.z-player.z):Infinity;a.alert=Math.max(0,a.alert-dt);a.wait=Math.max(0,a.wait-dt);a.state='patrol';a.hitTime=Math.max(0,a.hitTime-dt);
  if(a.hp<=0){a.state='down';speed=0;}else if(a.hitTime>0){a.state='hit';t=[p.x+a.hitDir.x,p.z+a.hitDir.z];speed=2.3}else if(player&&((a.kind==='fox'&&pd<2.7)||a.alert>0)){a.state='flee';const dx=p.x-player.x,dz=p.z-player.z,d=Math.max(.1,pd);t=[p.x+dx/d*4,p.z+dz/d*4];speed*=1.65}
  else if(player&&a.kind==='guard'&&pd<3.2&&a.distance>1){a.state='observe';t=[player.x,player.z];speed=0}
@@ -70,7 +72,7 @@ export async function createWorld({scene,physics,human,renderer,lantern,helmet,c
  function contextAction(origin){if(!origin)return null;if(lab.isHolding)return 'throw';if(items.some(i=>!i.collected&&i.v.position.distanceTo(origin)<2)||lab.canEquip(origin))return 'pickup';if(lab.canGrab(origin))return 'carry';if(npcs.some(a=>a.v.position.distanceTo(origin)<2.5))return 'talk';return null}
  function interact(origin,actor){const i=items.find(i=>!i.collected&&i.v.position.distanceTo(origin)<2);if(i){i.collected=true;i.v.visible=false;return {collected:true,message:'Recogido: '+i.name}}if(lab.equip(origin,actor))return {collected:true,message:'Aethercaster equipado · DISPARAR para probar pulsos',weapon:true};const a=npcs.find(a=>a.v.position.distanceTo(origin)<2.5);if(a){a.wait=3;return {collected:false,message:a.kind==='guard'?'Guardia: Explora la fortaleza.':a.kind==='fox'?'El zorro se mantiene alerta.':'Viajero: Hay objetos junto a las murallas.'}}return null}
 
- function afterStep(){for(const a of npcs){const p=a.body.translation();a.v.position.set(p.x,p.y-a.offset,p.z);}}
+ function afterStep(){for(const a of npcs){const p=a.body.translation();a.v.position.set(p.x,p.y-a.offset,p.z);a.shadow?.update(p.x,p.z,Math.max(0,p.y-a.offset));}}
  function damageFromPulse(handle){const a=npcs.find(n=>n.collider.handle===handle);if(a&&a.hp>0){react(a,new T.Vector3(a.v.position.x,a.v.position.y,a.v.position.z+1),10)}}
- return {metrics,beforeStep,afterStep,strike,interact,contextAction,lab,damageFromPulse,updateGraphics:camera=>{vegetation.update(camera);for(const a of npcs)a.v.visible=a.v.position.distanceToSquared(camera)<(quality.npcRange+12)**2},snapshot:()=>({metrics,physicsLab:lab.snapshot(),npcs:npcs.map(a=>({kind:a.kind,position:a.v.position.toArray(),distance:a.distance,routeIndex:a.index,state:a.state,hp:a.hp,hitCount:a.hitCount,hitTime:a.hitTime,headingDot:a.headingDot,rotation:a.v.rotation.y}))})};
+ return {metrics,beforeStep,afterStep,strike,interact,contextAction,lab,damageFromPulse,updateGraphics:camera=>{vegetation.update(camera);for(const a of npcs){a.v.visible=a.v.position.distanceToSquared(camera)<(quality.npcRange+12)**2;if(a.shadow)a.shadow.mesh.visible=a.v.visible&&a.hp>0}},snapshot:()=>({metrics,physicsLab:lab.snapshot(),npcs:npcs.map(a=>({kind:a.kind,position:a.v.position.toArray(),distance:a.distance,routeIndex:a.index,state:a.state,hp:a.hp,hitCount:a.hitCount,hitTime:a.hitTime,headingDot:a.headingDot,rotation:a.v.rotation.y}))})};
 }
