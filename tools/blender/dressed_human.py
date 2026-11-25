@@ -3,7 +3,11 @@ Original topology and MHCLO vertex correspondences; source UVs and material maps
 """
 import bpy,sys,pathlib,json,math,hashlib,gzip,re,shutil
 from mathutils import Vector
-src,pack,out=map(pathlib.Path,sys.argv[sys.argv.index("--")+1:])
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
+from attachment_fit import fit_positions,assert_body_fit
+args=sys.argv[sys.argv.index('--')+1:]
+src,pack,out=map(pathlib.Path,args[:3]);sex=args[3] if len(args)>3 else 'male'
+if sex not in ('male','female'):raise ValueError('Invalid body selection')
 out.mkdir(parents=True,exist_ok=True)
 body=bpy.data.objects['Artifice_Anatomy_Base'];rig=bpy.data.objects['Artifice_Rig'];scene=bpy.context.scene;scene.frame_set(1)
 def obj_read(path):
@@ -19,12 +23,16 @@ def obj_read(path):
    if any(a[0]<0 or a[0]>=len(verts) for a in c):raise ValueError('Unexpected OBJ indices '+str(path))
    faces.append((group,c))
  return verts,uv,faces
-base,_,all_faces=obj_read(src/'base.obj')
+source_path=src/'fitted-source.obj' if (src/'fitted-source.obj').is_file() else src/'base.obj'
+base,_,all_faces=obj_read(source_path)
 surface=[c for g,c in all_faces if g.lower()=='body' or g.lower().startswith('body-')]
 ids=sorted({a[0] for c in surface for a in c});remap={i:j for j,i in enumerate(ids)}
 assert len(ids)==len(body.data.vertices)
 def convert(v):return Vector((v.x*.1,-v.z*.1,v.y*.1))
 floor=min(convert(base[i]).z for i in ids);origin=Vector((0,0,-floor))
+body_fit_residual=assert_body_fit(base,ids,[v.co for v in body.data.vertices],origin)
+selection=json.loads((pack/'appearance-selection.json').read_text())
+if selection.get('body','male')!=sex:raise ValueError('Selected assets do not match body')
 def unique(name,ext):
  found=sorted(pack.rglob(name+ext))
  if len(found)!=1:raise ValueError('Expected one '+name+ext+', found '+str(found))
@@ -56,7 +64,7 @@ def readmat(path,kind):
   maps[socket]={'file':f.name,'size':list(im.size),'sha256':hashlib.sha256(f.read_bytes()).hexdigest()}
  if 'Base Color' not in maps:raise ValueError('Missing diffuse texture '+str(path))
  return mat,maps
-skin,skin_maps=readmat(unique('young_caucasian_male','.mhmat'),'skin')
+skin,skin_maps=readmat(unique(selection['skins'][0]['id'],'.mhmat'),'skin')
 body.data.materials.clear();body.data.materials.append(skin)
 # Build original vertex weights, including helpers referenced by clothing maps.
 original=json.loads((src/'weights.game_engine.json').read_text())['weights']
@@ -72,7 +80,7 @@ for f in src.glob('*.target.gz'):
  with gzip.open(f,'rt') as stream:
   for line in stream:
    p=line.split()
-   if p and not p[0].startswith('#'):d[int(p[0])]=convert(Vector(tuple(map(float,p[1:4]))))
+   if p and not p[0].startswith('#'):d[int(p[0])]=tuple(map(float,p[1:4]))
  deltas[name]=d
 def readclo(path):
  meta={};maps=[];deleted=set();section=''
@@ -96,33 +104,13 @@ def readclo(path):
     else:deleted.add(start);i+=1
   elif section:section=''
  return meta,maps,deleted
-report={'skin':skin_maps,'attachments':{},'body_vertices':len(ids),'source':'Official MakeHuman System Assets CC0'}
+report={'adult_anatomy':sex,'source_body_residual_m':body_fit_residual,'skin':skin_maps,'attachments':{},'body_vertices':len(ids),'source':'Official MakeHuman System Assets CC0'}
 hidden=set()
 def attach(name,kind):
  f=unique(name,'.mhclo');meta,rows,deleted=readclo(f);v,uv,faces=obj_read(safe_file(f.parent,meta['obj_file']))
  if len(v)!=len(rows):raise ValueError('MHCLO mapping count mismatch '+name)
- # Original asset rest positions, with mapped displacement relative to its original rest shape.
- # This preserves hand-authored offsets and topology; neutral alignment is checked against base bounds.
- # MHCLO source correspondence is authoritative, not the asset's authored OBJ rest shape.
- # Match MPFB ClothService: scaled offsets in source axes with Blender conversion.
- neutral_coords=[convert(x) for x in base]
- def scales(delta):
-  result=[]
-  for key,axis in [('x_scale',0),('y_scale',2),('z_scale',1)]:
-   if key not in meta:result.append(.1);continue
-   a,b,d=meta[key]
-   if not 0<=a<len(base) or not 0<=b<len(base) or not math.isfinite(d) or d<=1e-7:raise ValueError('Invalid MHCLO scale '+name)
-   va=neutral_coords[a]+delta.get(a,Vector());vb=neutral_coords[b]+delta.get(b,Vector())
-   result.append(abs(va[axis]-vb[axis])/d)
-  return result
- def mapped(row,delta,scale):
-  refs,ws,off=row
-  if any(x<0 or x>=len(base) for x in refs) or abs(sum(ws)-1)>.03:raise ValueError('Invalid correspondence '+name)
-  center=sum(((neutral_coords[j]+delta.get(j,Vector()))*w for j,w in zip(refs,ws)),Vector())+origin
-  x,y,z=scale
-  return center+Vector((off.x*x,-off.z*z,off.y*y))
- baseline=scales({})
- coords=[mapped(row,{},baseline) for row in rows]
+ # Reconstruct in source coordinates for neutral or adult shapes. Never fit to a different body.
+ coords=[convert(Vector(p))+origin for p in fit_positions(base,rows,meta)]
  old_coords=[convert(x)+origin for x in v]
  fit_change=max((a-b).length for a,b in zip(coords,old_coords))
  if not all(math.isfinite(c) for x in coords for c in x):raise ValueError('Invalid asset positions')
@@ -155,16 +143,14 @@ def attach(name,kind):
  basis=ob.shape_key_add(name='Basis')
  for key,d in deltas.items():
   k=ob.shape_key_add(name=key)
-  target_scale=scales(d)
-  for i,row in enumerate(rows):
-   k.data[i].co=mapped(row,d,target_scale)
+  target_positions=fit_positions(base,rows,meta,d)
+  for i,p in enumerate(target_positions):k.data[i].co=convert(Vector(p))+origin
   k.value=0
  mod=ob.modifiers.new('Transferred authored skeleton weights','ARMATURE');mod.object=rig
  hidden.update(deleted)
  report['attachments'][name]={'kind':kind,'vertices':len(v),'faces':len(faces),'mapped':len(rows),'weighted':weighted,'fallback_head_weights':fallback,'max_rest_mapping_distance_m':maxdist,'max_refit_from_obj_m':fit_change,'fit_method':'MHCLO weighted reference plus axis-scaled offset','hidden_body_vertices':len(deleted),'maps':maps}
  return ob
-clothes=attach('male_casualsuit01','clothes')
-selection=json.loads((pack/'appearance-selection.json').read_text())
+clothes=attach(selection.get('clothes','male_casualsuit01'),'clothes')
 hair_objects=[attach(name,'hair') for name in selection['hair']]
 hair=hair_objects[0]
 # Alternate hair meshes must not hide unrelated body polygons.

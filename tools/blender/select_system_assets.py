@@ -1,6 +1,8 @@
 """Select actual licensed source meshes and distinct skin textures from official CC0 archive."""
 import pathlib,sys,zipfile,hashlib,json,shutil,posixpath
-archive,out=map(pathlib.Path,sys.argv[1:]);out.mkdir(parents=True,exist_ok=True)
+archive,out=map(pathlib.Path,sys.argv[1:3]);out.mkdir(parents=True,exist_ok=True)
+sex=sys.argv[3] if len(sys.argv)>3 else 'male'
+if sex not in ('male','female'):raise ValueError('Invalid body selection')
 P=pathlib.PurePosixPath
 manifest=[]
 with zipfile.ZipFile(archive) as z:
@@ -19,7 +21,13 @@ with zipfile.ZipFile(archive) as z:
   q=P(posixpath.normpath(str(p.parent/rel)))
   if q not in entries:raise ValueError('Missing archive dependency '+str(q))
   return q
- base=unique('young_caucasian_male.mhmat');short=unique('short01.mhclo');clothes=unique('male_casualsuit01.mhclo')
+ base=unique('young_caucasian_'+sex+'.mhmat');short=unique('short01.mhclo')
+ def matches(name):return 'female' in name if sex=='female' else 'male' in name and 'female' not in name
+ if sex=='male':clothes=unique('male_casualsuit01.mhclo')
+ else:
+  options=sorted((p for p in entries if p.suffix=='.mhclo' and matches(p.stem.lower()) and 'casual' in p.stem.lower()),key=lambda p:p.stem)
+  if not options:raise ValueError('No authored female casual fitting asset found')
+  clothes=options[0]
  hair_candidates=[p for p in entries if p.suffix=='.mhclo' and p.parent.parent==short.parent.parent and p!=short]
  priorities=('long01','ponytail01','bob01','short02','braid01','medium01')
  hair_candidates.sort(key=lambda p:(priorities.index(p.stem) if p.stem in priorities else 99,p.stem))
@@ -34,7 +42,7 @@ with zipfile.ZipFile(archive) as z:
  def diffuse(p):
   a=fields(p);return dependency(p,a.get('diffusetexture',a.get('basecolortexture','')))
  skins=[base];seen={hashlib.sha256(z.read(entries[diffuse(base)])).hexdigest()}
- candidates=[p for p in entries if p.suffix=='.mhmat' and p!=base and (p.parent==base.parent or 'skins' in p.parts) and 'male' in p.stem and 'female' not in p.stem]
+ candidates=[p for p in entries if p.suffix=='.mhmat' and p!=base and (p.parent==base.parent or 'skins' in p.parts) and matches(p.stem.lower())]
  candidates.sort(key=lambda p:(0 if 'young' in p.stem else 1,p.stem))
  for p in candidates:
   try:q=diffuse(p)
@@ -60,7 +68,7 @@ with zipfile.ZipFile(archive) as z:
   target.parent.mkdir(parents=True,exist_ok=True)
   with z.open(entries[p]) as a,target.open('wb') as b:shutil.copyfileobj(a,b)
   manifest.append({'path':str(p),'sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'bytes':entries[p].file_size})
- selection={'hair':[p.stem for p in hair],'skins':[{'id':p.stem,'material':str(p),'diffuse':str(diffuse(p))} for p in skins]}
+ selection={'body':sex,'clothes':clothes.stem,'hair':[p.stem for p in hair],'skins':[{'id':p.stem,'material':str(p),'diffuse':str(diffuse(p))} for p in skins]}
  (out/'appearance-selection.json').write_text(json.dumps(selection,indent=2))
 h=hashlib.sha256()
 with archive.open('rb') as stream:
