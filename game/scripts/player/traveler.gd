@@ -1,5 +1,5 @@
 extends CharacterBody3D
-const Rig = preload("res://game/scripts/actors/rig.gd")
+const ProxyRig = preload("res://game/scripts/actors/proxy_rig.gd")
 signal damaged(amount: float)
 signal step_taken(at: Vector3)
 var controls := Vector2.ZERO
@@ -27,6 +27,8 @@ var _action := "idle"
 var _action_left := 0.0
 var _armor: Array[Node3D] = []
 
+@export var rig_script: Script = ProxyRig
+
 func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 3
@@ -36,7 +38,7 @@ func _ready() -> void:
 	capsule.shape = CapsuleShape3D.new()
 	_resize(0.35,1.78)
 	add_child(capsule)
-	rig = Rig.new()
+	rig = rig_script.new()
 	rig.configure({"rig":"humanoid","seed":93,"color":"#82bcab","archetype":"person","style":"explorer"})
 	add_child(rig)
 	pivot = Node3D.new()
@@ -109,7 +111,7 @@ func restore_mount(bp: Dictionary) -> bool:
 	mounted=true
 	flight_capable=modes.has("fly")
 	mount_bp=bp.duplicate(true)
-	mount_rig=Rig.new()
+	mount_rig=rig_script.new()
 	mount_rig.configure(bp)
 	add_child(mount_rig)
 	rig.position.y=1.12*float(bp.get("scale",1.0))
