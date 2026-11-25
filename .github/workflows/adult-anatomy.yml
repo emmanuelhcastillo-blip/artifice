@@ -1,0 +1,67 @@
+name: Adult Anatomy Rebuild
+on:
+  push:
+    branches: ['creator/portrait-02']
+    paths: ['tools/blender/adult_anatomy.py', '.github/workflows/adult-anatomy.yml', 'tools/asset-studio/adult-anatomy-qa.mjs']
+  workflow_dispatch:
+jobs:
+  anatomy:
+    strategy:
+      fail-fast: false
+      matrix:
+        body: [male, female]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y blender
+      - name: Fetch pinned source and adult macro targets
+        env:
+          BODY: ${{ matrix.body }}
+        run: |
+          mkdir -p body-source/macro body-evidence
+          base=https://raw.githubusercontent.com/makehumancommunity/mpfb2/650c5c53bd6989a8ac264f31fa1d11d4a0c7bd8a
+          curl -fL --retry 2 "$base/LICENSE.md" -o body-evidence/SOURCE-LICENSE.md
+          curl -fL --retry 2 "$base/src/mpfb/data/3dobjs/base.obj" -o body-source/base.obj
+          for file in rig.game_engine.json weights.game_engine.json; do
+            curl -fL --retry 2 "$base/src/mpfb/data/rigs/standard/$file" -o "body-source/$file"
+          done
+          for target in nose/nose-scale-horiz-incr nose/nose-scale-horiz-decr chin/chin-width-incr chin/chin-width-decr mouth/mouth-scale-horiz-incr mouth/mouth-scale-horiz-decr head/head-fat-incr head/head-fat-decr torso/torso-scale-horiz-incr torso/torso-scale-horiz-decr arms/l-upperarm-muscle-incr arms/r-upperarm-muscle-incr nose/nose-scale-depth-incr nose/nose-scale-depth-decr nose/nose-scale-vert-incr nose/nose-scale-vert-decr chin/chin-height-incr chin/chin-height-decr mouth/mouth-upperlip-volume-incr mouth/mouth-upperlip-volume-decr mouth/mouth-lowerlip-volume-incr mouth/mouth-lowerlip-volume-decr cheek/l-cheek-bones-incr cheek/l-cheek-bones-decr cheek/r-cheek-bones-incr cheek/r-cheek-bones-decr ears/l-ear-shape-pointed ears/r-ear-shape-pointed chin/chin-bones-decr chin/chin-bones-incr chin/chin-prognathism-decr chin/chin-prognathism-incr chin/chin-jaw-drop-decr chin/chin-jaw-drop-incr ears/l-ear-scale-decr ears/l-ear-scale-incr ears/r-ear-scale-decr ears/r-ear-scale-incr; do
+            curl -fL --retry 2 "$base/src/mpfb/data/targets/$target.target.gz" -o "body-source/${target##*/}.target.gz"
+          done
+          for name in african-$BODY-young asian-$BODY-young caucasian-$BODY-young universal-$BODY-young-averagemuscle-averageweight; do
+            curl -fL --retry 2 "$base/src/mpfb/data/targets/macrodetails/$name.target.gz" -o "body-source/macro/$name.target.gz"
+          done
+          find body-source -type f -print0 | sort -z | xargs -0 sha256sum > body-evidence/source.sha256
+      - name: Build independent adult body and refitted skeleton
+        env:
+          BODY: ${{ matrix.body }}
+        run: |
+          env -u PYTHONHOME -u PYTHONPATH blender -b --python-exit-code 1 -P tools/blender/adult_anatomy.py -- body-source body-evidence "$BODY"
+          node tools/asset-studio/body-qa.mjs body-evidence/human-base.glb body-evidence/report.json
+          node tools/asset-studio/adult-anatomy-qa.mjs body-evidence "$BODY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: anatomy-QA-only-${{ matrix.body }}
+          path: body-evidence/
+  compare:
+    needs: anatomy
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: anatomy-QA-only-male
+          path: male
+      - uses: actions/download-artifact@v4
+        with:
+          name: anatomy-QA-only-female
+          path: female
+      - run: node tools/asset-studio/adult-anatomy-qa.mjs male female compare
