@@ -1,7 +1,7 @@
 name: Palimpsesto Android
 on:
   push:
-    branches: [demo/palimpsesto-vidrio, triad-infinity/palimpsesto-stability, triad-infinity/palimpsesto-android-profile]
+    branches: [demo/palimpsesto-vidrio, triad-infinity/palimpsesto-stability, triad-infinity/palimpsesto-android-profile, triad-infinity/palimpsesto-profile-presets]
     paths: ['palimpsesto/**', '.github/workflows/palimpsesto-android.yml']
   workflow_dispatch:
 
@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   apk:
-    if: github.ref == 'refs/heads/demo/palimpsesto-vidrio' || github.ref == 'refs/heads/triad-infinity/palimpsesto-stability' || github.ref == 'refs/heads/triad-infinity/palimpsesto-android-profile'
+    if: github.ref == 'refs/heads/demo/palimpsesto-vidrio' || github.ref == 'refs/heads/triad-infinity/palimpsesto-stability' || github.ref == 'refs/heads/triad-infinity/palimpsesto-android-profile' || github.ref == 'refs/heads/triad-infinity/palimpsesto-profile-presets'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -71,6 +71,14 @@ jobs:
           sed -i 's/^package\/name="Palimpsesto"$/package\/name="Palimpsesto Perfil"/' palimpsesto/export_presets.cfg
           bash palimpsesto/tools/build_android.sh "dist/Palimpsesto-Android-Profile.apk"
           bash palimpsesto/tools/check_profile.sh
+      - name: Verify fixed presets and export ARM64 profiler
+        if: github.ref == 'refs/heads/triad-infinity/palimpsesto-profile-presets'
+        run: |
+          sed -i 's|^run/main_scene=.*|run/main_scene="res://profiling/route.tscn"|' palimpsesto/project.godot
+          sed -i 's/^package\/unique_name="com.rcastlegames.palimpsesto.vidrio"$/package\/unique_name="com.rcastlegames.palimpsesto.vidrio.profile.presets"/' palimpsesto/export_presets.cfg
+          sed -i 's/^package\/name="Palimpsesto"$/package\/name="Palimpsesto Perfiles"/' palimpsesto/export_presets.cfg
+          bash palimpsesto/tools/build_android.sh "dist/Palimpsesto-Android-Profile-Presets.apk"
+          bash palimpsesto/tools/check_profile.sh
       - uses: actions/upload-artifact@v4
         with:
           name: Palimpsesto-Android-ARM64
@@ -90,3 +98,4 @@ jobs:
             --target "$GITHUB_SHA" --prerelease \
             --title "Palimpsesto · La Marea de Vidrio 0.1.0" \
             --notes "Demo 3D de Artífice, Forja Prism y Mythos. APK ARM64 de prueba firmada para instalación directa. Juego sin conexión."
+
