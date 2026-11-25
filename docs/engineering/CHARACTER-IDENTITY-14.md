@@ -1,0 +1,2 @@
+# Identity bridge
+Exact portable contract from Mythos commit 5f85b414347fe834ae8fc2624fc987459f2a046a. Separates narrative identity from anatomical selection. No implicit substitution of neutral models for adult male/female or nonhuman species. Only unique catalog entries with verified geometry and rig resolve; source tests cover missing and ambiguous matches. It is not wired into the current HTML pending actual anatomy assets. Visual verification flags must be set by the asset pipeline, not user input.
