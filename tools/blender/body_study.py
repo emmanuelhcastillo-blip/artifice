@@ -54,7 +54,7 @@ for f in sorted(src.glob('*.target.gz')):
    changed+=1;peak=max(peak,d.length)
  if changed<5 or peak<=0:raise ValueError('Missing authored target '+name)
  key.slider_min=0;key.slider_max=1;key.value=0;targets[name]={'vertices':changed,'max_displacement_m':peak}
-if len(targets)!=28:raise ValueError('Expected 28 original morph targets')
+if len(targets)!=38:raise ValueError('Expected 38 original morph targets')
 rig_json=json.loads((src/'rig.game_engine.json').read_text());rig=rig_json.get('bones',rig_json)
 arm=bpy.data.armatures.new('MPFB_GameEngine_Original');actor=bpy.data.objects.new('Artifice_Rig',arm);bpy.context.collection.objects.link(actor)
 bpy.ops.object.select_all(action='DESELECT');actor.select_set(True);bpy.context.view_layer.objects.active=actor;bpy.ops.object.mode_set(mode='EDIT')
