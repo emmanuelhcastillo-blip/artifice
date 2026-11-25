@@ -419,6 +419,7 @@ jobs:
         run: |
           mkdir -p tools/asset-studio/public/creator-assets
           cp staging/dressed/dressed-human.glb tools/asset-studio/public/creator-assets/
+          cp -a staging/dressed/appearance tools/asset-studio/public/creator-assets/
           cp staging/dressed/selected-manifest.json tools/asset-studio/public/creator-assets/
           cp staging/dressed/eye-source.sha256 tools/asset-studio/public/creator-assets/
           cp -a staging/studio/lab-assets tools/asset-studio/public/

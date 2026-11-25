@@ -20,7 +20,7 @@ import {loadTerrainMaterial,applyTerrainWeights} from './terrain-material.mjs';
 import {fresh,paint} from './scene-data.mjs';
 import {createWorld} from './world.mjs';
 import {loadSavedScene} from './saved-world.mjs';
-import {readProfile,applyProfile,retargetLocomotion} from './creator-profile.mjs';
+import {readProfile,applyProfile,retargetLocomotion,loadAppearanceAssets} from './creator-profile.mjs';
 const customMode=new URLSearchParams(location.search).get('custom')==='1';let customProfile=null,customApplied=null;
 const savedMode=new URLSearchParams(location.search).get('saved')==='1';
 let savedLayer=null,spawn={x:0,y:GROUND_CENTER,z:0};
@@ -43,7 +43,7 @@ function spawnProp(gltf,x,z,height){const v=visual({scene:gltf.scene.clone(true)
 async function start(){
  try{physics=await createPhysics();if(!savedMode){floorCollider=physics.floor(0,90);const grass=await new T.TextureLoader().loadAsync('./lab-assets/grass.jpg');grass.colorSpace=T.SRGBColorSpace;grass.wrapS=grass.wrapT=T.RepeatWrapping;grass.repeat.set(36,36);grass.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());const floor=new T.Mesh(new T.PlaneGeometry(180,180),new T.MeshStandardMaterial({map:grass,roughness:1}));floor.rotation.x=-Math.PI/2;if(worldMode)floor.position.y=-.075;floor.receiveShadow=true;scene.add(floor);groundTextures=1;if(worldMode){const data=fresh();for(let z=-31;z<=30;z+=2)paint(data,0,z,3.8,1,.85);for(let x=-16;x<=16;x+=3)for(let z=-24;z<=-16;z+=3)paint(data,x,z,3.5,2,.65);const geometry=new T.PlaneGeometry(64,64,64,64);geometry.rotateX(-Math.PI/2);applyTerrainWeights(geometry,data);const material=await loadTerrainMaterial(renderer,{mobile:qualityName!=='high'});groundLayer=new T.Mesh(geometry,material);groundLayer.position.y=.012;groundLayer.receiveShadow=true;scene.add(groundLayer);groundTextures=10;}}
  const [human,lantern,helmet]=await Promise.all([loader.loadAsync('./lab-assets/Soldier.glb'),loader.loadAsync('./lab-assets/Lantern.glb'),loader.loadAsync('./lab-assets/DamagedHelmet.glb')]);
- let chosen=human,clips=human.animations;if(customMode){chosen=await loader.loadAsync('./creator-assets/dressed-human.glb');clips=retargetLocomotion(human.scene,chosen.scene,human.animations);customProfile=readProfile();customApplied=applyProfile(chosen.scene,customProfile)}
+ let chosen=human,clips=human.animations;if(customMode){chosen=await loader.loadAsync('./creator-assets/dressed-human.glb');clips=retargetLocomotion(human.scene,chosen.scene,human.animations);customProfile=readProfile();await loadAppearanceAssets(chosen.scene);customApplied=applyProfile(chosen.scene,customProfile)}
  const g=visual(chosen);fitHeight(g,1.8);actor=new T.Group();actor.add(g);scene.add(actor);mixer=new T.AnimationMixer(g);
  for(const clip of clips){const n=clip.name.toLowerCase();if(/idle|walk|run/.test(n))actions[n.match(/idle|walk|run/)[0]]=mixer.clipAction(clip);}
  if(!actions.idle||!actions.walk||!actions.run)throw Error('The fixture must contain Idle, Walk and Run clips: '+human.animations.map(a=>a.name));

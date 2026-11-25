@@ -1,7 +1,7 @@
 """Fit official CC0 MakeHuman system assets to the validated human base.
 Original topology and MHCLO vertex correspondences; source UVs and material maps.
 """
-import bpy,sys,pathlib,json,math,hashlib,gzip,re
+import bpy,sys,pathlib,json,math,hashlib,gzip,re,shutil
 from mathutils import Vector
 src,pack,out=map(pathlib.Path,sys.argv[sys.argv.index("--")+1:])
 out.mkdir(parents=True,exist_ok=True)
@@ -142,7 +142,21 @@ def attach(name,kind):
  report['attachments'][name]={'kind':kind,'vertices':len(v),'faces':len(faces),'mapped':len(rows),'weighted':weighted,'fallback_head_weights':fallback,'max_rest_mapping_distance_m':maxdist,'hidden_body_vertices':len(deleted),'maps':maps}
  return ob
 clothes=attach('male_casualsuit01','clothes')
-hair=attach('short01','hair')
+selection=json.loads((pack/'appearance-selection.json').read_text())
+hair_objects=[attach(name,'hair') for name in selection['hair']]
+hair=hair_objects[0]
+# Alternate hair meshes must not hide unrelated body polygons.
+if any(report['attachments'][name]['hidden_body_vertices'] for name in selection['hair']):raise ValueError('Hair-specific body masking is not supported')
+appearance_dir=out/'appearance';appearance_dir.mkdir(exist_ok=True)
+skin_variants=[]
+for item in selection['skins']:
+ source=safe_file(pack,item['diffuse']);dest=appearance_dir/(item['id']+source.suffix.lower());shutil.copyfile(source,dest)
+ im=bpy.data.images.load(str(source),check_existing=True)
+ if min(im.size)<1024:raise ValueError('Skin texture below 1K '+item['id'])
+ skin_variants.append({'id':item['id'],'file':dest.name,'size':list(im.size),'sha256':hashlib.sha256(dest.read_bytes()).hexdigest()})
+appearance={'hair':selection['hair'],'skins':skin_variants}
+(appearance_dir/'manifest.json').write_text(json.dumps(appearance,indent=2))
+report['appearance']=appearance
 eyes=attach('low-poly','eyes')
 eyes.data.materials[0].node_tree.nodes.get('Principled BSDF').inputs['Roughness'].default_value=.22
 # Hide covered body faces with an explicit mask, keeping source vertex IDs and shapes intact.
@@ -180,5 +194,6 @@ for pos,power in [((-2,-3,3),300),((2,-2,2),160),((0,2,3),240)]:
  bpy.ops.object.light_add(type='AREA',location=pos);l=bpy.context.object;l.data.energy=power;l.data.size=2;aim(l,(0,0,1.0))
 scene.world=bpy.data.worlds.new('Dressed studio');scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs[0].default_value=(.16,.18,.21,1)
 scene.render.engine='CYCLES';scene.cycles.samples=32;scene.cycles.use_denoising=False;scene.render.resolution_x=800;scene.render.resolution_y=1000;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='JPEG'
+for ob in hair_objects[1:]:ob.hide_render=True
 for frame,name in [(1,'dressed-neutral'),(16,'dressed-posed')]:
  scene.frame_set(frame);scene.render.filepath=str((out/(name+'.jpg')).resolve());bpy.ops.render.render(write_still=True)

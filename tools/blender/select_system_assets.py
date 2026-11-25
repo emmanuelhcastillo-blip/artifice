@@ -1,24 +1,69 @@
-"""Extract only selected official CC0 asset folders, safely; retain archive SHA-256."""
-import pathlib,sys,zipfile,hashlib,json,shutil
+"""Select actual licensed source meshes and distinct skin textures from official CC0 archive."""
+import pathlib,sys,zipfile,hashlib,json,shutil,posixpath
 archive,out=map(pathlib.Path,sys.argv[1:]);out.mkdir(parents=True,exist_ok=True)
-names={'male_casualsuit01','short01','young_caucasian_male'}
+P=pathlib.PurePosixPath
 manifest=[]
 with zipfile.ZipFile(archive) as z:
- for entry in z.infolist():
-  p=pathlib.PurePosixPath(entry.filename)
-  if entry.is_dir() or p.is_absolute() or '..' in p.parts or entry.file_size>50*1024*1024:continue
-  # Some skin packs use flat files under skins/; include only the chosen skin
-  if not (names.intersection(p.parts) or any(p.name.startswith(n+'.') or p.name.startswith(n+'_') for n in names)):continue
+ entries={P(e.filename):e for e in z.infolist() if not e.is_dir() and not P(e.filename).is_absolute() and '..' not in P(e.filename).parts and e.file_size<=50*1024*1024}
+ def unique(name):
+  hits=[p for p in entries if p.name==name]
+  if len(hits)!=1:raise ValueError('Expected unique '+name+': '+str(hits))
+  return hits[0]
+ def fields(p):
+  result={}
+  for line in z.read(entries[p]).decode('utf8',errors='replace').splitlines():
+   a=line.split(None,1)
+   if len(a)==2 and not a[0].startswith('#'):result[a[0].lower()]=a[1].strip()
+  return result
+ def dependency(p,rel):
+  q=P(posixpath.normpath(str(p.parent/rel)))
+  if q not in entries:raise ValueError('Missing archive dependency '+str(q))
+  return q
+ base=unique('young_caucasian_male.mhmat');short=unique('short01.mhclo');clothes=unique('male_casualsuit01.mhclo')
+ hair_candidates=[p for p in entries if p.suffix=='.mhclo' and p.parent.parent==short.parent.parent and p!=short]
+ priorities=('long01','ponytail01','bob01','short02','braid01','medium01')
+ hair_candidates.sort(key=lambda p:(priorities.index(p.stem) if p.stem in priorities else 99,p.stem))
+ hair=[short]
+ for p in hair_candidates:
+  try:
+   a=fields(p);m=dependency(p,a['material']);tex=fields(m);dependency(m,tex.get('diffusetexture',tex.get('basecolortexture','')));dependency(p,a['obj_file'])
+  except (KeyError,ValueError):continue
+  hair.append(p)
+  if len(hair)==3:break
+ if len(hair)<3:raise ValueError('Need three source hairstyles; discovered '+str(hair_candidates))
+ def diffuse(p):
+  a=fields(p);return dependency(p,a.get('diffusetexture',a.get('basecolortexture','')))
+ skins=[base];seen={hashlib.sha256(z.read(entries[diffuse(base)])).hexdigest()}
+ candidates=[p for p in entries if p.suffix=='.mhmat' and p!=base and (p.parent==base.parent or 'skins' in p.parts) and 'male' in p.stem and 'female' not in p.stem]
+ candidates.sort(key=lambda p:(0 if 'young' in p.stem else 1,p.stem))
+ for p in candidates:
+  try:q=diffuse(p)
+  except ValueError:continue
+  digest=hashlib.sha256(z.read(entries[q])).hexdigest()
+  if digest in seen:continue
+  skins.append(p);seen.add(digest)
+  if len(skins)==4:break
+ if len(skins)<3:raise ValueError('Need at least three distinct skin textures; found '+str(skins))
+ chosen=set()
+ for p in [clothes,*hair]:
+  chosen.update(q for q in entries if q.is_relative_to(p.parent))
+  a=fields(p);m=dependency(p,a['material']);chosen.add(m);chosen.add(dependency(p,a['obj_file']))
+  for k,v in fields(m).items():
+   if k in ('diffusetexture','basecolortexture','normalmaptexture','normalmap','roughnessmaptexture','roughnesstexture'):chosen.add(dependency(m,v))
+ for p in skins:
+  chosen.add(p)
+  for k,v in fields(p).items():
+   if k in ('diffusetexture','basecolortexture','normalmaptexture','normalmap','roughnessmaptexture','roughnesstexture'):chosen.add(dependency(p,v))
+ for p in sorted(chosen):
   target=out.joinpath(*p.parts)
   if not target.resolve().is_relative_to(out.resolve()):raise ValueError('Unsafe path')
   target.parent.mkdir(parents=True,exist_ok=True)
-  with z.open(entry) as f,target.open('wb') as g:shutil.copyfileobj(f,g)
-  manifest.append({'path':str(p),'sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'bytes':entry.file_size})
-if not manifest:raise ValueError('No selected assets in system archive')
-for name,ext in [('male_casualsuit01','.mhclo'),('short01','.mhclo'),('young_caucasian_male','.mhmat')]:
- if len(list(out.rglob(name+ext)))!=1:raise ValueError('Missing selected asset '+name)
+  with z.open(entries[p]) as a,target.open('wb') as b:shutil.copyfileobj(a,b)
+  manifest.append({'path':str(p),'sha256':hashlib.sha256(target.read_bytes()).hexdigest(),'bytes':entries[p].file_size})
+ selection={'hair':[p.stem for p in hair],'skins':[{'id':p.stem,'material':str(p),'diffuse':str(diffuse(p))} for p in skins]}
+ (out/'appearance-selection.json').write_text(json.dumps(selection,indent=2))
 h=hashlib.sha256()
-with archive.open('rb') as f:
- for chunk in iter(lambda:f.read(1024*1024),b''):h.update(chunk)
-(out/'selected-manifest.json').write_text(json.dumps({'archive_sha256':h.hexdigest(),'source':'https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html','license':'CC0-1.0','files':manifest},indent=2))
-print('SELECTED OFFICIAL ASSETS',len(manifest))
+with archive.open('rb') as stream:
+ for chunk in iter(lambda:stream.read(1024*1024),b''):h.update(chunk)
+(out/'selected-manifest.json').write_text(json.dumps({'archive_sha256':h.hexdigest(),'source':'https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html','license':'CC0-1.0','files':manifest,'appearance':selection},indent=2))
+print('SELECTED OFFICIAL ASSETS',json.dumps(selection))
