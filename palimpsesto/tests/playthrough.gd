@@ -1,0 +1,101 @@
+extends SceneTree
+
+const Scene = preload("res://game/shore.tscn")
+const Island = preload("res://game/island.gd")
+
+var failures: Array[String] = []
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var game = Scene.instantiate()
+	root.add_child(game)
+	await _frames(35)
+	_check(game.player.is_on_floor(), "terrain collision at spawn")
+	_check(game.player.rig.skeleton.get_bone_count() == 19, "humanoid skeleton")
+	_check(game.player.rig.get_node("Rig").find_bone("scarf_tip") >= 0, "cloth bone")
+	var start: Vector3 = game.player.position
+	game._touch(game.hud.stick_center() + Vector2(0, -48), 1, true)
+	await _frames(42)
+	game._touch(Vector2.ZERO, 1, false)
+	_check(start.z - game.player.position.z > 2.5, "touch movement along island")
+	_check(game.move_input == Vector2.ZERO, "touch released outside stick")
+	var old_yaw: float = game.player.yaw
+	var drag := InputEventScreenDrag.new()
+	drag.index = 2
+	drag.relative = Vector2(58, 0)
+	game._touch(Vector2(820, 350), 2, true)
+	game._input(drag)
+	game._touch(Vector2(878, 350), 2, false)
+	_check(game.player.yaw < old_yaw - 0.1, "drag rotates camera")
+	var old_height: float = game.player.position.y
+	game._touch(game.hud.button_positions().jump, 3, true)
+	await _frames(12)
+	_check(game.player.position.y > old_height + 0.45, "jump gets off terrain")
+	await _frames(50)
+	_check(game.player.is_on_floor(), "jump lands")
+	game._touch(game.hud.button_positions().dodge, 3, true)
+	await _frames(5)
+	_check(game.immunity > 0.0 and game.dodge_cd > 0.0, "dodge")
+	for i in game.ECHOES.size():
+		var point := Island.point(game.ECHOES[i], 0.09)
+		game.player.position = point
+		game.player.velocity = Vector3.ZERO
+		_check(not game.interact(), "guard blocks echo %d" % i)
+		var guard = game.sentries[i]
+		for hit in 3:
+			game.player.position = guard.position + Vector3(0, 0.04, 1.3)
+			game.player.velocity = Vector3.ZERO
+			game._touch(game.hud.button_positions().attack, 3, true)
+			await _frames(31)
+			_check(guard.health == 2 - hit, "combat hit %d:%d" % [i, hit])
+		game.player.position = point
+		game.player.velocity = Vector3.ZERO
+		_check(game.interact(), "collect echo %d" % i)
+		_check(not game.interact(), "cannot collect twice")
+	_check(game.count_echoes() == 3, "all echoes")
+	game.player.position = Island.point(Vector2(0, -16))
+	_check(game.interact() and game.restored, "restore the lighthouse")
+	_check(game.nexus.remembers("veda", "beacon"), "Mythos observed the event")
+	_check(not game.nexus.remembers("taro", "beacon"), "Mythos withheld memory from absent witness")
+	var replay: Dictionary = JSON.parse_string(JSON.stringify(game.nexus.export_replay()))
+	var restored_game = Scene.instantiate()
+	root.add_child(restored_game)
+	_check(restored_game.restore(replay), "round trip replay")
+	_check(restored_game.count_echoes() == 3 and restored_game.restored, "restored gameplay")
+	var beacon: Dictionary = replay["events"].back()
+	_check(restored_game.nexus.ingest(beacon) == "duplicate", "receipts survive reload")
+	var wrong := beacon.duplicate(true)
+	wrong["version"] = 2
+	_check(restored_game.nexus.ingest(wrong) == "rejected", "unsupported version")
+	wrong = beacon.duplicate(true)
+	wrong["actor"] = "missing"
+	_check(restored_game.nexus.ingest(wrong) == "rejected", "unknown actor")
+	game.player.position = Island.point(game.NPCS["veda"])
+	_check(game.interact(), "talk with Veda")
+	_check(game.npcs["veda"].anim.current_animation == "nod", "Prism played the gesture")
+	await _frames(25)
+	_check(game.interact() and game.recipient == "veda", "Veda ending")
+	restored_game.player.position = Island.point(restored_game.NPCS["taro"])
+	_check(restored_game.interact(), "talk with Taro")
+	_check(restored_game.npcs["taro"].anim.current_animation.is_empty(), "no false Prism gesture")
+	await _frames(25)
+	_check(restored_game.interact() and restored_game.recipient == "taro", "Taro ending")
+	if failures.is_empty():
+		print("PALIMPSESTO_TEST_OK: touch, camera, physics, combat, 3 echoes, replay, gesture, 2 endings")
+	else:
+		for failure in failures:
+			push_error(failure)
+	game.queue_free()
+	restored_game.queue_free()
+	await _frames(2)
+	quit(0 if failures.is_empty() else 1)
+
+func _check(condition: bool, description: String) -> void:
+	if not condition:
+		failures.append(description)
+
+func _frames(total: int) -> void:
+	for i in total:
+		await physics_frame

@@ -1,0 +1,75 @@
+name: Palimpsesto Android
+on:
+  push:
+    branches: [demo/palimpsesto-vidrio]
+    paths: ['palimpsesto/**', '.github/workflows/palimpsesto-android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: palimpsesto-android
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    if: github.ref == 'refs/heads/demo/palimpsesto-vidrio'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GAME_TAG: palimpsesto-v0.1.0
+      APK: Palimpsesto-Marea-de-Vidrio-0.1.0.apk
+      GODOT_BIN: /usr/local/bin/godot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Android build tools
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Godot 4.6.3 and Android export template
+        run: |
+          set -euo pipefail
+          base=https://github.com/godotengine/godot-builds/releases/download/4.6.3-stable
+          curl -fsSL --retry 3 "$base/Godot_v4.6.3-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          sudo install -m 0755 "$RUNNER_TEMP/Godot_v4.6.3-stable_linux.x86_64" "$GODOT_BIN"
+          template_dir="$HOME/.local/share/godot/export_templates/4.6.3.stable"
+          mkdir -p "$template_dir"
+          curl -fsSL --retry 3 --range 85-123101142 \
+            "$base/Godot_v4.6.3-stable_export_templates.tpz" -o "$RUNNER_TEMP/android.deflate"
+          if [[ "$(stat -c%s "$RUNNER_TEMP/android.deflate")" == 123101058 ]]; then
+            python3 - "$RUNNER_TEMP/android.deflate" "$template_dir/android_debug.apk" <<'PY'
+          import sys
+          import zlib
+          from pathlib import Path
+          Path(sys.argv[2]).write_bytes(zlib.decompress(Path(sys.argv[1]).read_bytes(), -15))
+          PY
+          else
+            curl -fsSL --retry 3 "$base/Godot_v4.6.3-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+            unzip -jp "$RUNNER_TEMP/templates.tpz" templates/android_debug.apk > "$template_dir/android_debug.apk"
+          fi
+          printf '5cd4cfc1a8fc23ed45be5f0a36a6cc279d15b50a40c6ef69c89276895441cd1d  %s\n' "$template_dir/android_debug.apk" | sha256sum -c -
+          printf '4.6.3.stable\n' > "$template_dir/version.txt"
+      - name: Playthrough and signed ARM64 APK
+        run: bash palimpsesto/tools/build_android.sh "dist/$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Palimpsesto-Android-ARM64
+          path: dist/
+          if-no-files-found: error
+      - name: Publish APK in GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GAME_TAG" >/dev/null 2>&1; then
+            echo "Esta versión ya está publicada. Cambia la versión para publicar otra compilación." >&2
+            exit 1
+          fi
+          gh release create "$GAME_TAG" "dist/$APK" "dist/$APK.sha256" \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "Palimpsesto · La Marea de Vidrio 0.1.0" \
+            --notes "Demo 3D de Artífice, Forja Prism y Mythos. APK ARM64 de prueba firmada para instalación directa. Juego sin conexión."
