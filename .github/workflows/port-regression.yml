@@ -1,7 +1,7 @@
 name: Native port regression
 on:
   push:
-    branches: [integration/prism-engine]
+    branches: [integration/prism-engine, integration/halito-nexus]
   workflow_dispatch:
 jobs:
   regression:
@@ -18,3 +18,5 @@ jobs:
         run: godot --headless --path . --script game/tests/creation_parser_test.gd
       - name: Creation recipes
         run: godot --headless --path . --script game/tests/creation_recipe_test.gd
+      - name: Main scene and gameplay interaction
+        run: godot --headless --fixed-fps 60 --path . --script game/tests/halito_boot_test.gd
