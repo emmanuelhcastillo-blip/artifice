@@ -103,7 +103,28 @@ def attach(name,kind):
  if len(v)!=len(rows):raise ValueError('MHCLO mapping count mismatch '+name)
  # Original asset rest positions, with mapped displacement relative to its original rest shape.
  # This preserves hand-authored offsets and topology; neutral alignment is checked against base bounds.
- coords=[convert(x)+origin for x in v]
+ # MHCLO source correspondence is authoritative, not the asset's authored OBJ rest shape.
+ # Match MPFB ClothService: scaled offsets in source axes with Blender conversion.
+ neutral_coords=[convert(x) for x in base]
+ def scales(delta):
+  result=[]
+  for key,axis in [('x_scale',0),('y_scale',2),('z_scale',1)]:
+   if key not in meta:result.append(.1);continue
+   a,b,d=meta[key]
+   if not 0<=a<len(base) or not 0<=b<len(base) or not math.isfinite(d) or d<=1e-7:raise ValueError('Invalid MHCLO scale '+name)
+   va=neutral_coords[a]+delta.get(a,Vector());vb=neutral_coords[b]+delta.get(b,Vector())
+   result.append(abs(va[axis]-vb[axis])/d)
+  return result
+ def mapped(row,delta,scale):
+  refs,ws,off=row
+  if any(x<0 or x>=len(base) for x in refs) or abs(sum(ws)-1)>.03:raise ValueError('Invalid correspondence '+name)
+  center=sum(((neutral_coords[j]+delta.get(j,Vector()))*w for j,w in zip(refs,ws)),Vector())+origin
+  x,y,z=scale
+  return center+Vector((off.x*x,-off.z*z,off.y*y))
+ baseline=scales({})
+ coords=[mapped(row,{},baseline) for row in rows]
+ old_coords=[convert(x)+origin for x in v]
+ fit_change=max((a-b).length for a,b in zip(coords,old_coords))
  if not all(math.isfinite(c) for x in coords for c in x):raise ValueError('Invalid asset positions')
  mesh=bpy.data.meshes.new(name+'_original');mesh.from_pydata(coords,[],[[a[0] for a in c] for _,c in faces]);mesh.update()
  ob=bpy.data.objects.new(name,mesh);bpy.context.collection.objects.link(ob);ob.parent=rig
@@ -134,12 +155,13 @@ def attach(name,kind):
  basis=ob.shape_key_add(name='Basis')
  for key,d in deltas.items():
   k=ob.shape_key_add(name=key)
-  for i,(refs,ws,off) in enumerate(rows):
-   move=sum((d.get(j,Vector())*w for j,w in zip(refs,ws)),Vector());k.data[i].co=basis.data[i].co+move
+  target_scale=scales(d)
+  for i,row in enumerate(rows):
+   k.data[i].co=mapped(row,d,target_scale)
   k.value=0
  mod=ob.modifiers.new('Transferred authored skeleton weights','ARMATURE');mod.object=rig
  hidden.update(deleted)
- report['attachments'][name]={'kind':kind,'vertices':len(v),'faces':len(faces),'mapped':len(rows),'weighted':weighted,'fallback_head_weights':fallback,'max_rest_mapping_distance_m':maxdist,'hidden_body_vertices':len(deleted),'maps':maps}
+ report['attachments'][name]={'kind':kind,'vertices':len(v),'faces':len(faces),'mapped':len(rows),'weighted':weighted,'fallback_head_weights':fallback,'max_rest_mapping_distance_m':maxdist,'max_refit_from_obj_m':fit_change,'fit_method':'MHCLO weighted reference plus axis-scaled offset','hidden_body_vertices':len(deleted),'maps':maps}
  return ob
 clothes=attach('male_casualsuit01','clothes')
 selection=json.loads((pack/'appearance-selection.json').read_text())
