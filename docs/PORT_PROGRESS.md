@@ -2,7 +2,7 @@
 
 ## Piloto Hálito
 
-El puerto nativo `8f5d64c` referenciaba `session.gd` en la escena principal y `rig.gd` en el controlador. Recuperamos el arranque con un patio, un controlador con colisión y salto, entrada WASD o táctil y un recorrido de recogida y entrega. El avatar geométrico es provisional y permite sustituir su script de rig por uno que implemente `configure` y `animate`. La creación y fusión semánticas conservan sus pruebas existentes. El fragmento del patio es un objeto de prueba de interacción por proximidad.
+El puerto nativo `8f5d64c` referenciaba `session.gd` en la escena principal y `rig.gd` en el controlador. Recuperamos el arranque con un patio, un controlador con colisión y salto, cámara táctil en el lado derecho y un recorrido de recogida y entrega. Si se sale del patio la sesión recupera al jugador en el punto inicial y conserva la entrega. En escritorio se usa WASD y se arrastra con el botón derecho para mirar. El avatar geométrico es provisional y permite sustituir su script de rig por uno que implemente `configure` y `animate`. La creación y fusión semánticas conservan sus pruebas existentes. El fragmento del patio es un objeto de prueba de interacción por proximidad.
 
 Artífice confirma una interacción antes de emitir `nexus.event`. Mythos reconstruye memoria y recibos de los testigos. Prism convierte un gesto autorizado en un clip del actor registrado. La escena funciona sin módulos instalados. Al instalarlos, el guardián que recibe el fragmento recuerda el evento y responde con un gesto. La otra figura del patio sirve de testigo ausente. El motor aún no persiste la partida de Hálito junto al replay y sus modelos son de laboratorio.
 

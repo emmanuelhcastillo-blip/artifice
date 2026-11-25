@@ -20,9 +20,12 @@ signal gameplay_event(event: Dictionary)
 var _tick := 0
 var _item_owner := "ground"
 var _movement := Vector2.ZERO
+var _checkpoint := Vector3.ZERO
+var _look_finger := -1
 var nexus := NexusHost.new()
 
 func _ready() -> void:
+	_checkpoint = player.global_position
 	player.enabled = true
 	var pad := TouchPad.new()
 	pad.name = "TouchPad"
@@ -41,11 +44,30 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	_tick += 1
+	if not player.global_position.is_finite() or player.global_position.y < -12.0:
+		player.global_position = _checkpoint
+		player.velocity = Vector3.ZERO
+		player.reset_physics_interpolation()
 	var keys := Vector2(
 		int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)),
 		int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
 	)
 	player.controls = (_movement + keys).limit_length()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and not event.pressed and event.index == _look_finger:
+		_look_finger = -1
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and event.pressed and _look_finger == -1:
+		if event.position.x >= get_viewport().get_visible_rect().size.x * 0.5:
+			_look_finger = event.index
+	elif event is InputEventScreenDrag and event.index == _look_finger:
+		player.aim(event.relative)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and (event.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0:
+		player.aim(event.relative)
+		get_viewport().set_input_as_handled()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:

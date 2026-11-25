@@ -19,6 +19,9 @@ func run() -> void:
 	if not player.is_on_floor() or scene.try_interact():
 		_fail("Expected a grounded spawn outside interaction range")
 		return
+	if not _check_look(scene, player):
+		_fail("Camera did not isolate the assigned touch finger")
+		return
 	scene.get_node("HUD/Jump").pressed.emit()
 	await _frames(10)
 	if player.is_on_floor() or player.position.y < 0.4:
@@ -48,12 +51,42 @@ func run() -> void:
 	if "--require-nexus" in OS.get_cmdline_user_args() and not _check_nexus(scene, delivery):
 		_fail("The composed runtime did not play the delivery, remember the witness or restore replay")
 		return
-	print("Halito: boot, grounded spawn, jump, movement, pickup and delivery passed")
+	player.global_position = Vector3(18, -13, 0)
+	await _frames(20)
+	if not player.is_on_floor() or player.global_position.length() > 0.2 or events.size() != 2:
+		_fail("Recovery should restore the player at the checkpoint without changing completed transfers")
+		return
+	print("Halito: boot, movement, touch camera, jump, delivery and fall recovery passed")
 	quit()
 
 func _frames(count: int) -> void:
 	for i in range(count):
 		await physics_frame
+
+func _check_look(scene: Node, player: CharacterBody3D) -> bool:
+	var touch := InputEventScreenTouch.new()
+	touch.index = 7
+	touch.position = root.get_visible_rect().size * Vector2(0.75, 0.3)
+	touch.pressed = true
+	scene._unhandled_input(touch)
+	var drag := InputEventScreenDrag.new()
+	drag.relative = Vector2(60, 10)
+	drag.index = 6
+	var yaw: float = player.yaw
+	var pitch: float = player.pitch
+	scene._unhandled_input(drag)
+	if player.yaw != yaw:
+		return false
+	drag.index = touch.index
+	scene._unhandled_input(drag)
+	var turned: float = player.yaw
+	touch.pressed = false
+	scene._input(touch)
+	scene._unhandled_input(drag)
+	var stopped: bool = player.yaw == turned
+	player.yaw = yaw
+	player.pitch = pitch
+	return turned != yaw and stopped
 
 func _check_nexus(scene: Node, delivery: Dictionary) -> bool:
 	var id: String = delivery["id"]
