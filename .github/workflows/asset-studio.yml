@@ -442,3 +442,38 @@ jobs:
         with:
           name: ARTIFICE-Character-Creator-HTML
           path: tools/asset-studio/dist/
+
+  offline:
+    needs: [world, studio]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tools/asset-studio
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: ARTIFICE-world-experimental
+          path: tools/asset-studio/dist
+      - run: npm install --no-audit --no-fund
+      - run: npx vite build --config vite.offline.config.mjs
+      - run: node pack-standalone.mjs
+      - run: npm install --no-save --package-lock=false playwright@1.56.1 && npx playwright install --with-deps chromium
+      - name: Execute actual standalone file without network
+        run: |
+          export ARTIFICE_OFFLINE=1
+          export ARTIFICE_QA_URL="file://$PWD/standalone/ARTIFICE-Fortaleza.html?qa=1"
+          node world-qa.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ARTIFICE-standalone-evidence
+          path: tools/asset-studio/qa-evidence/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARTIFICE-standalone-verified-browser
+          path: tools/asset-studio/standalone/

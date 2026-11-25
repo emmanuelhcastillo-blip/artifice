@@ -35,8 +35,16 @@
         "BASE"
       ],
       "acceptance": "Abrir file:// sin red; texturas, físicas, controles y escena equivalentes",
-      "status": "proposed",
-      "evidence": null
+      "status": "implemented_unverified",
+      "evidence": {
+        "files": [
+          "tools/asset-studio/pack-standalone.mjs",
+          "tools/asset-studio/vite.offline.config.mjs",
+          "tools/asset-studio/offline-assets.mjs",
+          ".github/workflows/asset-studio.yml"
+        ],
+        "note": "Offline artifact gated on browser file:// world acceptance; awaiting CI."
+      }
     },
     {
       "id": "DEVICE",
