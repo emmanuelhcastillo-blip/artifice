@@ -24,7 +24,7 @@ func ingest(event: Dictionary) -> String:
 	return _mythos.ingest(event)
 
 func remembers(actor: String, event_id: String) -> bool:
-	return _mythos != null and _mythos.known(actor).has(event_id)
+	return _mythos != null and _mythos.remembers(actor, event_id)
 
 func request_gesture(actor: String, event_id: String, gesture: String) -> bool:
 	if _prism == null or not remembers(actor, event_id):

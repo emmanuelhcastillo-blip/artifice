@@ -45,6 +45,8 @@ var move_input := Vector2.ZERO
 var mouse_looking := false
 var effects: Array[Dictionary] = []
 var audio: Dictionary = {}
+var _valid_primary_path := ""
+var _beacon_light: OmniLight3D
 
 func _ready() -> void:
 	island = Island.new()
@@ -333,14 +335,23 @@ func _take(index: int) -> void:
 	_pulse(crystals[index].position, Color("#acffe3"), 1.13)
 
 func _relight() -> void:
-	restored = true
-	island.beacon.scale = Vector3.ONE * 1.65
-	var light := OmniLight3D.new()
-	light.light_color = Color("#caffbf")
-	light.omni_range = 21.0
-	light.light_energy = 2.25
-	island.beacon.add_child(light)
+	_set_beacon(true)
 	_pulse(island.beacon.global_position, Color("#baffd1"), 3.8)
+
+func _set_beacon(active: bool) -> void:
+	if active == restored:
+		return
+	restored = active
+	island.beacon.scale = Vector3.ONE * (1.65 if active else 1.0)
+	if not active:
+		_beacon_light.queue_free()
+		_beacon_light = null
+		return
+	_beacon_light = OmniLight3D.new()
+	_beacon_light.light_color = Color("#caffbf")
+	_beacon_light.omni_range = 21.0
+	_beacon_light.light_energy = 2.25
+	island.beacon.add_child(_beacon_light)
 
 func _finish(actor: String) -> void:
 	recipient = actor
@@ -393,47 +404,143 @@ func _pulse(at: Vector3, color: Color, radius: float) -> void:
 func _save_game() -> void:
 	if "--qa" in OS.get_cmdline_user_args():
 		return
-	var file := FileAccess.open(SAVE + ".tmp", FileAccess.WRITE)
-	if file == null:
-		return
-	file.store_string(JSON.stringify(nexus.export_replay()))
-	file.close()
-	DirAccess.rename_absolute(SAVE + ".tmp", SAVE)
+	if not write_checkpoint(SAVE):
+		push_warning("No se pudo guardar la partida de Palimpsesto.")
 
 func _load_game() -> void:
-	if FileAccess.file_exists(SAVE):
-		var replay: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
-		restore(replay)
+	load_checkpoint(SAVE)
+
+func write_checkpoint(path: String) -> bool:
+	if _valid_primary_path == path and FileAccess.file_exists(path):
+		var backup_staged := path + ".bak.tmp"
+		if DirAccess.copy_absolute(path, backup_staged) != OK:
+			return false
+		if DirAccess.rename_absolute(backup_staged, path + ".bak") != OK:
+			return false
+	var staged := path + ".tmp"
+	var file := FileAccess.open(staged, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(JSON.stringify(nexus.export_replay()))
+	file.flush()
+	var write_error := file.get_error()
+	file.close()
+	if write_error != OK or DirAccess.rename_absolute(staged, path) != OK:
+		return false
+	_valid_primary_path = path
+	return true
+
+func load_checkpoint(path: String) -> bool:
+	if _try_checkpoint(path):
+		_valid_primary_path = path
+		return true
+	_valid_primary_path = ""
+	return _try_checkpoint(path + ".bak")
+
+func _try_checkpoint(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var json := JSON.new()
+	return json.parse(FileAccess.get_file_as_string(path)) == OK and restore(json.data)
 
 func restore(replay: Variant) -> bool:
-	if not replay is Dictionary or not replay.get("events") is Array:
+	var state := _mission_state(replay)
+	if state.is_empty():
 		return false
 	if not nexus.restore_replay(replay):
 		return false
-	for event in replay["events"]:
-		ticks = maxi(ticks, int(event["tick"]))
-		var identifier: String = event["id"]
-		if identifier.begins_with("guard."):
-			var i := int(identifier.get_slice(".", 1))
-			if i in range(ECHOES.size()):
-				sentries[i].health = 0
-				sentries[i].hide()
-		elif identifier.begins_with("echo."):
-			var i := int(identifier.get_slice(".", 1))
-			if i in range(ECHOES.size()):
-				_take(i)
-		elif identifier == "beacon" and not restored:
-			_relight()
-		elif identifier == "ending" and NPCS.has(event["facts"].get("recipient")):
-			_finish(event["facts"]["recipient"])
+	if not replay["events"].is_empty():
+		ticks = maxi(ticks, int(replay["events"].back()["tick"]))
+	for i in ECHOES.size():
+		var defeated: bool = state["guards"].has(i)
+		sentries[i].health = 0 if defeated else 3
+		sentries[i].windup = -1.0
+		sentries[i].warning_ring.hide()
+		sentries[i].visible = not defeated
+		collected[i] = state["echoes"].has(i)
+		crystals[i].visible = not collected[i]
+		signs[i].visible = not collected[i]
+	_set_beacon(state["beacon"])
+	choice_focus = ""
+	if not state["recipient"].is_empty():
+		_finish(state["recipient"])
+	else:
+		recipient = ""
+		ending = ""
+		player.enabled = true
 	return true
 
+func _mission_state(replay: Variant) -> Dictionary:
+	if not replay is Dictionary or not replay.get("events") is Array or not replay.get("actors") is Array:
+		return {}
+	var roster: Array = replay["actors"].duplicate()
+	var expected_roster := ACTORS.duplicate()
+	if not roster.all(func(actor: Variant) -> bool: return actor is String):
+		return {}
+	roster.sort()
+	expected_roster.sort()
+	if roster != expected_roster:
+		return {}
+	var guards := []
+	var echoes := []
+	var beacon := false
+	var final_actor := ""
+	for event in replay["events"]:
+		if not event is Dictionary or event.get("actor") != PLAYER or not final_actor.is_empty():
+			return {}
+		var id: Variant = event.get("id")
+		var facts: Variant = event.get("facts")
+		var witnesses: Variant = event.get("witnesses")
+		if not id is String or not facts is Dictionary or not witnesses is Array:
+			return {}
+		match event.get("type"):
+			"combat.resolved":
+				var i := _checkpoint_index(id, "guard")
+				if i < 0 or guards.has(i) or not witnesses.is_empty() or facts.get("target") != "drone%d" % i:
+					return {}
+				guards.append(i)
+			"item.transferred":
+				var i := _checkpoint_index(id, "echo")
+				if not guards.has(i) or echoes.has(i) or not witnesses.is_empty():
+					return {}
+				if facts.get("from") != "altar" or facts.get("to") != PLAYER or facts.get("itemId") != id:
+					return {}
+				echoes.append(i)
+			"world.changed":
+				if id != "beacon" or beacon or echoes.size() != ECHOES.size() or facts.get("state") != "relit":
+					return {}
+				if witnesses != [] and witnesses != ["veda"]:
+					return {}
+				beacon = true
+			"quest.action":
+				var actor: Variant = facts.get("recipient")
+				if id != "ending" or not beacon or not NPCS.has(actor) or witnesses != [actor]:
+					return {}
+				final_actor = actor
+			"interaction":
+				if beacon or witnesses.size() != 1 or not NPCS.has(witnesses[0]) or facts.get("scene") != "camp":
+					return {}
+				if not id.begins_with("talk.%s." % witnesses[0]):
+					return {}
+			_:
+				return {}
+	return {"guards": guards, "echoes": echoes, "beacon": beacon, "recipient": final_actor}
+
+func _checkpoint_index(id: String, prefix: String) -> int:
+	var index := int(id.get_slice(".", 1))
+	return index if index in range(ECHOES.size()) and id == "%s.%d" % [prefix, index] else -1
+
 func _restart() -> void:
-	if not "--qa" in OS.get_cmdline_user_args() and FileAccess.file_exists(SAVE):
-		DirAccess.remove_absolute(SAVE)
+	if not "--qa" in OS.get_cmdline_user_args():
+		for path in [SAVE + ".bak", SAVE]:
+			if FileAccess.file_exists(path) and DirAccess.remove_absolute(path) != OK:
+				push_warning("No se pudo reiniciar la partida guardada de Palimpsesto.")
+				return
 	get_tree().reload_current_scene()
 
 func _prepare_sounds() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	var tones := {"echo": [262.0, 392.0, 523.0, 660.0], "hit": [76.0, 195.0], "slash": [106.0, 226.0], "damage": [69.0, 88.0]}
 	for id in tones:
 		var seconds := 0.84 if id == "echo" else 0.21
@@ -457,6 +564,8 @@ func _prepare_sounds() -> void:
 		audio[id] = stream
 
 func _sound(id: String) -> void:
+	if not audio.has(id):
+		return
 	var out := AudioStreamPlayer.new()
 	out.stream = audio[id]
 	out.volume_db = -4.0

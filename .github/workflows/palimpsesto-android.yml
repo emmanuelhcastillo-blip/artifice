@@ -1,7 +1,7 @@
 name: Palimpsesto Android
 on:
   push:
-    branches: [demo/palimpsesto-vidrio]
+    branches: [demo/palimpsesto-vidrio, triad-infinity/palimpsesto-stability]
     paths: ['palimpsesto/**', '.github/workflows/palimpsesto-android.yml']
   workflow_dispatch:
 
@@ -9,12 +9,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: palimpsesto-android
+  group: palimpsesto-android-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   apk:
-    if: github.ref == 'refs/heads/demo/palimpsesto-vidrio'
+    if: github.ref == 'refs/heads/demo/palimpsesto-vidrio' || github.ref == 'refs/heads/triad-infinity/palimpsesto-stability'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -56,12 +56,20 @@ jobs:
           printf '4.6.3.stable\n' > "$template_dir/version.txt"
       - name: Playthrough and signed ARM64 APK
         run: bash palimpsesto/tools/build_android.sh "dist/$APK"
+        if: github.ref == 'refs/heads/demo/palimpsesto-vidrio'
+      - name: Playthrough and isolated ARM64 preview APK
+        if: github.ref == 'refs/heads/triad-infinity/palimpsesto-stability'
+        run: |
+          sed -i 's/^package\/unique_name="com.rcastlegames.palimpsesto.vidrio"$/package\/unique_name="com.rcastlegames.palimpsesto.vidrio.preview"/' palimpsesto/export_presets.cfg
+          sed -i 's/^package\/name="Palimpsesto"$/package\/name="Palimpsesto Preview"/' palimpsesto/export_presets.cfg
+          bash palimpsesto/tools/build_android.sh "dist/Palimpsesto-Marea-de-Vidrio-Preview.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: Palimpsesto-Android-ARM64
           path: dist/
           if-no-files-found: error
       - name: Publish APK in GitHub Releases
+        if: github.ref == 'refs/heads/demo/palimpsesto-vidrio'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

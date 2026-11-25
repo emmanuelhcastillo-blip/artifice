@@ -10,7 +10,7 @@ const TYPES = ["interaction", "combat.resolved", "item.transferred", "location.e
 
 func _init(world: String = "") -> void:
 	world_id = world
-	_id_pattern.compile("^[A-Za-z0-9_.:-]{1,120}$")
+	_id_pattern.compile("^[A-Za-z0-9_.:-]{1,120}\\z")
 
 func _valid_id(value: Variant) -> bool:
 	return value is String and _id_pattern.search(value) != null
@@ -101,6 +101,9 @@ func ingest(raw: Dictionary) -> String:
 
 func known(actor: String) -> Dictionary:
 	return beliefs.get(actor, {}).duplicate(true)
+
+func remembers(actor: String, event_id: String) -> bool:
+	return beliefs.has(actor) and beliefs[actor].has(event_id)
 
 func export_replay() -> Dictionary:
 	var roster := actors.keys()

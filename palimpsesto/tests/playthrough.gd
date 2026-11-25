@@ -60,9 +60,11 @@ func _run() -> void:
 	_check(game.nexus.remembers("veda", "beacon"), "Mythos observed the event")
 	_check(not game.nexus.remembers("taro", "beacon"), "Mythos withheld memory from absent witness")
 	var replay: Dictionary = JSON.parse_string(JSON.stringify(game.nexus.export_replay()))
+	var path := "user://palimpsesto-qa-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	_check(game.write_checkpoint(path), "write a v1-compatible mission checkpoint")
 	var restored_game = Scene.instantiate()
 	root.add_child(restored_game)
-	_check(restored_game.restore(replay), "round trip replay")
+	_check(restored_game.load_checkpoint(path), "round trip replay through the real file")
 	_check(restored_game.count_echoes() == 3 and restored_game.restored, "restored gameplay")
 	var beacon: Dictionary = replay["events"].back()
 	_check(restored_game.nexus.ingest(beacon) == "duplicate", "receipts survive reload")
@@ -77,13 +79,41 @@ func _run() -> void:
 	_check(game.npcs["veda"].anim.current_animation == "nod", "Prism played the gesture")
 	await _frames(25)
 	_check(game.interact() and game.recipient == "veda", "Veda ending")
+	_check(DirAccess.make_dir_absolute(path + ".tmp") == OK, "block the temporary write path")
+	_check(not game.write_checkpoint(path), "failed save reports the write failure")
+	_check(restored_game.load_checkpoint(path) and restored_game.recipient.is_empty(),
+		"failed save leaves the previous primary intact")
+	_check(DirAccess.remove_absolute(path + ".tmp") == OK, "clear temporary write blocker")
+	_check(game.write_checkpoint(path), "save ending and preserve prior checkpoint")
+	_check(restored_game.load_checkpoint(path) and restored_game.recipient == "veda", "load the latest ending")
+	var impossible := replay.duplicate(true)
+	impossible["events"].remove_at(0)
+	_check(not restored_game.restore(impossible), "reject an echo collected before defeating its guard")
+	_check(restored_game.recipient == "veda" and restored_game.nexus.remembers("veda", "ending"), "failed restore is transactional")
+	var wrong_roster := replay.duplicate(true)
+	wrong_roster["actors"].append("stranger")
+	_check(not restored_game.restore(wrong_roster), "reject unrelated actors in a game save")
+	var broken := FileAccess.open(path, FileAccess.WRITE)
+	if broken != null:
+		broken.store_string('{"events":[')
+		broken.close()
+	_check(broken != null and restored_game.load_checkpoint(path), "recover from interrupted or invalid primary")
+	_check(restored_game.recipient.is_empty() and restored_game.restored and restored_game.count_echoes() == 3,
+		"backup rolls back gameplay and Mythos together")
+	_check(not restored_game.nexus.remembers("veda", "ending"), "backup does not retain later witness memory")
 	restored_game.player.position = Island.point(restored_game.NPCS["taro"])
 	_check(restored_game.interact(), "talk with Taro")
 	_check(restored_game.npcs["taro"].anim.current_animation.is_empty(), "no false Prism gesture")
 	await _frames(25)
 	_check(restored_game.interact() and restored_game.recipient == "taro", "Taro ending")
+	_check(restored_game.write_checkpoint(path), "save again after backup recovery")
+	_check(game.restore(JSON.parse_string(FileAccess.get_file_as_string(path + ".bak"))) and game.recipient.is_empty(),
+		"save after recovery leaves the good backup intact")
+	for suffix in ["", ".bak", ".tmp", ".bak.tmp"]:
+		if FileAccess.file_exists(path + suffix):
+			DirAccess.remove_absolute(path + suffix)
 	if failures.is_empty():
-		print("PALIMPSESTO_TEST_OK: touch, camera, physics, combat, 3 echoes, replay, gesture, 2 endings")
+		print("PALIMPSESTO_TEST_OK: touch, camera, physics, combat, 3 echoes, replay, checkpoint recovery, gesture, 2 endings")
 	else:
 		for failure in failures:
 			push_error(failure)

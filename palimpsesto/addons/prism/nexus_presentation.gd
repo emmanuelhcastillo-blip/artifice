@@ -8,7 +8,7 @@ func _init(world_id: String) -> void:
 	_world_id = world_id
 
 func bind_actor(actor_id: String, player: AnimationPlayer, gestures: Dictionary) -> bool:
-	if actor_id.is_empty() or not is_instance_valid(player):
+	if actor_id.is_empty() or not is_instance_valid(player) or _leaving_scene(player):
 		return false
 	var clips := {}
 	for gesture in gestures:
@@ -41,7 +41,7 @@ func apply(request: Dictionary) -> bool:
 	if binding.is_empty():
 		return false
 	var player := binding["player"].get_ref() as AnimationPlayer
-	if not is_instance_valid(player):
+	if not is_instance_valid(player) or _leaving_scene(player):
 		unbind_actor(actor_id)
 		return false
 	var animation: StringName = binding["clips"].get(parameters["name"], &"")
@@ -49,3 +49,11 @@ func apply(request: Dictionary) -> bool:
 		return false
 	player.play(animation)
 	return true
+
+func _leaving_scene(player: AnimationPlayer) -> bool:
+	var node: Node = player
+	while node != null:
+		if node.is_queued_for_deletion():
+			return true
+		node = node.get_parent()
+	return false
