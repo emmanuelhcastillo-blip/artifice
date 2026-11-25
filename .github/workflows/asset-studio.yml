@@ -441,7 +441,7 @@ jobs:
           path: tools/asset-studio/qa-evidence/
       - uses: actions/upload-artifact@v4
         with:
-          name: ARTIFICE-Character-Creator-HTML
+          name: ARTIFICE-Character-Creator-ENGINE-QA-NOT-RELEASE
           path: tools/asset-studio/dist/
 
   offline:
