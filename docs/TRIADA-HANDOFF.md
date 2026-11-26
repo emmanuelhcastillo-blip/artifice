@@ -37,3 +37,7 @@ git switch --detach FETCH_HEAD
 godot --headless --path palimpsesto --editor --import
 bash palimpsesto/tools/check_profile.sh
 ```
+
+## Actualización del 26 de noviembre de 2026
+
+La continuación más reciente está en [HANDOFF.md](../HANDOFF.md). El gate de exportación ARM64 de T03-02 se cerró localmente. Los resultados, hashes, correcciones y límites de la verificación están en [la evidencia del ciclo](evidence/2026-11-26.md).

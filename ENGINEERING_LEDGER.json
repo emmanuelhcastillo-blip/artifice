@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "palimpsesto-checkpoint-staging",
+      "category": "bug_regression",
+      "summary": "Conservar dos generaciones de guardado cuando falla la preparación de la partida nueva.",
+      "commits": {
+        "artifice": "1ba27c99f0a29aa0d6958a45b01ff5cca33c0d93"
+      },
+      "evidence": {
+        "procedure": "godot --headless --path palimpsesto --fixed-fps 60 --script tests/playthrough.gd -- --qa --touch",
+        "environment": "Godot 4.7.2 en Linux x86-64 para la base y el parche, con repetición positiva en Godot 4.6.3",
+        "outcome": "passed",
+        "baseline_outcome": "failed",
+        "metrics": {
+          "generaciones_comparadas": 2,
+          "rutas_de_fallo_probadas": 2
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/6"
+      }
+    },
+    {
+      "id": "prism-nexus-invalid-cue-id",
+      "category": "bug_regression",
+      "summary": "Validar el ID de solicitud antes de reproducir un gesto.",
+      "commits": {
+        "forja-prism-engine": "5a4a5179eff21c1fa3aaa0a2bd114c1524b771ff"
+      },
+      "evidence": {
+        "procedure": "godot --headless --script tests/nexus_presentation.gd",
+        "environment": "Godot 4.6.3 en Linux x86-64",
+        "outcome": "passed",
+        "baseline_outcome": "failed",
+        "metrics": {
+          "formas_de_id_invalido_probadas": 3
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/12"
+      }
+    },
+    {
+      "id": "mythos-nexus-sparse-array-receipts",
+      "category": "bug_regression",
+      "summary": "Rechazar huecos en listas Nexus para que sus recibos puedan sobrevivir a la serialización JSON.",
+      "commits": {
+        "mythos-narrative-engine": "c1d0ab510bbdfd478e9a617afebc5efccc6a41c8"
+      },
+      "evidence": {
+        "procedure": "node --test test/nexus.test.mjs test/nexus-parity.test.mjs",
+        "environment": "Node 24.22.3 en Linux x86-64",
+        "outcome": "passed",
+        "baseline_outcome": "failed",
+        "metrics": {
+          "listas_invalidas_probadas": 2,
+          "pruebas_nexus_aprobadas": 5
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/5"
+      }
+    }
+  ]
+}
