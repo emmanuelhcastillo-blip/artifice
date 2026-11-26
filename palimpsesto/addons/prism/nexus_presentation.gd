@@ -3,9 +3,11 @@ extends RefCounted
 
 var _world_id: String
 var _actors: Dictionary = {}
+var _request_id := RegEx.new()
 
 func _init(world_id: String) -> void:
 	_world_id = world_id
+	_request_id.compile("^[A-Za-z0-9_.:-]{1,120}\\z")
 
 func bind_actor(actor_id: String, player: AnimationPlayer, gestures: Dictionary) -> bool:
 	if actor_id.is_empty() or not is_instance_valid(player) or _leaving_scene(player):
@@ -30,6 +32,9 @@ func apply(request: Dictionary) -> bool:
 	if request.get("schema") != "nexus.presentation" or request.get("version") != 1:
 		return false
 	if request.get("source") != "mythos" or request.get("target") != "prism" or request.get("authority") != "request":
+		return false
+	var id: Variant = request.get("id")
+	if not id is String or _request_id.search(id) == null:
 		return false
 	if request.get("kind") != "gesture" or not request.get("actor") is String:
 		return false

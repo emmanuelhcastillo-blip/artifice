@@ -412,12 +412,6 @@ func _load_game() -> void:
 	load_checkpoint(SAVE)
 
 func write_checkpoint(path: String) -> bool:
-	if _valid_primary_path == path and FileAccess.file_exists(path):
-		var backup_staged := path + ".bak.tmp"
-		if DirAccess.copy_absolute(path, backup_staged) != OK:
-			return false
-		if DirAccess.rename_absolute(backup_staged, path + ".bak") != OK:
-			return false
 	var staged := path + ".tmp"
 	var file := FileAccess.open(staged, FileAccess.WRITE)
 	if file == null:
@@ -426,10 +420,28 @@ func write_checkpoint(path: String) -> bool:
 	file.flush()
 	var write_error := file.get_error()
 	file.close()
-	if write_error != OK or DirAccess.rename_absolute(staged, path) != OK:
+	if write_error != OK:
+		DirAccess.remove_absolute(staged)
+		return false
+	# Rotate the previous primary only after the new data has been staged.
+	if _valid_primary_path == path and FileAccess.file_exists(path) and not _replace_checkpoint_backup(path):
+		DirAccess.remove_absolute(staged)
+		return false
+	if DirAccess.rename_absolute(staged, path) != OK:
+		DirAccess.remove_absolute(staged)
 		return false
 	_valid_primary_path = path
 	return true
+
+func _replace_checkpoint_backup(path: String) -> bool:
+	var staged := path + ".bak.tmp"
+	if DirAccess.dir_exists_absolute(staged):
+		return false
+	if DirAccess.copy_absolute(path, staged) == OK and DirAccess.rename_absolute(staged, path + ".bak") == OK:
+		return true
+	if FileAccess.file_exists(staged):
+		DirAccess.remove_absolute(staged)
+	return false
 
 func load_checkpoint(path: String) -> bool:
 	if _try_checkpoint(path):

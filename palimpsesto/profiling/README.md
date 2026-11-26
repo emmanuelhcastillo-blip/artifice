@@ -25,9 +25,9 @@ La prueba compara posiciones de inicio, ticks, ecos y resultado del combate en d
 Instala el APK `Palimpsesto-Android-Profile-Presets.apk` de la rama `triad-infinity/palimpsesto-profile-presets`. Conserva su SHA-256 y el commit de Actions. Abre **Palimpsesto Perfiles** en el dispositivo. Fija frecuencia física de pantalla, estado de carga, condiciones ambientales y modo de rendimiento. Calienta durante dos minutos y captura una sesión continua de 30 minutos. Repite tres veces.
 
 ```sh
-adb shell dumpsys meminfo com.rcastlegames.palimpsesto.vidrio.profile
+adb shell dumpsys meminfo com.rcastlegames.palimpsesto.vidrio.profile.presets
 adb shell dumpsys thermalservice
-adb exec-out run-as com.rcastlegames.palimpsesto.vidrio.profile \
+adb exec-out run-as com.rcastlegames.palimpsesto.vidrio.profile.presets \
   cat files/palimpsesto-profile.jsonl > palimpsesto-profile.jsonl
 ```
 
