@@ -42,7 +42,8 @@
         {
           "id": "T00-06",
           "title": "Etiquetar los activos de laboratorio y los candidatos de producción por procedencia.",
-          "status": "pending"
+          "status": "verified",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/artifice/pull/7"
         },
         {
           "id": "T00-07",

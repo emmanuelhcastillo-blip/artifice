@@ -1,11 +1,11 @@
-# Estado técnico · 26 de noviembre de 2026
+# Estado técnico · 29 de noviembre de 2026
 
 | Motor | Avance publicado | Verificación |
 | --- | --- | --- |
-| Artífice | [PR #6](https://github.com/emmanuelhcastillo-blip/artifice/pull/6) protege dos generaciones del checkpoint y actualiza el adaptador de Prism en Palimpsesto. | Recorrido Godot 4.6.3 con combate, guardado, recuperación, animación y ambos finales. |
-| Prism | [PR #12](https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/12) rechaza solicitudes de gesto con ID ausente o inválido. | Prueba de reproducción, aislamiento entre actores, rechazo de entradas y ciclo de vida. |
-| Mythos | [PR #5](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/5) rechaza listas dispersas antes de persistir un recibo. | Pruebas Node de Nexus, fixture compartido con Godot y round trip de un evento válido. |
-| Nexus | Palimpsesto valida entradas para otro mundo, con tick anterior y con actor desconocido. | El replay y la memoria permanecen intactos tras el rechazo. Los dos perfiles recorren cuatro estaciones dos veces cada uno. |
-| Android | Se exportaron dos APK de depuración ARM64 con paquetes propios y firma v2/v3. | Manifiesto, ABI y alineación verificados. Ejecución y rendimiento físico pendientes. |
+| Artífice | [PR #7](https://github.com/emmanuelhcastillo-blip/artifice/pull/7), `efcf868`, fija la procedencia de los recursos y generadores de Palimpsesto sobre el árbol del PR #6. | 6 recursos versionados, 6 fuentes generadoras y 3 archivos de runtime con blob, origen, revisión, términos y decisión; 0 rutas sin resolver. |
+| Prism | [PR #12](https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/12), `5a4a517`, sigue siendo el upstream fijado para presentación Nexus y shaders móviles. | Los blobs copiados en Palimpsesto coinciden con Prism. El upstream no contiene un archivo de licencia explícito en esa revisión. |
+| Mythos | [PR #3](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/3), `d4a3bc2`, es el upstream exacto del adaptador Godot empaquetado. | El blob copiado coincide. El upstream no contiene un archivo de licencia explícito en esa revisión. |
+| Nexus | El recorrido integrado no cambió. | Godot 4.7.2 headless completó touch, cámara, físicas, combate, tres ecos, replay, recuperación, gesto y dos finales. |
+| Android | No hubo ejecución Android en este ciclo. | La exportación previa no se contabiliza como ejecución. Rendimiento físico continúa pendiente. |
 
-[Datos, revisiones y comandos del ciclo](docs/evidence/2026-11-26.md). Los PR quedan en borrador. El saldo de TRÍADA XP se calcula desde [ENGINEERING_LEDGER.json](ENGINEERING_LEDGER.json).
+[Pruebas y decisiones del ciclo](docs/evidence/2026-11-29.md). El saldo de TRÍADA XP permanece en +30: T00-06 es un gate de procedencia y no se puntuó documentación, volumen ni exportación.
