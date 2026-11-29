@@ -1,6 +1,6 @@
 {
  "info": {
-  "sala": "V2R3",
+  "sala": "TRU8",
   "anaVe": {
    "jugadores": 2,
    "remotos": [
@@ -10,7 +10,7 @@
      "z": 14
     }
    ],
-   "rtt": 1935
+   "rtt": 5
   },
   "vidaBeto": {
    "antes": 100,
