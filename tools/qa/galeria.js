@@ -8,10 +8,10 @@ fs.mkdirSync(out, { recursive: true });
   const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(() => localStorage.setItem('art_lore', JSON.stringify({ intro: 1, got: [] })));
   await p.goto('file://' + html); await p.waitForFunction(() => typeof startGame === 'function', null, { timeout: 120000 });
-  await p.evaluate(() => startGame('train')); await p.waitForTimeout(2500);
+  await p.evaluate(() => startGame('train')); await p.waitForTimeout(2500); await p.evaluate(n => { window.PASO = n }, +(process.env.PASO || 1));
   const ids = await p.evaluate(t => {
     for (let k = 0; k < 6; k++) { const b = document.querySelector('#cin.on button'); if (b) b.click() }
-    const ids = Object.keys(BASES).filter(k => BASES[k].k === t); window.__gal = { t, ids, its: {}, pag: 0 };
+    const ids = Object.keys(BASES).filter(k => BASES[k].k === t).filter((_, i) => i % (window.PASO || 1) === 0); window.__gal = { t, ids, its: {}, pag: 0 };
     document.querySelectorAll('#hud,#touch,#slots,#mis,#toast').forEach(e => e.style.visibility = 'hidden');
     const f = drawSpecial; drawSpecial = function () { f(); const g = window.__gal, por = t === 'vehicle' ? 6 : t === 'weapon' ? 8 : 12, cols = t === 'vehicle' ? 3 : 4;
       const lista = g.ids.slice(g.pag * por, g.pag * por + por);

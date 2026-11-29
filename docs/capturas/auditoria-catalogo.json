@@ -1,0 +1,95 @@
+{
+ "total": 1081,
+ "porTipo": {
+  "creature": 842,
+  "vehicle": 49,
+  "weapon": 61,
+  "struct": 31,
+  "consumable": 25,
+  "thing": 73
+ },
+ "errores": [],
+ "sinMalla": [],
+ "lentos": [
+  "camion:758",
+  "camion_bomberos:777",
+  "excavadora:701",
+  "limusina:462",
+  "camion_helados:481",
+  "templo:417",
+  "granero:580",
+  "estadio:503",
+  "mansion:416",
+  "piramide_maya:570",
+  "nave_base:433",
+  "lanza_singularidad:493",
+  "reductor:439",
+  "antigravedad:547",
+  "mina:441",
+  "salva_misiles:525",
+  "kaiju_glacial:490",
+  "kaiju_aureo:592",
+  "kaiju_carmesi:634",
+  "kaiju_tempestuoso:497",
+  "kaiju_cristalino:667",
+  "kaiju_abisal:533",
+  "kaiju_desertico:438",
+  "mamut_bestial_tempestuoso:487",
+  "leviatan_igneo:424",
+  "leviatan_aureo:404",
+  "leviatan_carmesi:430",
+  "leviatan_tempestuoso:448",
+  "leviatan_oseo:431",
+  "leviatan_cristalino:435",
+  "leviatan_abisal:442",
+  "tiburon_abisal_desertico:409",
+  "roc_glacial:413",
+  "roc_ponzonoso:441",
+  "roc_umbrio:432",
+  "roc_carmesi:423",
+  "roc_abisal:418",
+  "onda:438"
+ ],
+ "dup": {
+  "creature": {
+   "unicos": 833,
+   "total": 842,
+   "grupos": [
+    "2×[zombi,momia]",
+    "2×[paloma,loro]",
+    "2×[samurai,guerrero_esqueleto]",
+    "2×[vampiro,futbolista]",
+    "2×[granjero,mariachi]",
+    "2×[cientifico,rockero]"
+   ]
+  },
+  "vehicle": {
+   "unicos": 49,
+   "total": 49,
+   "grupos": []
+  },
+  "weapon": {
+   "unicos": 61,
+   "total": 61,
+   "grupos": []
+  },
+  "struct": {
+   "unicos": 31,
+   "total": 31,
+   "grupos": []
+  },
+  "consumable": {
+   "unicos": 24,
+   "total": 25,
+   "grupos": [
+    "2×[pocion_vida,pocion_azul]"
+   ]
+  },
+  "thing": {
+   "unicos": 73,
+   "total": 73,
+   "grupos": []
+  }
+ },
+ "sinNombre": []
+}

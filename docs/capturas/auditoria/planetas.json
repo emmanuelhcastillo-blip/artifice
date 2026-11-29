@@ -1,0 +1,41 @@
+{
+ "res": [
+  {
+   "mundo": "Tierra",
+   "chunks": 25,
+   "tri": 251512,
+   "boxes": 147
+  },
+  {
+   "mundo": "Tierra Espejo",
+   "chunks": 25,
+   "tri": 7497,
+   "boxes": 153
+  },
+  {
+   "mundo": "Marte Óxido",
+   "chunks": 25,
+   "tri": 12222,
+   "boxes": 194
+  },
+  {
+   "mundo": "Mundo de Hielo",
+   "chunks": 25,
+   "tri": 9212,
+   "boxes": 188
+  },
+  {
+   "mundo": "Infierno Volcánico",
+   "chunks": 25,
+   "tri": 10143,
+   "boxes": 207
+  },
+  {
+   "mundo": "Mundo Caramelo",
+   "chunks": 25,
+   "tri": 19350,
+   "boxes": 220
+  }
+ ],
+ "errs": []
+}

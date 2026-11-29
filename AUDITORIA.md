@@ -1,100 +1,113 @@
-# AUDITORÍA · ARTÍFICE (rama `html-artifice`)
+# AUDITORÍA COMPLETA · ARTÍFICE (rama `html-artifice`)
 
-Fecha: 24-nov-2026 · Base auditada: `www/index.html` (md5 `86642de1f738b8fc4f809a776e8ec0ed`, 7,96 MB), que es la versión de Emmanuel ("ARTÍFICE 20"). No existe `archive/ARTIFICE-20.html`.
+Auditoría del 29-nov-2026. Versión auditada: commit `ab3661b` (incluye los cambios de esta sesión y los dos commits "Mejora gráfica para Android" y "Aplica el esqueleto nuevo a las 24 variantes civiles"), reconstruida con `python3 fuente/build.py`.
+La auditoría anterior (24-nov, sobre la base original) queda en `docs/auditoria-1-inicial.md`.
 
-**Cómo se probó.** Chromium (Playwright) con render por software (SwiftShader) en un contenedor Linux, pantalla 1280×720 táctil. Scripts: `tools/qa/smoke.js`, `tools/qa/smoke2.js`, `tools/qa/bench.js`, `tools/qa/motor/correr.js`. Capturas en `docs/capturas/fase0/`, datos en `docs/capturas/fase0/resultado*.json` y `docs/capturas/bench-*.json`.
-
-**Límites honestos de esta auditoría.** El render por software no se parece a un teléfono: los fps medidos (0,6 fps) **no valen** para estimar el rendimiento en Android. Por eso se midió lo que no depende del hardware: llamadas de dibujo, triángulos, uniforms y CPU de JavaScript por frame. Los fps reales hay que medirlos en un teléfono (la Fase 1 añade una prueba en emulador Android que guarda memoria y log).
-
-**Reconstrucción.** `python3 fuente/build.py` con `esbuild 0.28.2` regenera `www/index.html` **idéntico byte a byte** (mismo md5). Sin esbuild sale un archivo distinto (sin minificar, 7,99 MB) que también funciona.
+**Cómo se midió.** Todo corre en Chromium con render por software (SwiftShader) dentro de un contenedor. Eso sirve para contar errores, triángulos, llamadas de dibujo y ver imágenes, pero **no sirve para medir FPS ni calor de un teléfono**. Los FPS reales siguen sin medirse en un Android físico.
+Scripts reutilizables en `tools/qa/` (`bench.js`, `planetas.js`, `gente.js`, `desfile.js`, `galeria.js`, `fisica.js`, `online.js`, `fusion.js`, `modelos.js`); datos en `docs/capturas/*.json`; imágenes en `docs/capturas/auditoria/`.
 
 ---
 
-## 1. Urgente (se rompe o miente)
+## 1. Veredicto sobre lo que reportaste
 
-| # | Problema | Evidencia | Estado |
-|---|---|---|---|
-| U1 | **El APK nunca se compila desde esta rama**: el workflow solo se dispara con `push` a `main`. | `.github/workflows/android.yml` (`branches: [main]`) | Corregido en Fase 1 |
-| U2 | **README.md miente**: dice "Reconstrucción nativa en Godot 4.6.3" y que el original está en `archive/ARTIFICE-original.html`, que no existe. | `README.md` | Corregido |
-| U3 | **LEEME.md miente**: dice que `build.py` genera `ARTIFICE.html`; en realidad escribe directamente `www/index.html`. | `fuente/build.py` línea final | Corregido |
-| U4 | **Botón ATRÁS de Android cierra el juego**: no había manejo; Capacitor sin el plugin App deja el comportamiento por defecto (salir de la actividad). | `android-patch/MainActivity.java` original | Corregido en Fase 1 |
-| U5 | **Los mundos son la misma ciudad recoloreada** (rompe la regla del dueño). Marte, Hielo y Caramelo tienen exactamente el mismo trazado de campos, árboles y la misma casa. | `10-mundo-2-Marte_xido.jpg`, `10-mundo-3-Mundo_de_Hielo.jpg`, `10-mundo-5-Mundo_Caramelo.jpg` | **Pendiente** |
-| U6 | **La fusión de dos armas dibuja las dos armas superpuestas** en la mano (rompe "una sola cosa, sin duplicar"). | `08-interior-tienda.jpg` (antes) → `docs/capturas/fase5/02-fusion-una-sola-arma.jpg` (después: 1 pieza) | Corregido (`fuente/blender.js`, `tools/qa/fusion.js`) |
-| U7 | **Texto del menú contradice la dirección artística**: "Un shooter en una ciudad de bloques". | `01-menu.jpg` | Corregido ("Un juego de disparos en mundo abierto…") |
-| U8 | **Falta `CREDITOS.md`** aunque se usan texturas de Polyhaven y modelos de Quaternius (ambos CC0). | `AGENTS.md` lo exige | Corregido |
-| U9 | **Voz en el APK**: el WebView de Android no trae `SpeechRecognition`. El juego lo dice con honestidad ("usa el micrófono de tu teclado"), pero "creación por voz" no funciona como tal dentro del APK. | `fuente/game2.js:297` | Pendiente (plugin nativo de voz sin API, ver plan) |
-| U10 | **El modo online era imposible desde el APK** con la configuración por defecto: la página corre en `https://localhost` y bloquearía `ws://` hacia un servidor de la Wi-Fi (contenido mixto). | `capacitor.config.json` | Corregido (`androidScheme: http`, `cleartext`) |
-
-## 2. Importante
-
-| # | Problema | Evidencia |
+| Queja | Veredicto | Evidencia |
 |---|---|---|
-| I1 | **Demasiados triángulos por frame**: 450 000 – 620 000 en la ciudad y en otros mundos (mallas SDF muy densas). Un teléfono de gama media (Adreno 610 / Mali-G52) aguanta ~150–300 mil a 30 fps. Es el principal riesgo de rendimiento. | `docs/capturas/bench-base.json` |
-| I2 | 220–290 llamadas de dibujo y ~700 cambios de uniform por frame (dibujo inmediato, sin instancias para farolas, árboles, bancas). Aceptable, pero sin margen. | `bench-base.json` |
-| I3 | **Arranque lento**: 7 s solo en analizar el HTML de 8 MB en una CPU de escritorio; en un teléfono se espera 3–5× más. Las texturas van en base64 dentro del JS (`matpack.js`, 4,4 MB) y los modelos (`modelos.js`, 3 MB). | `bench-base.json` (`tParseMs`), tamaños de `fuente/` |
-| I4 | Armas en primera persona casi blancas / con textura triplanar de pared encima. | `04b-disparo.jpg`, `08-interior-tienda.jpg` |
-| I5 | Árboles y criaturas creadas siguen en estilo "bloques/voxel" (el dueño ya no lo quiere). El dragón creado por texto es de bloques. | `02-ciudad.jpg`, `13b-creado-dragón_de_fuego.jpg` |
-| I6 | Interior de tienda pobre: paredes desnudas y productos flotando sin estante creíble. | `08-interior-tienda.jpg` |
-| I7 | El suelo de los otros mundos se ve "granulado" (ruido de textura sin filtrar a distancia). | `10-mundo-3-Mundo_de_Hielo.jpg` |
-| I8 | Guardado en 6 claves sueltas sin versión global ni migraciones; un JSON dañado podía romper la carga. | `fuente/mejoras.js:12`, `juego3.js:4` |
-| I9 | `experimental/engine3/engine3.js` nunca se ejecutó. | `experimental/engine3/LEEME.md` |
-| I10 | Esqueletos, robots y criaturas con el modelado viejo (chibi). | `AGENTS.md` |
-| I11 | Primera persona dentro del auto: solo se ve el capó plano y las ruedas (sin cabina ni tablero). | `05b-conduciendo.jpg` |
+| **Optimización mala** | **Cierta y medida; mejorada pero sin cerrar.** | Calidad alta, ciudad: original 507 mil triángulos/frame → ahora 226 mil. Sombras: 285 mil → 36 mil. No sé los FPS reales. |
+| **Gráficos "altos" que no se ven altos** | **Cierta.** Las texturas se ven borrosas y estiradas a distancia; el terreno de los planetas está vacío. | `planeta-2.jpg`, `planeta-3.jpg`, `planeta-4.jpg` |
+| **Modelos repetidos, todos iguales** | **Cierta, sobre todo en gente y criaturas.** | 842 criaturas: 578 son solo primitivas; las 264 con cuerpo real usan **10 cuerpos distintos**, y 3 cuerpos cubren 168 de ellas. Personas: casi el mismo cuerpo con distinto color (`gente.jpg`). |
+| **Pocas armas / apariencia reducida** | **Fue cierta por culpa mía y ya está corregida.** | Yo había reemplazado armas por modelos grises repetidos. Revertido. Hoy hay 61 armas: 54 con diseño propio y 7 de fuego realistas (`docs/capturas/armeria/`). |
+| **Hitboxes mal** | **Parcialmente cierta, por confirmar.** | La esfera de impacto mide 0,8 m para un cuerpo de 0,38 m de radio: aciertan tiros que pasan a 0,61 m. 6 de 7 casos pasan; una corrida anterior falló en otro caso que no logré reproducir. |
+| **Errores de colisión** | **No reproducido.** | 0 de 16 intentos atravesaron un edificio (caminando y a 40 m/s). Si lo ves en un sitio concreto, dime dónde. |
+| **Bugs visuales** | **Sí, varios** (sección 3). | |
+| **Jugabilidad / mecánicas sin sentido** | **No verificable con pruebas automáticas.** Necesita que lo juegues y me cuentes qué sientes mal. | |
 
-## 3. Lo que SÍ funciona (con evidencia)
+## 2. Lo que sí funciona (con evidencia)
 
-- Menú, ciudad por chunks con 9 tiendas cerca, HUD, minimapa, botones táctiles: `01-menu.jpg`, `02-ciudad.jpg`.
-- Armas: compra/entrega, cambio de ranura, disparo: `04-armas.jpg`, `04b-disparo.jpg`.
-- Vehículos: aparecer, montar y conducir: `05-vehiculo.jpg`, `05b-conduciendo.jpg`.
-- **Creación por texto sin API** escribiendo en la caja CREAR: "espada de hielo" → ranura 2; "dragón de fuego" se monta en ~7 s: `13a/13b`, `resultado2.json`.
-- **Fusión**: "Auto + Pistola" sale como un solo objeto: `14-fusion.jpg`, `resultado2.json`.
-- **Misiones**: Marta ofrece "Visita la tienda" ($70), se acepta y queda activa: `15-dialogo.jpg`, `16-mision-activa.jpg`.
-- **Tiendas con interior** y menú de compra: `08-interior-tienda.jpg`, `08b-menu-tienda.jpg`.
-- **Mundos**: Tierra Espejo, Marte Óxido, Mundo de Hielo, Infierno Volcánico, Mundo Caramelo, Selva Jurásica cargan sin errores: `10-mundo-*.jpg`.
-- **Espacio**: subir en cohete y entrar al espacio: `17-espacio.jpg` (`enEspacio: true`).
-- Sin errores de JavaScript en consola durante todo el recorrido (solo avisos de rendimiento del driver por las capturas).
+- **APK:** compila en ~2,5 min en GitHub y **arranca en un Android 11 de prueba**: instalación `Success`, arranque en frío 1,3 s, ventana en `MainActivity`, horizontal (`ROTATION_90`), el proceso sigue vivo 45 s después **y tras pulsar ATRÁS** (ejecución 45472183949). *No vi la imagen que dibuja ni la memoria usada* (no pude bajar el artefacto), así que "abre y no se cae" está probado; "se ve bien en el teléfono" no.
+- **Catálogo completo:** 1081 objetos (842 criaturas, 61 armas, 49 vehículos, 73 objetos, 31 estructuras, 25 consumibles). Crearlos y hornear sus mallas: **0 errores, 0 sin malla** (`auditoria-catalogo.json`).
+- **Planetas distintos (antes era el fallo U5):** Marte con mesetas, Hielo con picos, Infierno con lava y torres, Caramelo con otro trazado (`planeta-0..5.jpg`). Ya no es la ciudad recoloreada.
+- **Creación por texto sin API, fusión, misiones, tiendas con interior, espacio, guardado versionado:** verificados en la primera auditoría y sin errores nuevos.
+- **Online:** servidor 23/23 pruebas; partida real con dos navegadores (sala por código, disparo con daño del servidor, chat, objeto creado compartido).
+- **Cero errores de JavaScript** en todas las pruebas de esta auditoría.
 
-## 4. Mejoras
+## 3. Problemas encontrados
 
-- Instancias (`drawElementsInstanced`) para props repetidos; LOD por distancia más agresivo para chunks.
-- Texturas a KTX2/WebP en archivos aparte (no base64 dentro del JS) para arrancar antes y gastar menos RAM.
-- Cada mundo con su propio generador de trazado (dunas y cráteres en Marte, glaciares en Hielo, ríos de lava…).
-- Voz nativa sin API: plugin de reconocimiento de voz de Android (funciona sin conexión si el teléfono tiene el paquete de idioma).
-- Cabina en primera persona para vehículos.
-
-## 5. Presupuesto para un teléfono de 3 GB de RAM
-
-Android deja a una app en primer plano unos 500–800 MB antes de empezar a matar procesos en un teléfono de 3 GB. Presupuesto propuesto (proceso del WebView + app):
-
-| Recurso | Presupuesto | Medido hoy |
+### Urgente
+| # | Problema | Detalle y evidencia |
 |---|---|---|
-| Memoria total del proceso (PSS) | ≤ 450 MB | Se mide en la prueba de emulador (`qa-out/memoria.txt`) |
-| Montón de JavaScript | ≤ 150 MB | 51–93 MB (`bench-*.json`) ✅ |
-| Texturas en GPU | ≤ 128 MB | 16 materiales PBR en array de texturas (pendiente medir) |
-| Triángulos por frame | ≤ 250 000 | 450 000 – 620 000 ❌ |
-| Llamadas de dibujo por frame | ≤ 250 | 80 – 290 ⚠️ |
-| CPU de JS por frame | ≤ 8 ms en el teléfono | ~1 ms en escritorio (≈4–6 ms estimado en teléfono) ✅ |
-| Arranque hasta el menú | ≤ 10 s | 7 s solo de análisis en escritorio ❌ |
-| APK | ≤ 150 MB | ~12–15 MB esperado (8–9 MB de juego) ✅ |
+| U1 | **`www/index.html` estaba desactualizado respecto a `fuente/`** | Los commits nuevos cambiaron `fuente/` pero no `www/`. El APK de GitHub sí lo regenera (paso "Generar el juego desde fuente"), pero quien abra `www/index.html` o suba el archivo a mano (como dice el `LEEME.md`) obtiene una versión vieja. Se regenera y sube con esta auditoría. |
+| U2 | **Gente y criaturas casi iguales** | Ver sección 1 y `gente.jpg`: brazos en T, cuerpos parecidos, oficios difíciles de distinguir (chef, doctor y bombero). Es la mayor distancia hasta "juego de alto nivel". |
+| U3 | **Criaturas hechas de primitivas redondeadas** | `desfile-criaturas.jpg`: estilo blando, poco detalle, partes sueltas (columnas amarillas junto al pulpo y al mamut que no sé si son colmillos o un error). Ya no es "voxel" pero tampoco "modelo real". |
+| U4 | **Hitbox generosa** | Esfera de 0,8 m sobre un cuerpo de 0,38 m: se siente "me dio sin tocarme" y no hay zona de cabeza. Código: `fuente/game2.js` línea del disparo (`raySphere(... Math.max(e.r*.9, e.h*.45))`). |
 
-## 6. Decisión de motor (resumen; detalle en `docs/fase2-motor.md`)
-
-Micro-benchmark con el mismo patrón de dibujo del juego (`tools/qa/motor/`, `docs/capturas/bench-motor.json`):
-
-| Objetos por frame | WebGL2 propio (CPU ms, mediana / p95) | Three.js r170 (CPU ms, mediana / p95) |
+### Importante
+| # | Problema | Detalle |
 |---|---|---|
-| 300 | 0,2 / 0,5 | 1,2 / 3,6 |
-| 1000 | 0,3 / 1,8 | 3,2 / 8,4 |
+| I1 | **Texturas borrosas / estiradas** | Mapeo triplanar con ruido a distancia; suelo de Hielo y Marte se ven pixelados y "estirados" (`planeta-3.jpg`). |
+| I2 | **Planetas vacíos y con pocos objetos** | 7–19 mil triángulos por mundo frente a 251 mil en la Tierra: sin árboles, rocas pequeñas, estructuras ni vida. Ahorra rendimiento pero se siente desierto. |
+| I3 | **Arranque lento** | 8,8 s solo en analizar el HTML en escritorio (el archivo pesa 8,9 MB, con texturas y modelos en base64 dentro del JS). En un teléfono será 3–5 veces más. |
+| I4 | **Horneado lento de 38 objetos** | Más de 400 ms cada uno en escritorio: camión de bomberos 777 ms, camión 758, excavadora 701, kaijus 590–670, granero 580. En el teléfono serán segundos y se notan como tirón al crearlos. |
+| I5 | **Vehículos con ruedas flotando en la galería** | Puede ser un error mío de la galería (no aplica la pose); no lo he comprobado conduciendo todos. |
+| I6 | **Pistola constructora no se dibuja en la galería** | Error `Cannot read properties of undefined (reading 'length')` solo en esa arma. Puede venir de mi `armeria.js`; pendiente de investigar si también falla en la mano. |
+| I7 | **Fusión de armas mezcla color y efectos pero no formas** | Da una sola arma, no dos encimadas, pero no combina visualmente partes de las dos como pides. |
+| I8 | **Efectos de disparo casi iguales entre armas** | 25 tipos de efecto de juego, pero la mayoría reutiliza las mismas chispas y trazadoras. |
+| I9 | **Voz en el APK** | El WebView de Android no trae reconocimiento de voz; el juego lo avisa. "Crear por voz" no funciona como tal dentro del APK. |
+| I10 | **Enemigos del modo online no ven edificios** | Atraviesan paredes (el servidor no conoce la ciudad). |
 
-**Se sigue con el motor WebGL2 propio** + modelos glTF de Blender convertidos al formato compacto del juego. Three.js cuesta 6–10× más CPU por frame con este patrón, añade ~650 KB y obligaría a reescribir ~300 KB de juego. El cuello de botella real son los triángulos (I1), que se arreglan con LOD y modelos limpios, no cambiando de motor.
+### Mejoras
+- Árboles son hoy la mitad del peso que queda: versión simple a distancia y una sola copia compartida.
+- Corrección de color tipo cine, cielo con degradado real y niebla fundida con el cielo: casi gratis y cambia mucho la impresión.
+- Textura de suelo propia (más nítida, con variación) en vez de la triplanar actual.
+- Skinning por hardware para usar las animaciones de hueso de Blender (hoy se anima por piezas).
+- Plugin nativo de voz de Android sin API.
+- Cabina en primera persona al conducir.
+- Detección de FPS reales en el teléfono con envío a un registro local, para dejar de depender de estimaciones.
 
-## 7. Plan por fases con estimación
+## 4. Rendimiento
 
-| Fase | Contenido | Estimación | Estado en esta entrega |
-|---|---|---|---|
-| 0 | Auditoría, capturas, mediciones | 0,5 día | Hecha |
-| 1 | APK con Capacitor 8 en GitHub Actions + prueba en emulador | 0,5–1 día | Hecha (ver `docs/fase1-apk.md`) |
-| 2 | Motor: decisión medida; LOD, instancias, cielo/agua/día-noche ya existentes; reducir triángulos | 4–6 días | Decisión + integración glTF hecha; reducción de triángulos **pendiente** |
-| 3 | Blender headless: personajes con esqueleto y 7 animaciones, armas, vehículos, tienda con interior, props | 5–8 días | Tubería y 18 modelos hechos; criaturas, edificios de ciudad y mundos **pendientes** |
-| 4 | Online: servidor autoritativo, salas por código, 6 modos, cliente | 4–6 días | Servidor + cliente hechos y probados en local; despliegue en la nube **sin probar** |
-| 5 | Pulido: calidad automática, guardado versionado, carga con icono, créditos, LEEME | 2–3 días | Hecho lo básico y la fusión de armas (U6); mundos distintos (U5) **pendiente** |
+Escena de ciudad, calidad **alta**, 960×540, render por software:
+
+| Versión | Triángulos / frame | Llamadas de dibujo | De sombras | CPU de JS / frame |
+|---|---|---|---|---|
+| Original (15-nov) | 507 mil | 237 | 285 mil | 1,2 ms |
+| + sombras ajustadas (esta sesión) | 360 mil | 172 | 138 mil | — |
+| + césped cercano (esta sesión) | 347 mil | 175 | 125 mil | — |
+| **Actual (con los commits nuevos)** | **226 mil** | **99** | **36 mil** | **0,9 ms** |
+
+Otro mundo (Mundo de Hielo / Marte): 8–12 mil triángulos. Montón de JavaScript: 73 MB.
+
+**Presupuesto para un teléfono de 3 GB** (Android deja ~500–800 MB a una app en primer plano):
+
+| Recurso | Presupuesto | Hoy |
+|---|---|---|
+| Triángulos por frame | ≤ 250 mil | 226 mil ✅ (ciudad), muy por debajo en planetas |
+| Llamadas de dibujo | ≤ 250 | 99 ✅ |
+| Montón de JavaScript | ≤ 150 MB | 73 MB ✅ |
+| CPU de JS por frame | ≤ 8 ms en el teléfono | ~1 ms en escritorio ✅ (estimación) |
+| Arranque | ≤ 10 s | ~9 s en escritorio ❌ en el teléfono |
+| APK | ≤ 150 MB | 14,6 MB ✅ |
+| **FPS reales** | 30 estables | **sin medir** ⚠️ |
+
+Resumen honesto: la carga de dibujo ya está dentro del presupuesto en la escena medida. Lo que falta es medirla en un teléfono real y atacar el arranque.
+
+## 5. Plan priorizado
+
+| Prioridad | Tarea | Qué la hace valer |
+|---|---|---|
+| 1 | **Medir FPS reales** y guardar un registro en el teléfono (ya hay "Mostrar FPS") | Dejar de adivinar. Bajas tú los datos y yo corrijo con números. |
+| 2 | **Personas con variedad real**: cuerpos distintos (alto, bajo, grueso, delgado), poses de reposo naturales (no en T), uniformes que se reconozcan por oficio | Cierra tu queja principal en NPC. |
+| 3 | **Criaturas**: familias con silueta propia y partes reconocibles (alas, colas, cuernos) y menos blobs | Cierra "todos iguales". |
+| 4 | **Hitbox por cilindro con zona de cabeza** y daño de cabeza | Los disparos se sienten justos. |
+| 5 | **Efectos de disparo y de impacto por tipo de arma**; fusión que mezcle formas | Lo visual que pediste. |
+| 6 | **Mundos con vida**: vegetación, rocas y estructuras propias de cada planeta, y texturas nítidas | Que los planetas no se sientan vacíos. |
+| 7 | **Arranque más rápido** (texturas y modelos en archivos aparte, carga por etapas) | Entrar al menú en menos de 10 s en el teléfono. |
+| 8 | **Horneado de los 38 objetos pesados** (precalcular o simplificar) | Sin tirones al crear un camión o un kaiju. |
+
+## 6. Lo que NO pude comprobar
+
+- FPS, calor y batería en un teléfono real.
+- Qué dibuja el APK en pantalla dentro del emulador y cuánta memoria usa (el artefacto no se puede bajar desde aquí).
+- La sensación de jugabilidad, mecánicas, dificultad y control táctil.
+- Colisiones dentro de interiores y con vehículos al conducir en todos los casos.
+- Despliegue del servidor en Fly.io, Render o Railway.
+- Que los efectos de los commits nuevos (tráfico que frena ante peatones, daño del canal volcánico, cinemática inversa de pies) funcionen como describen: los vi existir en el código y no dieron errores, pero no los probé uno por uno.

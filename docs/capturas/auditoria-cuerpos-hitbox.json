@@ -1,0 +1,90 @@
+{
+ "cuerpos": {
+  "total": 842,
+  "conMallaDeCuerpoReal": 264,
+  "soloPrimitivas": 578,
+  "cuerposDistintos": 10,
+  "top": [
+   [
+    "1876+321+341+442+584",
+    74
+   ],
+   [
+    "1944+349+369+466+818",
+    55
+   ],
+   [
+    "1790+321+341+478+584",
+    39
+   ],
+   [
+    "1798+321+341+482+484+800",
+    37
+   ],
+   [
+    "1790+321+341+480+584",
+    29
+   ],
+   [
+    "1798+321+341+484+800",
+    18
+   ],
+   [
+    "2002+349+392+394+774",
+    6
+   ],
+   [
+    "1520+368+371+386+388+845",
+    4
+   ]
+  ]
+ },
+ "hit": {
+  "R": 0.38,
+  "H": 1.78,
+  "casos": [
+   {
+    "n": "pecho",
+    "debe": true,
+    "golpe": true,
+    "ok": true
+   },
+   {
+    "n": "cabeza",
+    "debe": true,
+    "golpe": true,
+    "ok": true
+   },
+   {
+    "n": "pies",
+    "debe": true,
+    "golpe": true,
+    "ok": true
+   },
+   {
+    "n": "0,2 m sobre la cabeza",
+    "debe": false,
+    "golpe": false,
+    "ok": true
+   },
+   {
+    "n": "borde del torso (0,8·radio)",
+    "debe": true,
+    "golpe": true,
+    "ok": true
+   },
+   {
+    "n": "aire a 1,6·radio",
+    "debe": false,
+    "golpe": true,
+    "ok": false
+   },
+   {
+    "n": "aire a 2·radio",
+    "debe": false,
+    "golpe": true,
+    "ok": false
+   }
+  ]
+ }
+}
