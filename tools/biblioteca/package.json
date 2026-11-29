@@ -1,0 +1,6 @@
+{
+  "name": "artifice-biblioteca",
+  "private": true,
+  "description": "Conversor de la biblioteca de arte CC0 (Quaternius y Kenney) al formato M3D del juego",
+  "dependencies": { "@netforge/asset-library-files": "0.2.0", "meshoptimizer": "^1.0.0" }
+}

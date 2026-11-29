@@ -23,3 +23,11 @@ Juego original de **Emmanuel H. Castillo**. Diseño, historia, mundo y direcció
 - Fuentes del sistema del teléfono (no se incluye ninguna fuente con derechos).
 
 Ningún personaje, nave o arma reproduce diseños con derechos de autor reconocibles. Las armas son modelos genéricos modernos.
+
+## Modelos 3D de la biblioteca CC0 (29-nov-2026)
+222 modelos estilizados con esqueleto, animaciones y texturas, en `www/modelos3d/`, convertidos con `tools/biblioteca/convertir.js` desde el paquete
+[`@netforge/asset-library-files`](https://www.npmjs.com/package/@netforge/asset-library-files) (MIT, por NetNet Capital Management: selección, optimización e índice).
+El arte es de terceros bajo **CC0 1.0** (dominio público); el paquete verificó la licencia de cada pack y no se usaron modelos CC-BY:
+- **Quaternius** (https://quaternius.com): personajes animados, monstruos, animales, dinosaurios, robots, tanques, armas y props.
+- **Kenney** (https://www.kenney.nl): Mini Characters, Blocky Characters, Car Kit, Blaster Kit, Nature Kit, Space Kit, Food Kit y City Kit.
+No se exige atribución; se acredita igualmente. El texto legal CC0 está en el paquete original (`CC0-1.0.txt`).

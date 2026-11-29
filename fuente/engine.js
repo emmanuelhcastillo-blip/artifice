@@ -16,18 +16,20 @@ const VS=`#version 300 es
 layout(location=0) in vec3 aPos;layout(location=1) in vec3 aNor;layout(location=2) in vec3 aCol;layout(location=3) in vec2 aUV;
 layout(location=4) in vec4 aI;layout(location=5) in vec3 aIC;
 layout(location=6) in vec2 aJoint;layout(location=7) in vec2 aWeight;
-uniform mat4 uBones[24];uniform highp int uSkin;
+uniform mat4 uBones[24];uniform highp int uSkin;uniform highp sampler2D uBT;
+mat4 bm(int i){return mat4(texelFetch(uBT,ivec2(0,i),0),texelFetch(uBT,ivec2(1,i),0),texelFetch(uBT,ivec2(2,i),0),texelFetch(uBT,ivec2(3,i),0));}
 uniform mat4 uVP,uM,uLVP;uniform int uInst;uniform float uTime;
 out vec3 vC,vN,vW,vO;out vec2 vUV;out float vD;out highp vec4 vS;
 void main(){vec4 w;if(uInst==1){w=vec4(aPos*aI.w+aI.xyz,1.);vC=aIC;vN=aNor;}else{mat4 m=uM;
  if(uSkin==1){m=uM*(uBones[int(aJoint.x)]*aWeight.x+uBones[int(aJoint.y)]*aWeight.y);}
+ else if(uSkin==2){vec3 ww=aIC;float w3=max(1.-ww.x-ww.y-ww.z,0.);m=uM*(bm(int(aI.x+.5))*ww.x+bm(int(aI.y+.5))*ww.y+bm(int(aI.z+.5))*ww.z+bm(int(aI.w+.5))*w3);}
  w=m*vec4(aPos,1.);vC=aCol;vN=mat3(m)*aNor;}
 if(uInst!=1&&uM[3][0]==0.&&uM[3][2]==0.&&uM[0][0]==1.&&vC.g>vC.r*1.12&&vC.g>vC.b*1.05){float hh=w.y-.2;if(hh>0.){float k=hh<1.1?hh*.28:hh*.022;float ph=w.x*.35+w.z*.3;w.x+=(sin(uTime*1.7+ph)+.5*sin(uTime*3.1+ph*2.3))*k*.6;w.z+=sin(uTime*1.3+ph*1.4)*k*.35;}}
 vUV=aUV;vW=w.xyz;vO=aPos;{vec4 lp=uLVP*w;vS=vec4(lp.xyz*.5+.5,1.);}gl_Position=uVP*w;vD=gl_Position.w;}`;
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 vC,vN,vW,vO;in vec2 vUV;in float vD;in highp vec4 vS;uniform sampler2DShadow uSh;uniform float uShOn,uSP,uShSize;
-uniform sampler2D uTex;uniform int uUseTex,uMode;uniform highp int uSkin;uniform vec3 uSun,uFogC,uMul,uCamP;uniform vec2 uFog;uniform float uAlpha,uTime,uFlash,uDay;uniform vec4 uPL;uniform vec4 uLP[4];uniform float uAmb;uniform float uBr,uLo,uRoad;uniform highp sampler2DArray uMA,uMN;uniform float uMatOn,uSceneMat;
+uniform sampler2D uTex,uGT;uniform int uUseTex,uMode,uGHas;uniform highp int uSkin;uniform vec3 uSun,uFogC,uMul,uCamP;uniform vec2 uFog;uniform float uAlpha,uTime,uFlash,uDay;uniform vec4 uPL;uniform vec4 uLP[4];uniform float uAmb;uniform float uBr,uLo,uRoad;uniform highp sampler2DArray uMA,uMN;uniform float uMatOn,uSceneMat;
 out vec4 o;
 float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float hn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=h3(vec3(i,1.)),b=h3(vec3(i+vec2(1.,0.),1.)),c=h3(vec3(i+vec2(0.,1.),1.)),d=h3(vec3(i+1.,1.));return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
@@ -48,6 +50,7 @@ void pbm(float L,vec3 p,float sc,vec3 n,out vec3 a,out vec3 nn,out float r){
 void main(){
  if(uSP>.5){o=vec4(0.);return;}
  vec3 c=vC*uMul;
+ if(uGHas==1)c*=texture(uGT,vUV).rgb;
  float gm=0.;vec3 em=vec3(0.);
  if(uUseTex==1){vec2 cu=floor(vUV);float fl=cu.y;float sd=floor(vW.x*.11)+floor(vW.z*.11)*13.;float hb=h3(vec3(cu.x,fl,sd)),hs=h3(vec3(sd,7.,3.));float ty;
   if(fl<.5){ty=hb<.62?4.:hb<.8?5.:hs<.5?0.:2.;}
@@ -82,7 +85,7 @@ void main(){
   else if(uBr>.5&&uBr<1.5&&uUseTex==1&&abs(n.y)<.5&&vW.y>.3){float bh=h3(vec3(floor(vW.x*.09),floor(vW.z*.09),4.));mL=bh<.4?7.:bh<.72?8.:9.;msc=bh<.4?.55:.4;float lc=dot(vC,vec3(.3,.59,.11));mt=mix(vec3(1.),vC/(lc+.04),.8)*(.55+.9*lc);if(mL==7.)mt=mix(vec3(1.),mt,.5);}
   else if(uBr<.5&&uUseTex==0&&abs(vC.r-.54)<.04&&abs(vC.g-.353)<.035&&abs(vC.b-.212)<.035){mL=12.;mp=vO;msc=2.2;}
   if(mL>=0.){vec3 a,nn;float r;pbm(mL,mp,msc,n,a,nn,r);float wt=uUseTex==1?1.-gm:1.;if(mL==12.)wt=.9;if(mL==2.)a=mix(vC,vec3(.3,.47,.16),.75)*uMul*(a/(dot(a,vec3(.333))+.03))*.95;c=mix(c,a*mt,wt);n=normalize(mix(n,nn,wt));mw=wt;mr=r;}}
- if(uMode==0&&uUseTex==0&&uLo<.5&&mw<.5&&uSkin==0&&uBr<2.5&&vD<52.){vec3 q=uBr>.5?vW:vO;float bs=.006;
+ if(uMode==0&&uUseTex==0&&uLo<.5&&mw<.5&&uSkin==0&&uGHas!=1&&uBr<2.5&&vD<52.){vec3 q=uBr>.5?vW:vO;float bs=.006;
   if(uBr<.5){float mx=max(vC.r,max(vC.g,vC.b)),mn=min(vC.r,min(vC.g,vC.b)),sat=mx-mn;float fine=vn3(q*90.)*.6+vn3(q*230.)*.4,pat;
    if(sat<.14)pat=.5+.5*sin(q.y*260.+vn3(q*25.)*5.);
    else if(vC.g>vC.r*1.1&&vC.g>vC.b*1.05){vec3 s=abs(fract(q*45.+vec3(0.,q.x*12.,0.))-.5);pat=1.-smoothstep(.1,.45,length(s.xy+s.yz*.5));}
@@ -101,7 +104,7 @@ void main(){
    em+=env*gm*(.16+.6*fr)*(.35+.65*uDay);c*=1.-gm*.35;}
   if(mw<.5&&uUseTex==0&&n.y>.9&&vW.y<.3){c*=.93+.12*fract(sin(dot(floor(vW.xz*1.6),vec2(12.9898,78.233)))*43758.5453);}}
  if(mw<.5&&uBr>.5&&abs(n.y)<.5&&vW.y>.3){vec2 q=abs(n.x)>abs(n.z)?vW.zy:vW.xy;float row=floor(q.y*5.);vec2 br=vec2(q.x*2.5+mod(row,2.)*.5,q.y*5.);vec2 bf=fract(br);float mortar=smoothstep(.0,.07,bf.x)*smoothstep(.0,.1,bf.y);float bv=h3(vec3(floor(br),3.));c*=(.9+.14*bv)*(.82+.18*mortar);c*=.96+.06*sin(vW.y*2.1);}
- if(mw<.5&&uMode==0&&uUseTex==0&&uLo<.5){float tn=vn3(vO*21.)*.55+vn3(vO*57.)*.45;c*=(.88+.24*tn)*(.82+.36*hgt);}
+ if(mw<.5&&uMode==0&&uUseTex==0&&uLo<.5&&uSkin!=2&&uGHas!=1){float tn=vn3(vO*21.)*.55+vn3(vO*57.)*.45;c*=(.88+.24*tn)*(.82+.36*hgt);}
  if(uBr>1.5&&uRoad>.5&&n.y>.9&&abs(vW.y)<.02){vec2 m=mod(vW.xz,44.)-22.;float ax=abs(m.x),az=abs(m.y);bool rX=ax<5.,rZ=az<5.;float aw=max(fwidth(vW.x),fwidth(vW.z))+.001;float pa=0.;vec3 pc=vec3(.95,.95,.9);
   float fade=1.-smoothstep(40.,110.,vD);
   if(rX||rZ){float wr=vn3(vec3(vW.xz*.6,1.))*.5+vn3(vec3(vW.xz*3.,2.))*.5;c*=.86+.3*wr;
