@@ -1,0 +1,17 @@
+{
+  "name": "ARTÍFICE",
+  "short_name": "ARTÍFICE",
+  "description": "Juego de disparos en mundo abierto donde inventas lo que usas. Por Emmanuel H. Castillo.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0b101c",
+  "theme_color": "#0b101c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

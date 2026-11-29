@@ -12,3 +12,5 @@ window.artBack=function(){try{
  if(G.state==='play'){if(!G.paused){autoPause()}else{G.paused=false;$('#pause').classList.add('hide')}return'ok'}
  if(G.state==='dead'||vis('#dead'))return'ok';
  return'exit'}catch(e){try{LOGE(e)}catch(x){}return'ok'}};
+/* ---- Versión web instalable (PWA, también para iPhone): caché sin conexión. En la app de Android no hace falta. ---- */
+try{if('serviceWorker'in navigator&&!window.Capacitor&&/^https?:$/.test(location.protocol)&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
