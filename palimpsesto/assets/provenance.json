@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "repository": "emmanuelhcastillo-blip/artifice",
+  "audited_revision": "59c8a513560c3b8810022a31367578e529741f05",
+  "scope": "palimpsesto",
+  "license_context": {
+    "artifice": {
+      "license_ref": "LicenseRef-RCASTLE-Proprietary",
+      "evidence": "LICENSE",
+      "rights_holder": "Emmanuel H. Castillo / RCASTLE GAMES",
+      "terms": "Todos los derechos reservados; no se otorga licencia pública."
+    },
+    "godot": {
+      "license_ref": "MIT",
+      "evidence": "https://godotengine.org/license/",
+      "role": "Motor y APIs; no es un activo incorporado a este inventario."
+    },
+    "upstream_repositories": [
+      {
+        "repository": "emmanuelhcastillo-blip/forja-prism-engine",
+        "revision": "5a4a5179eff21c1fa3aaa0a2bd114c1524b771ff",
+        "license_file_present": false,
+        "terms": "Código privado del mismo propietario. La copia empaquetada queda bajo LICENSE de Artífice; documentar una licencia explícita antes de redistribuir Prism como SDK."
+      },
+      {
+        "repository": "emmanuelhcastillo-blip/mythos-narrative-engine",
+        "revision": "d4a3bc271b67192c9beff8ed3939278837411871",
+        "license_file_present": false,
+        "terms": "Código privado del mismo propietario. La copia empaquetada queda bajo LICENSE de Artífice; documentar una licencia explícita antes de redistribuir Mythos como SDK."
+      }
+    ]
+  },
+  "assets": [
+    {
+      "id": "palimpsesto-local-visual-resources",
+      "kind": "checked_in_visual",
+      "rights_holder": "Emmanuel H. Castillo / RCASTLE GAMES",
+      "source": {
+        "repository": "emmanuelhcastillo-blip/artifice",
+        "revision": "59c8a513560c3b8810022a31367578e529741f05"
+      },
+      "terms": {
+        "license_ref": "LicenseRef-RCASTLE-Proprietary",
+        "evidence": "LICENSE"
+      },
+      "decision": "production_candidate",
+      "files": [
+        {"path": "palimpsesto/icon.svg", "blob_sha": "3242e9cf1581fd64426cd3701236ea4a0fc27ebe"},
+        {"path": "palimpsesto/game/salt_ground.gdshader", "blob_sha": "7e1815a02a322fad65254a647c97fcc54cf91985"},
+        {"path": "palimpsesto/game/salt_sky.gdshader", "blob_sha": "a9bc4e7937a7ede6a3649509314b6b0bbc078a1e"}
+      ]
+    },
+    {
+      "id": "prism-mobile-shaders",
+      "kind": "vendored_internal_shader",
+      "rights_holder": "Emmanuel H. Castillo / RCASTLE GAMES",
+      "source": {
+        "repository": "emmanuelhcastillo-blip/forja-prism-engine",
+        "revision": "5a4a5179eff21c1fa3aaa0a2bd114c1524b771ff"
+      },
+      "terms": {
+        "license_ref": "LicenseRef-RCASTLE-Proprietary",
+        "evidence": "LICENSE",
+        "upstream_license_file_present": false
+      },
+      "decision": "production_internal_only_until_prism_license_is_explicit",
+      "files": [
+        {"path": "palimpsesto/addons/prism/shaders/hair_cards.gdshader", "blob_sha": "d7b7ff06004f88d1a19f5dcf9b030ea87ac10dc3"},
+        {"path": "palimpsesto/addons/prism/shaders/surface.gdshader", "blob_sha": "4024d60cec0572dd3de3987a9ff36d1cc8d539cb"},
+        {"path": "palimpsesto/addons/prism/shaders/water_mobile.gdshader", "blob_sha": "75ac24f397feda4239f8945d42759e836e472bc1"}
+      ]
+    }
+  ],
+  "generators": [
+    {
+      "id": "palimpsesto-procedural-presentation",
+      "kind": "runtime_generator",
+      "rights_holder": "Emmanuel H. Castillo / RCASTLE GAMES",
+      "source": {
+        "repository": "emmanuelhcastillo-blip/artifice",
+        "revision": "59c8a513560c3b8810022a31367578e529741f05"
+      },
+      "terms": {
+        "license_ref": "LicenseRef-RCASTLE-Proprietary",
+        "evidence": "LICENSE"
+      },
+      "decision": "production_candidate",
+      "outputs": [
+        "primitive_and_array_meshes",
+        "materials_and_128px_noise_textures",
+        "skeletal_mesh_and_animation",
+        "grass_multimesh",
+        "procedural_pcm_audio"
+      ],
+      "files": [
+        {"path": "palimpsesto/game/art.gd", "blob_sha": "c47c203504c4bbe26445b1c172d63023ef22fa4a"},
+        {"path": "palimpsesto/game/island.gd", "blob_sha": "eb0f973e661d3fca1ee956c06895e595125eef8d"},
+        {"path": "palimpsesto/game/scripts/actors/proxy_rig.gd", "blob_sha": "002eca5a115f454fe6a4c3a3f1b81e308cc0e449"},
+        {"path": "palimpsesto/game/scripts/actors/salt_rig.gd", "blob_sha": "2d66d2824e566ab308963ae59fb242558934966c"},
+        {"path": "palimpsesto/game/scripts/player/traveler.gd", "blob_sha": "9df01aa33a42d8005d53e30226f19ecdf5f20527"},
+        {"path": "palimpsesto/game/shore.gd", "blob_sha": "ed634b7b3999f846498661b1d38642f7422853bc"}
+      ]
+    }
+  ],
+  "runtime_dependencies": [
+    {
+      "id": "prism-runtime",
+      "kind": "vendored_internal_code",
+      "rights_holder": "Emmanuel H. Castillo / RCASTLE GAMES",
+      "source": {
+        "repository": "emmanuelhcastillo-blip/forja-prism-engine",
+        "revision": "5a4a5179eff21c1fa3aaa0a2bd114c1524b771ff"
+      },
+      "terms": {
+        "license_ref": "LicenseRef-RCASTLE-Proprietary",
+        "evidence": "LICENSE",
+        "upstream_license_file_present": false
+      },
+      "decision": "production_internal_only_until_prism_license_is_explicit",
+      "files": [
+        {"path": "palimpsesto/addons/prism/nexus_presentation.gd", "blob_sha": "7824b29d3bdafee739cc8bdacdfd431e6d4d8a70"},
+        {"path": "palimpsesto/addons/prism/quality.gd", "blob_sha": "c9ab8320a44fece88d04085be1cbdbe902f25451"}
+      ]
+    },
+    {
+      "id": "mythos-runtime",
+      "kind": "vendored_internal_code",
+      "rights_holder": "Emmanuel H. Castillo / RCASTLE GAMES",
+      "source": {
+        "repository": "emmanuelhcastillo-blip/mythos-narrative-engine",
+        "revision": "d4a3bc271b67192c9beff8ed3939278837411871"
+      },
+      "terms": {
+        "license_ref": "LicenseRef-RCASTLE-Proprietary",
+        "evidence": "LICENSE",
+        "upstream_license_file_present": false
+      },
+      "decision": "production_internal_only_until_mythos_license_is_explicit",
+      "files": [
+        {"path": "palimpsesto/addons/mythos/nexus_session.gd", "blob_sha": "1ee7d94dfd9a5cd4cd1d254d8e4bc41e408f27a5"}
+      ]
+    }
+  ],
+  "audit_summary": {
+    "checked_in_asset_files": 6,
+    "generator_source_files": 6,
+    "vendored_runtime_files": 3,
+    "external_binary_assets": 0,
+    "unresolved_asset_paths": 0
+  }
+}
+
