@@ -21,13 +21,14 @@ function netHttp(){return NET.url.replace(/^ws/,'http').replace(/\/ws$/,'')}
 function netPanel(){const d=document.createElement('div');d.id='netp';d.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(5,8,14,.92);display:flex;align-items:center;justify-content:center;font-family:inherit;color:#fff;overflow:auto';
  const sel=(id,ops,v)=>'<select id="'+id+'">'+ops.map(o=>'<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
  d.innerHTML='<div style="background:#0f1726;border:1px solid #2a3a55;border-radius:14px;padding:18px 20px;max-width:760px;width:94%;max-height:92vh;overflow:auto">'+
- '<h2 style="margin:0 0 4px;letter-spacing:.12em;color:#ff9a3a">EN LÍNEA</h2><p style="margin:0 0 12px;opacity:.75;font-size:13px">Juega con tus amigos en tu Wi-Fi o por internet. Las creaciones por texto funcionan sin claves de API.</p>'+
+ '<h2 style="margin:0 0 4px;letter-spacing:.12em;color:#ff9a3a">EN LÍNEA</h2><p style="margin:0 0 12px;opacity:.75;font-size:13px">Con amigos: toca CREAR SALA y pásales el código de 4 letras. Tú eres el anfitrión: mantén el juego abierto mientras juegan. Las creaciones por texto funcionan sin claves de API.</p>'+
  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;font-size:13px" class="netg">'+
  '<label>Tu nombre<input id="nNom" maxlength="16" value="'+esc(netCfg.nombre||'')+'" placeholder="Artífice"></label>'+
  '<label>Personaje'+sel('nAsp',NET_ASPECTOS,netCfg.aspecto||'civil')+'</label>'+
  '<label>Color<input id="nCol" type="color" value="'+(netCfg.color||'#4aa8ff')+'"></label>'+
  '<label>Modo'+sel('nMod',NET_MODOS,netCfg.modo||'coop')+'</label>'+
- '<label style="grid-column:1/3">Servidor (IP:puerto de tu red, o dirección en internet)<input id="nSrv" value="'+esc(netCfg.srv||window.SERVIDOR_PUBLICO||'')+'" placeholder="192.168.1.20:2567  ·  artifice-salas.onrender.com"></label>'+
+ '<label style="grid-column:1/3">Cómo jugar'+sel('nRed',[['amigos','Con amigos (sin servidor): un teléfono es el anfitrión'],['servidor','Con un servidor propio (PC, Termux o internet)']],netCfg.red||'amigos')+'</label>'+
+ '<label id="nSrvL" style="grid-column:1/3">Servidor (IP:puerto de tu red, o dirección en internet)<input id="nSrv" value="'+esc(netCfg.srv||window.SERVIDOR_PUBLICO||'')+'" placeholder="192.168.1.20:2567  ·  artifice-salas.onrender.com"></label>'+
  '</div><p id="nModD" style="font-size:12px;opacity:.7;margin:6px 0 10px"></p>'+
  '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nCrear">CREAR SALA</button><button class="btn" id="nRap">PARTIDA RÁPIDA</button>'+
  '<input id="nCod" maxlength="4" placeholder="CÓDIGO" style="width:110px;text-transform:uppercase;text-align:center;letter-spacing:.2em"><button class="btn alt" id="nUnir">UNIRSE</button><button class="btn alt" id="nX">‹ VOLVER</button></div>'+
@@ -36,24 +37,31 @@ function netPanel(){const d=document.createElement('div');d.id='netp';d.style.cs
  document.body.appendChild(d);const $n=s=>d.querySelector(s);
  const st='background:#0a111d;color:#fff;border:1px solid #334766;border-radius:8px;padding:8px;width:100%;box-sizing:border-box;font:inherit;margin-top:3px';
  d.querySelectorAll('input:not([type=color]),select').forEach(e=>e.style.cssText+=';'+st);$n('#nCod').style.width='110px';
- const desc=()=>{const m=NET_MODOS.find(o=>o[0]===$n('#nMod').value);$n('#nModD').textContent=m?m[2]:''};$n('#nMod').onchange=desc;desc();
- const go=acc=>{netCfg.nombre=$n('#nNom').value.trim();netCfg.aspecto=$n('#nAsp').value;netCfg.color=$n('#nCol').value;netCfg.modo=$n('#nMod').value;netCfg.srv=$n('#nSrv').value.trim();netSaveCfg();
+ const desc=()=>{const m=NET_MODOS.find(o=>o[0]===$n('#nMod').value);$n('#nModD').textContent=m?m[2]:''};$n('#nMod').onchange=desc;desc();const red=()=>{const am=$n('#nRed').value==='amigos';$n('#nSrvL').style.display=am?'none':'';$n('#nRap').style.display=am?'none':''};$n('#nRed').onchange=red;red();
+ const go=acc=>{netCfg.nombre=$n('#nNom').value.trim();netCfg.aspecto=$n('#nAsp').value;netCfg.color=$n('#nCol').value;netCfg.modo=$n('#nMod').value;netCfg.red=$n('#nRed').value;netCfg.srv=$n('#nSrv').value.trim();netSaveCfg();
   netConectar(acc,$n('#nCod').value.trim().toUpperCase(),t=>{$n('#nEst').textContent=t})};
  $n('#nCrear').onclick=()=>go('crear');$n('#nRap').onclick=()=>go('buscar');$n('#nUnir').onclick=()=>{if($n('#nCod').value.trim().length<4){$n('#nEst').textContent='Escribe el código de 4 letras';return}go('unir')};
  $n('#nX').onclick=()=>d.remove()}
 
-function netConectar(accion,codigo,estado){if(NET.ws){try{NET.ws.close()}catch(e){}}
+function netConectar(accion,codigo,estado){if(NET.ws){try{NET.ws.close()}catch(e){}}p2pCerrar();
+ const enganchar=(ws,abierto0)=>{let abierto=!!abierto0;NET.ws=ws;
+  const tm=setTimeout(()=>{if(!abierto){estado('No responde. ¿El servidor está encendido y en la misma Wi-Fi?');try{ws.close()}catch(e){}}},7000);
+  const hola=()=>{abierto=true;clearTimeout(tm);estado('Conectado. Entrando…');ws.send(JSON.stringify({t:'hola',v:1,accion,sala:ws.codigo||codigo,modo:netCfg.modo,nombre:netCfg.nombre,aspecto:netCfg.aspecto,color:netCfg.color}))};
+  ws.onopen=hola;ws.onerror=()=>{if(!abierto){clearTimeout(tm);estado('No se pudo conectar a ese servidor')}};
+  ws.onclose=()=>{if(NET.on){toast('Se perdió la conexión con la sala',3500);netSalir(true)}};
+  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}netMsg(m,estado)};
+  };
+ if((netCfg.red||'amigos')==='amigos'){
+  if(accion==='buscar'){estado('«Partida rápida» necesita un servidor propio. Para jugar con amigos usa CREAR SALA y pásales el código.');return}
+  estado(accion==='crear'?'Creando tu sala…':'Buscando la sala '+codigo+'…');NET.url='p2p';
+  p2pTransporte(accion,codigo,estado).then(ws=>{NET.ws=ws;const sala=ws.codigo;const ya=ws.readyState===1;const hola=()=>{estado('Conectado. Entrando…');ws.send(JSON.stringify({t:'hola',v:1,accion,sala:sala||codigo,modo:netCfg.modo,nombre:netCfg.nombre,aspecto:netCfg.aspecto,color:netCfg.color}))};
+   ws.onerror=()=>estado('Se cortó la conexión');ws.onclose=()=>{if(NET.on){toast('Se perdió la conexión con la sala',3500);netSalir(true)}};ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}netMsg(m,estado)};
+   setTimeout(hola,0)}).catch(e=>estado(e.message||'No se pudo conectar'));return}
  if(!(netCfg.srv||'').trim()&&window.SERVIDOR_PUBLICO)netCfg.srv=window.SERVIDOR_PUBLICO;
- if(!(netCfg.srv||'').trim()){estado('Falta el servidor: escribe la IP de tu PC o la dirección de un servidor en internet (mira «¿Cómo creo un servidor?»). «localhost» no sirve en el teléfono.');return}
+ if(!(netCfg.srv||'').trim()){estado('Falta el servidor: escribe la IP de tu PC o la dirección de un servidor en internet. «localhost» no sirve en el teléfono.');return}
  NET.url=netUrl(netCfg.srv);
  if(location.protocol==='https:'&&/^ws:/.test(NET.url)){estado('Esta versión web usa https y solo puede conectar a servidores seguros (wss://). Usa un servidor en internet o la app de Android para jugar en tu Wi-Fi.');return}
-estado('Conectando a '+NET.url.replace(/^wss?:\/\//,'').replace(/\/ws$/,'')+' …');let abierto=false;
- let ws;try{ws=new WebSocket(NET.url)}catch(e){estado('Dirección no válida');return}NET.ws=ws;
- const tm=setTimeout(()=>{if(!abierto){estado('No responde. ¿El servidor está encendido y en la misma Wi-Fi?');try{ws.close()}catch(e){}}},7000);
- ws.onopen=()=>{abierto=true;clearTimeout(tm);estado('Conectado. Entrando…');ws.send(JSON.stringify({t:'hola',v:1,accion,sala:codigo,modo:netCfg.modo,nombre:netCfg.nombre,aspecto:netCfg.aspecto,color:netCfg.color}))};
- ws.onerror=()=>{if(!abierto){clearTimeout(tm);estado('No se pudo conectar a ese servidor')}};
- ws.onclose=()=>{if(NET.on){toast('Se perdió la conexión con la sala',3500);netSalir(true)}};
- ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}netMsg(m,estado)}}
+ estado('Conectando a '+NET.url.replace(/^wss?:\/\//,'').replace(/\/ws$/,'')+' …');let ws;try{ws=new WebSocket(NET.url)}catch(e){estado('Dirección no válida');return}enganchar(ws)}
 
 function netMsg(m,estado){
  if(m.t==='error'){estado&&estado(m.txt);toast(m.txt,3000);return}
@@ -75,7 +83,7 @@ function netEntrar(m){const p=document.getElementById('netp');if(p)p.remove();
  netHud();toast('Sala '+m.sala+' · '+m.modoNombre+' · comparte el código',5000);
  clearInterval(NET.iv);NET.iv=setInterval(netEnviar,50);clearInterval(NET.ivp);NET.ivp=setInterval(()=>{if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify({t:'ping',c:performance.now(),rtt:NET.rtt|0}))},2000)}
 
-function netSalir(silencio){NET.on=false;clearInterval(NET.iv);clearInterval(NET.ivp);try{NET.ws&&NET.ws.close()}catch(e){}NET.ws=null;
+function netSalir(silencio){NET.on=false;clearInterval(NET.iv);clearInterval(NET.ivp);try{NET.ws&&NET.ws.close()}catch(e){}NET.ws=null;p2pCerrar();
  for(const e of NET.ents.values())e.dead=true;for(const e of NET.npcs.values())e.dead=true;NET.ents.clear();NET.npcs.clear();
  const h=document.getElementById('neth');if(h)h.remove();const t=document.getElementById('nett');if(t)t.remove();if(!silencio)toast('Saliste de la sala',2000)}
 

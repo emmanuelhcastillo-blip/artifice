@@ -1,0 +1,100 @@
+{
+ "pasos": [
+  [
+   "menú",
+   [
+    "NUEVA PARTIDA",
+    "CARGAR PARTIDA",
+    "SUPERVIVENCIA",
+    "ENTRENAMIENTO",
+    "EN LÍNEA"
+   ]
+  ],
+  [
+   "EN LÍNEA visible en el menú",
+   true
+  ],
+  [
+   "toca /NUEVA PARTIDA/i",
+   true,
+   [
+    "HISTORIA",
+    "MUNDO ABIERTO",
+    "‹ ATRÁS"
+   ]
+  ],
+  [
+   "toca /MUNDO ABIERTO/i",
+   true,
+   [
+    "Elige dónde guardar tu partida",
+    "RANURA 1 · vacía",
+    "RANURA 2 · vacía",
+    "RANURA 3 · vacía",
+    "‹ ATRÁS"
+   ]
+  ],
+  [
+   "toca /RANURA|VAC[ÍI]A|SLOT|PARTIDA 1|1/i",
+   true,
+   []
+  ],
+  [
+   "estado",
+   {
+    "state": "play",
+    "mode": "open",
+    "hud": "block",
+    "touch": "block",
+    "isTouch": true
+   }
+  ],
+  [
+   "joystick mueve al jugador",
+   true,
+   [
+    22,
+    22
+   ],
+   [
+    22,
+    16.9
+   ]
+  ],
+  [
+   "FUEGO gasta munición",
+   60,
+   59
+  ],
+  [
+   "botón tMk",
+   [
+    795,
+    100,
+    50,
+    50
+   ]
+  ],
+  [
+   "botón tUse",
+   [
+    851,
+    100,
+    50,
+    50
+   ]
+  ],
+  [
+   "botón tMap",
+   [
+    739,
+    154,
+    50,
+    50
+   ]
+  ]
+ ],
+ "errs": [
+  "Ignored attempt to cancel a touchstart event with cancelable=false, for example because scrolling is in progress and cannot be interrupted."
+ ]
+}

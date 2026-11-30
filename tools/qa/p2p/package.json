@@ -1,0 +1,1 @@
+{ "name": "artifice-qa-p2p", "private": true, "dependencies": { "peer": "^1.0.2" } }

@@ -1,4 +1,20 @@
-# Modo EN LÍNEA · cómo crear un servidor
+# Modo EN LÍNEA
+
+## Con amigos (sin servidor) — la opción por defecto
+Un teléfono hace de **anfitrión**: corre dentro del juego la misma simulación autoritativa del servidor (`servidor/lobby.js` + `sim.js`, empaquetada en `fuente/lobby_navegador.js`), y los demás se conectan directo a él con WebRTC (PeerJS). No hay que alquilar ni encender nada.
+1. **Anfitrión:** menú → **EN LÍNEA** → *Con amigos (sin servidor)* → **CREAR SALA**. Aparece un código de 4 letras (arriba, "SALA XXXX").
+2. **Amigos:** menú → **EN LÍNEA** → *Con amigos* → escriben el código → **UNIRSE**.
+3. El anfitrión **debe mantener el juego abierto y en primer plano**; si se va, la sala termina.
+
+Límites reales: el anfitrión juega con ventaja de latencia y podría hacer trampa (es para jugar con amigos, no para competir con desconocidos); el servicio de encuentro público de PeerJS es gratuito y sin garantías; en algunas redes (CGNAT estricto, wifi de empresa) la conexión directa no es posible y habrá que usar un servidor propio. «Partida rápida» y las salas públicas requieren servidor.
+La prueba automática (`node tools/qa/p2p.js`) usa un servicio de encuentro local; **no se pudo probar contra el servicio público de PeerJS ni con teléfonos reales desde el entorno de desarrollo.**
+
+## Con un servidor propio (PC, Termux o internet)
+Elige *Con un servidor propio* y escribe su dirección. Lo de abajo explica cómo crearlo.
+
+---
+
+# (Servidor propio) cómo crear un servidor
 
 En el juego: **menú principal → EN LÍNEA** → nombre, personaje, color, modo y servidor → **CREAR SALA** (te da un código de 4 letras), **UNIRSE** (escribes el código) o **PARTIDA RÁPIDA** (te une a una sala pública del mismo modo).
 

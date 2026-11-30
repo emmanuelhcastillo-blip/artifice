@@ -1,0 +1,45 @@
+{
+ "info": {
+  "panelAmigos": {
+   "red": "amigos",
+   "servidorOculto": true,
+   "rapidaOculta": true
+  },
+  "sala": "VKXM",
+  "transporteAna": "p2p",
+  "betoEntro": true,
+  "anaVe": {
+   "jugadores": 2,
+   "remotos": [
+    {
+     "n": "Beto",
+     "x": 22,
+     "z": 22
+    }
+   ]
+  },
+  "betoVe": {
+   "jugadores": 2,
+   "remotos": [
+    "Ana"
+   ]
+  },
+  "vidaBeto": {
+   "antes": 100,
+   "despues": 100
+  },
+  "chatBeto": [
+   "Ana: ¡Hola!"
+  ],
+  "eventosBeto": [
+   "golpe",
+   "tiro",
+   "chat"
+  ],
+  "chatAnfitrion": [
+   "Ana: ¡Hola!"
+  ],
+  "salaInexistente": "No existe la sala ZZZZ. Revisa el código y que tu amigo siga con el juego abierto."
+ },
+ "log": []
+}

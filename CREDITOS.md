@@ -31,3 +31,6 @@ El arte es de terceros bajo **CC0 1.0** (dominio público); el paquete verificó
 - **Quaternius** (https://quaternius.com): personajes animados, monstruos, animales, dinosaurios, robots, tanques, armas y props.
 - **Kenney** (https://www.kenney.nl): Mini Characters, Blocky Characters, Car Kit, Blaster Kit, Nature Kit, Space Kit, Food Kit y City Kit.
 No se exige atribución; se acredita igualmente. El texto legal CC0 está en el paquete original (`CC0-1.0.txt`).
+
+## Multijugador "con amigos"
+- [PeerJS](https://peerjs.com) 1.5.5 (MIT, Michelle Bu y Eric Zhang) en `www/lib/peerjs.min.js`: conexión directa WebRTC entre teléfonos. Su servicio de encuentro público gratuito (`0.peerjs.com`) pone en contacto a los jugadores; no recibe datos de la partida salvo cuando la red exige un relevo.

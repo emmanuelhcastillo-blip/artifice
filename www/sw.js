@@ -5,5 +5,5 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return; const u = new URL(r.url); if (u.origin !== location.origin) return; // el servidor de salas (ws/wss) no pasa por aquí
   if (u.pathname.endsWith('servidor.json')) return e.respondWith(fetch(r).then(x => { const c = x.clone(); caches.open(V).then(k => k.put(r, c)); return x }).catch(() => caches.match(r)));
-  e.respondWith(caches.match(r).then(h => h || fetch(r).then(x => { if (x.ok && /\/(modelos3d|icons)\//.test(u.pathname)) { const c = x.clone(); caches.open(V).then(k => k.put(r, c)) } return x })));
+  e.respondWith(caches.match(r).then(h => h || fetch(r).then(x => { if (x.ok && /\/(modelos3d|icons|lib)\//.test(u.pathname)) { const c = x.clone(); caches.open(V).then(k => k.put(r, c)) } return x })));
 });
