@@ -74,7 +74,7 @@ function update(dt){if(SP.on){spaceUpdate(dt);return}G.time+=dt;updEvents(dt);G.
  hud()}
 let hc={};function hud(){const set=(k,v,f)=>{if(hc[k]!==v){hc[k]=v;f(v)}};
  set('hp',Math.ceil(P.hp),v=>{el.hp.style.width=v+'%';el.hpt.textContent=v});set('en',Math.floor(G.energy),v=>{el.en.style.width=v+'%';el.ent.textContent=v});
- set('sc',NET.on?(NET.pts||0):G.score,v=>el.sc.textContent=v);set('wv',NET.on?'BAJAS':(G.open&&G.world?WORLD.n.toUpperCase():(G.open?'MUNDO ABIERTO':G.mode==='train'?'ENTRENAMIENTO':'OLEADA '+Math.max(1,G.wave))+(G.world?' · '+WORLD.n.toUpperCase():'')),v=>el.wv.textContent=v);
+ set('sc',NET.on?(NET.pts||0):G.score,v=>el.sc.textContent=v);set('wv',NET.on?(NET.modo==='coop'?'PUNTOS':'BAJAS'):(G.open&&G.world?WORLD.n.toUpperCase():(G.open?'MUNDO ABIERTO':G.mode==='train'?'ENTRENAMIENTO':'OLEADA '+Math.max(1,G.wave))+(G.world?' · '+WORLD.n.toUpperCase():'')),v=>el.wv.textContent=v);
  const itm=slots[sel],gp=itm&&itm.kind==='weapon'&&itm.gun?itm.gun.proj:'';set('alt',inShop&&!P.veh?'COMPRAR':gp==='portal'?'PORTAL 2':gp==='build'?'QUITAR':gp==='melee'?'BLOQUEAR':'',v=>{const b=$('#tAlt');b.classList.toggle('on',!!v);b.textContent=v});set('rel',gp==='build'?'FORMA':'RECARGA',v=>$('#tRel').textContent=v);
  set('fire',P.veh||!itm||itm.kind==='weapon'?'FUEGO':itm.kind==='creature'?'INVOCAR':itm.kind==='consumable'?'USAR':'COLOCAR',v=>$('#tFire').textContent=v);
  set('jump',P.veh&&P.veh.fly?'SUBIR':P.veh&&P.veh.it.kind==='vehicle'?'FRENO':'SALTO',v=>$('#tJump').textContent=v);
