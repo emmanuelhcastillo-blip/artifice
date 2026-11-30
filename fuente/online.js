@@ -6,7 +6,7 @@
    - crea objetos por texto offline (sin API) y manda el resultado ya armado para que los demás lo vean. */
 const NET={on:false,ws:null,id:0,sala:'',modo:'',seq:0,ping:0,rtt:0,ents:new Map(),npcs:new Map(),jug:new Map(),tabla:[],circuito:null,cp:0,vivo:true,ultEnvio:0,url:'',chat:[],fin:null};
 const NET_ASPECTOS=[['civil','Vecino'],['policia','Policía'],['bombero','Bombero'],['doctor','Doctora'],['cientifico','Científica'],['rockero','Músico'],['futbolista','Futbolista'],['mariachi','Mariachi'],['chef','Chef'],['granjero','Granjero']];
-const NET_MODOS=[['coop','Cooperativo','El daño solo afecta a las patrullas. Protege a tu grupo'],['muerte','Combate a muerte','Cualquiera puede eliminarte · reapareces en 4 s · 20 bajas para ganar'],['equipos','Por equipos','Solo puedes dañar al equipo contrario · 30 bajas para ganar'],['oleadas','Supervivencia','Sin fuego amigo · si caes, vuelve en la siguiente oleada'],['carreras','Carreras','8 puntos de control · 2 vueltas'],['construccion','Construcción','Construyan juntos con el constructor']];
+const NET_MODOS=[['coop','Cooperativo','Aporten palabras, creen juntos y completen misiones de sala'],['muerte','Combate a muerte','Cualquiera puede eliminarte · reapareces en 4 s · 20 bajas para ganar'],['equipos','Por equipos','Solo puedes dañar al equipo contrario · 30 bajas para ganar'],['oleadas','Supervivencia','Sin fuego amigo · si caes, vuelve en la siguiente oleada'],['carreras','Carreras','8 puntos de control · 2 vueltas'],['construccion','Construcción','Construyan juntos con el constructor']];
 const NET_INTERP=.1;
 const netServidorRender='https://artifice-salas.onrender.com';
 window.SERVIDOR_PUBLICO=netServidorRender;
@@ -83,6 +83,8 @@ function netMsg(m,estado){
  if(m.t==='bienvenida')return netEntrar(m);
  if(!NET.on)return;
  if(m.t==='snap')return netSnap(m);
+ if(m.t==='forjaCoop')return netCoopFabricar(m);
+ if(m.t==='recuperarCoop')return netObj(m.o,true);
  if(m.t==='ev'){for(const e of m.e)netEv(e);return}
  if(m.t==='corr'){P.x=m.x;P.y=m.y;P.z=m.z;P.vx=P.vz=0;if(P.vy!=null)P.vy=0;if(m.revive){NET.vivo=true;P.hp=100;P.veh=null;toast('Has vuelto',1500)}return}
  if(m.t==='pong'){NET.rtt=performance.now()-m.c;return}
@@ -91,7 +93,7 @@ function netMsg(m,estado){
 
 function netEntrar(m){const p=document.getElementById('netp');if(p)p.remove();
  Object.assign(NET,{on:true,id:m.id,sala:m.sala,modo:m.modo,modoN:m.modoNombre,circuito:m.circuito,cp:0,vivo:true,fin:null,chatR:m.chatRapido||[]});
- NET.ents.clear();NET.npcs.clear();NET.jug.clear();NET.tabla=[];NET.chat=[];NET.bloquesPendientes=[];
+ NET.ents.clear();NET.npcs.clear();NET.jug.clear();NET.tabla=[];NET.chat=[];NET.bloquesPendientes=[];NET.misionCoop=m.misionCoop||null;NET.coopRecibidos=new Set();
  startGame('open');try{for(const e of ents.slice())if(e.team==='enemy')e.dead=true}catch(e){}
  for(const j of m.jugadores)NET.jug.set(j.id,j);
  NET.self=netAvatar(NET.jug.get(NET.id)||netCfg);
@@ -105,13 +107,13 @@ function netEntrar(m){const p=document.getElementById('netp');if(p)p.remove();
  netHud();toast('Sala '+m.sala+' · '+m.modoNombre+' · comparte el código',5000);
  clearInterval(NET.iv);NET.iv=setInterval(netEnviar,50);clearInterval(NET.ivp);NET.ivp=setInterval(()=>{if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify({t:'ping',c:performance.now(),rtt:NET.rtt|0}))},2000)}
 
-function netSalir(silencio){NET.on=false;document.body.classList.remove('netPlaying');clearInterval(NET.iv);clearInterval(NET.ivp);try{NET.ws&&NET.ws.close()}catch(e){}NET.ws=null;NET.self=null;NET.third=false;p2pCerrar();
+function netSalir(silencio){netCoopCerrar();NET.misionCoop=null;NET.on=false;document.body.classList.remove('netPlaying');clearInterval(NET.iv);clearInterval(NET.ivp);try{NET.ws&&NET.ws.close()}catch(e){}NET.ws=null;NET.self=null;NET.third=false;p2pCerrar();
  for(const e of NET.ents.values())e.dead=true;for(const e of NET.npcs.values())e.dead=true;NET.ents.clear();NET.npcs.clear();
- for(const id of ['neth','nett','netLog','netc','netf','netNombres'])document.getElementById(id)?.remove();if(!silencio)toast('Saliste de la sala',2000)}
+ for(const id of ['neth','nett','netLog','netc','netf','netNombres','netCoopResumen'])document.getElementById(id)?.remove();if(!silencio)toast('Saliste de la sala',2000)}
 
 function netEnviar(){if(!NET.on||!NET.ws||NET.ws.readyState!==1||G.state!=='play')return;
  const v=P.veh?((P.veh.fly||P.veh.space||(P.veh.it&&P.veh.it.st&&P.veh.it.st.fly))?2:1):0;
- NET.ws.send(JSON.stringify({t:'in',s:++NET.seq,x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(3),pitch:+P.pitch.toFixed(3),v}))}
+ NET.ws.send(JSON.stringify({t:'in',s:++NET.seq,x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(3),pitch:+P.pitch.toFixed(3),v,vehCoop:P.veh?.it.coopId||0}))}
 
 /* ---- entidades remotas (jugadores y enemigos del servidor) ---- */
 function netAvatar(info){
@@ -256,7 +258,7 @@ function netPuedeDañar(e){
  const it=src.it||src,d=fwdV(),dist=g.range||0;
  const pared=rayWorld(cam.x,cam.y,cam.z,d[0],d[1],d[2],dist);
  const alcance=Math.min(dist,pared);
- NET.ws.send(JSON.stringify({t:'tiro',arma:g.proj==='melee'?'melee':it.id,creada:!!it.made,dx:d[0],dy:d[1],dz:d[2],alcance}));
+ NET.ws.send(JSON.stringify({t:'tiro',arma:g.proj==='melee'?'melee':it.id,creada:!!it.made,armaCoop:it.coopId||0,dx:d[0],dy:d[1],dz:d[2],alcance}));
  return r;
 }}
 {const f=buildShot;buildShot=function(g,src){
@@ -296,8 +298,20 @@ function netBloque(b){
 }
 
 /* ---- objetos creados por texto: se arman offline y se comparte el resultado ---- */
-{const f=startBuild;startBuild=function(it,label,fz){const r=f(it,label,fz);try{if(NET.on&&NET.ws&&!it.netCopia){const o=serItem(it);const s=JSON.stringify(o);if(s.length<60000){const fw=fwdV();NET.ws.send(JSON.stringify({t:'crear',texto:it.name,obj:o,x:P.x+fw[0]*4,y:0,z:P.z+fw[2]*4}))}}}catch(e){LOGE(e)}return r}}
-function netObj(r){if(r.de===NET.id)return;try{const it=r.obj;if(!it||!it.parts)return;it.netCopia=1;ensureMeshes(it);
+{const f=startBuild;startBuild=function(it,label,fz,forja){const r=f(it,label,fz,forja);try{if(!forja&&NET.on&&NET.ws&&!it.netCopia){const o=serItem(it);const s=JSON.stringify(o);if(s.length<60000){const fw=fwdV();NET.ws.send(JSON.stringify({t:'crear',texto:it.name,obj:o,x:P.x+fw[0]*4,y:0,z:P.z+fw[2]*4}))}}}catch(e){LOGE(e)}return r}}
+function netObj(r,recuperar=false){
+ if(r.de===NET.id&&!r.misionCoop)return;
+ try{
+ const it=r.obj;if(!it||!it.parts)return;it.netCopia=1;
+ if(r.misionCoop){
+  if(NET.coopRecibidos.has(r.id)&&!recuperar)return;
+  if(recuperar&&(slots.some(o=>o?.coopId===r.id)||vehs.some(v=>v.it.coopId===r.id&&!v.wreck))){
+   toast('La creación sigue en tu inventario o en la calle.');return;
+  }
+  it.coopId=r.id;ensureMeshes(it);NET.coopRecibidos.add(r.id);giveItem(it);
+  toast('Creación del equipo: '+it.name,3500);return;
+ }
+ ensureMeshes(it);
  if(it.kind==='vehicle'){makeVeh(it,r.x,r.z,0,{pop:.3})}else if(it.kind==='creature'){const e=spawnEnt(it,'ally',r.x,r.z,1);e.name=null}
  else{giveItem(it)}
  const q=NET.jug.get(r.de);toast((q?q.nombre:'Alguien')+' creó: '+(it.name||r.texto),2600)}catch(e){LOGE(e)}}
@@ -317,6 +331,7 @@ function netEv(e){const nom=id=>{const j=NET.jug.get(id);return j?j.nombre:id===
  case'fin':NET.fin=e;netFin(e);break;
  case'ronda':NET.fin=null;const f=document.getElementById('netf');if(f)f.remove();toast(e.txt,3000);break;
  case'obj':netObj(e.o);break;
+ case'misionCoop':netCoopEstado(e.estado);break;
  case'objQuita':break;
  case'bloque':netBloque(e.b);break;
  case'bloqueQuita':{const i=blocks.findIndex(b=>b.netId===e.id);if(i>=0){const o=blocks.splice(i,1)[0];dyn.splice(dyn.indexOf(o.bx),1)}break}}}
@@ -329,6 +344,10 @@ function netHud(){let h=document.getElementById('neth');if(h)h.remove();h=docume
  const info=document.createElement('span');info.id='netInfo';info.style.cssText='background:rgba(10,16,28,.8);border:1px solid #3a4f72;border-radius:8px;padding:5px 9px';h.appendChild(info);
  b('COPIAR',async()=>{try{await navigator.clipboard.writeText(NET.sala);toast('Código copiado')}catch(e){toast('Código: '+NET.sala)}});
  const vista=b('VISTA 3ª',()=>{NET.third=!NET.third;vista.textContent=NET.third?'VISTA 3ª':'VISTA 1ª';});
+ if(NET.misionCoop){
+  b('MISIÓN',netCoopAbrir).id='netCoopBoton';
+  const resumen=document.createElement('div');resumen.id='netCoopResumen';document.body.appendChild(resumen);
+ }
  b('JUGADORES',netTabla);b('CHAT',netChatRapido);b('SALIR',()=>{G.state='menu';netSalir();location.reload()});
  const log=document.createElement('div');log.id='netLog';log.style.cssText='position:fixed;left:12px;top:180px;z-index:30;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;max-width:40vw;pointer-events:none';document.body.appendChild(log);
  document.body.appendChild(h);netHudUpd()}
@@ -337,7 +356,7 @@ function netHudUpd(){const i=document.getElementById('netInfo');if(!i)return;let
  if(NET.pts!=null&&NET.modo!=='coop'&&NET.modo!=='construccion')s+=' · '+NET.pts+' pts';
  if(NET.circuito){const c=NET.circuito[NET.cp%NET.circuito.length];const d=Math.hypot(c.x-P.x,c.z-P.z)|0;if(d<12)NET.cp++;s+=' · Control '+((NET.cp%NET.circuito.length)+1)+'/'+NET.circuito.length+' a '+d+' m'}
  if(!NET.vivo)s+=' · Eliminado';
- i.innerHTML=s}
+ i.innerHTML=s;netCoopHud()}
 function netChat(t){NET.chat.push({t,ts:performance.now()});if(NET.chat.length>6)NET.chat.shift();const l=document.getElementById('netLog');if(l)l.innerHTML=NET.chat.map(c=>'<div>'+esc(c.t)+'</div>').join('')}
 function netChatRapido(){let d=document.getElementById('netc');if(d){d.remove();return}d=document.createElement('div');d.id='netc';d.style.cssText='position:fixed;left:50%;top:106px;transform:translateX(-50%);z-index:31;display:grid;grid-template-columns:repeat(4,auto);gap:6px';
  (NET.chatR||[]).forEach((t,i)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.style.cssText='background:#14203a;color:#fff;border:1px solid #3a4f72;border-radius:8px;padding:7px 10px;font:inherit;font-size:12px';x.onclick=ev=>{ev.stopPropagation();NET.ws&&NET.ws.send(JSON.stringify({t:'chat',r:i}));d.remove()};d.appendChild(x)});document.body.appendChild(d)}
@@ -349,6 +368,10 @@ function netFin(e){let d=document.getElementById('netf');if(d)d.remove();d=docum
 
 /* ---- puntos de control de carrera visibles ---- */
 {const f=updEvents;updEvents=function(dt){f(dt);if(!NET.on)return;if(!NET.vivo)firing=false;
+ const m=NET.misionCoop;
+ if(m?.fase==='objetivo'&&m.destino&&rnd()<.3){
+  const c=m.destino;emit(c.x+(rnd()-.5)*3,rnd()*16,c.z+(rnd()-.5)*3,0,3,0,.8,.35,0x3affd8,-1);
+ }
  if(NET.circuito&&rnd()<.6){const c=NET.circuito[NET.cp%NET.circuito.length];emit(c.x+(rnd()-.5)*3,rnd()*14,c.z+(rnd()-.5)*3,0,3,0,.8,.35,0x3affd8,-1)}}}
 
 /* ---- botón en el menú principal ---- */

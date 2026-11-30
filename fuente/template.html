@@ -15,6 +15,14 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 #red{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(255,30,30,.55) 100%);opacity:0;transition:opacity .25s}#red.on{opacity:1;transition:none}
 #hud{position:fixed;inset:0;pointer-events:none}
 body.netPlaying #mis{display:none!important}
+#netCoopResumen{position:fixed;z-index:27;left:50%;top:98px;transform:translateX(-50%);max-width:54vw;padding:4px 8px;border-radius:6px;background:#101925eb;color:#dff8ff;text-align:center;font:700 11px sans-serif;pointer-events:none}
+#netCoopPanel{position:fixed;inset:0;display:grid;place-items:center;z-index:83;background:#050a13ba;padding:12px;overscroll-behavior:contain}
+#netCoopPanel section{width:min(570px,96vw);max-height:90vh;overflow:auto;padding:16px 20px;background:#101c2d;border:1px solid #435a78;border-radius:12px;color:#f1f6ff;box-shadow:0 12px 50px #050810}
+#netCoopPanel h2{margin:0;color:#ffb771}#netCoopPanel p,#netCoopPanel li{font-size:14px;margin:8px 0}#netCoopPanel ul{padding-left:22px}#netCoopPanel label{font-size:12px;color:#a5c5e4}
+#netCoopFrase{color:#94e6da;font-weight:700}#netCoopPanel [hidden]{display:none!important}
+.netCoopLinea{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+#netCoopTexto{flex:1 1 180px;min-width:0;padding:9px;background:#080e1a;color:#fff;border:1px solid #6582a2;border-radius:6px;font:inherit}
+#netCoopPanel .btn{margin:2px 0;padding:8px 11px;font-size:11px}#netCoopPanel .btn:disabled{opacity:.42}
 #xh{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px}
 #xh:before,#xh:after{content:"";position:absolute;background:#fff;box-shadow:0 0 3px #000a}#xh:before{left:10px;top:0;width:2px;height:22px;clip-path:polygon(0 0,100% 0,100% 38%,0 38%,0 62%,100% 62%,100% 100%,0 100%)}
 #xh:after{top:10px;left:0;height:2px;width:22px;clip-path:polygon(0 0,38% 0,38% 100%,0 100%,62% 0,100% 0,100% 100%,62% 100%)}

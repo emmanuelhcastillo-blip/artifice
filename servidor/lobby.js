@@ -40,6 +40,7 @@ function crearLobby(op = {}) {
           case 'in': sala.entrada(j, m); break;
           case 'tiro': sala.disparo(j, m); break;
           case 'crear': sala.crear(j, m); break;
+          case 'misionCoop': sala.coop?.comando(j, m); break;
           case 'bloque': sala.bloque(j, m); break;
           case 'chat': sala.chat(j, m); break;
           case 'ping': enviar({ t: 'pong', c: m.c }); if (+m.rtt >= 0) j.ping = Math.min(1000, +m.rtt); break;

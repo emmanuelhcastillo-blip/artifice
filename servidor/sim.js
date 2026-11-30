@@ -1,4 +1,5 @@
 'use strict';
+const { MisionCoop } = require('./coop');
 /* ===== ARTÍFICE · simulación autoritativa de una sala =====
    El servidor decide: posición válida, vida, daño, puntos, enemigos, rondas, carreras y bloques.
    El cliente predice su propio movimiento y reporta posición; el servidor la acepta solo si es físicamente posible. */
@@ -33,6 +34,7 @@ const CHAT_RAPIDO = ['¡Hola!', '¡Gracias!', '¡Ayuda!', '¡Sígueme!', '¡Cuid
 
 const rnd = Math.random;
 const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2;
+const acotar = (n, minimo, maximo, fallback) => Number.isFinite(n) ? Math.min(maximo, Math.max(minimo, n)) : fallback;
 const limpia = (s, n) => String(s == null ? '' : s).replace(/[<>&"'`\\\u0000-\u001f]/g, '').trim().slice(0, n);
 
 // rayo contra cilindro vertical (aproxima el cuerpo): devuelve distancia o -1
@@ -57,6 +59,7 @@ class Sala {
     this.oleada = 0; this.esperaOleada = 5; this.tPatrulla = 20;
     this.ronda = { inicio: 0, fin: (this.M.minutos || 0) * 60 };
     this.circuito = this.modo === 'carreras' ? this.crearCircuito() : null;
+    this.coop = this.modo === 'coop' ? new MisionCoop(this, limpia) : null;
   }
   crearCircuito() { const n = 8, R = 140, out = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; out.push({ x: Math.cos(a) * R * (1 + .25 * Math.sin(a * 3)), z: Math.sin(a) * R }) } return out }
   id() { return this.sigId++ }
@@ -74,14 +77,15 @@ class Sala {
     if (this.circuito) { const c = this.circuito[0]; j.x = c.x + (rnd() - .5) * 6; j.z = c.z + 6 + (rnd() - .5) * 6 }
     this.jug.set(id, j); this.vacioDesde = 0;
     this.ev({ t: 'entra', id, nombre: j.nombre, aspecto: j.aspecto, color: j.color, equipo: j.equipo });
+    this.coop?.publicar();
     return j;
   }
-  salir(j) { this.jug.delete(j.id); this.ev({ t: 'sale', id: j.id, nombre: j.nombre }); if (!this.jug.size) this.vacioDesde = Date.now() }
+  salir(j) { this.jug.delete(j.id); this.coop?.salir(j); this.ev({ t: 'sale', id: j.id, nombre: j.nombre }); if (!this.jug.size) this.vacioDesde = Date.now() }
 
   bienvenida(j) {
     return { t: 'bienvenida', id: j.id, sala: this.codigo, modo: this.modo, modoNombre: this.M.n, semilla: this.semilla, tick: this.tick, tasa: 20,
       equipo: j.equipo, posicion:{x:j.x,y:j.y,z:j.z}, circuito: this.circuito, chatRapido: CHAT_RAPIDO,
-      jugadores: [...this.jug.values()].map(o => this.pub(o)), objetos: [...this.obj.values()], bloques: [...this.bloques.values()] };
+      misionCoop: this.coop?.estado(), jugadores: [...this.jug.values()].map(o => this.pub(o)), objetos: [...this.obj.values()], bloques: [...this.bloques.values()] };
   }
   pub(o) { return { id: o.id, nombre: o.nombre, aspecto: o.aspecto, color: o.color, equipo: o.equipo, pts: o.pts, muertes: o.muertes } }
 
@@ -102,13 +106,20 @@ class Sala {
       this.enviar(j, { t: 'corr', x: j.x, y: j.y, z: j.z, s });
       if (j.strikes > 40) { this.enviar(j, { t: 'expulsado', motivo: 'Movimiento imposible (posible trampa)' }); try { j.sock.close() } catch (e) { } }
     } else { j.x = x; j.y = y; j.z = z; j.strikes = Math.max(0, j.strikes - .2) }
-    j.yaw = +m.yaw || 0; j.pitch = Math.max(-1.6, Math.min(1.6, +m.pitch || 0)); j.veh = m.v | 0;
+    j.yaw = +m.yaw || 0; j.pitch = Math.max(-1.6, Math.min(1.6, +m.pitch || 0)); j.veh = m.v | 0; j.vehCoop = j.veh ? m.vehCoop | 0 : 0;
   }
 
   // ---- disparo: el servidor calcula el impacto con compensación de latencia (máx. 250 ms) ----
   disparo(j, m) {
     if (!j.vivo || this.fin) return;
-    const id = ARMAS[m.arma] ? m.arma : (m.creada ? 'creado' : 'pistola'), A = ARMAS[id];
+    const id = ARMAS[m.arma] ? m.arma : (m.creada ? 'creado' : 'pistola');
+    const compartida = this.coop && Number.isInteger(m.armaCoop) ? this.obj.get(m.armaCoop) : null;
+    const gun = compartida?.misionCoop && compartida.obj.kind === 'weapon' ? compartida.obj.gun : null;
+    const base = ARMAS[id];
+    const A = gun ? {
+      dmg: acotar(gun.dmg, 4, 120, base.dmg), cad: acotar(gun.rate, .4, 14, base.cad),
+      alc: acotar(gun.range, .8, 200, base.alc), perdigones: Math.round(acotar(gun.pellets, 1, 8, base.perdigones || 1)),
+    } : base;
     const last = j.ultDisparo[id] || -9; if (this.t - last < (1 / A.cad) * .8) return; // anti-cadencia
     j.ultDisparo[id] = this.t;
     const o = { x: j.x, y: j.y + 1.6, z: j.z };
@@ -128,13 +139,13 @@ class Sala {
       for (const n of this.npc.values()) { const t = rayoCilindro(o, dd, n, .7, n.h); if (t >= 0 && t < tm) { tm = t; mejor = n } }
       if (mejor) golpes.push(mejor);
     }
-    for (const v of golpes) this.danar(v, A.dmg, j);
+    for (const v of golpes) this.danar(v, A.dmg, j, gun ? compartida.id : null);
     this.ev({ t: 'tiro', id: j.id, arma: id, x: o.x, y: o.y, z: o.z, dx: d.x, dy: d.y, dz: d.z });
   }
   posAtras(v, s) { const tt = this.t - s; for (let i = v.hist.length - 1; i >= 0; i--) if (v.hist[i].t <= tt) return v.hist[i]; return v }
 
-  danar(v, dmg, src) {
-    if (v.npc) { v.hp -= dmg; if (v.hp <= 0) { this.npc.delete(v.id); this.ev({ t: 'npcMuere', id: v.id, por: src.id }); if (src.pts != null) src.pts += 1 } return }
+  danar(v, dmg, src, armaCoop) {
+    if (v.npc) { v.hp -= dmg; if (v.hp <= 0) { this.npc.delete(v.id); this.coop?.baja(v, armaCoop); this.ev({ t: 'npcMuere', id: v.id, por: src.id }); if (src.pts != null) src.pts += 1 } return }
     if (!v.vivo) return; v.hp -= dmg; this.ev({ t: 'golpe', id: v.id, por: src.id || 0, hp: Math.max(0, v.hp) });
     if (v.hp <= 0) {
       v.vivo = false; v.hp = 0; v.muerto = this.t; v.muertes++;
@@ -160,10 +171,14 @@ class Sala {
 
   // ---- objetos creados por texto: el cliente los genera offline; el servidor solo guarda y reparte el resultado ----
   crear(j, m) {
+    if (m.forja !== undefined) return this.coop?.recibir(j, m);
     const o = m.obj || {}; const txt = JSON.stringify(o); if (txt.length > 60000) return this.enviar(j, { t: 'aviso', txt: 'Ese objeto es demasiado grande para compartirlo' });
-    if (this.obj.size >= 200) { const k = this.obj.keys().next().value; this.obj.delete(k); this.ev({ t: 'objQuita', id: k }) }
-    const id = this.id(); const reg = { id, de: j.id, texto: limpia(m.texto, 70), obj: o, x: +m.x || j.x, z: +m.z || j.z, y: +m.y || 0 };
-    this.obj.set(id, reg); this.ev({ t: 'obj', o: reg });
+    this.guardarCreacion(j, { ...m, obj: o });
+  }
+  guardarCreacion(j, m, misionCoop) {
+    if (this.obj.size >= 200) { const k = [...this.obj.keys()].find(id => id !== this.coop?.objeto); this.obj.delete(k); this.ev({ t: 'objQuita', id: k }) }
+    const id = this.id(); const reg = { id, de: j.id, texto: limpia(m.texto, 70), obj: m.obj, misionCoop, x: +m.x || j.x, z: +m.z || j.z, y: +m.y || 0 };
+    this.obj.set(id, reg); this.ev({ t: 'obj', o: reg }); return reg;
   }
   bloque(j, m) {
     if (this.modo !== 'construccion' && this.modo !== 'coop') return;
@@ -218,7 +233,7 @@ class Sala {
       if (!j.vivo && this.t - j.muerto > 4 && this.modo !== 'oleadas') this.revivir(j);
       j.bloquesSeg = Math.max(0, (j.bloquesSeg || 0) - 12 * dt);
     }
-    this.pasoNpc(dt); this.pasoCarrera();
+    this.pasoNpc(dt); this.pasoCarrera(); this.coop?.paso();
     if (this.ronda.fin && !this.fin && this.t - this.ronda.inicio > this.ronda.fin) this.terminar('Se acabó el tiempo');
     if (this.fin && this.t - this.fin.t > 12) this.reiniciar();
     // instantánea compacta para todos

@@ -336,24 +336,48 @@ function dropItem(){if(slots[sel]){toast('Descartaste '+slots[sel].name);slots[s
 
 /* ===== sistema de creación ===== */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function requestCreate(text,fromVoice){text=(text||'').trim().slice(0,70);if(!text)return;if(creating){toast('Espera: ya estoy montando algo');return}if(G.state!=='play'){return}
- creating={phase:'think',text,t:0};ac();stat('<b class="dot"></b> ENTENDIENDO',esc('“'+text+'”'));
- let it=null;
- if(!it){await wait(380);try{it=localItem(text)}catch(e){console.error(e);it=null}}
- if(!it){creating=null;stat('');toast('No pude armar eso, prueba con otras palabras');return}
- if(G.energy<it.cost){creating=null;stat('');toast(`Energía insuficiente: necesitas ${it.cost} (tienes ${Math.floor(G.energy)})`);return}
- G.energy-=it.cost;startBuild(it,'MONTANDO',null)}
+async function requestCreate(text,fromVoice,forja=null){
+ text=(text||'').trim().slice(0,70);
+ if(!text||G.state!=='play')return;
+ if(creating){toast('Espera: ya estoy montando algo');return}
+ const solicitud={phase:'think',text,t:0,forja};
+ creating=solicitud;ac();stat('<b class="dot"></b> ENTENDIENDO',esc('“'+text+'”'));
+ await wait(380);
+ if(creating!==solicitud)return;
+ let it;
+ try{it=localItem(text)}catch(e){LOGE(e)}
+ const valida=it&&(!forja||(netCoopForjaActiva(forja)&&it.kind===forja.clase&&
+  (it.kind!=='weapon'||it.gun?.dmg>0&&!['build','portal'].includes(it.gun.proj))));
+ if(!valida){
+  creating=null;stat('');
+  if(forja&&netCoopForjaActiva(forja)){
+   netCoopEnviar('cancelar',{intento:forja.intento});
+   toast(forja.clase==='weapon'?'La misión necesita un arma que haga daño.':'La misión necesita un vehículo.');
+  }else if(!forja)toast('No pude armar eso, prueba con otras palabras');
+  return;
+ }
+ if(!forja&&G.energy<it.cost){
+  creating=null;stat('');toast(`Energía insuficiente: necesitas ${it.cost} (tienes ${Math.floor(G.energy)})`);return;
+ }
+ if(!forja)G.energy-=it.cost;
+ try{startBuild(it,forja?'CREANDO JUNTOS':'MONTANDO',null,forja)}
+ catch(e){
+  creating=null;stat('');LOGE(e);
+  if(forja&&netCoopForjaActiva(forja))netCoopEnviar('cancelar',{intento:forja.intento});
+  else if(!forja)G.energy=Math.min(100,G.energy+it.cost);
+ }
+}
 function startFusion(a,b){const A=slots[a],B=slots[b];fusing=-1;if(creating){toast('Espera: ya estoy montando algo');slotUI();return}
  let it;try{it=fuse(A,B,null)}catch(e){console.error(e);toast('Esa fusión no se pudo');slotUI();return}
  if(G.energy<it.cost){toast(`Energía insuficiente: fusionar cuesta ${it.cost}`);slotUI();return}G.energy-=it.cost;
  creating={phase:'build',fuse:[a,b]};startBuild(it,'FUSIONANDO',[a,b])}
-function startBuild(it,label,fuseSlots){ensureMeshes(it);const n=it.ext.n,order=[];
+function startBuild(it,label,fuseSlots,forja=null){ensureMeshes(it);const n=it.ext.n,order=[];
  it.parts.forEach(p=>p.boxes.forEach(b=>order.push(b)));order.sort((p,q)=>p[1]-q[1]);
- creating={phase:'build',it,label,t:0,dur:clamp(1.3+n*.035,1.6,4),order,fuse:fuseSlots};slotUI()}
+ creating={phase:'build',it,label,t:0,dur:clamp(1.3+n*.035,1.6,4),order,fuse:fuseSlots,forja};slotUI()}
 function updCreate(dt){const c=creating;if(!c)return;
  if(c.phase==='build'&&c.it){c.t+=dt;const p=clamp(c.t/c.dur,0,1);stat(`${c.label} ${esc(c.it.name.toUpperCase())} ${Math.floor(p*100)}%`,`<span class="bar2"><i style="width:${p*100}%"></i></span>`);
   if(((c.t*14)|0)!==(((c.t-dt)*14)|0))sfxp('build',p);
-  if(p>=1){const it=c.it;G.lastMade=it;if(c.fuse){const[a,b]=c.fuse;const lo=Math.min(a,b),hi=Math.max(a,b);slots[lo]=it;slots[hi]=null;sel=lo}else giveItem(it);refreshVM();slotUI();
+  if(p>=1){const it=c.it;if(c.forja){creating=null;stat('');netCoopResultado(it,c.forja);return}G.lastMade=it;if(c.fuse){const[a,b]=c.fuse;const lo=Math.min(a,b),hi=Math.max(a,b);slots[lo]=it;slots[hi]=null;sel=lo}else giveItem(it);refreshVM();slotUI();
    const h=holoPos();burst(cam.x+h[0],cam.y+h[1],cam.z+h[2],20,3,.7,.12,[0x9fd0ff,0xffffff,0xff9a2a],2);sfx('ready');toast(`¡Listo: ${it.name}!`+(it.kind==='creature'?' · FUEGO para invocar':it.kind==='weapon'?' · FUEGO para disparar':it.kind==='vehicle'?' · FUEGO para colocar':it.kind==='struct'?' · FUEGO para construir':' · FUEGO para usar'));creating=null;stat('')}}}
 function holoPos(){const f=fwdV(),r=[Math.cos(cam.yaw),0,-Math.sin(cam.yaw)];return[f[0]*1.4-r[0]*.5,f[1]*1.4,f[2]*1.4-r[2]*.5]}
 /* voz y texto */
