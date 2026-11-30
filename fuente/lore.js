@@ -80,7 +80,7 @@ function shopChunk(i,j,sync,tp){const WG=new GB(),PG=new GB(),boxes=[],cx=i*BLK,
  return mkChunk(i,j,sync,boxes,WG,PG)}
 const k2=(i,j)=>i+','+j;
 /* ---- arranque: prólogo la primera vez ---- */
-{const f=startGame;startGame=function(mode){f(mode);if(mode==='open'&&!LORE.intro)setTimeout(lorePrologo,1500)}}
+{const f=startGame;startGame=function(mode){f(mode);if(mode==='open'&&!NET.on&&!LORE.intro)setTimeout(lorePrologo,1500)}}
 
 /* ---- luz y sombras: una sola vez, restablece el modo ligero que quitaba detalle y sombras ---- */
 if(!GFX.v3){GFX.v3=1;GFX.lo=GFX.q==='bajo'?1:0;if(GFX.q!=='bajo')GFX.sh=true;applyGfx()}

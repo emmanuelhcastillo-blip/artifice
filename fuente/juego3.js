@@ -6,7 +6,7 @@ const slotsGet=()=>{try{const a=JSON.parse(localStorage.getItem('art_slots')||'[
 const slotsSet=a=>{try{localStorage.setItem('art_slots',JSON.stringify(a))}catch(e){LOGE(e);toast('No hay espacio para guardar',2500)}};
 function slotWrite(){if(CURS<0)return;try{const k={};for(const n of SLK)k[n]=localStorage.getItem(n);const ma=JSON.parse(k.art_open||'{}'),li=JSON.parse(k.art_lore||'{}'),a=slotsGet();
  a[CURS]={t:Date.now(),k,info:(HIS.on?'Historia · Cap. '+(HIS.ch+1)+'/'+CH.length:HIS.fin?'Historia completada':'Mundo abierto')+' · $'+(ma.money||0)+' · Fragmentos '+((li.got||[]).length)+'/'+FRAG.length};slotsSet(a);localStorage.setItem('art_last',CURS)}catch(e){LOGE(e)}}
-function slotSync(){if(CURS<0)return;try{saveAll();saveOpen();upSave();loreSave()}catch(e){LOGE(e)}slotWrite()}
+function slotSync(){if(CURS<0||NET.on)return;try{saveAll();saveOpen();upSave();loreSave()}catch(e){LOGE(e)}slotWrite()}
 setInterval(()=>{if(G.state==='play'&&!G.paused&&G.open)slotSync()},12000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)slotSync()});addEventListener('pagehide',slotSync);
 function resetMem(){for(const n of SLK)try{localStorage.removeItem(n)}catch(e){LOGE(e)}_loaded=null;Object.assign(HIS,{on:false,ch:0,fin:0});ALB.s.clear();for(const k in UP)UP[k]=0;BAG=null;LORE.got=[];LORE.intro=0;G.money=0;G.done=0;slots.fill(null);sel=0}
@@ -40,7 +40,7 @@ function mmLoad(){mm.innerHTML='';const S=slotsGet();
 function storyStart(){Object.assign(P,{x:0,z:15,vx:0,vz:0,yaw:.25,pitch:0,veh:null});const m=ents.find(e=>e.name==='Marta');
  if(m){m.x=4.5;m.z=9.5;m.guide=true;m.stay=true;m.keep=true;m.yaw=Math.atan2(-(P.x-m.x),-(P.z-m.z))}
  setTimeout(()=>chapBanner('PLAZA DE HÁLITO<br><span style="font-size:15px;font-weight:400">Marta te espera junto a la fuente</span>',4200),600)}
-{const f=startGame;startGame=function(mode){f(mode);if(mode==='open'&&HIS.on&&!HIS.fin)storyStart()}}
+{const f=startGame;startGame=function(mode){f(mode);if(mode==='open'&&!NET.on&&HIS.on&&!HIS.fin)storyStart()}}
 {const f=updCivil;updCivil=function(e,dt){if(e.guide&&HIS.on&&!e.talking&&!(e.fleeT>0)){const d=d2(e,P);if(d>70){e.x=P.x+3;e.z=P.z+3;return}
   if(d>4.8){const sp=d>18?9:4.8,dx=P.x-e.x,dz=P.z-e.z,l=Math.hypot(dx,dz)||1;e.x+=dx/l*sp*dt;e.z+=dz/l*sp*dt;e.mv=sp;try{pushOut(e,.5,0)}catch(x){}const ty=Math.atan2(-dx,-dz);let df=ty-e.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));e.yaw+=df*Math.min(1,dt*8);return}
   e.mv=0;const ty=Math.atan2(-(P.x-e.x),-(P.z-e.z));let df=ty-e.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));e.yaw+=df*Math.min(1,dt*5);return}return f(e,dt)}}

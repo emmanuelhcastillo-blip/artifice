@@ -80,7 +80,7 @@ class Sala {
 
   bienvenida(j) {
     return { t: 'bienvenida', id: j.id, sala: this.codigo, modo: this.modo, modoNombre: this.M.n, semilla: this.semilla, tick: this.tick, tasa: 20,
-      equipo: j.equipo, circuito: this.circuito, chatRapido: CHAT_RAPIDO,
+      equipo: j.equipo, posicion:{x:j.x,y:j.y,z:j.z}, circuito: this.circuito, chatRapido: CHAT_RAPIDO,
       jugadores: [...this.jug.values()].map(o => this.pub(o)), objetos: [...this.obj.values()], bloques: [...this.bloques.values()] };
   }
   pub(o) { return { id: o.id, nombre: o.nombre, aspecto: o.aspecto, color: o.color, equipo: o.equipo, pts: o.pts, muertes: o.muertes } }
@@ -114,10 +114,11 @@ class Sala {
     const o = { x: j.x, y: j.y + 1.6, z: j.z };
     let d = { x: +m.dx, y: +m.dy, z: +m.dz }; const l = Math.hypot(d.x, d.y, d.z); if (!(l > .1)) return; d = { x: d.x / l, y: d.y / l, z: d.z / l };
     const atras = Math.min(.25, (j.ping || 0) / 2000 + .1);
+    const alcance = Number.isFinite(m.alcance) ? Math.max(0, Math.min(A.alc, m.alcance)) : A.alc;
     const nPerd = A.perdigones || 1; const golpes = [];
     for (let k = 0; k < nPerd; k++) {
       const dd = nPerd > 1 ? { x: d.x + (rnd() - .5) * .08, y: d.y + (rnd() - .5) * .08, z: d.z + (rnd() - .5) * .08 } : d;
-      let mejor = null, tm = A.alc;
+      let mejor = null, tm = alcance;
       for (const v of this.jug.values()) {
         if (v === j || !v.vivo) continue;
         if (!this.M.fuegoAmigo && (!this.M.equipos || v.equipo === j.equipo) && this.modo !== 'muerte') continue;
@@ -167,7 +168,7 @@ class Sala {
   bloque(j, m) {
     if (this.modo !== 'construccion' && this.modo !== 'coop') return;
     j.bloquesSeg = (j.bloquesSeg || 0) + 1; if (j.bloquesSeg > 12) return; // máx. 12 por segundo
-    if (m.quitar) { if (this.bloques.delete(m.quitar)) this.ev({ t: 'bloqueQuita', id: m.quitar }); return }
+    if (m.quitar) { if (this.bloques.get(m.quitar)?.de === j.id && this.bloques.delete(m.quitar)) this.ev({ t: 'bloqueQuita', id: m.quitar }); return }
     if (this.bloques.size >= (this.M.maxBloques || 800)) return;
     const dim = v => Math.min(6, Math.max(.2, +v || 1.5)); const b = { id: this.id(), x: +(+m.x).toFixed(2), y: Math.max(0, +(+m.y).toFixed(2)), z: +(+m.z).toFixed(2), w: dim(m.w), h: dim(m.h), d: dim(m.d), c: (m.c | 0) & 0xffffff, de: j.id };
     if (![b.x, b.y, b.z].every(Number.isFinite) || Math.hypot(b.x - j.x, b.z - j.z) > 12) return;

@@ -19,7 +19,7 @@ const srv = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   if (u.pathname === '/estado') {
     res.setHeader('Content-Type', 'application/json');
-    return res.end(JSON.stringify({ ok: true, version: 1, salas: [...salas.values()].map(s => ({ codigo: s.publica ? s.codigo : '????', modo: s.modo, jugadores: s.jug.size, max: s.max })), ips: ipsLocales(), puerto: PORT }));
+    return res.end(JSON.stringify({ ok: true, version: 1, revision: process.env.RENDER_GIT_COMMIT || undefined, salas: [...salas.values()].map(s => ({ codigo: s.publica ? s.codigo : '????', modo: s.modo, jugadores: s.jug.size, max: s.max })), ips: ipsLocales(), puerto: PORT }));
   }
   if (u.pathname === '/qr.svg') {
     try {

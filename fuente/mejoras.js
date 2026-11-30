@@ -9,7 +9,7 @@ const ALB={s:new Set(),n(){return this.s.size},add(it){if(!it||!it.name)return;c
 /* guardado completo */
 const HIS={on:false,ch:0,fin:0};
 function serItem(it){try{return JSON.parse(JSON.stringify(it,(k,v)=>(k==='meshes'||k==='meshesLo')?undefined:v))}catch(e){return null}}
-function saveAll(){try{const o={v:2,sel,money:G.money||0,done:G.done||0,st:HIS,alb:[...ALB.s].slice(-1500),slots:slots.map(s=>s&&s.parts?serItem(s):null)};localStorage.setItem('art_save2',JSON.stringify(o))}catch(e){LOGE(e)}}
+function saveAll(){if(typeof NET!=='undefined'&&NET.on)return;try{const o={v:2,sel,money:G.money||0,done:G.done||0,st:HIS,alb:[...ALB.s].slice(-1500),slots:slots.map(s=>s&&s.parts?serItem(s):null)};localStorage.setItem('art_save2',JSON.stringify(o))}catch(e){LOGE(e)}}
 let _loaded=null;function loadAll(){try{_loaded=JSON.parse(localStorage.getItem('art_save2')||'null')}catch(e){_loaded=null}
  if(!_loaded)return;try{if(_loaded.st)Object.assign(HIS,_loaded.st);(_loaded.alb||[]).forEach(k=>ALB.s.add(k))}catch(e){LOGE(e)}}
 loadAll();
@@ -53,7 +53,7 @@ function storyDone(m){if(!m||m.story==null||!HIS.on)return;HIS.ch=m.story+1;
  if(HIS.ch>=CH.length){HIS.fin=1;HIS.on=false;G.money=(G.money||0)+1500;chapBanner('HISTORIA COMPLETADA<br><span style="font-size:15px;font-weight:400">Eres un verdadero Artífice · +$1500 · el mundo sigue abierto</span>',6000)}
  else setTimeout(()=>toast('Capítulo '+HIS.ch+' completo. Habla con Marta para el siguiente.',4500),2200);
  saveAll();saveOpen()}
-{const _sg=startGame;startGame=function(mode){BHs.length=0;_sg(mode);if(mode==='open'){restoreSlots();if(HIS.on&&!HIS.fin)setTimeout(()=>chapBanner('MODO HISTORIA<br><span style="font-size:15px;font-weight:400">Capítulo '+(HIS.ch+1)+' de '+CH.length+' · habla con Marta</span>',4500),800)}}}
+{const _sg=startGame;startGame=function(mode){BHs.length=0;_sg(mode);if(mode==='open'&&!NET.on){restoreSlots();if(HIS.on&&!HIS.fin)setTimeout(()=>chapBanner('MODO HISTORIA<br><span style="font-size:15px;font-weight:400">Capítulo '+(HIS.ch+1)+' de '+CH.length+' · habla con Marta</span>',4500),800)}}}
 document.getElementById('bStory').addEventListener('click',()=>{HIS.on=true;if(HIS.fin){HIS.fin=0;HIS.ch=0}saveAll();startGame('open')});
 document.getElementById('bOpen').addEventListener('click',()=>{HIS.on=false},true);
 /* pre-horneado en reposo (evita tirones) */

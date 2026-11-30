@@ -102,7 +102,7 @@ function buildShot(g,src){const f=fwdV(),h=rayHitN(cam.x,cam.y,cam.z,f[0],f[1],f
  const bx={x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h:y+hh},it=blockItem(w,hh,d,col);G.energy-=3;dyn.push(bx);blocks.push({it,x,y,z,bx,pop:.01});
  if(blocks.length>90){const o=blocks.shift();dyn.splice(dyn.indexOf(o.bx),1)}burst(x,y+hh/2,z,8,2,.4,.12,[col,0xffffff],6);sfx('build',.6)}
 function removeBlock(){const f=fwdV(),ix=1/(Math.abs(f[0])<1e-9?1e-9:f[0]),iy=1/(Math.abs(f[1])<1e-9?1e-9:f[1]),iz=1/(Math.abs(f[2])<1e-9?1e-9:f[2]);let bt=14,bi=-1;
- blocks.forEach((b,i)=>{const t=rayBox(cam.x,cam.y,cam.z,ix,iy,iz,b.bx);if(t>=0&&t<bt){bt=t;bi=i}});if(bi<0){toast('Apunta a un bloque tuyo');return}
+ blocks.forEach((b,i)=>{if(NET.on&&!b.netMio)return;const t=rayBox(cam.x,cam.y,cam.z,ix,iy,iz,b.bx);if(t>=0&&t<bt){bt=t;bi=i}});if(bi<0){toast('Apunta a un bloque tuyo');return}
  const b=blocks.splice(bi,1)[0];dyn.splice(dyn.indexOf(b.bx),1);G.energy=Math.min(100,G.energy+2);burst(b.x,b.y+1,b.z,12,3,.5,.2,[0xcfd6de],10);sfx('hit')}
 function groundH(x,z,y,r){let g=0;const t=y+.6,e=r*.6;for(const b of dyn)if(x>b.x0-e&&x<b.x1+e&&z>b.z0-e&&z<b.z1+e&&b.h<=t&&b.h>g)g=b.h;
  const ci=Math.round(x/BLK),cj=Math.round(z/BLK);for(let a=-1;a<=1;a++)for(let q=-1;q<=1;q++){const c=chunks.get((ci+a)+','+(cj+q));if(c)for(const b of c.boxes)if(b.bk===undefined&&x>b.x0-e&&x<b.x1+e&&z>b.z0-e&&z<b.z1+e&&b.h<=t&&b.h>g)g=b.h}return g}

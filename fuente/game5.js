@@ -139,7 +139,7 @@ function completeMission(){const m=G.mis;if(!m)return;setTimeout(()=>storyDone(m
  if(rnd()<.55){const id=WEAPR[(rnd()*WEAPR.length)|0];try{const it=makeItem(id,{});giveItem(it);extra=' · '+it.name}catch(e){LOGE(e)}}
  toast('Misión completada · +$'+m.reward+extra,4500);sfx('ready');saveOpen()}
 function failMission(why){if(!G.mis)return;G.mis=null;toast(why,3500)}
-function saveOpen(){try{localStorage.setItem('art_open',JSON.stringify({money:G.money||0,done:G.done||0}))}catch(e){LOGE(e)}}
+function saveOpen(){if(typeof NET!=='undefined'&&NET.on)return;try{localStorage.setItem('art_open',JSON.stringify({money:G.money||0,done:G.done||0}))}catch(e){LOGE(e)}}
 function missionTarget(){const m=G.mis;if(!m)return null;
  if(m.type==='cazar'){let b=null,bd=1e9;for(const e of m.foes)if(ents.includes(e)){const d=d2(e,P);if(d<bd){bd=d;b=e}}return b?{x:b.x,z:b.z}:null}
  if(m.type==='entrega')return m.recv?{x:m.recv.x,z:m.recv.z}:null;
@@ -181,7 +181,7 @@ function closeDlg(){if(!dlgNpc)return;dlgNpc.talking=false;dlgNpc=null;dlgEl.cla
 dlgEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!dlgNpc)return;const a=b.dataset.a,n=dlgNpc;
  if(a==='ok'){const p=n.plan;n.plan=null;closeDlg();startMission(p,n)}else if(a==='done'){closeDlg();completeMission()}else closeDlg()});
 function talk(){if(G.state!=='play'||typing||P.veh)return;if(talkNear)openDlg(talkNear)}
-function nearTalk(){let b=null,bd=4.4;if(!typing&&!P.veh&&G.state==='play')for(const e of ents)if(((e.team==='civil'&&!e.animal)||(e.team==='ally'&&e.name))&&e.hp>0){const d=d2(e,P);if(d<bd){bd=d;b=e}}
+function nearTalk(){let b=null,bd=4.4;if(!typing&&!P.veh&&G.state==='play')for(const e of ents)if(!e.net&&((e.team==='civil'&&!e.animal)||(e.team==='ally'&&e.name))&&e.hp>0){const d=d2(e,P);if(d<bd){bd=d;b=e}}
  talkNear=b;if(b){const q=G.mis&&G.mis.recv===b?' · entrega':b.giver&&!G.mis?' · tiene un encargo':'';const t='HABLAR con '+b.name+q+(isTouch?'':'  [T]');if(talkEl.textContent!==t)talkEl.textContent=t;talkEl.classList.remove('hide')}else talkEl.classList.add('hide')}
 talkEl.addEventListener('click',talk);talkEl.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();talk()},{passive:false});
 window.addEventListener('keydown',e=>{if(e.code==='KeyT'&&!e.repeat)talk();else if(dlgNpc&&(e.code==='Escape'||e.code==='Enter')){e.preventDefault();e.stopPropagation();const ok=dlgEl.querySelector('[data-a=ok],[data-a=done]');if(e.code==='Enter'&&ok)ok.click();else closeDlg()}},true);
