@@ -1,17 +1,17 @@
 # Punto de reanudación
 
-T00-06 quedó verificada en [Artífice PR #7](https://github.com/emmanuelhcastillo-blip/artifice/pull/7), commit `efcf868ef9a5d0b8fcdcb5a9e19bf41544c9ad53`.
+T00-07 quedó verificada en [Artífice PR #8](https://github.com/emmanuelhcastillo-blip/artifice/pull/8), commit `46fd66cfe7ededf5795ce823479d930ca2cfbe37`.
 
 ## Evidencia
 
-- 6 recursos versionados y 6 fuentes generadoras cubiertos por blob.
-- 3 archivos copiados desde Prism y Mythos fijados por repositorio y revisión.
-- 0 activos binarios externos y 0 rutas sin resolver.
-- La prueba negativa introduce un PNG no inventariado y el validador falla cerrado.
-- Palimpsesto y los dos perfiles pasaron en Godot 4.7.2 headless.
-- No hubo ejecución Android ni medición representativa.
-- No se añadió XP: la documentación de procedencia no acredita ejecución.
+- 21 PR abiertos con head y base por SHA.
+- 15 PR apilados sobre otro PR abierto.
+- 3 PR no combinables.
+- 5 ramas base avanzaron; la divergencia se recalculó contra el SHA vivo.
+- 4 heads sin CI observado y 4 con fallo en el último run observado.
+- 10 pruebas del programa aprobaron y TRÍADA XP permanece en +30.
+- No hubo ejecución Android ni cambios en ramas auditadas.
 
 ## Siguiente tarea
 
-T00-07: publicar una matriz comprobable de riesgo, suites y divergencia para cada PR abierto. No modificar ramas ajenas. Consulta [HANDOFF.md](../HANDOFF.md) y [la evidencia](evidence/2026-11-29.md).
+T00-08: reproducir conflictos y movimientos de base en árboles temporales, empezando por Artífice #2, Prism #8/#10 y Mythos #1/#5. Consulta [HANDOFF.md](../HANDOFF.md).

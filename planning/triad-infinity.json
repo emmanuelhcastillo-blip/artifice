@@ -48,7 +48,8 @@
         {
           "id": "T00-07",
           "title": "Publicar una matriz por rama con riesgo, suite disponible y divergencia frente a su base.",
-          "status": "pending"
+          "status": "verified",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/artifice/pull/8"
         },
         {
           "id": "T00-08",
