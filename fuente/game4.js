@@ -135,7 +135,7 @@ function drawSpecial(){for(const h of holes){const s=1.4*h.r*(h.t<.6?h.t/.6:1);t
  drawPortals();drawOpen()}
 /* ---- ayuda de apuntado táctil ---- */
 function aimAssist(dt){if(!isTouch||!firing||P.veh)return;const it=slots[sel];if(!it||it.kind!=='weapon'||!it.gun||it.gun.proj==='melee'||it.gun.proj==='portal'||it.gun.proj==='build')return;
- const f=fwdV();let best=null,bs=.975;for(const e of ents){if(e.team!=='enemy')continue;const dx=e.x-cam.x,dy=e.y+e.h*.55-cam.y,dz=e.z-cam.z,l=Math.hypot(dx,dy,dz);if(l>it.gun.range||l<1)continue;const d=(dx*f[0]+dy*f[1]+dz*f[2])/l;if(d>bs){bs=d;best={dx,dy,dz,l}}}
+ const f=fwdV();let best=null,bs=.975;for(const e of ents){if(e.team!=='enemy'||e.dead||!netPuedeDañar(e))continue;const dx=e.x-cam.x,dy=e.y+e.h*.55-cam.y,dz=e.z-cam.z,l=Math.hypot(dx,dy,dz);if(l>it.gun.range||l<1)continue;const d=(dx*f[0]+dy*f[1]+dz*f[2])/l;if(d>bs&&rayWorld(cam.x,cam.y,cam.z,dx/l,dy/l,dz/l,l)>=l-.1){bs=d;best={dx,dy,dz,l}}}
  if(best){const ty=Math.atan2(-best.dx,-best.dz),tp=Math.asin(best.dy/best.l);let dy=ty-P.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const k=Math.min(1,dt*5);P.yaw+=dy*k;P.pitch+=(tp-P.pitch)*k}}
 /* ---- viajar a otros mundos ---- */
 function enterWorld(idx,quiet){resetEvents();const hadM=G.mis;G.mis=null;G.heat=0;SHOPS.clear();DB.length=0;WORLD=WORLDS[idx];G.world=idx;for(const c of chunks.values())disposeChunk(c);chunks.clear();DEAD.clear();HPM.clear();

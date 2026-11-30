@@ -82,7 +82,10 @@ function g3Dibujar(e,M,nc){if(!G3.ok)return false;const id=g3Mapa(e);if(!id)retu
  for(const p of m.meta.prims){if(p.t>=0){gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,m.texs[p.t]);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(G3.uGHas,1)}else gl.uniform1i(G3.uGHas,0);gl.drawElements(gl.TRIANGLES,p.n,m.ibt,p.s*m.ibb)}
  gl.bindVertexArray(null);gl.uniform1i(U.uSkin,0);gl.uniform1i(G3.uGHas,0);return true}
 {const f=drawObjs;drawObjs=function(nc){if(!nc)G3.frame++;return f(nc)}}
-{const f=dibujarRigUrbano;dibujarRigUrbano=function(e,M,nc){try{if(e.netTeam!=='jug'&&g3Dibujar(e,M,nc))return true}catch(x){LOGE(x);G3.ok=false}return f(e,M,nc)}}
+{const f=dibujarRigUrbano;dibujarRigUrbano=function(e,M,nc){
+ if(f(e,M,nc))return true;
+ try{return e.netTeam!=='jug'&&g3Dibujar(e,M,nc)}catch(x){LOGE(x);G3.ok=false;return false}
+}}
 /* ---- vehículos: modelos estáticos (Kenney Car Kit) con el tamaño del vehículo del juego ---- */
 const G3_VEH=[[/patrulla|policia/,['police_car']],[/ambulancia/,['ambulance']],[/bombero/,['firetruck']],[/basura/,['garbage_truck']],[/taxi/,['taxi']],[/tractor/,['tractor']],[/excavadora|pala mecanica/,['digger']],
  [/kart|buggy/,['kart_a','kart_b','kart_c','kart_d','kart_e']],[/deportivo|carrera|superauto|formula/,['race_car','sedan_sports','hatchback_sports','race_car_future']],[/camion|trailer|transporte/,['truck','truck_flat','delivery_flat']],[/camioneta|furgon|van\b|reparto/,['van','delivery_van']],

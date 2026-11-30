@@ -49,6 +49,7 @@ void pbm(float L,vec3 p,float sc,vec3 n,out vec3 a,out vec3 nn,out float r){
  nn=normalize(tX.zyx*w.x+tY.xzy*w.y+tZ.xyz*w.z);}
 void main(){
  if(uSP>.5){o=vec4(0.);return;}
+ if(uMode==3){float r=length(vO.xz)*2.;float a=(1.-smoothstep(.16,1.,r))*uAlpha;o=vec4(.025,.027,.035,a);return;}
  vec3 c=vC*uMul;
  if(uGHas==1)c*=texture(uGT,vUV).rgb;
  float gm=0.;vec3 em=vec3(0.);
@@ -71,7 +72,15 @@ void main(){
  }
  float mw=0.,mr=.85;float mL=-1.,msc=.5;vec3 mp=vW,mt=vec3(1.);
  if(uMatOn>.5&&uMode==0){
-  if(uBr>2.5&&uSceneMat>=0.){
+  if(uBr>3.5){
+   bool hoja=vC.g>vC.r*1.05&&vC.g>vC.b*1.08;
+   vec2 detalle=hoja?vW.xz*1.5:vW.xy*vec2(1.1,.45);
+   vec3 albedo=texture(uMA,vec3(detalle,hoja?2.:12.)).rgb;
+   float valor=dot(albedo,vec3(.299,.587,.114));
+   float peso=(1.-smoothstep(14.,45.,vD))*(hoja?.35:.26);
+   c*=mix(1.,.75+valor*.95,peso);mw=1.;mr=.92;
+  }
+  else if(uBr>2.5&&uSceneMat>=0.){
    vec3 a=texture(uMA,vec3(vW.xz*.27,uSceneMat)).rgb;
    c*=mix(vec3(.85),a*2.05,.55);
    if(uSceneMat==8.&&vC.r>vC.g*2.0)em=vC*.42*(.9+.1*sin(vW.z*.9+uTime*1.7));
@@ -132,7 +141,7 @@ void main(){
  if(uMode!=2){c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.12);c=mix(c,c*c*(3.-2.*c),.35);float lu=dot(c,vec3(.3,.59,.11));c*=mix(vec3(.99,1.,1.02),vec3(1.04,1.01,.96),smoothstep(.15,.75,lu));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;}
  o=vec4(c,uAlpha);}`;
 const SVS=`#version 300 es
-layout(location=0) in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,.9999,1.);}`;
+layout(location=0) in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,1.,1.);}`;
 const SFS=`#version 300 es
 precision highp float;in vec2 v;
 uniform vec3 uTop,uHz,uBot,uR,uU,uF,uSunD;uniform vec2 uTan;uniform float uTime,uDay,uCl;out vec4 o;
@@ -283,9 +292,14 @@ function drawParticles(n){if(!n)return;gl.bindBuffer(gl.ARRAY_BUFFER,pInst);gl.b
 
 /* ---- cielo ---- */
 const skyVao=gl.createVertexArray();gl.bindVertexArray(skyVao);{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)}gl.bindVertexArray(null);
-function drawSky(){gl.useProgram(PS);gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);
+function drawSky(){gl.useProgram(PS);gl.depthFunc(gl.LEQUAL);gl.depthMask(false);gl.disable(gl.CULL_FACE);
  const cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),tf=Math.tan(cam.fov/2);
- gl.uniform3f(SU.uR,cy,0,-sy);gl.uniform3f(SU.uU,sp*sy,cp,sp*cy);gl.uniform3f(SU.uF,-cp*sy,sp,-cp*cy);gl.uniform2f(SU.uTan,tf*cam.asp,tf);gl.uniform3f(SU.uSunD,SUN[0],SUN[1],SUN[2]);gl.uniform1f(SU.uTime,TIME);gl.uniform1f(SU.uDay,G.day===undefined?1:G.day);gl.uniform1f(SU.uCl,1-(G.space||0));gl.uniform3f(SU.uTop,SKY.top[0],SKY.top[1],SKY.top[2]);gl.uniform3f(SU.uHz,SKY.hz[0],SKY.hz[1],SKY.hz[2]);gl.uniform3f(SU.uBot,FOGC[0],FOGC[1],FOGC[2]);
- gl.bindVertexArray(skyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.useProgram(PM);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE)}
+ const bruma=G.inSpace?0:clamp((G.wxf||0)*.88+(G.wxd||0)*.2,0,1);
+ gl.uniform3f(SU.uR,cy,0,-sy);gl.uniform3f(SU.uU,sp*sy,cp,sp*cy);gl.uniform3f(SU.uF,-cp*sy,sp,-cp*cy);gl.uniform2f(SU.uTan,tf*cam.asp,tf);gl.uniform3f(SU.uSunD,SUN[0],SUN[1],SUN[2]);gl.uniform1f(SU.uTime,TIME);gl.uniform1f(SU.uDay,G.day===undefined?1:G.day);
+ gl.uniform1f(SU.uCl,(1-(G.space||0))*(1-bruma*.84));
+ gl.uniform3f(SU.uTop,lerp(SKY.top[0],FOGC[0],bruma*.65),lerp(SKY.top[1],FOGC[1],bruma*.65),lerp(SKY.top[2],FOGC[2],bruma*.65));
+ gl.uniform3f(SU.uHz,lerp(SKY.hz[0],FOGC[0],bruma),lerp(SKY.hz[1],FOGC[1],bruma),lerp(SKY.hz[2],FOGC[2],bruma));
+ gl.uniform3f(SU.uBot,FOGC[0],FOGC[1],FOGC[2]);
+ gl.bindVertexArray(skyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.useProgram(PM);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.enable(gl.CULL_FACE)}
 
 function resize(pr){const w=innerWidth,h=innerHeight;canvas.width=Math.max(2,w*pr|0);canvas.height=Math.max(2,h*pr|0);canvas.style.width=w+'px';canvas.style.height=h+'px';gl.viewport(0,0,canvas.width,canvas.height);cam.asp=w/h}

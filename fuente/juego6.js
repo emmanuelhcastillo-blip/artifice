@@ -2,28 +2,40 @@
 
 /* ---- árboles con copa de varios lóbulos y tres especies ---- */
 treeSc=function(PG,x,z,s,T){const v=hstr(x.toFixed(1)+'|'+z.toFixed(1))%3;
- putGB(PG,scu('tree6_'+v+'_'+T[1],G=>{const rn=mul32(700+v*97),tr=T[0],lf=T[1],lt=T[2];
+ const tr=T[0],lf=mixc(T[1],0x3c542f,.36),lt=mixc(T[2]||lf,0x75834e,.42),clave=[v,tr,lf,lt].join('_');
+ const detalle=()=>scu('tree6_'+clave,G=>{const rn=mul32(700+v*97);
   if(v===2){/* esbelto, tipo álamo/ciprés */
-   tubeG(G,[[0,-.1,0],[.02,1.2,0],[0,3.2,.03]],[.36,.2,.1],tr,7);
-   for(let n=0;n<9;n++){const y=1.5+n*.55,r=1.05-Math.abs(n-3.4)*.11;ellG(G,(rn()-.5)*.3,y,(rn()-.5)*.3,r*.75,.62,r*.75,n%3===0?lt:n%2?lf:shade(lf,.8),9,5,.4,n+3)}
-   ellG(G,0,6.5,0,.35,.6,.35,lt,8,5,.3,40);return}
+   tubeG(G,[[0,-.1,0],[.02,1.2,0],[0,4,.03]],[.23,.13,.06],tr,7);
+   ellG(G,0,4.16,0,.83,2.65,.86,lf,10,8,.31,35);
+   for(let n=0;n<5;n++){const a=n*2.4,y=2.55+n*.65;ellG(G,.54*Math.cos(a),y,.56*Math.sin(a),.48,.95,.45,n%2?lt:shade(lf,.83),7,4,.59,n+9)}
+   return}
   const h=v?4.2:3.4;
-  tubeG(G,[[0,-.1,0],[.04,.5,0],[.02,1.4,.02],[0,h-.6,0]],[.62,.4,.28,.2],tr,8);
+  tubeG(G,[[0,-.1,0],[.04,.5,0],[.06,1.45,.02],[.16,h-.55,.1]],[.37,.27,.19,.13],tr,8);
   for(let k=0;k<3;k++){const a=k*2.1+rn(),dx=Math.cos(a),dz=Math.sin(a);tubeG(G,[[0,1.5+k*.3,0],[dx*.7,2.3+k*.3,dz*.7],[dx*1.5,h-.2+k*.3,dz*1.5]],[.15,.1,.05],tr,6)}
   for(let k=0;k<4;k++){const a=k*1.57+.5;tubeG(G,[[Math.cos(a)*.2,.1,Math.sin(a)*.2],[Math.cos(a)*.8,0,Math.sin(a)*.8]],[.14,.04],tr,5)}
-  const N=13;for(let n=0;n<N;n++){const a=n/N*6.283*1.6+rn()*.5,rr=n<2?0:.7+rn()*.95,y=h+(n<2?n*.9+.4:rn()*1.5),top=y>h+1.3;
-   ellG(G,Math.cos(a)*rr,y,Math.sin(a)*rr,.85+rn()*.5,.7+rn()*.35,.85+rn()*.5,top?lt:n%3?lf:shade(lf,.78),9,5,.42,v*30+n+7)}
- }),x,.2,z,(v*2.1+x)%6.28,s*1.05)};
+  const N=10;for(let n=0;n<N;n++){const a=n*2.4+rn()*.5,rr=n<2?0:.7+rn()*.95,y=h+(n<2?n*.9+.4:rn()*1.5),top=y>h+1.3;
+   ellG(G,Math.cos(a)*rr,y,Math.sin(a)*rr,.88+rn()*.6,.58+rn()*.52,.88+rn()*.6,top?lt:n%3?lf:shade(lf,.73),8,5,.65,v*30+n+7)}
+ });
+ const simple=()=>scu('tree_distancia_'+clave,G=>{
+  const h=v===2?4.2:v===1?4.9:4.1;
+  tubeG(G,[[0,-.1,0],[.1,h-.35,.07]],[.3,.1],tr,5);
+  if(v===2){ellG(G,0,h,0,1.02,2.65,.99,lf,7,5,.24,3);return}
+  ellG(G,0,h,0,2.46,1.55,2.34,lf,7,5,.39,v+19);
+  ellG(G,.28,h+.88,-.2,1.58,1.1,1.54,lt,7,4,.36,v+23);
+ });
+ colocarArbolUrbano(PG,detalle,simple,x,.2,z,(v*2.1+x)%6.28,s*1.05);
+};
 
 /* ---- matas de hierba, flores y césped con viento ---- */
-const GRC=[0x4f9a35,0x62ad3d,0x3e8a2e,0x78b648,0x8aa83a];
-function grassTuft(i){return scu('tuft'+i,G=>{const rn=mul32(5000+i*31);const n=8+(i%3)*2;
- for(let k=0;k<n;k++){const a=rn()*6.283,r=rn()*.14,lean=.12+rn()*.28,h=.32+rn()*.42,dx=Math.cos(a),dz=Math.sin(a),bx=dx*r,bz=dz*r,c=GRC[(rn()*GRC.length)|0];
-  ribG(G,[[bx,0,bz],[bx+dx*lean*.4,h*.55,bz+dz*lean*.4],[bx+dx*lean,h,bz+dz*lean]],[.045,.032,.004],c)}
- if(i%4===0){const fc=[0xf5d23a,0xffffff,0xf06aa8,0xe0412f][(i>>2)%4];for(let k=0;k<3;k++){const a=rn()*6.283,r=.05+rn()*.12;ellG(G,Math.cos(a)*r,.42+rn()*.2,Math.sin(a)*r,.045,.04,.045,fc,6,4)}}})}
-function lawn(PG,cx,cz,R,N,ex){const rn=mul32(hstr(cx+','+cz)+77);for(let k=0;k<N;k++){const x=cx+(rn()-.5)*R*2,z=cz+(rn()-.5)*R*2;if(ex&&Math.hypot(x-cx,z-cz)<ex)continue;putGB(PG,grassTuft((rn()*8)|0),x,.24,z,rn()*6.28,.8+rn()*.7)}}
+const GRC=[0x4c672e,0x62803f,0x4b7439,0x78944b,0x827b47];
+function grassTuft(i){return scu('tuft'+i,G=>{const rn=mul32(5000+i*31);const n=5+i%3;
+ for(let k=0;k<n;k++){const a=rn()*6.283,r=rn()*.14,lean=.08+rn()*.19,h=.13+rn()*.33,dx=Math.cos(a),dz=Math.sin(a),bx=dx*r,bz=dz*r,c=GRC[(rn()*GRC.length)|0];
+  ribG(G,[[bx,0,bz],[bx+dx*lean*.4,h*.55,bz+dz*lean*.4],[bx+dx*lean,h,bz+dz*lean]],[.026,.019,.002],c)}
+ if(i%7===0)ellG(G,.07,.28,.03,.049,.025,.048,i===0?0xb19646:0xa68d94,5,2,.24,i+1);
+ })}
+function lawn(PG,cx,cz,R,N,ex){const rn=mul32(hstr(cx+','+cz)+77);for(let k=0;k<N;k++){const x=cx+(rn()-.5)*R*2,z=cz+(rn()-.5)*R*2;if(ex&&Math.hypot(x-cx,z-cz)<ex)continue;colocarHierba(PG,grassTuft((rn()*8)|0),x,.24,z,rn()*6.28,.8+rn()*.7)}}
 {const f=fuenteSc;fuenteSc=function(PG,x,z,s){f(PG,x,z,s);try{lawn(PG,x,z,13,70,3.4)}catch(e){LOGE(e)}}}
-{const f=tree;tree=function(PG,bx,x,z,s){f(PG,bx,x,z,s);try{const rn=mul32(hstr(x.toFixed(1)+z.toFixed(1))+5);for(let k=0;k<7;k++){const a=rn()*6.283,r=1+rn()*2.6;putGB(PG,grassTuft((rn()*8)|0),x+Math.cos(a)*r,.2,z+Math.sin(a)*r,rn()*6.28,.8+rn()*.6)}}catch(e){LOGE(e)}}}
+{const f=tree;tree=function(PG,bx,x,z,s){f(PG,bx,x,z,s);try{const rn=mul32(hstr(x.toFixed(1)+z.toFixed(1))+5);for(let k=0;k<7;k++){const a=rn()*6.283,r=1+rn()*2.6;colocarHierba(PG,grassTuft((rn()*8)|0),x+Math.cos(a)*r,.2,z+Math.sin(a)*r,rn()*6.28,.8+rn()*.6)}}catch(e){LOGE(e)}}}
 
 /* ---- gente variada: pieles, pelo, ropa, accesorios ---- */
 const SKN=[0xf6d7bd,0xe8bf98,0xd9a577,0xc08a5a,0x9a6a40,0x7a4c2c,0x57341c],HRC=[0x16110d,0x2a1c12,0x4a3020,0x7a5030,0xc8a050,0xa8401c,0x8c8c90,0xe8e0c8],

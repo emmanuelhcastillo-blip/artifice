@@ -56,12 +56,48 @@ function pushOut(o,r,y,permitePortal=true){let hit=false;if(permitePortal&&PORT[
 function solidAt(x,y,z){if(y<0)return true;const ci=Math.round(x/BLK),cj=Math.round(z/BLK);
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=chunks.get((ci+a)+','+(cj+b));if(c)for(const q of c.boxes)if(x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1&&y<q.h)return true}
  for(const q of dyn)if(x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1&&y<q.h)return true;return false}
-function rayBox(ox,oy,oz,ix,iy,iz,b){let a=(b.x0-ox)*ix,c=(b.x1-ox)*ix,t0=Math.min(a,c),t1=Math.max(a,c);a=(0-oy)*iy;c=(b.h-oy)*iy;t0=Math.max(t0,Math.min(a,c));t1=Math.min(t1,Math.max(a,c));a=(b.z0-oz)*iz;c=(b.z1-oz)*iz;t0=Math.max(t0,Math.min(a,c));t1=Math.min(t1,Math.max(a,c));return t1>=Math.max(t0,0)?Math.max(t0,0):-1}
+function rayBox(ox,oy,oz,ix,iy,iz,b){let a=(b.x0-ox)*ix,c=(b.x1-ox)*ix,t0=Math.min(a,c),t1=Math.max(a,c);a=((b.base||0)-oy)*iy;c=(b.h-oy)*iy;t0=Math.max(t0,Math.min(a,c));t1=Math.min(t1,Math.max(a,c));a=(b.z0-oz)*iz;c=(b.z1-oz)*iz;t0=Math.max(t0,Math.min(a,c));t1=Math.min(t1,Math.max(a,c));return t1>=Math.max(t0,0)?Math.max(t0,0):-1}
+const invRayo=v=>1/(Math.abs(v)<1e-9?1e-9:v);
 function rayWorld(ox,oy,oz,dx,dy,dz,max){let best=max;if(dy<-1e-6){const t=-oy/dy;if(t>0&&t<best)best=t}
- const f=v=>1/(Math.abs(v)<1e-9?1e-9:v),ix=f(dx),iy=f(dy),iz=f(dz);
+ const ix=invRayo(dx),iy=invRayo(dy),iz=invRayo(dz);
  const test=bs=>{for(const b of bs){const t=rayBox(ox,oy,oz,ix,iy,iz,b);if(t>=0&&t<best)best=t}};
  for(const c of chunks.values())test(c.boxes);test(dyn);return best}
 function raySphere(ox,oy,oz,dx,dy,dz,cx,cy,cz,r){const vx=cx-ox,vy=cy-oy,vz=cz-oz,b=vx*dx+vy*dy+vz*dz;if(b<0)return-1;const h=vx*vx+vy*vy+vz*vz-b*b;return h>r*r?-1:b-Math.sqrt(r*r-h)}
+
+const volumenesImpacto=new WeakMap();
+function rayCriatura(e,ox,oy,oz,dx,dy,dz,alcance){
+ const it=e.it,ex=it.ext,escala=e.sc||1,c=Math.cos(e.yaw),s=Math.sin(e.yaw);
+ const x=ox-e.x,z=oz-e.z;
+ const lx=(x*c-z*s)/escala,ly=(oy-e.y)/escala,lz=(x*s+z*c)/escala;
+ const ix=invRayo((dx*c-dz*s)/escala),iy=invRayo(dy/escala),iz=invRayo((dx*s+dz*c)/escala);
+ const borde=rayBox(lx,ly,lz,ix,iy,iz,{x0:ex.x0-.08,x1:ex.x1+.08,z0:ex.z0-.08,z1:ex.z1+.08,base:ex.y0-.04,h:ex.y1+.04});
+ if(borde<0||borde>=alcance)return -1;
+ let volumenes=volumenesImpacto.get(it);
+ if(!volumenes){
+  const roles=new Set(it.parts.map(p=>p.role));
+  const humano=roles.has('armL')&&roles.has('armR')&&!roles.has('tail')&&!roles.has('wingL')&&ex.h>ex.d*1.2;
+  if(humano){
+   const zonas=[
+    {partes:['legL','legR','footL','footR'],abajo:0,arriba:.49,margen:.055},
+    {partes:['body','torso'],abajo:.44,arriba:.84,margen:.08},
+    {partes:['head'],abajo:.8,arriba:1,margen:.04},
+   ];
+   volumenes=zonas.map(z=>{
+    const partes=it.parts.filter(p=>z.partes.includes(p.role)&&p.boxes.length);
+    const a=partes.length?extents(partes):ex,m=z.margen*it.size;
+    return{x0:a.x0-m,x1:a.x1+m,z0:a.z0-m,z1:a.z1+m,base:ex.y0+ex.h*z.abajo,h:ex.y0+ex.h*z.arriba};
+   });
+  }else{
+   volumenes=it.parts.filter(p=>p.boxes.length&&!FACE.has(p.role)).map(p=>{
+    const a=extents([p]);return{x0:a.x0-.05,x1:a.x1+.05,z0:a.z0-.05,z1:a.z1+.05,base:a.y0-.035,h:a.y1+.035};
+   });
+  }
+  volumenesImpacto.set(it,volumenes);
+ }
+ let ultimo=alcance;
+ for(const v of volumenes){const t=rayBox(lx,ly,lz,ix,iy,iz,v);if(t>=0&&t<ultimo)ultimo=t}
+ return ultimo<alcance?ultimo:-1;
+}
 
 /* ---- partículas ---- */
 const pa=[];for(let i=0;i<NP;i++)pa.push({x:0,y:0,z:0,vx:0,vy:0,vz:0,l:0,L:1,s:0,g:14,c:[1,1,1]});let pidx=0,pcount=0;
@@ -501,8 +537,20 @@ function useItem(dt,edge){const it=slots[sel];fireCd-=dt;
   else if(it.kind==='consumable'){if(it.id==='boton_anticreacion'){antiCreacion();return}if(it.id==='bomba'){const f=fwdV();projs.push({x:P.x,y:P.y+1.6,z:P.z,vx:f[0]*16,vy:f[1]*16+4,vz:f[2]*16,grav:18,life:1.3,bomb:1,dmg:it.st.dmg||80,team:'player',fx:[],splash:0,col:0x222222,size:.35});slots[sel]=null;refreshVM();slotUI();sfx('swing')}
    else{const h=it.heal||(it.id==='botiquin'?60:35);P.hp=Math.min(100,P.hp+h);G.energy=Math.min(100,G.energy+h*.15);burst(P.x,P.y+1,P.z,14,2,.8,.14,[0x6bff9a,0xffffff],-3);slots[sel]=null;refreshVM();slotUI();toast('+'+h+' salud')}}}}
 function muzzleWorld(){const f=fwdV(),r=[Math.cos(cam.yaw),0,-Math.sin(cam.yaw)];return[cam.x+f[0]*.9+r[0]*.25,cam.y+f[1]*.9-.18,cam.z+f[2]*.9+r[2]*.25]}
-function shoot(g,src){const holder=src.it&&src.gun?src:src;
- if(g.proj==='melee'){fireCd=1/g.rate;vmSwing=1;sfx('swing');const f=fwdV();let hit=false;for(const e of ents.slice())if(e.team==='enemy'||e.team==='civil'){const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);if(d<g.range+e.r&&(dx*f[0]+dz*f[2])/Math.max(d,.01)>.35){dmgEnt(e,g.dmg,g.fx?[g.fx]:[],'player');hit=true}}if(g.demo){const q=rayWorld(cam.x,cam.y,cam.z,f[0],f[1],f[2],g.range+.5);if(q<g.range+.5){const hx=cam.x+f[0]*q,hy=cam.y+f[1]*q,hz=cam.z+f[2]*q;hurtBuildings(hx,hy,hz,.9,g.dmg*g.demo);burst(hx,hy,hz,8,4,.5,.2,[0x999999,0x666666],10);G.shake=Math.min(1,G.shake+.2);hit=true}}if(hit){G.hitT=.12;sfx('hit')}return}
+function shoot(g,holder){
+ if(g.proj==='melee'){
+  fireCd=1/g.rate;vmSwing=1;sfx('swing');const f=fwdV(),mano=P.y+1.1;let hit=false;
+  for(const e of ents.slice()){
+   if(e.dead||(e.team!=='enemy'&&e.team!=='civil')||!netPuedeDañar(e))continue;
+   const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz);
+   if(d>=g.range+e.r||(dx*f[0]+dz*f[2])/Math.max(d,.01)<=.35)continue;
+   const dy=clamp(mano,e.y+.12,e.y+Math.max(.12,e.h-.12))-mano,l=Math.hypot(dx,dy,dz);
+   if(Math.abs(dy)>.9||rayWorld(P.x,mano,P.z,dx/l,dy/l,dz/l,l)<l-.08)continue;
+   dmgEnt(e,g.dmg,g.fx?[g.fx]:[],'player');hit=true;
+  }
+  if(g.demo){const q=rayWorld(cam.x,cam.y,cam.z,f[0],f[1],f[2],g.range+.5);if(q<g.range+.5){const hx=cam.x+f[0]*q,hy=cam.y+f[1]*q,hz=cam.z+f[2]*q;hurtBuildings(hx,hy,hz,.9,g.dmg*g.demo);burst(hx,hy,hz,8,4,.5,.2,[0x999999,0x666666],10);G.shake=Math.min(1,G.shake+.2);hit=true}}
+  if(hit){G.hitT=.12;sfx('hit')}return;
+ }
  if(holder.ammo<=0){fireCd=.3;toast('Sin munición · toca RECARGA (10 energía)');return}
  holder.ammo--;fireCd=1/g.rate;vmKick=1;flashT=.05;{const m0=muzzleWorld();PL[0]=m0[0];PL[1]=m0[1];PL[2]=m0[2];PL[3]=1.4}slotUI();const f=fwdV(),m=muzzleWorld();sfx(g.proj==='rocket'?'boom':'shoot');
  if(SPECIAL[g.proj]){SPECIAL[g.proj](g,f,m);return}
@@ -510,7 +558,10 @@ function shoot(g,src){const holder=src.it&&src.gun?src:src;
  const right=[Math.cos(cam.yaw),0,-Math.sin(cam.yaw)],up=[-Math.sin(cam.pitch)*-Math.sin(cam.yaw),Math.cos(cam.pitch),-Math.sin(cam.pitch)*-Math.cos(cam.yaw)];
  for(let k=0;k<(g.pellets||1);k++){let dx=f[0]+(rnd()-.5)*g.spread*2*right[0]+(rnd()-.5)*g.spread*2*up[0],dy=f[1]+(rnd()-.5)*g.spread*2*up[1],dz=f[2]+(rnd()-.5)*g.spread*2*right[2]+(rnd()-.5)*g.spread*2*up[2];const l=Math.hypot(dx,dy,dz);dx/=l;dy/=l;dz/=l;
   let best=null,bt=rayWorld(cam.x,cam.y,cam.z,dx,dy,dz,g.range);
-  for(const e of ents)if((e.team==='enemy'||e.team==='civil')&&netPuedeDañar(e)){const t=raySphere(cam.x,cam.y,cam.z,dx,dy,dz,e.x,e.y+e.h*.5,e.z,Math.max(e.r*.9,e.h*.45));if(t>=0&&t<bt){bt=t;best=e}}
+  for(const e of ents)if(!e.dead&&(e.team==='enemy'||e.team==='civil')&&netPuedeDañar(e)){
+   const t=e.net?raySphere(cam.x,cam.y,cam.z,dx,dy,dz,e.x,e.y+e.h*.5,e.z,Math.max(e.r*.9,e.h*.45)):rayCriatura(e,cam.x,cam.y,cam.z,dx,dy,dz,bt);
+   if(t>=0&&t<bt){bt=t;best=e}
+  }
   let bv=null;for(const v of vehs)if(v!==P.veh&&!v.wreck){const t=raySphere(cam.x,cam.y,cam.z,dx,dy,dz,v.x,(v.y||0)+.9,v.z,v.r*1.3);if(t>=0&&t<bt){bt=t;bv=v;best=null}}
   const ex=cam.x+dx*bt,ey=cam.y+dy*bt,ez=cam.z+dz*bt,fx=g.fx?[g.fx]:[];
   if(best){dmgEnt(best,g.dmg,fx,'player');if(!best.net)G.hitT=.12;sfx('hit');burst(ex,ey,ez,4,3,.35,.1,[0xff4a3a],10)}else{burst(ex,ey,ez,3,2.5,.35,.1,[0xdddddd,0xaaaaaa],10);if(bv)dmgVeh(bv,g.dmg*(g.proj==='flame'?.5:1.3),'player');else if(bt<g.range&&ey>.3&&g.proj!=='melee'){const pp=propAt(ex,ey,ez);if(pp)dmgProp(pp,g.dmg*(g.proj==='flame'?.5:2));hurtBuildings(ex,ey,ez,1.1,g.dmg*(g.proj==='flame'?.25:1.6))}}
