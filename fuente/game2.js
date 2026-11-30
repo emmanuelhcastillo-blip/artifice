@@ -50,7 +50,7 @@ const seaM=(()=>{const G=new GB(),s=3000,c=rgb(0x2f9fd6);G.q([[-s,-.7,s],[s,-.7,
 /* colisión */
 function pushBoxes(o,r,y,bs){let hit=false;for(const b of bs){if(y>b.h-.02)continue;const qx=clamp(o.x,b.x0,b.x1),qz=clamp(o.z,b.z0,b.z1),dx=o.x-qx,dz=o.z-qz,d2=dx*dx+dz*dz;
  if(d2<r*r){hit=true;if(d2>1e-8){const d=Math.sqrt(d2),k=(r-d)/d;o.x+=dx*k;o.z+=dz*k}else{const l=o.x-b.x0,rr=b.x1-o.x,t=o.z-b.z0,bt=b.z1-o.z,m=Math.min(l,rr,t,bt);if(m===l)o.x=b.x0-r;else if(m===rr)o.x=b.x1+r;else if(m===t)o.z=b.z0-r;else o.z=b.z1+r}}}return hit}
-function pushOut(o,r,y){let hit=false;if(PORT[0]&&PORT[1]&&portalOpen(o.x,(o.y||0)+.9,o.z))return false;const ci=Math.round(o.x/BLK),cj=Math.round(o.z/BLK);
+function pushOut(o,r,y,permitePortal=true){let hit=false;if(permitePortal&&PORT[0]&&PORT[1]&&portalOpen(o.x,(o.y||0)+.9,o.z))return false;const ci=Math.round(o.x/BLK),cj=Math.round(o.z/BLK);
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=chunks.get((ci+a)+','+(cj+b));if(c)hit=pushBoxes(o,r,y,c.boxes)||hit}
  hit=pushBoxes(o,r,y,dyn)||hit;o.x=clamp(o.x,-LIM,LIM);o.z=clamp(o.z,-LIM,LIM);return hit}
 function solidAt(x,y,z){if(y<0)return true;const ci=Math.round(x/BLK),cj=Math.round(z/BLK);
@@ -109,10 +109,14 @@ function spawnEnt(it,team,x,z,hpMul=1){ensureMeshes(it);const st=it.st,fly=it.tr
  if(it.god)e.god=1;ents.push(e);return e}
 const elemOf=tr=>tr.filter(t=>ELEM.includes(t));
 let depth=0;
-function dmgEnt(e,d,fx,src){if(e.hp<=0||e.dead)return;if(e.god)return;e.hp-=d;e.flash=.09;e.hurtT=.4;if(e.team==='civil'&&src==='player'&&!e.animal){heatAdd(.3);if(e.hp>0&&e.brave)civFight(e)}fx=fx||[];
- if(fx.includes('shrink')||fx.includes('launch')||fx.includes('desint'))fxEnt(e,fx);if(fx.includes('fuego'))e.burn=3.5;if(fx.includes('hielo'))e.slow=3;if(fx.includes('veneno'))e.pois=4;
+function dmgEnt(e,d,fx,src){if(e.hp<=0||e.dead)return;if(e.god)return;e.hp-=d;e.flash=.09;e.hurtT=.4;if(src==='player'&&e.team==='enemy')e.desenganchado=false;
+ if(e.team==='civil'){
+  asustarCivil(e,P.x,P.z,7);
+  if(src==='player'&&!e.animal){denunciarAgresion(e);for(const testigo of ents)if(testigo!==e&&testigo.team==='civil'&&!testigo.net&&d2(e,testigo)<9)asustarCivil(testigo,P.x,P.z,3)}
+ }fx=fx||[];
+ if(fx.includes('shrink')||fx.includes('launch')||fx.includes('desint'))fxEnt(e,fx);if(fx.includes('fuego'))e.burn=3.5;if(fx.includes('hielo'))e.slow=3;if(fx.includes('veneno'))e.pois=4;if(fx.includes('fuego')||fx.includes('veneno'))e.ultimoEstado=src;
  if(depth<2){depth++;
-  if(fx.includes('rayo')){let n=0;for(const o of ents)if(o!==e&&o.team===e.team&&n<2&&Math.hypot(o.x-e.x,o.z-e.z)<9){n++;o.hp-=d*.5;o.flash=.09;tracers.push({a:[e.x,e.y+e.h*.6,e.z],b:[o.x,o.y+o.h*.6,o.z],t:.12,c:ELCOL.rayo,w:.06});if(o.hp<=0)killEnt(o,src)}}
+  if(fx.includes('rayo')){let n=0;for(const o of ents)if(o!==e&&o.team===e.team&&n<2&&Math.hypot(o.x-e.x,o.z-e.z)<9){n++;dmgEnt(o,d*.5,[],src);tracers.push({a:[e.x,e.y+e.h*.6,e.z],b:[o.x,o.y+o.h*.6,o.z],t:.12,c:ELCOL.rayo,w:.06})}}
   if(fx.includes('explosivo'))explode(e.x,e.y+e.h*.5,e.z,3.2,d*.7,src==='enemy'?'enemy':'player',true);
   depth--}
  if(e.hp<=0)killEnt(e,src)}
@@ -121,7 +125,7 @@ function killEnt(e,src){if(e.police&&src==='player')heatAdd(1.6);const i=ents.in
  if(e.team==='civil'&&src==='player'&&!e.animal){G.rep=(G.rep||0)-8;heatAdd(1.2);toast('Hiciste daño a un civil · reputación '+G.rep,2500)}
  if(e.team==='enemy'&&!e.ev){G.kills++;G.score+=10+(e.max>200?90:0);G.energy=Math.min(100,G.energy+6)}
  if(e.tr.includes('explosivo'))explode(e.x,e.y+e.h*.5,e.z,4,e.dmg*2,e.team==='enemy'?'enemy':'player',true)}
-function hurtP(d){if(G.mode==='train'||G.state!=='play')return;P.hp-=d;G.hurtT=.35;sfx('hurt');P.lastHit=G.time;if(P.hp<=0){P.hp=0;die()}}
+function hurtP(d){if(G.mode==='train'||G.state!=='play'||G.time<(P.protegidoHasta||0))return;P.hp-=d;G.hurtT=.35;sfx('hurt');P.lastHit=G.time;if(P.hp<=0){P.hp=0;die()}}
 function explode(x,y,z,R,dmg,team,nofx,demo){if(demo===undefined)demo=1;if(demo>0)hurtBuildings(x,y,z,R+1.5,dmg*demo);for(const e of ents)if(!e.fly&&e.y<.5){const d=Math.hypot(e.x-x,e.z-z);if(d<R*1.2&&e.hp>0)e.vy=Math.max(e.vy||0,7*(1-d/(R*1.2)))}
  burst(x,y,z,26,R*2.2,.7,.5,[0xffd36a,0xff7a1a,0xff4a1a,0x555555],6);burst(x,y,z,10,R*1.2,1.1,.8,[0x333333,0x555555],-1);PL[0]=x;PL[1]=y+1;PL[2]=z;PL[3]=Math.min(3.5,R*.7);sfx('boom');G.shake=Math.min(1,G.shake+R/(6+Math.hypot(x-P.x,z-P.z)*.2));
  for(const e of ents.slice()){const tgt=(team==='enemy')?e.team==='ally':(e.team==='enemy'||e.team==='civil');if(!tgt)continue;const d=Math.hypot(e.x-x,e.y+e.h/2-y,e.z-z);if(d<R+e.r){dmgEnt(e,dmg*(1-clamp(d/(R+e.r),0,1)*.7),nofx?null:null,team==='enemy'?'enemy':'player')}}
@@ -129,36 +133,59 @@ function explode(x,y,z,R,dmg,team,nofx,demo){if(demo===undefined)demo=1;if(demo>
 function entShoot(e,tg,gun){const sx=e.x,sy=e.y+e.h*.6,sz=e.z,tx=tg.x,ty=(tg.y||0)+(tg.h||1.7)*.5,tz=tg.z;let dx=tx-sx,dy=ty-sy,dz=tz-sz;const l=Math.hypot(dx,dy,dz)||1;dx/=l;dy/=l;dz/=l;
  const sp=gun.proj==='rocket'?24:34,sd=gun.spread||.02;dx+=(rnd()-.5)*sd*2;dy+=(rnd()-.5)*sd*2;dz+=(rnd()-.5)*sd*2;
  projs.push({x:sx,y:sy,z:sz,vx:dx*sp,vy:dy*sp,vz:dz*sp,dmg:gun.dmg,team:e.team,fx:gun.fx?[gun.fx]:[],splash:gun.splash||(gun.proj==='rocket'?3:0),life:gun.range/sp+.3,col:ELCOL[gun.fx||'none'],size:gun.proj==='rocket'?.4:.2});sfx('fire')}
-function updProj(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.grav)p.vy-=p.grav*dt;portalProj(p);let hit=p.life<=0||solidAt(p.x,p.y,p.z);
+function updProj(dt){for(let i=projs.length-1;i>=0;i--){const p=projs[i];if(!p)continue;p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.grav)p.vy-=p.grav*dt;portalProj(p);let hit=p.life<=0||solidAt(p.x,p.y,p.z);
  if(p.hole){if(hit){holes.push({x:p.x,y:Math.max(p.y,1.4),z:p.z,t:6,r:0});sfx('boom');projs.splice(i,1)}continue}
  if(p.bomb){if(p.life<=0){explode(p.x,Math.max(.3,p.y),p.z,6,p.dmg,'player',false,4);projs.splice(i,1)}else if(p.y<.2){p.y=.2;p.vy*=-.4;p.vx*=.7;p.vz*=.7}continue}
  if(!hit){if(p.team==='enemy'){if(Math.hypot(p.x-P.x,p.z-P.z)<P.r+.5&&p.y>P.y-.2&&p.y<P.y+1.9){hit='p'}else for(const e of ents)if(e.team==='ally'&&Math.hypot(e.x-p.x,e.z-p.z)<e.r+.3&&p.y<e.y+e.h){hit=e;break}}
   else for(const e of ents)if((e.team==='enemy'||e.team==='civil')&&Math.hypot(e.x-p.x,e.z-p.z)<e.r+.3&&p.y>e.y-.2&&p.y<e.y+e.h+.2){hit=e;break}}
  if(p.splash&&!p.noTrail&&rnd()<.8)emit(p.x,p.y,p.z,(rnd()-.5)*.5,.3,(rnd()-.5)*.5,.5,.25,0x888888,0);
- if(hit){if(p.splash)explode(p.x,p.y,p.z,p.splash,p.dmg,p.team==='enemy'?'enemy':'player',false,p.team==='enemy'?0:(p.demo||3));else{burst(p.x,p.y,p.z,5,3,.4,.12,[p.col],12);if(hit==='p')hurtP(p.dmg);else if(hit!==true){dmgEnt(hit,p.dmg,p.fx,p.team)}}projs.splice(i,1)}}}
+ if(hit){projs.splice(i,1);if(p.splash)explode(p.x,p.y,p.z,p.splash,p.dmg,p.team==='enemy'?'enemy':'player',false,p.team==='enemy'?0:(p.demo||3));else{burst(p.x,p.y,p.z,5,3,.4,.12,[p.col],12);if(hit==='p')hurtP(p.dmg);else if(hit!==true){dmgEnt(hit,p.dmg,p.fx,p.team)}}}}}
 function updTracers(dt){for(let i=tracers.length-1;i>=0;i--){tracers[i].t-=dt;if(tracers[i].t<=0)tracers.splice(i,1)}}
 /* IA de criaturas */
 const d2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 function updEnt(e,dt){if(e.dead)return;e.t+=dt;e.cd-=dt;e.flash-=dt;e.pop=Math.min(1,e.pop+dt*3);
  if(e.burn>0){e.burn-=dt;e.hp-=6*dt;if(rnd()<.4)emit(e.x+(rnd()-.5)*e.r,e.y+rnd()*e.h,e.z+(rnd()-.5)*e.r,0,2,0,.5,.2,rnd()<.5?0xff7a1a:0xffd36a,-2)}
- if(e.pois>0){e.pois-=dt;e.hp-=4*dt}if(e.slow>0)e.slow-=dt;if(e.hp<=0){killEnt(e,'dot');return}
+ if(e.pois>0){e.pois-=dt;e.hp-=4*dt}if(e.slow>0)e.slow-=dt;if(e.hp<=0){killEnt(e,e.ultimoEstado||'dot');return}
  if(e.team==='civil'){updCivil(e,dt);return}
+ if(e.team==='enemy'&&G.open){
+  if(e.police&&!wantedLvl()){e.dead=true;removeEnt(e);return}
+  const distancia=d2(e,P),alcance=e.police?88:(e.idle||42);
+  if(e.desenganchado&&distancia>alcance+8)e.desenganchado=false;
+  if(e.desenganchado||G.time<(P.protegidoHasta||0)||distancia>alcance){
+   e.mv=0;
+   if(e.vy||(!e.fly&&e.y>0)){e.vy=(e.vy||0)-24*dt;e.y=Math.max(0,e.y+e.vy*dt);if(!e.y)e.vy=0}
+   return;
+  }
+ }
  if(e.idle&&e.team==='enemy'&&d2(e,P)>e.idle){e.mv=0;if(e.vy||e.y>0){e.vy=(e.vy||0)-24*dt;e.y=Math.max(0,e.y+e.vy*dt)}return}
  let tg=null,td=1e9;
  if(e.team==='enemy'){tg=P;td=d2(e,P);for(const a of ents)if(a.team==='ally'){const d=d2(e,a);if(d<td-4){td=d;tg=a}}}
  else{for(const a of ents)if(a.team==='enemy'){const d=d2(e,a);if(d<td){td=d;tg=a}}if(td>32)tg=null;
   if(e.tr.includes('curativo')&&d2(e,P)<8&&P.hp<100)P.hp=Math.min(100,P.hp+5*dt)}
  const ranged=e.gun&&e.gun.proj!=='melee';let to=tg,stop=0;
- if(tg)stop=ranged?e.gun.range*.55:(e.r+(tg.r||.5)+.35);else if(e.team==='ally'){to=P;stop=4.5}
+ let visible=true;
+ if(tg&&ranged){
+  const dx=tg.x-e.x,dy=(tg.y||0)+(tg.h||1.7)*.55-(e.y+e.h*.62),dz=tg.z-e.z,d=Math.hypot(dx,dy,dz)||1;
+  if(d<e.gun.range){
+   if(e.cd<=0||e.vistaObjetivo!==tg||e.vistaHasta<G.time){
+    e.vistaObjetivo=tg;e.vistaHasta=G.time+.14;
+    e.vistaLibre=rayWorld(e.x,e.y+e.h*.62,e.z,dx/d,dy/d,dz/d,d)>=d-.22;
+   }
+   visible=e.vistaLibre;
+  }
+ }
+ if(tg)stop=ranged?e.gun.range*.48:(e.r+(tg.r||.5)+.35);else if(e.team==='ally'){to=P;stop=4.5}
+ if(!visible)stop=1.5;
  let sp=e.spd*(e.slow>0?.4:1);e.mv=0;
  if(to){const dx=to.x-e.x,dz=to.z-e.z,d=Math.hypot(dx,dz)||1;let ax=dx/d,az=dz/d;
   if(d>stop){if(e.avoid>0){e.avoid-=dt;const c=Math.cos(e.side*1.1),s=Math.sin(e.side*1.1);const nx=ax*c-az*s,nz=ax*s+az*c;ax=nx;az=nz}
    e.x+=ax*sp*dt;e.z+=az*sp*dt;e.mv=sp;const ty=Math.atan2(-ax,-az);let df=ty-e.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));e.yaw+=df*Math.min(1,dt*8)}
   else{const ty=Math.atan2(-dx,-dz);let df=ty-e.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));e.yaw+=df*Math.min(1,dt*8)}
-  if(tg&&e.cd<=0){if(ranged&&d<e.gun.range){entShoot(e,tg,e.gun);e.cd=1/Math.max(.3,e.gun.rate)}
+  if(tg&&e.cd<=0){if(ranged&&visible&&d<e.gun.range){entShoot(e,tg,e.gun);e.cd=1/Math.max(.3,e.gun.rate)}
    else if(!ranged&&d<e.r+(tg.r||.5)+.9){const fx=elemOf(e.tr);if(tg===P)hurtP(e.dmg);else dmgEnt(tg,e.dmg,fx,e.team);e.cd=.8;if(e.tr.includes('explosivo')){killEnt(e,'kamikaze');return}}}}
  if(pushOut(e,e.r,e.y)){e.avoid=.7;if(rnd()<.3)e.side=-e.side}
- for(const o of ents)if(o!==e){const dx=e.x-o.x,dz=e.z-o.z,m=e.r+o.r,d=Math.hypot(dx,dz);if(d<m*.8&&d>1e-4){e.x+=dx/d*dt*2;e.z+=dz/d*dt*2}}
+ for(const o of ents)if(o!==e&&!o.dead&&!o.net){const dx=e.x-o.x,dz=e.z-o.z,m=e.r+o.r,d=Math.hypot(dx,dz);if(d<m*.8&&d>1e-4){e.x+=dx/d*dt*2;e.z+=dz/d*dt*2}}
+ pushOut(e,e.r,e.y);
  if(e.vy||(e.y>0&&!e.fly)){e.vy=(e.vy||0)-24*dt;e.y+=e.vy*dt;if(e.y<=0){if(e.vy<-12)dmgEnt(e,Math.abs(e.vy)*2.2,null,'player');e.y=0;e.vy=0}}else if(e.fly){const near=tg&&e.team==='enemy'&&d2(e,tg)<7&&e.fly<4;const ty=near?(tg.y||0)+.8:e.fly;e.y+=(ty+Math.sin(e.t*2)*.25-e.y)*Math.min(1,dt*2)}else e.y=0;
  if(e.tr.includes('fuego')&&rnd()<.15)emit(e.x+(rnd()-.5)*e.r,e.y+rnd()*e.h,e.z+(rnd()-.5)*e.r,0,1.5,0,.5,.16,0xff9a2a,-2);
  if(e.tr.includes('hielo')&&rnd()<.1)emit(e.x+(rnd()-.5)*e.r,e.y+rnd()*e.h,e.z+(rnd()-.5)*e.r,0,-.5,0,.8,.12,0xdff6ff,0);
@@ -187,16 +214,145 @@ function makeVeh(it,x,z,yaw,o){o=o||{};ensureMeshes(it);const cr=it.kind==='crea
  const sp=it.kind==='vehicle'?(it.st.spd||10):cr?clamp((it.st.spd||4)*1.7,6,26):it.kind==='struct'?6:9;
  if(!it.seat){const e=it.ext;it.seat=[0,Math.max(e.y1*(cr?.92:1)+.45,1.3),cr?(e.z0+e.z1)*.5*.2:0]}
  const sp0=it.kind==='vehicle'&&it.st.fly>=8||/cohete|nave|ovni|espacial|astro|ufo|platillo|starship/.test(norm(it.name+' '+it.id));const v={space:sp0,it,x,y:o.y||0,z,yaw,speed:0,vy:0,spin:0,pop:o.pop==null?.01:o.pop,hp:o.hp||it.st.hp||60,ammo:it.ammo,gun:it.gun,fly:fl,max:Math.max(sp,fl&&it.kind!=='vehicle'?11:0),pr:newPR(it),r:Math.max(.8,Math.min(it.ext.w,it.ext.d)*.45),t:0};
- const q={x:v.x,z:v.z};pushOut(q,v.r,0);v.x=q.x;v.z=q.z;vehs.push(v);{const mx=G.open?30:10;while(vehs.length>mx){let i=vehs.findIndex(q=>q.ambient&&q!==P.veh);if(i<0)i=vehs.findIndex(q=>q!==P.veh);if(i<0)break;const old=vehs.splice(i,1)[0];if(P.veh===old)dismount()}}return v}
-function placeVehicle(it){const f=fwdV();const v=makeVeh(it,P.x+f[0]*(3+it.ext.d*.5),P.z+f[2]*(3+it.ext.d*.5),P.yaw);v.mine=1;return v}
-/* montarse en lo que sea: cualquier cosa creada se convierte en montura */
+ const q={x:v.x,z:v.z,y:v.y};pushOut(q,v.r,v.y,false);v.x=q.x;v.z=q.z;vehs.push(v);{const mx=G.open?30:10;while(vehs.length>mx){let i=vehs.findIndex(q=>q.ambient&&q!==P.veh);if(i<0)i=vehs.findIndex(q=>q!==P.veh);if(i<0)break;const old=vehs.splice(i,1)[0];if(P.veh===old)dismount()}}return v}
+const huellasTransporte=new WeakMap();
+function huellaTransporte(it){
+ let forma=huellasTransporte.get(it);
+ if(forma)return forma;
+ const ex=it.ext,largo=ex.d>=ex.w,radio=Math.max(.24,Math.min(ex.w,ex.d)*.48);
+ const minimo=largo?ex.z0:ex.x0,maximo=largo?ex.z1:ex.x1;
+ const inicio=Math.min((minimo+maximo)*.5,minimo+radio),fin=Math.max(inicio,maximo-radio);
+ const n=Math.min(9,Math.max(1,Math.ceil((fin-inicio)/(radio*1.15))+1));
+ const centro=largo?(ex.x0+ex.x1)*.5:(ex.z0+ex.z1)*.5;
+ const puntos=Array.from({length:n},(_,i)=>{
+  const p=n===1?(minimo+maximo)*.5:lerp(inicio,fin,i/(n-1));
+  return largo?[centro,p]:[p,centro];
+ });
+ forma={radio,puntos,alcance:Math.hypot(Math.max(Math.abs(ex.x0),Math.abs(ex.x1)),Math.max(Math.abs(ex.z0),Math.abs(ex.z1)))};
+ huellasTransporte.set(it,forma);return forma;
+}
+function resolverTransporte(o,it,yaw,propio){
+ const {radio,puntos,alcance}=huellaTransporte(it),c=Math.cos(yaw),s=Math.sin(yaw);
+ const inicioX=o.x,inicioZ=o.z;
+ const cerca=vehs.filter(v=>v!==propio&&Math.abs(v.y-o.y)<1.65&&Math.hypot(v.x-inicioX,v.z-inicioZ)<huellaTransporte(v.it).alcance+alcance+.5);
+ for(const [ax,az] of puntos){
+  const x=o.x+ax*c+az*s,z=o.z-ax*s+az*c;
+  const p={x,z,y:o.y};
+  pushOut(p,radio,o.y,false);
+  for(const v of cerca){
+   const otra=huellaTransporte(v.it),cv=Math.cos(v.yaw),sv=Math.sin(v.yaw);
+   for(const [bx,bz] of otra.puntos){
+    const dx=p.x-(v.x+bx*cv+bz*sv),dz=p.z-(v.z-bx*sv+bz*cv);
+    const d=Math.hypot(dx,dz),minimo=otra.radio+radio;
+    if(d>=minimo)continue;
+    if(d>.001){const k=(minimo-d)/d;p.x+=dx*k;p.z+=dz*k}
+    else{p.x+=c*minimo;p.z-=s*minimo}
+   }
+  }
+  o.x+=p.x-x;o.z+=p.z-z;
+ }
+ return Math.hypot(o.x-inicioX,o.z-inicioZ)>.002;
+}
+function lugarTransporte(it,montarAqui){
+ const c=Math.cos(P.yaw),s=Math.sin(P.yaw),radio=huellaTransporte(it).radio;
+ const delante=Math.max(1.9,it.ext.z1+P.r+.75);
+ const lateral=Math.max(1.1,radio+P.r+.38);
+ const candidatos=montarAqui?[[0,0],[lateral,0],[-lateral,0],[0,delante]]:[[0,delante],[lateral,delante],[-lateral,delante]];
+ for(const [lado,frente] of candidatos){
+  const x=P.x+c*lado-s*frente,z=P.z-s*lado-c*frente;
+  const y=groundH(x,z,P.y+.05,radio),p={x,y,z};
+  if(y+1.1<P.y||resolverTransporte(p,it,P.yaw,null))continue;
+  return{x,y,z};
+ }
+ toast('Busca un espacio libre para colocar '+it.name,2200);
+ return null;
+}
+function placeVehicle(it){
+ const p=lugarTransporte(it,false);
+ if(!p)return null;
+ const v=makeVeh(it,p.x,p.z,P.yaw,{y:p.y});v.mine=1;return v;
+}
 const NORIDE=new Set(['zombi','esqueleto','robot','soldado','civil','slime']);
-function canRide(it){if(!it)return false;const c=it.cat||CAT[it.id];if(it.kind==='vehicle'||c==='vehiculo'||c==='animal')return true;if(c==='monstruo'&&!NORIDE.has(it.id)&&it.kind==='creature')return true;return false}
-function rideSlot(){if(P.veh){dismount();return}const it=slots[sel];if(!it){toast('Elige en tu inventario un animal o vehículo y toca MONTAR');return}if(!canRide(it)){toast('Solo puedes montar animales, criaturas-montura y vehículos',2600);return}
- const v=makeVeh(it,P.x,P.z,P.yaw,{pop:.5});slots[sel]=null;refreshVM();slotUI();mount(v);burst(v.x,v.y+.5,v.z,14,3,.6,.2,[0x9fd0ff,0xffffff],6);sfx('ready')}
-function mountAlly(e){const v=makeVeh(e.it,e.x,e.z,e.yaw,{y:e.y,hp:e.hp,pop:1});ents.splice(ents.indexOf(e),1);mount(v)}
-function mount(v){if(v.ambient){heatAdd(.7);toast('¡Robaste un vehículo!',1800);for(const e of ents)if(e.team==='civil'&&Math.hypot(e.x-v.x,e.z-v.z)<14)e.fleeT=4}v.ambient=false;P.veh=v;P.yaw=v.yaw;P.pitch=0;toast(v.fly?'Montado · SALTO sube · MONTAR para bajar':'Montado · MONTAR para bajar')}
-function dismount(){const v=P.veh;if(!v)return;if(SP.on){toast('No puedes bajar en el espacio',1500);return}P.veh=null;const rx=Math.cos(v.yaw),rz=-Math.sin(v.yaw);P.x=v.x+rx*1.6;P.z=v.z+rz*1.6;P.y=0;P.vy=0;pushOut(P,P.r,0)}
+function canRide(it){
+ if(!it)return false;
+ if(it.kind==='vehicle')return true;
+ const c=it.cat||CAT[it.id];
+ return it.kind==='creature'&&(c==='animal'||(c==='monstruo'&&!NORIDE.has(it.id)));
+}
+function puntosAcceso(v){
+ const e=v.it.ext,c=Math.cos(v.yaw),s=Math.sin(v.yaw);
+ const frente=-Math.max(.4,-e.z0)+.12,atras=Math.max(.4,e.z1)+.12;
+ return [[e.x1+.72,0],[e.x0-.72,0],[0,atras],[0,frente]].map(([x,z])=>({x:v.x+c*x+s*z,z:v.z-s*x+c*z}));
+}
+function alcanceMontura(v){
+ if(!canRide(v.it)||v.wreck||v.dead||v.hp<=0||Math.abs(v.y-P.y)>2.2)return Infinity;
+ const centros=[...puntosAcceso(v),v];
+ let mejor=Infinity;
+ for(const p of centros){
+  const dx=p.x-P.x,dz=p.z-P.z,d=Math.hypot(dx,dz);
+  if(d>=mejor||d>3.2)continue;
+  if(d<.05||rayWorld(P.x,P.y+1.15,P.z,dx/d,0,dz/d,d)>=d-.07)mejor=d;
+ }
+ return mejor;
+}
+function rideSlot(){
+ if(P.veh)return dismount();
+ const it=slots[sel];
+ if(!canRide(it)){toast('Elige un animal o un vehículo para montar');return false}
+ const p=lugarTransporte(it,true);
+ if(!p)return false;
+ const v=makeVeh(it,p.x,p.z,P.yaw,{y:p.y,pop:1});v.mine=1;
+ if(!mount(v))return false;
+ slots[sel]=null;refreshVM();slotUI();
+ burst(v.x,v.y+.5,v.z,14,3,.6,.2,[0x9fd0ff,0xffffff],6);sfx('ready');return true;
+}
+function mountAlly(e){
+ if(!canRide(e.it)||e.dead)return false;
+ const v=makeVeh(e.it,e.x,e.z,e.yaw,{y:e.y,hp:e.hp,pop:1});v.mine=1;
+ if(!mount(v))return false;
+ removeEnt(e);return true;
+}
+function mount(v){
+ if(!v||!canRide(v.it)||v.wreck||v.hp<=0)return false;
+ if(v.ambient||v.parked){
+  heatAdd(.55);
+  for(const e of ents)if(d2(e,v)<11)asustarCivil(e,v.x,v.z,3.5);
+ }
+ if(v.parked){PARKED.delete(v.parked);PARKDEAD.add(v.parked);v.parked=null}
+ v.ambient=false;
+ Object.assign(P,{veh:v,x:v.x,y:v.y,z:v.z,yaw:v.yaw,pitch:0,vx:0,vy:0,vz:0,jbuf:0,coy:0,climbing:false});
+ toast(v.fly?'Montado · SUBIR y BAJAR controlan la altura':'Montado · MONTAR para bajar');
+ return true;
+}
+function dismount(forzado=false){
+ const v=P.veh;
+ if(!v)return false;
+ if(SP.on&&!forzado){toast('No puedes bajar en el espacio',1500);return false}
+ const suelo=groundH(v.x,v.z,v.y+.05,v.r);
+ const aire=v.y-suelo>1.3;
+ if(!forzado&&(aire||Math.abs(v.speed)>4.2)){
+  toast(aire?'Aterriza antes de bajar':'Reduce la velocidad antes de bajar',1800);return false;
+ }
+ let salida=null;
+ for(const p of puntosAcceso(v)){
+  if(Math.abs(p.x)>LIM-P.r||Math.abs(p.z)>LIM-P.r)continue;
+  const y=forzado&&aire?v.y:groundH(p.x,p.z,v.y+.05,P.r);
+  if(!forzado&&Math.abs(v.y-y)>1.3)continue;
+  const prueba={x:p.x,y,z:p.z};
+  if(pushOut(prueba,P.r,y,false)||solidAt(p.x,y+1.45,p.z))continue;
+  const dx=p.x-v.x,dz=p.z-v.z,d=Math.hypot(dx,dz)||1;
+  if(rayWorld(v.x,Math.max(y,v.y)+.9,v.z,dx/d,0,dz/d,d)<d-.1)continue;
+  if(vehs.some(o=>o!==v&&Math.abs(o.y-y)<1.6&&Math.hypot(o.x-p.x,o.z-p.z)<huellaTransporte(o.it).radio+P.r))continue;
+  salida={x:p.x,y,z:p.z};break;
+ }
+ if(!salida){
+  if(!forzado){toast('No hay espacio para bajar. Mueve el vehículo.',2100);return false}
+  salida={x:v.x,y:v.y+.15,z:v.z};pushOut(salida,P.r,salida.y,false);
+ }
+ Object.assign(P,{...salida,veh:null,vx:0,vy:0,vz:0,ground:!aire,jbuf:0,coy:0});
+ tm.up=tm.down=tm.jump=false;P.jh=true;
+ return true;
+}
 // La conducción terrestre conserva velocidad y agarre lateral entre fotogramas.
 function driveGround(v,dt){
  const throttle=(keys.KeyW?1:0)-(keys.KeyS?1:0);
@@ -214,7 +370,8 @@ function driveGround(v,dt){
  const speed=(prev+v.speed)*.5;
  const wheelbase=Math.max(1,v.it.ext.d*.6);
  const angle=v.steer*.53/(1+Math.abs(speed)*.055);
- const yawStep=clamp(speed*Math.tan(angle)/wheelbase,-2.2,2.2)*dt;
+ let yawStep=clamp(speed*Math.tan(angle)/wheelbase,-2.2,2.2)*dt;
+ if(Math.abs(yawStep)>.001&&resolverTransporte({x:v.x,y:v.y,z:v.z},v.it,v.yaw+yawStep,v))yawStep=0;
  const side=clamp((v.slip||0)+speed*yawStep,-Math.abs(speed)*.4,Math.abs(speed)*.4);
  v.slip=side*Math.exp(-(handbrake?1.8:7)*dt);
  const yaw=v.yaw+yawStep*.5;
@@ -238,12 +395,12 @@ function moveGroundVehicle(v,dx,dz){
  const length=Math.hypot(dx,dz);
  if(!length)return 0;
  // Pasos menores que el radio impiden saltarse un muro entre dos fotogramas.
- const steps=Math.ceil(length/(v.r*.45));
+ const steps=Math.ceil(length/(Math.min(v.r,huellaTransporte(v.it).radio)*.5));
  let sx=dx/steps,sz=dz/steps,impact=0;
  const o={x:v.x,z:v.z,y:v.y};
  for(let i=0;i<steps;i++){
   const x=o.x+sx,z=o.z+sz;
-  o.x=x;o.z=z;pushOut(o,v.r,v.y);
+  o.x=x;o.z=z;resolverTransporte(o,v.it,v.yaw,v);
   const nx=o.x-x,nz=o.z-z,error=Math.hypot(nx,nz);
   if(error<.00001)continue;
   const ux=nx/error,uz=nz/error;
@@ -262,14 +419,29 @@ function moveGroundVehicle(v,dx,dz){
 function updVeh(v,dt,ridden){v.t+=dt;v.pop=Math.min(1,v.pop+dt*3);
  if(ridden&&!v.wreck){
   if(v.it.kind==='vehicle'&&!v.fly)driveGround(v,dt);
-  else {const th=(keys.KeyW||tm.y<-.3?1:0)-(keys.KeyS||tm.y>.3?.6:0),st=(keys.KeyA||tm.x<-.3?1:0)-(keys.KeyD||tm.x>.3?1:0),max=v.max*(keys.ShiftLeft&&!v.fly?1:1);
-  v.speed=lerp(v.speed,th*max,1-Math.exp(-1.6*dt));const dy=st*1.9*dt*clamp(Math.abs(v.speed)/5,0,1)*Math.sign(v.speed||1);v.yaw+=dy;P.yaw+=dy;
-  v.x+=-Math.sin(v.yaw)*v.speed*dt;v.z+=-Math.cos(v.yaw)*v.speed*dt;
-  if(v.fly){const up=(keys.Space||tm.up?1:0)-(keys.ShiftLeft||keys.ControlLeft?1:0);v.y=clamp(v.y+up*(v.y>55&&v.space?42:9)*dt,0,v.space?340:60)}
-  const o={x:v.x,z:v.z};if(pushOut(o,v.r,v.y)){if(Math.abs(v.speed)>8&&(HEAVY.has(v.it.id)||v.it.size>=2)){hurtBuildings(o.x-Math.sin(v.yaw)*v.r*1.4,1.5,o.z-Math.cos(v.yaw)*v.r*1.4,v.r+1,Math.abs(v.speed)*14);G.shake=Math.min(1,G.shake+.3)}v.x=o.x;v.z=o.z;v.speed*=.5}
+  else{
+   const gas=(keys.KeyW?1:0)-(keys.KeyS?1:0)||clamp(-tm.y,-1,1);
+   const giro=(keys.KeyA?1:0)-(keys.KeyD?1:0)||clamp(-tm.x,-1,1);
+   v.speed=lerp(v.speed,gas*v.max*(gas<0?.45:1),1-Math.exp(-2.4*dt));
+   let dy=giro*1.7*dt*clamp(Math.abs(v.speed)/4,v.fly?.35:0,1)*Math.sign(v.speed||1);
+   if(Math.abs(dy)>.001&&resolverTransporte({x:v.x,y:v.y,z:v.z},v.it,v.yaw+dy,v))dy=0;
+   v.yaw+=dy;P.yaw+=dy;
+   if(v.fly){
+    const up=(keys.Space||tm.up?1:0)-(keys.ShiftLeft||keys.ControlLeft||tm.down?1:0);
+    const piso=groundH(v.x,v.z,v.y+.1,v.r),tope=Math.max(piso,v.space?340:60);
+    const siguiente=clamp(v.y+up*(v.y>55&&v.space?42:8)*dt,piso,tope);
+    if(!resolverTransporte({x:v.x,y:siguiente,z:v.z},v.it,v.yaw,v))v.y=siguiente;
+   }
+   moveGroundVehicle(v,-Math.sin(v.yaw)*v.speed*dt,-Math.cos(v.yaw)*v.speed*dt);
+  }
+  if(!v.fly&&v.y>0){
+   const piso=groundH(v.x,v.z,v.y+.05,v.r);
+   v.vy=v.y>piso?(v.vy||0)-22*WORLD.g*dt:0;
+   v.y=Math.max(piso,v.y+v.vy*dt);
   }
   if(Math.abs(v.speed)>7)for(const e of ents)if((e.team==='enemy'||e.team==='civil')&&Math.hypot(e.x-v.x,e.z-v.z)<e.r+v.r+.6&&(!e.rammed||G.time-e.rammed>.4)&&v.y<e.y+e.h+1){e.rammed=G.time;dmgEnt(e,Math.abs(v.speed)*3,elemOf(v.it.traits),'player');if(v.it.traits.includes('explosivo'))explode(e.x,e.y+1,e.z,4,40,'player')}
- }else if(v.ambient&&v.trafico){actualizarTransito(v,dt)}else{const rest=Math.exp(-7*dt);v.speed*=Math.exp(-2*dt);v.slip=(v.slip||0)*rest;v.bodyPitch=(v.bodyPitch||0)*rest;v.bodyRoll=(v.bodyRoll||0)*rest;v.steer=(v.steer||0)*rest;if(v.fly&&v.y>0)v.y=Math.max(0,v.y-4*dt)}
+ }else if(v.ambient&&v.trafico){actualizarTransito(v,dt)}else{const rest=Math.exp(-7*dt);v.speed*=Math.exp(-2*dt);v.slip=(v.slip||0)*rest;v.bodyPitch=(v.bodyPitch||0)*rest;v.bodyRoll=(v.bodyRoll||0)*rest;v.steer=(v.steer||0)*rest;const piso=groundH(v.x,v.z,v.y+.1,v.r);
+  if(v.y>piso){const siguiente=Math.max(piso,v.y-4*dt);if(!resolverTransporte({x:v.x,y:siguiente,z:v.z},v.it,v.yaw,v))v.y=siguiente}}
  v.spin+=v.speed*dt/.4;{const ms=Math.abs(v.speed),k=Math.min(1,ms/2.5),sn=Math.sin(v.t*(2+ms*1.1))*.85*k,air=v.fly&&(v.y>.3||ridden);
   v.it.parts.forEach((p,i)=>{const r=v.pr[i],ro=p.role;if(ro==='wheel'){r.rx=-v.spin;r.ry=p.pv[2]<(v.it.ext.z0+v.it.ext.z1)*.5?(v.steer||0)*.45:0;}else if(ro==='legR'||ro==='armL')r.rx=sn;else if(ro==='legL'||ro==='armR')r.rx=-sn;
    else if(ro==='wingR')r.rz=-Math.sin(v.t*(air?9:2))*(air?.8:.15);else if(ro==='wingL')r.rz=Math.sin(v.t*(air?9:2))*(air?.8:.15);else if(ro==='tail')r.rz=Math.sin(v.t*3)*.4;
@@ -285,12 +457,27 @@ function updStruct(s,dt){s.pop=Math.min(1,s.pop+dt*2.5);s.t+=dt;if(!s.gun)return
  if(tg){const top={x:s.x,y:s.it.ext.y1-.5,z:s.z,h:1,team:'ally',it:s.it};entShoot({x:s.x,y:s.it.ext.y1-.5,z:s.z,h:.5,team:'ally'},tg,s.gun);s.cd=1/Math.max(.3,s.gun.rate);s.yaw=Math.atan2(-(tg.x-s.x),-(tg.z-s.z))*0}}
 
 /* ===== jugador ===== */
-function die(){G.heat=0;resetEvents();if(SP.on){SP.on=false;G.inSpace=false;cam.far=420;cam.near=.1;enterWorld(SP.home||0)}if(G.open){G.money=Math.floor((G.money||0)*.8);P.hp=100;P.x=22;P.z=22;P.y=0;P.vx=P.vz=P.vy=0;P.veh=null;G.energy=100;toast('Te desmayaste… despiertas en la plaza (−20% dinero)',4000);return}
+function die(){cerrarPersecucion();resetEvents();
+ if(G.open){
+  for(const e of ents.slice()){
+   if(e.net)continue;
+   if(e.police){e.dead=true;removeEnt(e);continue}
+   if(e.team==='enemy'&&d2(e,P)<Math.max(65,e.idle||0)){e.desenganchado=true;e.cd=1;e.mv=0}
+  }
+  for(let i=projs.length-1;i>=0;i--)if(projs[i].team==='enemy')projs.splice(i,1);
+  firing=clicked=false;for(const k in keys)keys[k]=false;
+  tm.x=tm.y=0;tm.jump=tm.up=tm.down=tm.sprint=false;
+  P.jbuf=P.coy=0;P.climbing=false;
+ }
+if(SP.on){SP.on=false;G.inSpace=false;cam.far=420;cam.near=.1;enterWorld(SP.home||0)}if(G.open){G.money=Math.floor((G.money||0)*.8);P.hp=100;P.x=22;P.z=22;P.y=0;
+ for(const [x,z] of [[22,22],[22,18],[22,26],[18,22],[26,22],[22,14],[22,30]]){
+  if(freeSpot(x,z,P.r)){P.x=x;P.z=z;break}
+ }P.vx=P.vz=P.vy=0;P.veh=null;P.ground=true;P.protegidoHasta=G.time+6;G.energy=100;toast('Te desmayaste… despiertas en la plaza (−20% dinero)',4000);return}
  G.state='dead';document.exitPointerLock&&document.exitPointerLock();$('#dscore').textContent=G.score;$('#dwave').textContent=Math.max(1,G.wave);$('#dead').classList.remove('hide')}
 function eye(){if(P.veh){const v=P.veh,s=v.it.seat||[0,1.5,0],c=Math.cos(v.yaw),sn=Math.sin(v.yaw);return[v.x+s[0]*c+s[2]*sn,v.y+s[1],v.z-s[0]*sn+s[2]*c]}return[P.x,P.y+1.68+Math.sin(P.bob)*.045*clamp(Math.hypot(P.vx,P.vz)/6,0,1),P.z]}
 function updPlayer(dt){
  if(typing||G.state!=='play'){P.vx*=.8;P.vz*=.8}
- if(P.veh){const v=P.veh;updVeh(v,dt,!typing);P.x=v.x;P.z=v.z;P.y=v.y}
+ if(P.veh){const v=P.veh;updVeh(v,dt,!typing);if(P.veh===v){P.x=v.x;P.z=v.z;P.y=v.y}}
  else{const k=typing?{}:keys;let ix=(k.KeyD?1:0)-(k.KeyA?1:0)+tm.x,iz=(k.KeyS?1:0)-(k.KeyW?1:0)+tm.y;const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}
   const sp=((k.ShiftLeft||tm.sprint)&&l>.4?10.5:6.6)*(P.hp<25?.85:1),c=Math.cos(P.yaw),s=Math.sin(P.yaw),wx=(c*ix+s*iz)*sp,wz=(-s*ix+c*iz)*sp,a=1-Math.exp(-(P.ground?16:4.5)*dt);
   const jh=!!(k.Space||tm.jump);if(jh&&!P.jh)P.jbuf=.14;P.jh=jh;P.jbuf=Math.max(0,(P.jbuf||0)-dt);P.coy=P.ground?.1:Math.max(0,(P.coy||0)-dt);
@@ -308,9 +495,9 @@ function useItem(dt,edge){const it=slots[sel];fireCd-=dt;
  else if(it&&edge&&!P.veh){
   if(it.kind==='creature'){const f=fwdV(),o={x:P.x+f[0]*3,z:P.z+f[2]*3};pushOut(o,.8,0);const e=spawnEnt(it,'ally',o.x,o.z);burst(o.x,.5,o.z,16,3,.6,.2,[0x9fd0ff,0xffffff],6);sfx('ready');
    if(ents.filter(a=>a.team==='ally').length>12){const old=ents.find(a=>a.team==='ally'&&!a.god)||ents.find(a=>a.team==='ally');if(!old.god)ents.splice(ents.indexOf(old),1)}slots[sel]=null;refreshVM();slotUI();toast(it.name+' te acompaña')}
-  else if(it.kind==='vehicle'){const v=placeVehicle(it);burst(v.x,.5,v.z,16,3,.6,.2,[0x9fd0ff,0xffffff],6);slots[sel]=null;refreshVM();slotUI();toast('Toca MONTAR cerca para subirte')}
+  else if(it.kind==='vehicle'){const v=placeVehicle(it);if(!v)return;burst(v.x,.5,v.z,16,3,.6,.2,[0x9fd0ff,0xffffff],6);slots[sel]=null;refreshVM();slotUI();toast('Toca MONTAR cerca para subirte')}
   else if(it.kind==='struct'){if(placeStruct(it)){slots[sel]=null;refreshVM();slotUI();if(it.id==='computadora')toast('Acércate, mírala y toca FUEGO para abrir la computadora',4500)}}
-  else if(it.kind==='thing'){const v=placeVehicle(it);burst(v.x,.5,v.z,16,3,.6,.2,[0x9fd0ff,0xffffff],6);slots[sel]=null;refreshVM();slotUI();toast(it.name+' colocado')}
+  else if(it.kind==='thing'){const v=placeVehicle(it);if(!v)return;burst(v.x,.5,v.z,16,3,.6,.2,[0x9fd0ff,0xffffff],6);slots[sel]=null;refreshVM();slotUI();toast(it.name+' colocado')}
   else if(it.kind==='consumable'){if(it.id==='boton_anticreacion'){antiCreacion();return}if(it.id==='bomba'){const f=fwdV();projs.push({x:P.x,y:P.y+1.6,z:P.z,vx:f[0]*16,vy:f[1]*16+4,vz:f[2]*16,grav:18,life:1.3,bomb:1,dmg:it.st.dmg||80,team:'player',fx:[],splash:0,col:0x222222,size:.35});slots[sel]=null;refreshVM();slotUI();sfx('swing')}
    else{const h=it.heal||(it.id==='botiquin'?60:35);P.hp=Math.min(100,P.hp+h);G.energy=Math.min(100,G.energy+h*.15);burst(P.x,P.y+1,P.z,14,2,.8,.14,[0x6bff9a,0xffffff],-3);slots[sel]=null;refreshVM();slotUI();toast('+'+h+' salud')}}}}
 function muzzleWorld(){const f=fwdV(),r=[Math.cos(cam.yaw),0,-Math.sin(cam.yaw)];return[cam.x+f[0]*.9+r[0]*.25,cam.y+f[1]*.9-.18,cam.z+f[2]*.9+r[2]*.25]}
@@ -353,7 +540,7 @@ async function requestCreate(text,fromVoice,forja=null){
   if(forja&&netCoopForjaActiva(forja)){
    netCoopEnviar('cancelar',{intento:forja.intento});
    toast(forja.clase==='weapon'?'La misión necesita un arma que haga daño.':'La misión necesita un vehículo.');
-  }else if(!forja)toast('No pude armar eso, prueba con otras palabras');
+  }else if(!forja)toast('Escribe qué quieres crear, por ejemplo «moto de hielo» o «sorpresa»');
   return;
  }
  if(!forja&&G.energy<it.cost){

@@ -73,44 +73,122 @@ const CHAT={civil:['Buen día. Aquí nadie se aburre, siempre pasa algo.','Dicen
 const ALLYL=['Aquí estoy, jefe. Dime a quién me llevo por delante.','Me creaste hace nada y ya me gusta este mundo.','¿Contra quién peleamos hoy?','Te sigo a donde vayas.'];
 const usedN=new Set();function uniqueName(){for(let t=0;t<30;t++){const n=NAMES[(rnd()*NAMES.length)|0];if(!ents.some(e=>e.name===n))return n}return NAMES[(rnd()*NAMES.length)|0]+' '+(2+((rnd()*8)|0))}
 const NIGHTL=['A esta hora lo mejor es ir con cuidado.','Qué oscuro está todo, ¿no?','Ya es tarde… hay que descansar.'];
-function spawnCiv(id,x,z,o){o=o||{};const e=spawnEnt(eItem(id),'civil',x,z,1);e.sc=.94+rnd()*.14;e.job=JOBS[id]||'';e.animal=!!o.animal;e.brave=rnd()<.4;e.name=e.animal?null:(o.name||NAMES[(rnd()*NAMES.length)|0]);
- e.spd=e.animal?2.6:1.5+rnd()*.9;e.off=(rnd()<.5?-1:1)*(2.4+rnd()*1.4);e.wait=rnd()*3;e.tx=x;e.tz=z;e.giver=!!o.giver;e.lhp=e.hp;
+function spawnCiv(id,x,z,o){o=o||{};const e=spawnEnt(eItem(id),'civil',x,z,1);e.sc=.94+rnd()*.14;e.job=JOBS[id]||'';e.animal=!!o.animal;e.name=e.animal?null:(o.name||NAMES[(rnd()*NAMES.length)|0]);
+ e.spd=e.animal?2.6:1.5+rnd()*.9;const dx=x-laneOf(x),dz=z-laneOf(z);
+ e.ejeAcera=Math.abs(dx)<Math.abs(dz)?'z':'x';
+ const lateral=e.ejeAcera==='z'?dx:dz;
+ e.off=(Math.sign(lateral)||1)*(5.45+rnd()*.7);e.wait=rnd()*3;e.tx=x;e.tz=z;e.giver=!!o.giver;e.lhp=e.hp;
  const pool=(CHAT[id]||CHAT.civil);e.line=pool[(rnd()*pool.length)|0];return e}
 const laneOf=v=>Math.round((v-22)/BLK)*BLK+22;
-function civTarget(e){const b=bioAt(e.x,e.z),city=b==='centro'||b==='urbano'||b==='residencial'||b==='industria';
- if(e.animal||!city){const a=rnd()*6.283,d=8+rnd()*18;e.tx=clamp(e.x+Math.cos(a)*d,-LIM+14,LIM-14);e.tz=clamp(e.z+Math.sin(a)*d,-LIM+14,LIM-14);return}
- const len=(rnd()<.5?-1:1)*(12+rnd()*34);if(rnd()<.5){e.tx=laneOf(e.x)+e.off;e.tz=clamp(e.z+len,-LIM+14,LIM-14)}else{e.tz=laneOf(e.z)+e.off;e.tx=clamp(e.x+len,-LIM+14,LIM-14)}}
-function updCivil(e,dt){if(e.hp<e.lhp-.5){e.fleeT=7;e.lhp=e.hp}else e.lhp=Math.min(e.lhp,e.hp);
+function asustarCivil(e,x,z,duracion){
+ if(e.team!=='civil'||e.net||e.dead)return;
+ if(!(e.fleeT>0)){e.rutaHuida=null;e.rutaSiguiente=0}
+ e.fleeT=Math.max(e.fleeT||0,duracion);e.amenazaX=x;e.amenazaZ=z;
+ if(e.talking&&dlgNpc===e)closeDlg();
+}
+function civTarget(e){
+ const b=bioAt(e.x,e.z),city=b==='centro'||b==='urbano'||b==='residencial'||b==='industria';
+ if(e.animal||!city){
+  const a=rnd()*6.283,d=8+rnd()*18;
+  e.tx=clamp(e.x+Math.cos(a)*d,-LIM+14,LIM-14);e.tz=clamp(e.z+Math.sin(a)*d,-LIM+14,LIM-14);return;
+ }
+ let eje=e.ejeAcera;
+ if(!eje){
+  const distX=Math.abs(e.x-(laneOf(e.x)+e.off)),distZ=Math.abs(e.z-(laneOf(e.z)+e.off));
+  eje=e.ejeAcera=distX<distZ?'z':'x';
+ }
+ let sentido=e.sentidoAcera||(rnd()<.5?1:-1);
+ const pos=e[eje];
+ if(Math.abs(pos+sentido*22)>LIM-17)sentido=-sentido;
+ e.sentidoAcera=sentido;
+ if(eje==='x'){e.tx=clamp(e.x+sentido*22,-LIM+14,LIM-14);e.tz=laneOf(e.z)+e.off}
+ else{e.tz=clamp(e.z+sentido*22,-LIM+14,LIM-14);e.tx=laneOf(e.x)+e.off}
+}
+function rutaHuidaCivil(e){
+ const angulo=Math.atan2(e.x-e.amenazaX,e.z-e.amenazaZ);
+ let mejor=null,paso=0;
+ for(const giro of [0,e.side*.45,-e.side*.45,e.side*.9,-e.side*.9,e.side*1.32,-e.side*1.32]){
+  const a=angulo+giro,dx=Math.sin(a),dz=Math.cos(a);
+  const libre=rayWorld(e.x,e.y+Math.min(.65,e.h*.5),e.z,dx,0,dz,14);
+  const d=Math.max(0,libre-e.r-.35),valor=d*(1-Math.abs(giro)*.2);
+  if(valor>paso){paso=valor;mejor={x:clamp(e.x+dx*d,-LIM+.6,LIM-.6),z:clamp(e.z+dz*d,-LIM+.6,LIM-.6)}}
+  if(d>12&&giro===0)break;
+ }
+ return mejor||{x:e.x,z:e.z};
+}
+function updCivil(e,dt){
+ if(e.lhp===undefined)e.lhp=e.hp;
+ if(e.hp<e.lhp-.5)asustarCivil(e,P.x,P.z,7);
+ e.lhp=e.hp;
  if(e.vy||e.y>0){e.vy=(e.vy||0)-24*dt;e.y+=e.vy*dt;if(e.y<=0){e.y=0;e.vy=0}}
- const dP=d2(e,P);let sp=e.spd,tx=e.tx,tz=e.tz;e.mv=0;
- if(e.animal&&dP<(P.veh?20:9))e.fleeT=Math.max(e.fleeT||0,2.2);
- if(!e.animal&&P.veh&&Math.abs(P.veh.speed)>7&&dP<10)e.fleeT=Math.max(e.fleeT||0,2.5);
- if(e.fleeT>0){e.fleeT-=dt;const dx=e.x-P.x,dz=e.z-P.z,d=Math.hypot(dx,dz)||1;tx=e.x+dx/d*10;tz=e.z+dz/d*10;sp=e.animal?7:5.2;e.wait=0}
- else if(e.talking){const ty=Math.atan2(-(P.x-e.x),-(P.z-e.z));let df=ty-e.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));e.yaw+=df*Math.min(1,dt*8);return}
- else if(e.stay){return}
- else if(e.wait>0){e.wait-=dt;return}
- else if(Math.hypot(tx-e.x,tz-e.z)<1.3){e.wait=1+rnd()*5;civTarget(e);return}
- const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz)||1;let ax=dx/d,az=dz/d;
- if(e.avoid>0){e.avoid-=dt;const c=Math.cos(e.side*1.2),s=Math.sin(e.side*1.2);const nx=ax*c-az*s,nz=ax*s+az*c;ax=nx;az=nz}
- e.x+=ax*sp*dt;e.z+=az*sp*dt;e.mv=sp;const ty=Math.atan2(-ax,-az);let df=ty-e.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));e.yaw+=df*Math.min(1,dt*8);
- if(pushOut(e,e.r,e.y)){e.avoid=.8;if(rnd()<.35){e.side=-e.side;civTarget(e)}}}
+ const dP=d2(e,P);
+ if(e.animal&&dP<(P.veh?12:6))asustarCivil(e,P.x,P.z,2.2);
+ if(!e.animal&&P.veh&&Math.abs(P.veh.speed)>7&&dP<9)asustarCivil(e,P.veh.x,P.veh.z,2.3);
+ let sp=e.spd,tx=e.tx,tz=e.tz;e.mv=0;
+ const huye=e.fleeT>0;
+ if(huye){
+  e.fleeT=Math.max(0,e.fleeT-dt);e.wait=0;
+  if((!e.rutaHuida||d2(e,e.rutaHuida)<1.15)&&G.time>=(e.rutaSiguiente||0)){
+   e.rutaHuida=rutaHuidaCivil(e);e.rutaSiguiente=G.time+.4;
+  }
+  if(!e.rutaHuida)return;
+  tx=e.rutaHuida.x;tz=e.rutaHuida.z;sp=e.animal?6.2:4.8;
+ }else{
+  e.rutaHuida=null;
+  if(e.talking){const a=Math.atan2(e.x-P.x,e.z-P.z);e.yaw+=Math.atan2(Math.sin(a-e.yaw),Math.cos(a-e.yaw))*Math.min(1,dt*8);return}
+  if(e.stay)return;
+  if(e.wait>0){e.wait-=dt;return}
+  if(!Number.isFinite(tx)||!Number.isFinite(tz)||Math.hypot(tx-e.x,tz-e.z)<1.3){e.wait=1+rnd()*3;civTarget(e);return}
+ }
+ const dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);
+ if(d<.05)return;
+ let ax=dx/d,az=dz/d;
+ // Ceder un poco de espacio entre peatones conserva su destino.
+ for(const o of ents){
+  if(o===e||o.team!=='civil'||o.net||o.dead)continue;
+  const rx=e.x-o.x,rz=e.z-o.z,dd=rx*rx+rz*rz;
+  if(dd>.0025&&dd<1.55){const k=.65*(1-dd/1.55)/Math.sqrt(dd);ax+=rx*k;az+=rz*k}
+ }
+ if(e.avoid>0){
+  e.avoid=Math.max(0,e.avoid-dt);
+  const c=Math.cos(e.side*.58),s=Math.sin(e.side*.58),nx=ax*c-az*s;
+  az=ax*s+az*c;ax=nx;
+ }
+ const norma=Math.hypot(ax,az)||1,ox=e.x,oz=e.z;
+ e.x+=ax/norma*sp*dt;e.z+=az/norma*sp*dt;
+ const choque=pushOut(e,e.r,e.y),avance=Math.hypot(e.x-ox,e.z-oz);
+ e.mv=avance/Math.max(.001,dt);
+ if(avance>.003){const a=Math.atan2(ox-e.x,oz-e.z);e.yaw+=Math.atan2(Math.sin(a-e.yaw),Math.cos(a-e.yaw))*Math.min(1,dt*8)}
+ e.atasco=choque&&avance<sp*dt*.45?(e.atasco||0)+dt:0;
+ if(choque&&e.avoid===0)e.avoid=.45;
+ if(e.atasco>.55){
+  e.atasco=0;e.side=-e.side;
+  if(huye)e.rutaHuida=null;
+  else{e.sentidoAcera=-(e.sentidoAcera||1);civTarget(e)}
+ }
+}
 
 /* ---- población y vehículos ---- */
 const CARS=['jeep','camioneta','taxi','patrulla','kart','buggy','camion','autobus','carrito_golf','limusina'];
 function removeEnt(e){const i=ents.indexOf(e);if(i>=0)ents.splice(i,1)}
 function freeSpot(x,z,r){const o={x,z};return!pushOut(o,r,0)&&!solidAt(x,.5,z)}
-function spawnAround(){for(let t=0;t<10;t++){const a=rnd()*6.283,d=45+rnd()*75;let x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;if(Math.abs(x)>LIM-16||Math.abs(z)>LIM-16)continue;
+function spawnAround(humanos=true,animales=true){for(let t=0;t<10;t++){const a=rnd()*6.283,d=45+rnd()*75;let x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;if(Math.abs(x)>LIM-16||Math.abs(z)>LIM-16)continue;
   const b=bioAt(x,z),wild=b==='bosque'||b==='campo';
-  if(wild){if(ents.filter(e=>e.animal).length>=8)return false;if(!freeSpot(x,z,.8))continue;const id=b==='bosque'?ANIM_B[(rnd()*ANIM_B.length)|0]:ANIM_C[(rnd()*ANIM_C.length)|0];spawnCiv(id,x,z,{animal:true});return true}
-  if(rnd()<.5)x=laneOf(x)+(rnd()<.5?-1:1)*(2.4+rnd()*1.4);else z=laneOf(z)+(rnd()<.5?-1:1)*(2.4+rnd()*1.4);
+  if(wild){if(!animales||ents.filter(e=>e.animal&&!e.dead).length>=5)continue;if(!freeSpot(x,z,.8))continue;const id=b==='bosque'?ANIM_B[(rnd()*ANIM_B.length)|0]:ANIM_C[(rnd()*ANIM_C.length)|0];spawnCiv(id,x,z,{animal:true});return true}
+  if(!humanos)continue;
+  if(rnd()<.5)x=laneOf(x)+(rnd()<.5?-1:1)*(5.45+rnd()*.65);else z=laneOf(z)+(rnd()<.5?-1:1)*(5.45+rnd()*.65);
   if(!freeSpot(x,z,.6))continue;const id=CIVS[(rnd()*CIVS.length)|0];spawnCiv(id,x,z,{giver:rnd()<.22});return true}return false}
 function manageVehs(){if(G.world>0)return;for(let i=vehs.length-1;i>=0;i--)if(vehs[i].trafficExpired&&vehs[i]!==P.veh)vehs.splice(i,1);const amb=vehs.filter(v=>v.ambient);for(const v of amb)if(v!==P.veh&&Math.hypot(v.x-P.x,v.z-P.z)>260){vehs.splice(vehs.indexOf(v),1)}
  if(vehs.filter(v=>v.ambient).length<6&&!G.noVeh){for(let t=0;t<8;t++){const a=rnd()*6.283,d=40+rnd()*110;let x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;if(Math.abs(x)>LIM-20||Math.abs(z)>LIM-20)continue;const alongZ=rnd()<.5;
    if(alongZ)x=laneOf(x)+(rnd()<.5?-1:1)*2.4;else z=laneOf(z)+(rnd()<.5?-1:1)*2.4;const b=bioAt(x,z);if(b==='bosque'||b==='campo')continue;if(!freeSpot(x,z,2.4))continue;
    const v=makeVeh(makeItem(CARS[(rnd()*CARS.length)|0],{}),x,z,alongZ?(rnd()<.5?0:Math.PI):(rnd()<.5?1.5708:-1.5708));if(v){v.ambient=true;v.trafico=true}break}}}
-function managePop(){if(G.world>0){wildlife();return}const night=(G.day===undefined?1:G.day)<.25,want=night?7:16,civs=ents.filter(e=>e.team==='civil');
+function managePop(){if(G.world>0){wildlife();return}const night=(G.day===undefined?1:G.day)<.25,want=night?5:11,civs=ents.filter(e=>e.team==='civil'&&!e.net&&!e.dead);
  for(const e of civs)if(!e.keep&&!e.recv&&d2(e,P)>175)removeEnt(e);
- if(civs.filter(e=>!e.animal).length<want)spawnAround();else if(civs.filter(e=>e.animal).length<5)spawnAround();manageVehs()}
+ const actuales=civs.filter(e=>ents.includes(e));
+ const gente=actuales.filter(e=>!e.animal);
+ const masGente=gente.length<want,masAnimales=actuales.filter(e=>e.animal).length<3;
+ if(masGente||masAnimales)spawnAround(masGente,masAnimales);
+ manageVehs()}
 
 /* ---- misiones ---- */
 function dirTxt(x,z){const dx=x-P.x,dz=z-P.z,d=Math.round(Math.hypot(dx,dz)/10)*10,a=Math.atan2(dx,-dz);return'a unos '+d+' m al '+['norte','noreste','este','sureste','sur','suroeste','oeste','noroeste'][(Math.round(a/(Math.PI/4))+8)%8]}

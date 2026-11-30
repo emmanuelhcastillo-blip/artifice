@@ -58,8 +58,6 @@ document.getElementById('bStory').addEventListener('click',()=>{HIS.on=true;if(H
 document.getElementById('bOpen').addEventListener('click',()=>{HIS.on=false},true);
 /* pre-horneado en reposo (evita tirones) */
 setTimeout(()=>{const ids=['ladron','vaquero','pirata'];let i=0;const f=()=>{if(i>=ids.length||G.state==='play')return;try{ensureMeshes(eItem(ids[i]))}catch(e){LOGE(e)}i++;setTimeout(f,400)};f()},4000);
-/* ---- policía: al morir se acaba la persecución ---- */
-{const _die=die;die=function(){for(const e of ents.slice())if(e.police)removeEnt(e);for(let i=projs.length-1;i>=0;i--)if(projs[i].team==='enemy')projs.splice(i,1);G.heat=0;G.polGrace=10;return _die()}}
 /* ---- CLIMA ---- */
 const WXT={despejado:{n:'Despejado',w:34,d:0,f:0},nublado:{n:'Nublado',w:20,d:.45,f:.1},lluvia:{n:'Lluvia',w:18,d:.6,f:.35,rain:1},niebla:{n:'Niebla',w:10,d:.3,f:1},tormenta:{n:'Tormenta',w:9,d:.9,f:.5,rain:1.8,th:1},nieve:{n:'Nevada',w:9,d:.35,f:.5,snow:1}};
 const WX={t:'despejado',left:45,th:8,fl:0,pts:[]};G.wxd=0;G.wxf=0;
@@ -185,7 +183,7 @@ function dmgVeh(v,d,src){if(!v||v.wreck||v.god||d<=0)return;v.mhp=v.mhp||v.hp||6
  if(v.hp<=0)wreckVeh(v,src);else burst(v.x,(v.y||0)+1,v.z,4,3,.35,.1,[0xffd070,0xdddddd],8)}
 function wreckVeh(v,src){if(v.wreck)return;v.wreck=1;v.hp=0;v.tint=[.17,.15,.14];v.fireT=14;v.max=0;v.speed=0;if(v.parked)PARKDEAD.add(v.parked);
  const e=v.it.ext||{w:2,d:4};explode(v.x,(v.y||0)+1,v.z,6,70,src==='enemy'?'enemy':'player',false,2);spawnDebris(v.x,(v.y||0)+1,v.z,e.w,1.2,e.d,0x505058,16,13);spawnDebris(v.x,(v.y||0)+.5,v.z,e.w,.6,e.d,0x1a1a1a,6,9);
- burst(v.x,(v.y||0)+1,v.z,45,10,1.1,.7,[0xff7a1a,0xffd24a,0x333333],-1);G.shake=Math.max(G.shake||0,.8);vibr(80);if(P.veh===v){try{dismount()}catch(x){LOGE(x)}P.hp-=30}}
+ burst(v.x,(v.y||0)+1,v.z,45,10,1.1,.7,[0xff7a1a,0xffd24a,0x333333],-1);G.shake=Math.max(G.shake||0,.8);vibr(80);if(P.veh===v){try{dismount(true)}catch(x){LOGE(x)}hurtP(30)}}
 {const _ex=explode;explode=function(x,y,z,R,dmg,team,...r){if(R>=2.5&&dmg>0){const RR=R*1.4;for(const v of vehs.slice()){const d=Math.hypot(v.x-x,v.z-z);if(d<RR&&!v.wreck)dmgVeh(v,dmg*(1-d/RR),team==='enemy'?'enemy':'player')}
   for(const p of propsNear(x,z,R*1.2))dmgProp(p,dmg*1.2*(1-Math.hypot(p.x-x,p.z-z)/(R*1.3)))}
  return _ex(x,y,z,R,dmg,team,...r)}}

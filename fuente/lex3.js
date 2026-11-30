@@ -49,31 +49,38 @@ function srng(seed){let a=seed||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.im
 /* constructor genérico para palabras que no existen */
 const HATK=Object.keys(HAT);
 function genBase(word){const key='g:'+word;if(BASES[key])return key;const h=hs(word),r=srng(h),hue=r(),m=hsv2(hue,.55+r()*.3,.85),a=hsv2((hue+.08+r()*.1)%1,.7,.75),d=shade(m,.55);
- const suf=word.slice(-4),kind0=/(ero|era|ista|dor|dora|ico|ica|ano|ana|ino|ina)$/.test(word)?'persona':/(mobil|coche|carro|moto|cleta)$/.test(word)?'auto':/(avion|plano|jet)$/.test(word)?'avion':/(saurio|ptero)$/.test(word)?'dino':/(torre|casa|edificio|templo|palacio)$/.test(word)?'struct':/(espada|pistola|rifle|gun|arma|cana)$/.test(word)?'arma':null;
+ const kind0=/(ero|era|ista|dor|dora|ico|ica|ano|ana|ino|ina)$/.test(word)?'persona':/(mobil|coche|carro|moto|cleta)$/.test(word)?'auto':/(avion|plano|jet)$/.test(word)?'avion':/(saurio|ptero)$/.test(word)?'dino':/(torre|casa|edificio|templo|palacio)$/.test(word)?'struct':/(espada|pistola|rifle|gun|arma|cana)$/.test(word)?'arma':null;
  const pick=kind0||(r()<.28&&/[oa]$/.test(word)&&word.length>=5?'bestia':'cosa');
  let def_;
- if(pick==='persona')def_=['creature','persona',{hp:70,spd:4.6,dmg:8},q=>humanoid(q,{skin:0xe0b38a,shirt:q.m,pants:q.a,head:HAT[HATK[h%HATK.length]](hsv2((hue+.5)%1,.6,.8)),w:.9+r()*.5})];
- else if(pick==='auto')def_=['vehicle','vehiculo',{hp:200,spd:22},q=>ground(q,{L:3.8+r()*1.5,W:1.8,H:.7,cl:1.8,cz:.3})];
+ if(pick==='persona')def_=['creature','persona',{hp:70,spd:4.6,dmg:8},(q,r)=>humanoid(q,{skin:0xe0b38a,shirt:q.m,pants:q.a,head:HAT[HATK[h%HATK.length]](hsv2((hue+.5)%1,.6,.8)),w:.9+r()*.5})];
+ else if(pick==='auto')def_=['vehicle','vehiculo',{hp:200,spd:22},(q,r)=>ground(q,{L:3.8+r()*1.5,W:1.8,H:.7,cl:1.8,cz:.3})];
  else if(pick==='avion')def_=['vehicle','vehiculo',{hp:200,spd:28,fly:6},q=>plane(q,{})];
  else if(pick==='dino')def_=['creature','animal',{hp:220,spd:5.5,dmg:24},q=>quad2(q,{len:1.9,h:.85,lg:.9,tail:1.8,ear:0,sn:1.4,teeth:1,stripes:shade(q.m,.6)})];
  else if(pick==='struct')def_=['struct','edificio',{hp:350},q=>stack(q,[[6,3,6,'m'],[6.6,.5,6.6,'a'],[4,2.5,4,'m'],[4.4,.5,4.4,'a'],[2,2,2,'m']],{door:0x4a2a12,win:1})];
- else if(pick==='arma')def_=['weapon','arma',{hp:0,spd:0,dmg:0},q=>gunModel(q,{len:.5+r()*.5,bar:.3,bw:.08,bh:.13,stock:r()<.5?1:0,mag:r()<.5?1:0})];
- else if(pick==='bestia'){const L=.8+r()*1.2,H=.4+r()*.7;def_=['creature','animal',{hp:60+Math.floor(r()*80),spd:3.5+r()*4,dmg:6+Math.floor(r()*10)},q=>quad2(q,{len:L,h:H,lg:.25+r()*.8,neck:r()<.3?r()*1.2:0,tail:r()<.8?.3+r()*1:0,ear:r()<.7?.2+r()*.6:0,horns:r()<.3?hsv2(hue,.1,.95):0,spots:r()<.3?a:0,teeth:r()<.4,mane:r()<.2?a:0})]}
+ else if(pick==='arma')def_=['weapon','arma',{hp:0,spd:0,dmg:0},(q,r)=>gunModel(q,{len:.5+r()*.5,bar:.3,bw:.08,bh:.13,stock:r()<.5?1:0,mag:r()<.5?1:0})];
+ else if(pick==='bestia'){const L=.8+r()*1.2,H=.4+r()*.7;def_=['creature','animal',{hp:60+Math.floor(r()*80),spd:3.5+r()*4,dmg:6+Math.floor(r()*10)},(q,r)=>quad2(q,{len:L,h:H,lg:.25+r()*.8,neck:r()<.3?r()*1.2:0,tail:r()<.8?.3+r()*1:0,ear:r()<.7?.2+r()*.6:0,horns:r()<.3?hsv2(hue,.1,.95):0,spots:r()<.3?a:0,teeth:r()<.4,mane:r()<.2?a:0})]}
  else{const t=h%6;
-  const gens=[q=>{const b=[],n=3+(h%3);let y=0;for(let k=0;k<n;k++){const w=2.1-k*(1.5/n),hh=.5+r()*.4;b.push(Bx(0,y+hh/2,0,w,hh,w,k%2?q.a:q.m));y+=hh}b.push(Bx(0,y+.3,0,.3,.6,.3,GOLD));return b},
+  const gens=[(q,r)=>{const b=[],n=3+(h%3);let y=0;for(let k=0;k<n;k++){const w=2.1-k*(1.5/n),hh=.5+r()*.4;b.push(Bx(0,y+hh/2,0,w,hh,w,k%2?q.a:q.m));y+=hh}b.push(Bx(0,y+.3,0,.3,.6,.3,GOLD));return b},
    q=>[Bx(0,.2,0,1.4,.4,1.4,q.d),Bx(0,1.1,0,1.2,1.2,1.2,q.m),Bx(0,1.1,0,1.5,.12,1.5,q.a),Bx(0,1.1,0,.12,1.5,1.5,q.a)],
    q=>[Bx(0,1,0,.14,2,.14,q.d),Bx(0,2,0,1.8,1,.2,q.m),Bx(0,2.3,-.11,1.5,.2,.05,q.a),Bx(0,1.8,-.11,1.2,.2,.05,WH)],
    q=>[Bx(0,.8,0,.6,1.6,.6,q.m),Bx(.5,.5,.2,.4,1,.4,q.a),Bx(-.45,.4,-.2,.4,.8,.4,q.m),Bx(.1,1.8,0,.3,.4,.3,WH)],
    q=>[Bx(0,.7,0,1.6,1.1,1.1,q.m),Bx(0,.15,0,1.8,.3,1.3,q.d),Bx(-.4,.8,-.56,.3,.3,.05,q.a),Bx(.3,.8,-.56,.3,.3,.05,0xffe94a),Bx(.4,1.5,0,.06,.6,.06,q.d),Bx(.4,1.85,0,.2,.2,.2,RED)],
    q=>[Bx(0,.5,0,1.2,1,1.2,q.m),Bx(0,1.3,0,.8,.6,.8,q.a),Bx(0,1.8,0,.4,.5,.4,q.m),Bx(0,2.2,0,.2,.3,.2,GOLD)]];
-  def_=['thing','objeto',{hp:90},q=>({parts:[Pt('body',[0,0,0],gens[t](q))],hand:[0,.3,0]})]}
- def(key,word.charAt(0).toUpperCase()+word.slice(1),def_[1],def_[0],'',[m,a,d],def_[2],def_[3]);return key}
+  def_=['thing','objeto',{hp:90},(q,r)=>({parts:[Pt('body',[0,0,0],gens[t](q,r))],hand:[0,.3,0]})]}
+ def(key,word.charAt(0).toUpperCase()+word.slice(1),def_[1],def_[0],'',[m,a,d],def_[2],q=>def_[3](q,srng(h^0x96c4b2aa)));return key}
 /* ---------- análisis de la frase ---------- */
 const SEP=/\s(con|y|e|mas|montado en|montada en|montado sobre|sobre|encima de|en|sentado en|llevando|cargando|armado con|armado de|equipado con|que lleva|junto a|\+|,)\s|\+|,/;
 function parse(text){const t=varRewrite(norm(text).replace(/[^a-z0-9_+\s,]/g,' '));const segs=(' '+t+' ').split(SEP).map(s=>(s||'').trim()).filter(s=>s&&!/^(con|y|e|mas|en|sobre|montado en|montada en|montado sobre|encima de|sentado en|llevando|cargando|armado con|armado de|equipado con|que lleva|junto a|\+|,)$/.test(s));
- const out={items:[],mods:{traits:[]},unknown:[],notes:[]};
+ const out={items:[],mods:{traits:[]},unknown:[],notes:[],sinArma:false};
  const gm=out.mods;
- for(const seg of segs){const toks=seg.split(' ').filter(Boolean),it={ids:[],mods:{traits:[]},raw:seg};
+ for(const seg of segs){
+  const toks=seg.split(' ').filter(Boolean),it={ids:[],mods:{traits:[]},raw:seg};
+  const negacion=toks.indexOf('sin');
+  if(negacion>=0){
+   const descartado=toks.splice(negacion);
+   it.raw=toks.join(' ');
+   out.sinArma||=descartado.slice(1).some(w=>CATW[w]==='arma'||variants(w).some(v=>BASES[IDX[v]]?.k==='weapon'));
+  }
   for(let i=0;i<toks.length;i++){let w=toks[i];if(!w)continue;
    {let ok=false;for(const sk of[1,2]){const nx=toks[i+sk];if(!nx||(sk===2&&!/^(de|del|la|el|los|las)$/.test(toks[i+1])))continue;for(const v of variants(nx)){const bi=w+'_'+v;if(IDX[bi]){it.ids.push({id:IDX[bi],how:'exacto'});i+=sk;ok=true;break}}if(ok)break}if(ok)continue}
    if(STOP.has(w))continue;
@@ -85,7 +92,7 @@ function parse(text){const t=varRewrite(norm(text).replace(/[^a-z0-9_+\s,]/g,' '
    if(CATW[w]){it.cat=CATW[w];continue}
    const L=lookup(w);if(L){it.ids.push(L);continue}
    out.unknown.push(w)}
-  if(it.amb){if(it.ids.length||it.amb.length>1&&0){it.amb.forEach(a=>{it.mods.style=STYLEW[a.sy]})}else if(it.amb.length>1){it.mods.style=STYLEW[it.amb[0].sy];it.ids.push(it.amb[1].L)}else it.ids.push(it.amb[0].L)}
+  if(it.amb){if(it.ids.length){it.amb.forEach(a=>{it.mods.style=STYLEW[a.sy]})}else if(it.amb.length>1){it.mods.style=STYLEW[it.amb[0].sy];it.ids.push(it.amb[1].L)}else it.ids.push(it.amb[0].L)}
   out.items.push(it)}
  return out}
 function mkItem(id,mods,name,noRel){const B=BASES[id];const el=ELEM.find(t=>mods.traits.includes(t));
@@ -99,19 +106,19 @@ function localItem(text){const P=parse(text);const nm=text.trim().replace(/\s+/g
   if(s.ids.length){s.ids.forEach((o,k)=>nouns.push({id:o.id,mods:k===0?mods:{traits:[]},how:o.how}));continue}
   if(s.cat){const pool=idsOfCat(s.cat);if(pool.length)nouns.push({id:pool[(Math.random()*pool.length)|0],mods,how:'al azar'});continue}
   carry.traits.push(...mods.traits);if(mods.titan)carry.titan=1;if(mods.god)carry.god=1;if(mods.color!=null&&carry.color==null)carry.color=mods.color;if(mods.size&&!carry.size)carry.size=mods.size;if(mods.style&&!carry.style)carry.style=mods.style}
- const nt=norm(text);const INT=[[/(otro|nuevo|alterno|alternativo|otra)\s+(mundo|planeta|universo|tierra|dimension)|viajar|viaje|espacio|llevame al cielo|salir del planeta/,'cohete'],[/curar|curame|sanar|medico|salvame/,'botiquin'],[/defender|defiende|defensa|protege|proteger|guardia/,'torreta'],[/construir|construye|edifica|levantar|obra/,'constructor'],[/destruir|destruye|demoler|derribar|romper|aplastar/,'bola_demolicion'],[/volar|volando|vuelame/,'jetpack'],[/(abre|abrir|hacer|crear)? ?portales?/,'pistola_portales']];
+ const nt=P.items.map(s=>s.raw).join(' ');const INT=[[/(otro|nuevo|alterno|alternativo|otra)\s+(mundo|planeta|universo|tierra|dimension)|viajar|viaje|espacio|llevame al cielo|salir del planeta/,'cohete'],[/curar|curame|sanar|medico|salvame/,'botiquin'],[/defender|defiende|defensa|protege|proteger|guardia/,'torreta'],[/construir|construye|edifica|levantar|obra/,'constructor'],[/destruir|destruye|demoler|derribar|romper|aplastar/,'bola_demolicion'],[/volar|volando|vuelame/,'jetpack'],[/(abre|abrir|hacer|crear)? ?portales?/,'pistola_portales']];
  if(!nouns.some(n=>n.how==='exacto'&&n.id!=='planeta'&&n.id!=='puerta_magica')){const hi=INT.find(a=>a[0].test(nt));if(hi){nouns.length=0;nouns.push({id:hi[1],mods:{traits:[],...carry},how:'entendí tu intención'});carry={traits:[]}}}
  if(!nouns.length&&(carry.god||carry.titan)&&!P.unknown.length){const pool=(carry.god?['leon','aguila','caballo','dragon','lobo','ciervo','elefante']:['gorila','dragon','oso','tiburon','lobo','elefante']).filter(i=>BASES[i]);if(pool.length){nouns.push({id:pool[(Math.random()*pool.length)|0],mods:{...carry,traits:[...carry.traits]},how:'al azar'});carry={traits:[]}}}
  if(!nouns.length){
   if(P.unknown.length){const w=P.unknown.sort((a,b)=>b.length-a.length)[0];const id=genBase(w);nouns.push({id,mods:{traits:[],...carry},how:'inventado'});carry={traits:[]}}
   else if(carry.traits.length){const T=carry.traits[0];nouns.push({id:TRAIT_NOUN[T]||'fogata',mods:{traits:[]}})}
-  else{const k=Object.keys(BASES).filter(i=>i[0]!=='g'||i[1]!==':');nouns.push({id:k[(Math.random()*k.length)|0],mods:{traits:[]},how:'sorpresa'})}}
+  else{return null}}
  /* los modificadores sueltos (alas, fuego, oro…) van al primer sustantivo */
  const first=nouns[0].mods;first.traits=[...new Set([...(first.traits||[]),...carry.traits])];if(carry.titan)first.titan=1;if(carry.god)first.god=1;if(carry.color!=null&&first.color==null)first.color=carry.color;if(carry.size&&!first.size)first.size=carry.size;if(carry.style&&!first.style)first.style=carry.style;
  /* varios sustantivos sin "con": también se fusionan ("perro tiburón") */
  let items=nouns.slice(0,4).map((n,i)=>mkItem(n.id,n.mods,i===0?name:null,i>0));
  /* el motor de relaciones: personajes sin arma explícita llevan la suya */
- if(items.length===1&&items[0].kind==='creature'&&RELW[nouns[0].id]&&!/\bsin\b/.test(norm(text))){const w=makeItem(RELW[nouns[0].id],{traits:[]});items[0]=fuse(items[0],w,name)}
+ if(items.length===1&&items[0].kind==='creature'&&RELW[nouns[0].id]&&!P.sinArma){const w=makeItem(RELW[nouns[0].id],{traits:[]});items[0]=fuse(items[0],w,name)}
  let r=items[0];for(let i=1;i<items.length;i++)r=fuse(r,items[i],name);
  if(r.name!==name)r.name=name.slice(0,34);r.note=nouns.map(n=>n.how).filter(x=>x&&x!=='exacto')[0]||'';return r}
 /* ---------- diccionario para el panel ---------- */

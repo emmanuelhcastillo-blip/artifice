@@ -26,7 +26,7 @@ function openTaller(){mdlOpen(()=>({title:'TALLER DE LA PLAZA',sub:'Mejoras perm
 function openTienda(R){const T=SHOPT[R.t],ids=T.ids.filter(i=>BASES[i]);
  mdlOpen(()=>({title:T.n,sub:T.k==='h'?'Comida y medicinas':'Elige lo que quieres comprar',rows:T.k==='h'?[{n:'Comida y medicinas',d:'Salud y energía al máximo',p:'$'+T.p,dis:(G.money||0)<T.p,why:'Necesitas $'+T.p,fn(){G.money-=T.p;P.hp=100;G.energy=100;sfx('ready')}}]:
   ids.map(id=>{const c=pr10(T.p*(.7+(hstr(id)%100)/100*1.1)),nm=BASES[id].n||id;return{n:nm,d:BASES[id].k==='vehicle'?'Aparece en la puerta':BASES[id].k==='creature'?'Mascota aliada':'Se guarda en tu inventario',p:'$'+c,dis:(G.money||0)<c,why:'Te faltan $'+(c-(G.money||0)),fn(){let it;try{it=makeItem(id,{})}catch(e){toast('No hay stock ahora');return}G.money-=c;sfx('ready');
-   if(BASES[id].k==='vehicle'){const v=makeVeh(it,R.door[0],R.door[1],R.yaw,{pop:.5});vehs.push(v);toast('Compraste: '+it.name+' · en la puerta',2400)}
+   if(BASES[id].k==='vehicle'){const v=makeVeh(it,R.door[0],R.door[1],R.yaw,{pop:.5});toast('Compraste: '+it.name+' · en la puerta',2400)}
    else if(BASES[id].k==='creature'){const e=spawnEnt(it,'ally',R.door[0],R.door[1],1);e.name=null;toast('Tu nueva mascota: '+it.name,2400)}
    else{giveItem(it);toast('Compraste: '+it.name,2200)}}}})}))}
 {const f=updShops;updShops=function(dt){f(dt);if(G.open&&G.world===0&&!P.veh&&!inShop&&Math.hypot(P.x,P.z)<14){if(inShop!=='TALLER')toast('TALLER · toca COMPRAR para mejorar tu personaje',2600);inShop='TALLER'}}}
@@ -65,7 +65,7 @@ function guardSpot(m,r){for(let t=0;t<8;t++){const x=m.x+(rnd()-.5)*r,z=m.z+(rnd
    m.foes=m.foes.filter(e=>ents.includes(e));m.sp=(m.sp||0)-.15;if(m.sp<=0&&m.foes.length<3+Math.floor(lvl()*1.5)){m.sp=4.5;const a=rnd()*6.283,x=m.x+Math.cos(a)*34,z=m.z+Math.sin(a)*34;if(freeSpot(x,z,1.2)){const e=spawnEnt(eItem(['ladron','vaquero','pirata'][(rnd()*3)|0]),'enemy',x,z,1);if(e){e.idle=0;m.foes.push(e)}}}
    m.title='Defender: '+Math.max(0,Math.ceil(m.dur-m.t))+' s'+(m.out>0?' · ¡vuelve a la zona!':'');if(m.t>=m.dur){for(const e of m.foes)removeEnt(e);completeMission()}return}return}
  if(m.type==='rescate'){const left=m.foes.filter(e=>ents.includes(e)).length;if(!ents.includes(m.recv)){failMission('El rehén murió. Misión fallida.');return}m.title='Rescate: '+(left?left+' guardias':'acércate al rehén');if(!left&&Math.hypot(m.recv.x-P.x,m.recv.z-P.z)<6){toast('¡Rehén liberado!',2000);completeMission()}return}
- if(m.type==='persecucion'){m.t+=.15;const e=m.thief;if(!ents.includes(e)){completeMission();return}e.fleeT=3;if(m.t>m.limit||Math.hypot(e.x-P.x,e.z-P.z)>170){removeEnt(e);failMission('El ladrón escapó.');return}m.title='Ladrón: '+Math.round(Math.hypot(e.x-P.x,e.z-P.z))+' m · '+Math.max(0,Math.ceil(m.limit-m.t))+' s';return}}
+ if(m.type==='persecucion'){m.t+=.15;const e=m.thief;if(!ents.includes(e)){completeMission();return}asustarCivil(e,P.x,P.z,3);if(m.t>m.limit||Math.hypot(e.x-P.x,e.z-P.z)>170){removeEnt(e);failMission('El ladrón escapó.');return}m.title='Ladrón: '+Math.round(Math.hypot(e.x-P.x,e.z-P.z))+' m · '+Math.max(0,Math.ceil(m.limit-m.t))+' s';return}}
  f()}}
 /* ---- mundos alienígenas: tráfico propio ---- */
 {const f=manageVehs;manageVehs=function(){if(!G.world||G.world<=0)return f();const amb=vehs.filter(v=>v.ambient);for(const v of amb)if(v!==P.veh&&Math.hypot(v.x-P.x,v.z-P.z)>240)vehs.splice(vehs.indexOf(v),1);

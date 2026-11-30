@@ -23,7 +23,6 @@ function shop(PG,boxes,key,x,z,w,d,col,dir,tp){const t=.5,H=3.7,gw=2.7,y=.16,zb=
 function updShops(dt){let s=null;for(const[k,R]of SHOPS)if(P.x>R.x0&&P.x<R.x1&&P.z>R.z0&&P.z<R.z1&&P.y<2.5&&!P.veh){s=k;break}
  if(s){if(inShop!==s)toast(SHOPT[SHOPS.get(s).t].k==='l'?'ARCHIVO DEL VERBO · toca COMPRAR para abrir tu diario de Fragmentos':SHOPT[SHOPS.get(s).t].n+' · toca COMPRAR · aquí también te curas',3500);try{for(const sl of slots){const g=sl&&(sl.gun||(sl.it&&sl.it.gun));if(g&&g.ammoMax>0&&sl.ammo<g.ammoMax)sl.ammo=Math.min(g.ammoMax,sl.ammo+dt*6)}}catch(e){LOGE(e)}P.hp=Math.min(100,P.hp+dt*14);G.energy=Math.min(100,G.energy+dt*25)}inShop=s}
 
-function civFight(e){e.team='enemy';e.idle=0;e.fleeT=0;e.stay=false;e.talking=false;e.dmg=Math.max(e.dmg||0,7);e.cd=.5;e.spd=Math.max(e.spd||0,5);if(rnd()<.45&&typeof GUNS!=='undefined'){e.gun={...GUNS.pistola,dmg:6,range:38,rate:1.2};}toast((e.name||'Un civil')+' se defiende'+(e.gun?' con un arma':'')+'!',2200);G.rep=(G.rep||0)-2}
 /* ---- tipos de tienda ---- */
 const SHOPT=[{n:'ARMERÍA',p:200,k:'w',ids:['pistola','subfusil','ametralladora','escopeta','francotirador','rifle','revolver','laser','plasma','ballesta','tesla','sable_luz'],c:0xff5a3a},
  {n:'CONCESIONARIO',p:260,k:'v',ids:['auto','moto','jeep','camion','bicicleta','autobus','tractor','helicoptero','avion','ovni','cohete'],c:0x3a8aff},
@@ -35,5 +34,5 @@ function buyShop(){if(!inShop)return;const R=SHOPS.get(inShop),T=SHOPT[R.t];if((
  const ids=T.ids.filter(i=>BASES[i]);if(!ids.length)return;const id=ids[(rnd()*ids.length)|0];let it;try{it=makeItem(id,{})}catch(e){toast('No hay stock ahora');return}
  G.money-=T.p;sfx('ready');if(T.k==='h'){P.hp=100;G.energy=100;toast('Comida y medicinas: salud y energía al máximo · −$'+T.p,2600);return}
  if(T.k==='w'||it.kind==='weapon'||it.kind==='consumable'){giveItem(it);toast('Compraste: '+it.name+' · −$'+T.p,2600)}
- else if(T.k==='v'){const v=makeVeh(it,R.door[0],R.door[1],R.yaw,{pop:.5});vehs.push(v);toast('Compraste: '+it.name+' · está en la puerta · −$'+T.p,3000)}
+ else if(T.k==='v'){const v=makeVeh(it,R.door[0],R.door[1],R.yaw,{pop:.5});toast('Compraste: '+it.name+' · está en la puerta · −$'+T.p,3000)}
  else{const e=spawnEnt(it,'ally',R.door[0],R.door[1],1);e.name=null;toast('Tu nueva mascota: '+it.name+' · −$'+T.p,2800)}}

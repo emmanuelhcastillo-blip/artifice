@@ -13,10 +13,10 @@ function spaceInit(from){if(!SP.sphere){SP.sphere=mkSphere(0,1);SP.rock=mkSphere
  SP.ast=[];for(let i=0;i<260;i++){const b=SP.bodies[(r()*n)|0],a=r()*6.283,u=r()*2-1,d=b.R*(1.6+r()*5),s=Math.sqrt(1-u*u);SP.ast.push({x:b.x+Math.cos(a)*s*d,y:b.y+u*d*.6,z:b.z+Math.sin(a)*s*d,r:6+r()*r()*60,sx:.7+r()*.6,sz:.7+r()*.6,ry:r()*6,hp:1})}
  SP.gems=[];for(let i=0;i<40;i++){const b=SP.bodies[(r()*n)|0],a=r()*6.283,d=b.R*(1.4+r()*3);SP.gems.push({x:b.x+Math.cos(a)*d,y:b.y+(r()-.5)*b.R,z:b.z+Math.sin(a)*d,got:0})}
  const h=SP.bodies[from]||SP.bodies[0],v=P.veh;v.x=h.x+h.R*2.4;v.y=h.y+h.R*.3;v.z=h.z;P.yaw=Math.PI/2;P.pitch=0;SP.vel=[0,0,0];SP.got=0;SP.land=null;SP.foes=[];SP.foeT=2;SP.on=true;G.inSpace=true;SP.home=from;
- cam.far=60000;cam.near=1;toast('ESPACIO · joystick acelera · arrastra para girar · SALTO sube · acércate a un planeta para aterrizar · FUEGO dispara láser',6500)}
+ cam.far=60000;cam.near=1;toast('ESPACIO · joystick acelera · SUBIR y BAJAR controlan la altura · acércate a un planeta para aterrizar',6500)}
 function leaveSpace(idx){SP.on=false;G.inSpace=false;SP.land=null;cam.far=420;cam.near=.1;enterWorld(idx)}
 function spaceUpdate(dt){G.time+=dt;if(G.warp)updWarp(dt);SP.t+=dt;const v=P.veh;if(!v){leaveSpace(SP.home||0);return}
- lookApply(dt);const f=fwdV(),k=keys,up=(k.Space||tm.up?1:0)-(k.ShiftLeft||k.ControlLeft?1:0),th=(k.KeyW||tm.y<-.3?1:0)-(k.KeyS||tm.y>.3?.6:0),st=(k.KeyA||tm.x<-.3?1:0)-(k.KeyD||tm.x>.3?1:0);
+ lookApply(dt);const f=fwdV(),k=keys,up=(k.Space||tm.up?1:0)-(k.ShiftLeft||k.ControlLeft||tm.down?1:0),th=(k.KeyW||tm.y<-.3?1:0)-(k.KeyS||tm.y>.3?.6:0),st=(k.KeyA||tm.x<-.3?1:0)-(k.KeyD||tm.x>.3?1:0);
  P.yaw+=st*1.2*dt;const acc=60+(v.it.st.spd||10)*3,vl=SP.vel;
  vl[0]+=f[0]*th*acc*dt;vl[1]+=(f[1]*th*acc+up*40)*dt;vl[2]+=f[2]*th*acc*dt;const dr=Math.exp(-(th?.12:.35)*dt);vl[0]*=dr;vl[1]*=dr;vl[2]*=dr;
  const sp=Math.hypot(vl[0],vl[1],vl[2]),mx=420;if(sp>mx){const q=mx/sp;vl[0]*=q;vl[1]*=q;vl[2]*=q}

@@ -41,7 +41,7 @@ function updEvents(dt){if(G.state!=='play'||G.inSpace||SP.on)return;
   else if(k==='alien'){storm=Math.max(storm,.2);if(v.a<=0&&evCount()<30){v.a=3.5;evSpawn('alien',3,28,46,1.2)}}
   else if(k==='monstruos'){if(v.a<=0&&evCount()<16){v.a=5;const L=MONS();if(L.length)evSpawn(L[(rnd()*L.length)|0],1,30,50,.8)}}}
  G.storm=(G.storm||0)+(storm-(G.storm||0))*Math.min(1,dt*1.5);
- for(let i=MET.length-1;i>=0;i--){const m=MET[i];m.x+=m.vx*dt;m.y+=m.vy*dt;m.z+=m.vz*dt;
+ for(let i=MET.length-1;i>=0;i--){const m=MET[i];if(!m)continue;m.x+=m.vx*dt;m.y+=m.vy*dt;m.z+=m.vz*dt;
   for(let q=0;q<4;q++)emit(m.x+(rnd()-.5)*m.s,m.y+(rnd()-.5)*m.s,m.z+(rnd()-.5)*m.s,(rnd()-.5)*3,(rnd()-.5)*3+4,(rnd()-.5)*3,.45,m.s*(q?.9:1.5),[0xffd36a,0xff7a1a,0xff4a1a,0x555555][q],-1);
   if(m.y<=.6){const R=m.fire?3:4+m.s*2.6;explode(m.x,.5,m.z,R,m.fire?30:80+m.s*20,'player');if(Math.hypot(m.x-P.x,m.z-P.z)<R+2)hurtP(m.fire?10:28);G.shake=Math.max(G.shake,m.fire?.1:.35);MET.splice(i,1)}}}
 /* menú */
@@ -53,6 +53,6 @@ function openEv(){if(typing||G.state!=='play')return;if(!evEl){const st=document
   evEl.querySelector('#evx').onclick=()=>{evClearAll();draw()};evEl.querySelector('#evc').onclick=closeEv};
  draw();evEl.classList.remove('hide');typing=true;document.body.classList.add('uiopen');for(const k in keys)keys[k]=false;firing=false;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){LOGE(e)}}
 function closeEv(){if(evEl)evEl.classList.add('hide');typing=false;document.body.classList.remove('uiopen')}
-function resetEvents(){for(const k in EVS)delete EVS[k];MET.length=0;G.storm=0;nearT=0;closeEv()}
+function resetEvents(){for(const k in EVS)delete EVS[k];MET.length=0;G.storm=0;nearT=0;for(const e of ents.slice())if(e.ev){e.dead=true;removeEnt(e)}closeEv()}
 let nearT=0;
 function nearComp(){for(const s of structs)if(s.it.id==='computadora'&&Math.hypot(s.x-P.x,s.z-P.z)<5.5)return s;return null}
