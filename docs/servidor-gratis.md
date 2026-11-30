@@ -38,3 +38,5 @@
 Alternativa en PC: `cd servidor-cf && npx wrangler login && npx wrangler deploy`.
 
 Nunca me pegues tokens ni claves en el chat. Si algún día hace falta un token, va como secreto de GitHub.
+
+> Despliegue: Cloudflare compila la rama `html-artifice` con `wrangler.jsonc` (raíz).
