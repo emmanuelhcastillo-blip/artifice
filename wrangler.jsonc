@@ -2,6 +2,7 @@
   "name": "artifice",
   "main": "servidor-cf/worker.js",
   "compatibility_date": "2025-09-01",
+  "workers_dev": true,
   "assets": { "directory": "./www", "run_worker_first": ["/ws", "/estado"] },
   "durable_objects": { "bindings": [{ "name": "SALAS", "class_name": "Salas" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Salas"] }]
