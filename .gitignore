@@ -2,3 +2,5 @@ node_modules/
 android/
 fuente/_all.js
 fuente/ARTIFICE.html
+servidor-cf/node_modules
+servidor-cf/.wrangler

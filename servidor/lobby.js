@@ -23,6 +23,8 @@ function crearLobby(op = {}) {
           if (m.accion === 'unir') {
             sala = salas.get(String(m.sala || '').toUpperCase().trim());
             if (!sala) return enviar({ t: 'error', txt: 'No existe la sala ' + String(m.sala || '').slice(0, 6) });
+          } else if (m.accion === 'crear' && permitirCodigo && salas.has(String(m.sala || ''))) {
+            return enviar({ t: 'error', txt: 'Ese código ya está en uso, inténtalo otra vez' });
           } else if (m.accion === 'buscar') {
             sala = [...salas.values()].find(s => s.publica && s.modo === modo && !s.lleno() && !s.fin) || null;
           }

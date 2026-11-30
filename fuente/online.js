@@ -8,7 +8,9 @@ const NET={on:false,ws:null,id:0,sala:'',modo:'',seq:0,ping:0,rtt:0,ents:new Map
 const NET_ASPECTOS=[['civil','Vecino'],['policia','Policía'],['bombero','Bombero'],['doctor','Doctora'],['cientifico','Científica'],['rockero','Músico'],['futbolista','Futbolista'],['mariachi','Mariachi'],['chef','Chef'],['granjero','Granjero']];
 const NET_MODOS=[['coop','Cooperativo','Mundo abierto juntos, contra patrullas'],['muerte','Combate a muerte','Todos contra todos · gana quien llegue a 20'],['equipos','Por equipos','Rojo contra Azul · 30 bajas'],['oleadas','Supervivencia','Oleadas cada vez más duras'],['carreras','Carreras','8 puntos de control · 2 vueltas'],['construccion','Construcción','Construyan juntos con el constructor']];
 const NET_INTERP=.1;
-try{fetch('servidor.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.url)window.SERVIDOR_PUBLICO=String(j.url)}).catch(()=>{})}catch(e){}
+try{fetch('servidor.json').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.url)window.SERVIDOR_PUBLICO=String(j.url)}).catch(()=>{});
+ // si la web se sirve desde el propio servidor (Cloudflare), usa ese mismo
+ if(/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname))fetch('/estado').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.ok&&j.version&&!window.SERVIDOR_PUBLICO)window.SERVIDOR_PUBLICO=location.origin}).catch(()=>{})}catch(e){}
 const netCfg=(()=>{try{return JSON.parse(localStorage.getItem('art_net')||'{}')}catch(e){return{}}})();
 const netSaveCfg=()=>{try{localStorage.setItem('art_net',JSON.stringify(netCfg))}catch(e){LOGE(e)}};
 function netUrl(s){s=(s||'').trim();if(!s)s='localhost:2567';if(/^wss?:\/\//.test(s))return s.replace(/\/?$/,'').replace(/(\/ws)?$/,'/ws');
@@ -27,7 +29,7 @@ function netPanel(){const d=document.createElement('div');d.id='netp';d.style.cs
  '<label>Personaje'+sel('nAsp',NET_ASPECTOS,netCfg.aspecto||'civil')+'</label>'+
  '<label>Color<input id="nCol" type="color" value="'+(netCfg.color||'#4aa8ff')+'"></label>'+
  '<label>Modo'+sel('nMod',NET_MODOS,netCfg.modo||'coop')+'</label>'+
- '<label style="grid-column:1/3">Cómo jugar'+sel('nRed',[['amigos','Con amigos (sin servidor): un teléfono es el anfitrión'],['servidor','Con un servidor propio (PC, Termux o internet)']],netCfg.red||'amigos')+'</label>'+
+ '<label style="grid-column:1/3">Cómo jugar'+sel('nRed',[['amigos','Con amigos (sin servidor): un teléfono es el anfitrión'],['servidor','Con un servidor propio (PC, Termux o internet)']],netCfg.red||(window.SERVIDOR_PUBLICO?'servidor':'amigos'))+'</label>'+
  '<label id="nSrvL" style="grid-column:1/3">Servidor (IP:puerto de tu red, o dirección en internet)<input id="nSrv" value="'+esc(netCfg.srv||window.SERVIDOR_PUBLICO||'')+'" placeholder="192.168.1.20:2567  ·  artifice-salas.onrender.com"></label>'+
  '</div><p id="nModD" style="font-size:12px;opacity:.7;margin:6px 0 10px"></p>'+
  '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nCrear">CREAR SALA</button><button class="btn" id="nRap">PARTIDA RÁPIDA</button>'+
@@ -51,7 +53,7 @@ function netConectar(accion,codigo,estado){if(NET.ws){try{NET.ws.close()}catch(e
   ws.onclose=()=>{if(NET.on){toast('Se perdió la conexión con la sala',3500);netSalir(true)}};
   ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}netMsg(m,estado)};
   };
- if((netCfg.red||'amigos')==='amigos'){
+ if((netCfg.red||(window.SERVIDOR_PUBLICO?'servidor':'amigos'))==='amigos'){
   if(accion==='buscar'){estado('«Partida rápida» necesita un servidor propio. Para jugar con amigos usa CREAR SALA y pásales el código.');return}
   estado(accion==='crear'?'Creando tu sala…':'Buscando la sala '+codigo+'…');NET.url='p2p';
   p2pTransporte(accion,codigo,estado).then(ws=>{NET.ws=ws;const sala=ws.codigo;const ya=ws.readyState===1;const hola=()=>{estado('Conectado. Entrando…');ws.send(JSON.stringify({t:'hola',v:1,accion,sala:sala||codigo,modo:netCfg.modo,nombre:netCfg.nombre,aspecto:netCfg.aspecto,color:netCfg.color}))};
@@ -61,7 +63,7 @@ function netConectar(accion,codigo,estado){if(NET.ws){try{NET.ws.close()}catch(e
  if(!(netCfg.srv||'').trim()){estado('Falta el servidor: escribe la IP de tu PC o la dirección de un servidor en internet. «localhost» no sirve en el teléfono.');return}
  NET.url=netUrl(netCfg.srv);
  if(location.protocol==='https:'&&/^ws:/.test(NET.url)){estado('Esta versión web usa https y solo puede conectar a servidores seguros (wss://). Usa un servidor en internet o la app de Android para jugar en tu Wi-Fi.');return}
- estado('Conectando a '+NET.url.replace(/^wss?:\/\//,'').replace(/\/ws$/,'')+' …');let ws;try{ws=new WebSocket(NET.url)}catch(e){estado('Dirección no válida');return}enganchar(ws)}
+ estado('Conectando a '+NET.url.replace(/^wss?:\/\//,'').replace(/\/ws$/,'')+' …');let ws;try{ws=new WebSocket(NET.url+'?accion='+accion+'&sala='+encodeURIComponent(codigo||'')+'&modo='+encodeURIComponent(netCfg.modo||'coop'))}catch(e){estado('Dirección no válida');return}enganchar(ws)}
 
 function netMsg(m,estado){
  if(m.t==='error'){estado&&estado(m.txt);toast(m.txt,3000);return}
