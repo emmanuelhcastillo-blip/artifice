@@ -1,0 +1,113 @@
+{
+  "schema": "triad.pr-merge-conflicts",
+  "version": 1,
+  "observed_at": "2026-12-01",
+  "method": {
+    "kind": "three-way-content-merge",
+    "command": "git merge-file -p --marker-size=7 HEAD MERGE_BASE LIVE_BASE",
+    "scope": "union of paths changed from the merge base to the PR head or live base",
+    "limitations": "Content-level reproduction. The compared changes contain no renames; repository-level modes and metadata are not evaluated."
+  },
+  "summary": {
+    "cases": 5,
+    "conflicted_cases": 2,
+    "clean_diverged_cases": 3,
+    "conflict_paths": 4,
+    "conflict_regions": 6
+  },
+  "cases": [
+    {
+      "repository": "emmanuelhcastillo-blip/artifice",
+      "pull_request": 2,
+      "head_sha": "d173e2095aeb8d6998ad3b805d6dab19da37a9a3",
+      "live_base_sha": "45b6ceead972e664529c423f6b322d8abb4549c7",
+      "merge_base_sha": "891e0e2d446c306fad46e2d452b6372ec7f2eb76",
+      "ahead_by": 1,
+      "behind_by": 1,
+      "head_changed_paths": 7,
+      "base_changed_paths": 31,
+      "overlapping_paths": [
+        ".github/workflows/palimpsesto-android.yml",
+        "palimpsesto/README.md",
+        "palimpsesto/game/shore.gd",
+        "palimpsesto/tests/playthrough.gd"
+      ],
+      "content_merges": [
+        {"path": ".github/workflows/palimpsesto-android.yml", "exit_code": 0, "conflict_regions": 0},
+        {"path": "palimpsesto/README.md", "exit_code": 1, "conflict_regions": 1},
+        {"path": "palimpsesto/game/shore.gd", "exit_code": 1, "conflict_regions": 1},
+        {"path": "palimpsesto/tests/playthrough.gd", "exit_code": 2, "conflict_regions": 2}
+      ],
+      "result": "conflicted",
+      "suites_to_rerun": [
+        "godot --headless --path palimpsesto --fixed-fps 60 --script tests/playthrough.gd -- --qa --touch",
+        "bash palimpsesto/tools/build_android.sh"
+      ]
+    },
+    {
+      "repository": "emmanuelhcastillo-blip/forja-prism-engine",
+      "pull_request": 8,
+      "head_sha": "3b4ca006394deb173e5c66c8bed9ed78375eca38",
+      "live_base_sha": "d00c977c9dc43af96856a2e665a6ff83d2b67abe",
+      "merge_base_sha": "9f1bbb6db7d2b4ad6b303650d99b811d13de249f",
+      "ahead_by": 1,
+      "behind_by": 2,
+      "head_changed_paths": 9,
+      "base_changed_paths": 5,
+      "overlapping_paths": [],
+      "content_merges": [],
+      "result": "clean",
+      "suites_to_rerun": ["python3 -m unittest tests.test_engine_policy"]
+    },
+    {
+      "repository": "emmanuelhcastillo-blip/forja-prism-engine",
+      "pull_request": 10,
+      "head_sha": "79ac77fb0523702c57201f7cfcad5b18e053dc10",
+      "live_base_sha": "f4dfee2a8cf9ad17685ab18eab408932fc8efe1a",
+      "merge_base_sha": "94e6046d54d7057d9ebf09bafdc5fca9a9ad254d",
+      "ahead_by": 1,
+      "behind_by": 1,
+      "head_changed_paths": 5,
+      "base_changed_paths": 1,
+      "overlapping_paths": [],
+      "content_merges": [],
+      "result": "clean",
+      "suites_to_rerun": [
+        "godot --headless --script tests/nexus_presentation.gd",
+        "godot --headless --script tests/native_secondary_session.gd"
+      ]
+    },
+    {
+      "repository": "emmanuelhcastillo-blip/mythos-narrative-engine",
+      "pull_request": 1,
+      "head_sha": "72140c6380e13f16e25ef4035cff4b23433982db",
+      "live_base_sha": "04aab20b448a1010bcd044ddab0510221e3f261d",
+      "merge_base_sha": "382b34b43c20e3148a3c47480f16ec69b5e92cbc",
+      "ahead_by": 1,
+      "behind_by": 3,
+      "head_changed_paths": 1,
+      "base_changed_paths": 29,
+      "overlapping_paths": ["test/culture-provider.test.mjs"],
+      "content_merges": [
+        {"path": "test/culture-provider.test.mjs", "exit_code": 2, "conflict_regions": 2}
+      ],
+      "result": "conflicted",
+      "suites_to_rerun": ["node --test test/culture-provider.test.mjs"]
+    },
+    {
+      "repository": "emmanuelhcastillo-blip/mythos-narrative-engine",
+      "pull_request": 5,
+      "head_sha": "c1d0ab510bbdfd478e9a617afebc5efccc6a41c8",
+      "live_base_sha": "04aab20b448a1010bcd044ddab0510221e3f261d",
+      "merge_base_sha": "f034dd4eb7c61f15356108707d5cbc1e8f42c7b3",
+      "ahead_by": 1,
+      "behind_by": 2,
+      "head_changed_paths": 2,
+      "base_changed_paths": 2,
+      "overlapping_paths": [],
+      "content_merges": [],
+      "result": "clean",
+      "suites_to_rerun": ["node --test test/nexus.test.mjs test/nexus-parity.test.mjs"]
+    }
+  ]
+}
