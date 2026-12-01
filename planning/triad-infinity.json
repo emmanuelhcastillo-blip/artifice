@@ -54,7 +54,8 @@
         {
           "id": "T00-08",
           "title": "Identificar conflictos en PR apilados sin hacer rebase ni force push sobre trabajo ajeno.",
-          "status": "pending"
+          "status": "verified",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/artifice/pull/9"
         },
         {
           "id": "T00-09",
@@ -1383,3 +1384,4 @@
     }
   ]
 }
+

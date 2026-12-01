@@ -1,16 +1,15 @@
 # Reanudación de TRÍADA INFINITY
 
 1. Ejecuta `python3 tools/engineering_xp.py check` y `python3 tools/triad_plan.py --limit 8` desde `triad-infinity/program`.
-2. Revisa [Artífice PR #8](https://github.com/emmanuelhcastillo-blip/artifice/pull/8), `46fd66cfe7ededf5795ce823479d930ca2cfbe37`, y reproduce:
+2. Revisa [Artífice PR #9](https://github.com/emmanuelhcastillo-blip/artifice/pull/9), commit `4978e66a13d23ae9885a8057cd9fd1be92a81a5d`, y reproduce:
    ```sh
-   python3 tools/check_pr_matrix.py
-   python3 -m unittest discover -s tests -v
+   python3 tools/check_pr_conflicts.py
+   python3 -m unittest tests.test_pr_conflicts -v
    ```
-3. Siguiente tarea: T00-08. Prioriza estos pares sin modificar sus ramas:
-   - Artífice #2: head `d173e2095aeb8d6998ad3b805d6dab19da37a9a3`, base viva `45b6ceead972e664529c423f6b322d8abb4549c7`.
-   - Prism #8: head `3b4ca006394deb173e5c66c8bed9ed78375eca38`, base viva `d00c977c9dc43af96856a2e665a6ff83d2b67abe`.
-   - Prism #10: head `79ac77fb0523702c57201f7cfcad5b18e053dc10`, base viva `f4dfee2a8cf9ad17685ab18eab408932fc8efe1a`.
-   - Mythos #1: head `72140c6380e13f16e25ef4035cff4b23433982db`, base viva `04aab20b448a1010bcd044ddab0510221e3f261d`.
-   - Mythos #5: head `c1d0ab510bbdfd478e9a617afebc5efccc6a41c8`, base viva `04aab20b448a1010bcd044ddab0510221e3f261d`.
-4. Reproduce cada merge solo en un árbol o rama temporal propia. Registra archivos en conflicto y suites afectadas. No hagas merge, rebase ni force-push sobre ramas existentes.
-5. No sumes XP por la matriz o el análisis de conflictos. Android físico continúa siendo evidencia separada.
+3. Resultado T00-08:
+   - Artífice #2: 4 regiones en `palimpsesto/README.md`, `game/shore.gd` y `tests/playthrough.gd`.
+   - Mythos #1: 2 regiones en `test/culture-provider.test.mjs`.
+   - Prism #8, Prism #10 y Mythos #5: cambios disjuntos a nivel de contenido; no se declara compatibilidad hasta ejecutar sus suites después de integrar.
+4. Siguiente tarea: T01-05. En ramas nuevas de Mythos y Artífice, fija un replay v1 compartido, ejecútalo en Node y Godot y prueba que una versión desconocida falla de forma transaccional. Conserva checkpoints y APIs existentes.
+5. No registres XP por T00-08. No hubo Android físico, emulador, build ni benchmark. La actualización de programa parte del SHA esperado `7d679222ec01a9f3497e42697a0ff063241c8705`.
+
