@@ -1,0 +1,40 @@
+{
+  "schema": "nexus.replay",
+  "version": 1,
+  "worldId": "palimpsesto",
+  "actors": ["a", "b", "c"],
+  "events": [
+    {
+      "schema": "nexus.event",
+      "version": 1,
+      "source": "artifice",
+      "id": "arrival",
+      "worldId": "palimpsesto",
+      "type": "location.entered",
+      "tick": 1,
+      "actor": "a",
+      "witnesses": ["b"],
+      "facts": {"place": "market"}
+    },
+    {
+      "schema": "nexus.event",
+      "version": 1,
+      "source": "artifice",
+      "id": "bell",
+      "worldId": "palimpsesto",
+      "type": "world.changed",
+      "tick": 2,
+      "actor": "b",
+      "witnesses": ["c"],
+      "facts": {"state": "ringing"}
+    }
+  ],
+  "expected": {
+    "actors": 3,
+    "events": 2,
+    "receipts": 2,
+    "aBeliefs": 1,
+    "bBeliefs": 2,
+    "cBeliefs": 1
+  }
+}
