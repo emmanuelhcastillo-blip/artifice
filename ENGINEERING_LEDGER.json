@@ -56,6 +56,30 @@
         },
         "artifact": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/5"
       }
+    },
+    {
+      "id": "nexus-replay-v1-cross-runtime",
+      "category": "integration",
+      "summary": "Restaurar el mismo replay Nexus v1 en Mythos Node, el adaptador Godot y Palimpsesto sin mutar estado ante versiones o eventos inválidos.",
+      "commits": {
+        "artifice": "01d69837f4f5084df1e3502570002b017aff1eba",
+        "mythos-narrative-engine": "8b72b50c2747ebc11d8095b28d935aca3a823914"
+      },
+      "evidence": {
+        "procedure": "node --test test/nexus.test.mjs test/nexus-parity.test.mjs test/nexus-replay.test.mjs; godot --headless --path integrations/godot --script test_replay.gd -- fixtures/nexus-replay-v1.json; godot --headless --path palimpsesto --script tests/nexus_replay_v1.gd",
+        "environment": "Node 24.22.3 y Godot 4.7.2 headless en Linux x86-64",
+        "outcome": "passed",
+        "level": "end_to_end",
+        "metrics": {
+          "runtimes_replay_v1_aprobados": 3,
+          "pruebas_node_aprobadas": 8,
+          "eventos_por_fixture": 2,
+          "rechazos_transaccionales": 6
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/10",
+        "companion_artifact": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/6"
+      }
     }
   ]
 }
+

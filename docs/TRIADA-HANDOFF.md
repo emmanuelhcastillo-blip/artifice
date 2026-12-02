@@ -1,17 +1,18 @@
 # Punto de reanudación
 
-T00-08 quedó verificada en [Artífice PR #9](https://github.com/emmanuelhcastillo-blip/artifice/pull/9), commit `4978e66a13d23ae9885a8057cd9fd1be92a81a5d`.
+T01-05 quedó verificada en Mythos [PR #6](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/6), commit `8b72b50c2747ebc11d8095b28d935aca3a823914`, y Artífice [PR #10](https://github.com/emmanuelhcastillo-blip/artifice/pull/10), commit `01d69837f4f5084df1e3502570002b017aff1eba`.
 
 ## Evidencia
 
-- Cinco pares divergentes reproducidos desde su ancestro común.
-- Dos casos conflictivos y tres limpios a nivel de contenido.
-- Cuatro rutas y seis regiones de conflicto.
-- Tres pruebas del validador aprobaron, incluidas dos negativas.
-- TRÍADA XP permanece en +30 y el ledger no cambió.
+- Fixture replay v1 byte-identical en Mythos y Palimpsesto.
+- Ocho pruebas Nexus aprobadas en Node 24.22.3.
+- Replay aprobado en Mythos/Godot y Palimpsesto/Godot 4.7.2.
+- Tres actores, dos eventos y dos recibos por restauración.
+- Versiones desconocidas y eventos tardíos inválidos no cambian estado.
+- TRÍADA XP: +130.
 - No hubo build, emulador, Android físico ni benchmark.
 
 ## Siguiente tarea
 
-T01-05: definir y ejecutar una política de replay v1 compartida entre Mythos Node y Palimpsesto Godot, con rechazo transaccional de versiones desconocidas. Consulta [HANDOFF.md](../HANDOFF.md).
+T01-06: validar un registro compartido de nombres de mundos, actores, eventos y esquemas en Node y Godot. Consulta [HANDOFF.md](../HANDOFF.md).
 

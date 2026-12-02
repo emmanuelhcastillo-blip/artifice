@@ -1,12 +1,12 @@
-# Estado técnico · 1 de diciembre de 2026
+# Estado técnico · 2 de diciembre de 2026
 
 | Área | Resultado | Evidencia |
 | --- | --- | --- |
-| Conflictos de integración | [PR #9](https://github.com/emmanuelhcastillo-blip/artifice/pull/9), `4978e66a13d23ae9885a8057cd9fd1be92a81a5d`, reproduce cinco merges divergentes por SHA sin modificar sus ramas. | 2 casos conflictivos, 3 limpios a nivel de contenido, 4 rutas conflictivas y 6 regiones. |
-| Artífice | PR #2 tiene conflictos en README, `shore.gd` y `playthrough.gd`; el workflow se fusiona limpio. | 4 regiones en 3 rutas; +1/-1 frente a la base viva. |
-| Prism | PR #8 y #10 no comparten rutas modificadas con sus bases vivas. | Merges de contenido limpios; sus suites siguen pendientes tras integración. |
-| Mythos | PR #1 tiene dos regiones en `test/culture-provider.test.mjs`; PR #5 tiene cambios disjuntos. | #1 conflictivo; #5 limpio a nivel de contenido. |
-| Android | No hubo compilación, emulador, dispositivo físico ni perfilado en este ciclo. | No se acredita compatibilidad ni rendimiento Android. |
+| Replay Nexus v1 | Mythos [PR #6](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/6), `8b72b50`, incorpora exportación y restauración transaccional en Node y Godot. | 8/8 pruebas Node; fixture previo y replay nuevo aprobados en Godot 4.7.2. |
+| Palimpsesto | Artífice [PR #10](https://github.com/emmanuelhcastillo-blip/artifice/pull/10), `01d6983`, ejecuta el mismo fixture con el adaptador integrado. | 3 actores, 2 eventos, 2 recibos y 2 rechazos transaccionales. |
+| Paridad | El fixture tiene el mismo blob Git en ambos repositorios. | Blob `6af7b7c0665d67f463539a6bff82e32081662159`; SHA-256 de archivo `a5edc597acc75758eb98c8a76c6d41dd212fc13a30ebfb8b19d80e61c38ba9b3`. |
+| Compatibilidad | Versiones desconocidas y fallos en eventos posteriores no cambian la sesión viva. | Estado comparado antes y después en Node, Mythos/Godot y Palimpsesto/Godot. |
+| Android | No hubo compilación, emulador, dispositivo físico ni perfilado. | No se acredita compatibilidad ni rendimiento Android. |
 
-Validación local: snapshot 5/5, tres pruebas Python aprobadas y TRÍADA XP +30. El ledger no cambió porque una auditoría de conflictos no acredita ejecución.
+TRÍADA XP queda en +130. La entrada de integración se registró una sola vez con los dos commits técnicos.
 

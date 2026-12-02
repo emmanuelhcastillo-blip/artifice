@@ -99,7 +99,8 @@
         {
           "id": "T01-05",
           "title": "Definir una política de compatibilidad y migración para replay v1 y sus próximos formatos.",
-          "status": "pending"
+          "status": "verified",
+          "evidence": "docs/evidence/2026-12-02.md"
         },
         {
           "id": "T01-06",
