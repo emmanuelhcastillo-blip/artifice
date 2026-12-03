@@ -26,10 +26,12 @@ func ingest(event: Dictionary) -> String:
 func remembers(actor: String, event_id: String) -> bool:
 	return _mythos != null and _mythos.remembers(actor, event_id)
 
-func request_gesture(actor: String, event_id: String, gesture: String) -> bool:
+func request_gesture(actor: String, event_id: String, gesture: String, options: Dictionary = {}) -> bool:
 	if _prism == null or not remembers(actor, event_id):
 		return false
-	var cue: Dictionary = _mythos.cue(event_id + ":gesture", actor, "gesture", {"name": gesture})
+	var parameters := options.duplicate()
+	parameters["name"] = gesture
+	var cue: Dictionary = _mythos.cue(event_id + ":gesture", actor, "gesture", parameters)
 	return _prism.apply(cue)
 
 func export_replay() -> Dictionary:
