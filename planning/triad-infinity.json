@@ -105,7 +105,8 @@
         {
           "id": "T01-06",
           "title": "Validar reservas de nombres de mundos, actores, eventos y esquemas.",
-          "status": "pending"
+          "status": "verified",
+          "evidence": "docs/evidence/2026-12-03.md"
         },
         {
           "id": "T01-07",

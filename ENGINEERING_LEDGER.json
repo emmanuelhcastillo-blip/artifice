@@ -79,6 +79,30 @@
         "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/10",
         "companion_artifact": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/6"
       }
+    },
+    {
+      "id": "nexus-namespaces-cross-runtime",
+      "category": "integration",
+      "summary": "Reservar nombres de mundos, actores, eventos y esquemas con propiedad coherente y restauración transaccional en Node y Godot.",
+      "commits": {
+        "artifice": "c98d38d9017b24b06a161f134317b404039add50",
+        "mythos-narrative-engine": "14dcbb39ebb7706da6495b508e9bd65050c0175c"
+      },
+      "evidence": {
+        "procedure": "node --test test/nexus.test.mjs test/nexus-parity.test.mjs test/nexus-replay.test.mjs test/namespaces.test.mjs; godot --headless --path integrations/godot --script test_namespaces.gd -- fixtures/nexus-namespaces-v1.json; godot --headless --path palimpsesto --script tests/nexus_namespaces_v1.gd",
+        "environment": "Node 24.22.3 y Godot 4.7.2 headless en Linux x86-64",
+        "outcome": "passed",
+        "level": "end_to_end",
+        "metrics": {
+          "runtimes_namespace_aprobados": 3,
+          "reservas_aceptadas_por_runtime": 4,
+          "duplicados_idempotentes_por_runtime": 4,
+          "rechazos_por_runtime": 9,
+          "rechazos_transaccionales": 6
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/11",
+        "companion_artifact": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/7"
+      }
     }
   ]
 }

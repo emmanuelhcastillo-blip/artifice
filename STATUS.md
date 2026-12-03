@@ -1,12 +1,12 @@
-# Estado técnico · 2 de diciembre de 2026
+# Estado técnico · 3 de diciembre de 2026
 
 | Área | Resultado | Evidencia |
 | --- | --- | --- |
-| Replay Nexus v1 | Mythos [PR #6](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/6), `8b72b50`, incorpora exportación y restauración transaccional en Node y Godot. | 8/8 pruebas Node; fixture previo y replay nuevo aprobados en Godot 4.7.2. |
-| Palimpsesto | Artífice [PR #10](https://github.com/emmanuelhcastillo-blip/artifice/pull/10), `01d6983`, ejecuta el mismo fixture con el adaptador integrado. | 3 actores, 2 eventos, 2 recibos y 2 rechazos transaccionales. |
-| Paridad | El fixture tiene el mismo blob Git en ambos repositorios. | Blob `6af7b7c0665d67f463539a6bff82e32081662159`; SHA-256 de archivo `a5edc597acc75758eb98c8a76c6d41dd212fc13a30ebfb8b19d80e61c38ba9b3`. |
-| Compatibilidad | Versiones desconocidas y fallos en eventos posteriores no cambian la sesión viva. | Estado comparado antes y después en Node, Mythos/Godot y Palimpsesto/Godot. |
+| Namespaces Nexus | Mythos [PR #7](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/7), `14dcbb3`, añade reservas versionadas para mundos, actores, eventos y esquemas. | 4 aceptadas, 4 duplicadas idempotentes y 9 rechazadas por runtime. |
+| Palimpsesto | Artífice [PR #11](https://github.com/emmanuelhcastillo-blip/artifice/pull/11), `c98d38d`, ejecuta el mismo registro dentro del demostrador. | Dos restauraciones inválidas rechazadas sin cambiar estado. |
+| Paridad | Adaptador y fixture tienen los mismos blobs en Mythos y Artífice. | Adaptador `7f111105361f7a32b63861854df13d5c2ebc8fac`; fixture `b65ee2358ff396133eb82e2bef36465da2f720ef`. |
+| Regresión | Replay v1 previo continúa pasando en Mythos y Palimpsesto. | 10/10 pruebas Node y cuatro ejecuciones Godot aprobadas en la batería final. |
 | Android | No hubo compilación, emulador, dispositivo físico ni perfilado. | No se acredita compatibilidad ni rendimiento Android. |
 
-TRÍADA XP queda en +130. La entrada de integración se registró una sola vez con los dos commits técnicos.
+TRÍADA XP queda en +230. El fallo de tipado detectado en la primera ejecución Godot se corrigió antes de publicar; la integración se registró una sola vez.
 

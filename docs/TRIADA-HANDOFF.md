@@ -1,18 +1,18 @@
 # Punto de reanudación
 
-T01-05 quedó verificada en Mythos [PR #6](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/6), commit `8b72b50c2747ebc11d8095b28d935aca3a823914`, y Artífice [PR #10](https://github.com/emmanuelhcastillo-blip/artifice/pull/10), commit `01d69837f4f5084df1e3502570002b017aff1eba`.
+T01-06 quedó verificada en Mythos [PR #7](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/7), commit `14dcbb39ebb7706da6495b508e9bd65050c0175c`, y Artífice [PR #11](https://github.com/emmanuelhcastillo-blip/artifice/pull/11), commit `c98d38d9017b24b06a161f134317b404039add50`.
 
 ## Evidencia
 
-- Fixture replay v1 byte-identical en Mythos y Palimpsesto.
-- Ocho pruebas Nexus aprobadas en Node 24.22.3.
-- Replay aprobado en Mythos/Godot y Palimpsesto/Godot 4.7.2.
-- Tres actores, dos eventos y dos recibos por restauración.
-- Versiones desconocidas y eventos tardíos inválidos no cambian estado.
-- TRÍADA XP: +130.
+- Registro aditivo para mundos, actores, eventos y esquemas.
+- Diez pruebas Nexus aprobadas en Node 24.22.3.
+- Namespace y replay aprobados en Mythos/Godot y Palimpsesto/Godot 4.7.2.
+- Cuatro reservas, cuatro duplicados idempotentes y nueve rechazos por runtime.
+- Versiones desconocidas y conflictos tardíos no cambian estado.
+- TRÍADA XP: +230.
 - No hubo build, emulador, Android físico ni benchmark.
 
 ## Siguiente tarea
 
-T01-06: validar un registro compartido de nombres de mundos, actores, eventos y esquemas en Node y Godot. Consulta [HANDOFF.md](../HANDOFF.md).
+T01-08: versionar intensidad, duración y fallback de cues opcionales entre Mythos y Prism sin cambiar simulación ni canon. Consulta [HANDOFF.md](../HANDOFF.md).
 
