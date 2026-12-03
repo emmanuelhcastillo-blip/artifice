@@ -1,0 +1,29 @@
+{
+  "schema": "nexus.namespaces.fixture",
+  "version": 1,
+  "claims": [
+    {"scope": "world", "name": "palimpsesto", "owner": "artifice"},
+    {"scope": "actor", "name": "neria", "owner": "artifice"},
+    {"scope": "event", "name": "beacon", "owner": "artifice"},
+    {"scope": "schema", "name": "nexus.event", "owner": "nexus"}
+  ],
+  "conflicts": [
+    {"scope": "world", "name": "palimpsesto", "owner": "mythos"},
+    {"scope": "actor", "name": "neria", "owner": "prism"},
+    {"scope": "event", "name": "beacon", "owner": "mythos"},
+    {"scope": "schema", "name": "nexus.event", "owner": "artifice"}
+  ],
+  "invalid": [
+    {"scope": "world", "name": "../bad", "owner": "artifice"},
+    {"scope": "actor", "name": "", "owner": "artifice"},
+    {"scope": "event", "name": "bad event", "owner": "artifice"},
+    {"scope": "schema", "name": "Nexus.Event", "owner": "nexus"},
+    {"scope": "world", "name": "another", "owner": "external"}
+  ],
+  "expected": {
+    "accepted": 4,
+    "duplicates": 4,
+    "rejected": 9,
+    "reservations": 4
+  }
+}
