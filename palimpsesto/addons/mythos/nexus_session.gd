@@ -134,4 +134,15 @@ func restore_replay(replay: Variant) -> bool:
 func cue(id: String, actor: String, kind: String, params: Dictionary = {}) -> Dictionary:
 	if not _valid_id(id) or not actors.has(actor) or not ["expression","gesture","camera","ambient"].has(kind) or not _json_safe(params):
 		return {}
+	if kind == "gesture":
+		var intensity: Variant = params.get("intensity", 1.0)
+		var duration: Variant = params.get("duration", 1.0)
+		var fallback: Variant = params.get("fallback", "")
+		if not _number_in_range(intensity, 0.0, 1.0) or not _number_in_range(duration, 0.1, 5.0):
+			return {}
+		if params.has("fallback") and (not fallback is String or fallback.is_empty()):
+			return {}
 	return {"schema":"nexus.presentation","version":1,"source":"mythos","target":"prism","worldId":world_id,"id":id,"actor":actor,"kind":kind,"params":params.duplicate(true),"authority":"request"}
+
+func _number_in_range(value: Variant, minimum: float, maximum: float) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) and value >= minimum and value <= maximum

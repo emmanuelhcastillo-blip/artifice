@@ -118,8 +118,25 @@
       },
       "decision": "production_internal_only_until_prism_license_is_explicit",
       "files": [
-        {"path": "palimpsesto/addons/prism/nexus_presentation.gd", "blob_sha": "7824b29d3bdafee739cc8bdacdfd431e6d4d8a70"},
         {"path": "palimpsesto/addons/prism/quality.gd", "blob_sha": "c9ab8320a44fece88d04085be1cbdbe902f25451"}
+      ]
+    },
+    {
+      "id": "prism-gesture-options",
+      "kind": "vendored_internal_code",
+      "rights_holder": "Emmanuel H. Castillo / RCASTLE GAMES",
+      "source": {
+        "repository": "emmanuelhcastillo-blip/forja-prism-engine",
+        "revision": "7c5d0ee8bbae94674ee1e48c1520dc30fb11b2bc"
+      },
+      "terms": {
+        "license_ref": "LicenseRef-RCASTLE-Proprietary",
+        "evidence": "LICENSE",
+        "upstream_license_file_present": false
+      },
+      "decision": "production_internal_only_until_prism_license_is_explicit",
+      "files": [
+        {"path": "palimpsesto/addons/prism/nexus_presentation.gd", "blob_sha": "1eaa20fc464012c16ddd6cd9e56e5ed1526a8f51"}
       ]
     },
     {
@@ -136,8 +153,13 @@
         "upstream_license_file_present": false
       },
       "decision": "production_internal_only_until_mythos_license_is_explicit",
+      "local_adaptation": {
+        "description": "Palimpsesto keeps its existing replay and numeric normalization. Gesture option validation follows Mythos integrations/godot/nexus_session.gd.",
+        "revision": "88e204a7a5bb5accf97ad39dae79390b6232945c",
+        "upstream_blob_sha": "c5a440c5686ee024cd0305d9cb8f73dad8377754"
+      },
       "files": [
-        {"path": "palimpsesto/addons/mythos/nexus_session.gd", "blob_sha": "1ee7d94dfd9a5cd4cd1d254d8e4bc41e408f27a5"}
+        {"path": "palimpsesto/addons/mythos/nexus_session.gd", "blob_sha": "5e0512314aa18569e72e46ae972acac816d2832c"}
       ]
     }
   ],

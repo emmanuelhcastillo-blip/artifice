@@ -85,6 +85,7 @@ func _run() -> void:
 	_check(restored_game.nexus.ingest(wrong) == "rejected", "new event predates the last accepted tick")
 	_check(restored_game.nexus.export_replay() == replay_before_rejections, "rejected events leave the replay intact")
 	_check(not restored_game.nexus.remembers("veda", "rejected.out_of_order"), "rejected event leaves no witness memory")
+	_check_optional_cue(restored_game)
 	game.player.position = Island.point(game.NPCS["veda"])
 	_check(game.interact(), "talk with Veda")
 	_check(game.npcs["veda"].anim.current_animation == "nod", "Prism played the gesture")
@@ -146,6 +147,24 @@ func _run() -> void:
 	restored_game.queue_free()
 	await _frames(2)
 	quit(0 if failures.is_empty() else 1)
+
+func _check_optional_cue(game: Node3D) -> void:
+	var replay: Dictionary = game.nexus.export_replay()
+	var position_before: Vector3 = game.player.position
+	var veda: AnimationPlayer = game.npcs["veda"].anim
+	var taro: AnimationPlayer = game.npcs["taro"].anim
+	var options := {"fallback": "acknowledge", "intensity": 0.4, "duration": 1.2}
+	_check(not game.nexus.request_gesture("taro", "beacon", "unmapped", options), "fallback requires real witness memory")
+	_check(game.nexus.request_gesture("veda", "beacon", "unmapped", options), "Prism plays an authored fallback")
+	_check(veda.current_animation == &"nod" and taro.current_animation.is_empty(), "fallback affects only the witness")
+	veda.advance(0.6)
+	_check(is_equal_approx(veda.current_animation_position, 0.475), "fallback uses requested duration")
+	_check(not game.nexus.request_gesture("veda", "beacon", "acknowledge", {"duration": -1}), "invalid duration rejected")
+	_check(game.nexus.export_replay() == replay, "presentation preserves canon")
+	_check(game.player.position == position_before and game.count_echoes() == 3 and game.restored and game.recipient.is_empty(),
+		"presentation preserves mission progress and player position")
+	if failures.is_empty():
+		print("PALIMPSESTO_GESTURE_OPTIONS_OK")
 
 func _check(condition: bool, description: String) -> void:
 	if not condition:
