@@ -117,7 +117,8 @@
         {
           "id": "T01-08",
           "title": "Definir la intensidad y duración de cues opcionales con fallback verificable.",
-          "status": "pending"
+          "status": "verified",
+          "evidence": "docs/evidence/T01-08.md"
         },
         {
           "id": "T01-09",
@@ -1386,4 +1387,3 @@
     }
   ]
 }
-

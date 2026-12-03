@@ -103,7 +103,29 @@
         "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/11",
         "companion_artifact": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/7"
       }
+    },
+    {
+      "id": "nexus-optional-gesture-fallback",
+      "category": "integration",
+      "summary": "Ejecutar un gesto alternativo temporizado para una testigo en Palimpsesto con replay y simulación intactos.",
+      "commits": {
+        "artifice": "d4a4ae84855ed90b41e958a3fab1585b78b1355f",
+        "forja-prism-engine": "7c5d0ee8bbae94674ee1e48c1520dc30fb11b2bc",
+        "mythos-narrative-engine": "88e204a7a5bb5accf97ad39dae79390b6232945c"
+      },
+      "evidence": {
+        "procedure": "Mythos: node --test test/nexus.test.mjs test/nexus-parity.test.mjs test/nexus-replay.test.mjs test/namespaces.test.mjs test/nexus-cue-options.test.mjs; Prism: bash tools/validate.sh; Artífice: godot --headless --path palimpsesto --fixed-fps 60 --script tests/playthrough.gd -- --qa --touch",
+        "environment": "Linux x86-64, Node 24.22.3 y Godot 4.7.2 headless",
+        "outcome": "passed",
+        "level": "end_to_end",
+        "metrics": {
+          "duracion_gesto_solicitada_s": 1.2,
+          "posicion_clip_a_mitad_s": 0.475,
+          "escenas_integradas_probadas": 1,
+          "entradas_invalidas_por_emisor": 10
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/12"
+      }
     }
   ]
 }
-

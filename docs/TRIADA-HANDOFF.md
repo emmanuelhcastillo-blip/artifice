@@ -1,18 +1,5 @@
 # Punto de reanudación
 
-T01-06 quedó verificada en Mythos [PR #7](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/7), commit `14dcbb39ebb7706da6495b508e9bd65050c0175c`, y Artífice [PR #11](https://github.com/emmanuelhcastillo-blip/artifice/pull/11), commit `c98d38d9017b24b06a161f134317b404039add50`.
+T01-08 verificada con el recorrido de Palimpsesto, el contrato de Mythos y el reproductor de Prism. [Artífice #12](https://github.com/emmanuelhcastillo-blip/artifice/pull/12) · [Prism #13](https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/13) · [Mythos #8](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/8). Consulta [la evidencia](evidence/T01-08.md) y [el punto de reanudación](../HANDOFF.md).
 
-## Evidencia
-
-- Registro aditivo para mundos, actores, eventos y esquemas.
-- Diez pruebas Nexus aprobadas en Node 24.22.3.
-- Namespace y replay aprobados en Mythos/Godot y Palimpsesto/Godot 4.7.2.
-- Cuatro reservas, cuatro duplicados idempotentes y nueve rechazos por runtime.
-- Versiones desconocidas y conflictos tardíos no cambian estado.
-- TRÍADA XP: +230.
-- No hubo build, emulador, Android físico ni benchmark.
-
-## Siguiente tarea
-
-T01-08: versionar intensidad, duración y fallback de cues opcionales entre Mythos y Prism sin cambiar simulación ni canon. Consulta [HANDOFF.md](../HANDOFF.md).
-
+T00-09: revisa los jobs de los runs 47218618551 y 47218619150 en Prism y toma una muestra por SHA en los tres repositorios. Separa duración de ejecución, minutos facturables y almacenamiento. Fija retención y condiciones de subida en una rama propia si la evidencia lo justifica. No repitas el workflow mientras la cuota siga bloqueada. Si faltan permisos de facturación, registra qué cifras no se pudieron verificar y toma T01-09.

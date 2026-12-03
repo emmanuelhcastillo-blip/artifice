@@ -1,12 +1,9 @@
 # Estado técnico · 3 de diciembre de 2026
 
-| Área | Resultado | Evidencia |
-| --- | --- | --- |
-| Namespaces Nexus | Mythos [PR #7](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/7), `14dcbb3`, añade reservas versionadas para mundos, actores, eventos y esquemas. | 4 aceptadas, 4 duplicadas idempotentes y 9 rechazadas por runtime. |
-| Palimpsesto | Artífice [PR #11](https://github.com/emmanuelhcastillo-blip/artifice/pull/11), `c98d38d`, ejecuta el mismo registro dentro del demostrador. | Dos restauraciones inválidas rechazadas sin cambiar estado. |
-| Paridad | Adaptador y fixture tienen los mismos blobs en Mythos y Artífice. | Adaptador `7f111105361f7a32b63861854df13d5c2ebc8fac`; fixture `b65ee2358ff396133eb82e2bef36465da2f720ef`. |
-| Regresión | Replay v1 previo continúa pasando en Mythos y Palimpsesto. | 10/10 pruebas Node y cuatro ejecuciones Godot aprobadas en la batería final. |
-| Android | No hubo compilación, emulador, dispositivo físico ni perfilado. | No se acredita compatibilidad ni rendimiento Android. |
+T01-08 verificada en las ramas de trabajo. Mythos valida los parámetros opcionales del gesto y Prism los usa para elegir una variante suave, ajustar la duración o reproducir una alternativa autorizada por la escena. [Artífice #12](https://github.com/emmanuelhcastillo-blip/artifice/pull/12) · [Prism #13](https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/13) · [Mythos #8](https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/8)
 
-TRÍADA XP queda en +230. El fallo de tipado detectado en la primera ejecución Godot se corrigió antes de publicar; la integración se registró una sola vez.
+Palimpsesto completó el recorrido con recuperación de partidas y ambos finales. Veda ejecutó su gesto alternativo de 1,2 s, Taro quedó sin gesto y se verificaron el replay, la posición y el progreso de la misión. Node aprobó 11 pruebas y el validador de procedencia de Artífice pasó.
 
+Prism pasó la validación local con Godot 4.7.2 y la validación de código en CI con 4.5.1. El [workflow de código](https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/47218619150/job/144654609847) está fallido en `Preserve logs` por cuota de artefactos. El [workflow nativo](https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/47218618551) pasó. No se observaron workflows para los nuevos SHA de Artífice y Mythos en la consulta final.
+
+La prueba Android física requiere dispositivo accesible y `adb`. En este ciclo no hubo APK, emulador ni perfil GPU. Una entrada de integración en el ledger. TRÍADA XP +330. [Evidencia](docs/evidence/T01-08.md).
