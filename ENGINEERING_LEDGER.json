@@ -126,6 +126,29 @@
         },
         "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/12"
       }
+    },
+    {
+      "id": "nexus-authority-divergence",
+      "category": "integration",
+      "summary": "Distinguir canon narrativo y presentación opcional sin alterar simulación ni partidas cuando Prism falta o rechaza un gesto.",
+      "commits": {
+        "artifice": "0275944734cce9b05d442cdaf01857554b980efd",
+        "forja-prism-engine": "7c5d0ee8bbae94674ee1e48c1520dc30fb11b2bc",
+        "mythos-narrative-engine": "88e204a7a5bb5accf97ad39dae79390b6232945c"
+      },
+      "evidence": {
+        "procedure": "godot --headless --path palimpsesto --fixed-fps 60 --script tests/playthrough.gd -- --qa --touch; python3 palimpsesto/tests/test_asset_provenance.py",
+        "environment": "Godot 4.7.2 headless y Python 3.12 en Linux x86-64",
+        "outcome": "passed",
+        "level": "end_to_end",
+        "metrics": {
+          "resultados_de_autoridad_probados": 4,
+          "escenas_integradas_probadas": 1,
+          "finales_conservados": 2,
+          "pruebas_de_procedencia_aprobadas": 2
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/13"
+      }
     }
   ]
 }

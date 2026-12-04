@@ -123,7 +123,8 @@
         {
           "id": "T01-09",
           "title": "Construir un escenario de prueba de divergencia entre autoría, simulación y presentación.",
-          "status": "pending"
+          "status": "verified",
+          "evidence": "docs/evidence/T01-09.md"
         }
       ]
     },
