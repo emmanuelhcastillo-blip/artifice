@@ -154,17 +154,26 @@ func _check_optional_cue(game: Node3D) -> void:
 	var veda: AnimationPlayer = game.npcs["veda"].anim
 	var taro: AnimationPlayer = game.npcs["taro"].anim
 	var options := {"fallback": "acknowledge", "intensity": 0.4, "duration": 1.2}
-	_check(not game.nexus.request_gesture("taro", "beacon", "unmapped", options), "fallback requires real witness memory")
-	_check(game.nexus.request_gesture("veda", "beacon", "unmapped", options), "Prism plays an authored fallback")
+	_check(game.nexus.request_gesture_result("taro", "beacon", "unmapped", options) == &"no_memory",
+		"authority result identifies absent narrative memory")
+	_check(game.nexus.request_gesture_result("veda", "beacon", "unmapped", options) == &"applied",
+		"authority result identifies applied presentation")
 	_check(veda.current_animation == &"nod" and taro.current_animation.is_empty(), "fallback affects only the witness")
 	veda.advance(0.6)
 	_check(is_equal_approx(veda.current_animation_position, 0.475), "fallback uses requested duration")
-	_check(not game.nexus.request_gesture("veda", "beacon", "acknowledge", {"duration": -1}), "invalid duration rejected")
+	_check(game.nexus.request_gesture_result("veda", "beacon", "acknowledge", {"duration": -1}) == &"rejected",
+		"authority result identifies rejected presentation")
+	var prism = game.nexus._prism
+	game.nexus._prism = null
+	_check(game.nexus.request_gesture_result("veda", "beacon", "acknowledge") == &"presentation_unavailable",
+		"authority result identifies unavailable presentation")
+	_check(not game.nexus.request_gesture("veda", "beacon", "acknowledge"), "legacy boolean remains false without Prism")
+	game.nexus._prism = prism
 	_check(game.nexus.export_replay() == replay, "presentation preserves canon")
 	_check(game.player.position == position_before and game.count_echoes() == 3 and game.restored and game.recipient.is_empty(),
 		"presentation preserves mission progress and player position")
 	if failures.is_empty():
-		print("PALIMPSESTO_GESTURE_OPTIONS_OK")
+		print("PALIMPSESTO_AUTHORITY_DIVERGENCE_OK: no_memory, applied, rejected, presentation_unavailable")
 
 func _check(condition: bool, description: String) -> void:
 	if not condition:

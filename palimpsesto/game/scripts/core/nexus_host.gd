@@ -4,6 +4,11 @@ extends RefCounted
 const MYTHOS_PATH := "res://addons/mythos/nexus_session.gd"
 const PRISM_PATH := "res://addons/prism/nexus_presentation.gd"
 
+const CUE_APPLIED := &"applied"
+const CUE_NO_MEMORY := &"no_memory"
+const CUE_PRESENTATION_UNAVAILABLE := &"presentation_unavailable"
+const CUE_REJECTED := &"rejected"
+
 var _mythos: RefCounted
 var _prism: RefCounted
 
@@ -27,12 +32,17 @@ func remembers(actor: String, event_id: String) -> bool:
 	return _mythos != null and _mythos.remembers(actor, event_id)
 
 func request_gesture(actor: String, event_id: String, gesture: String, options: Dictionary = {}) -> bool:
-	if _prism == null or not remembers(actor, event_id):
-		return false
+	return request_gesture_result(actor, event_id, gesture, options) == CUE_APPLIED
+
+func request_gesture_result(actor: String, event_id: String, gesture: String, options: Dictionary = {}) -> StringName:
+	if not remembers(actor, event_id):
+		return CUE_NO_MEMORY
+	if _prism == null:
+		return CUE_PRESENTATION_UNAVAILABLE
 	var parameters := options.duplicate()
 	parameters["name"] = gesture
 	var cue: Dictionary = _mythos.cue(event_id + ":gesture", actor, "gesture", parameters)
-	return _prism.apply(cue)
+	return CUE_APPLIED if _prism.apply(cue) else CUE_REJECTED
 
 func export_replay() -> Dictionary:
 	return _mythos.export_replay() if _mythos != null else {}
