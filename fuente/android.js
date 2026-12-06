@@ -4,6 +4,7 @@
 window.artBack=function(){try{
  const vis=s=>{const e=document.querySelector(s);return e&&!e.classList.contains('hide')&&getComputedStyle(e).display!=='none'};
  const cin=document.querySelector('#cin.on button');if(cin){cin.click();return'ok'}
+ {const mp=document.getElementById('mapo');if(mp){mp.click();return'ok'}if(vis('#evm')&&typeof closeEv==='function'){closeEv();return'ok'}}
  if(typeof MD!=='undefined'&&MD){mdlClose();return'ok'}
  if(typeof dlgNpc!=='undefined'&&dlgNpc){closeDlg();return'ok'}
  if(vis('#dic')){dicClose();return'ok'}

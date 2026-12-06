@@ -27,7 +27,7 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
   float lado=max(0.,dot(normalize(d.xz+1e-4),normalize(sd.xz+1e-4)));bajo=mix(bajo,vec3(1.,.4,.26),oc*lado*.55);
   vec3 c=y>.32?alto:y>.12?mix(alto,bajo,.5):bajo;
   if(oc>.05&&y>.02&&y<.1)c=mix(c,vec3(1.,.78,.4),oc*(.5+.4*lado));
-  c=mix(c,c*.82,trama(px,smoothstep(.05,.6,y)*.55,5.)*.6);
+  
   if(y<0.)c=bajo*.92;
   // estrellas de cómic (punto + cruz) que titilan
   if(no>.05&&y>.03){vec2 q=d.xz/(y+.25)*38.;vec2 cel=floor(q),f=fract(q)-.5;float h=hh(cel);
@@ -41,8 +41,8 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
   // nubes de cómic: blancas de día, rosadas al atardecer, azul pizarra de noche
   if(y>.02){vec2 q=d.xz/(y+.12)*.55+vec2(uT*.006,0.);float n=nubeF(q*1.7);float k=.64;
    float wq=fwidth(n)*1.4+.002;
-   if(n>k){float sh2=nubeF(q*1.7+vec2(.05,.08));vec3 luz=mix(mix(vec3(.3,.34,.52),vec3(.99,.97,.92),dia),vec3(1.,.72,.55),oc),som=mix(mix(vec3(.16,.18,.32),vec3(.78,.84,.92),dia),vec3(.72,.46,.6),oc);c=sh2<n-.03?luz:som;}
-   float borde=1.-smoothstep(0.,wq*.9,abs(n-k));c=mix(c,vec3(.12,.07,.12),borde*smoothstep(.02,.15,y));}
+   if(n>k){float sh2=nubeF(q*1.7+vec2(.05,.08));vec3 luz=mix(mix(vec3(.3,.34,.52),vec3(.99,.97,.92),dia),vec3(1.,.72,.55),oc),som=mix(mix(vec3(.16,.18,.32),vec3(.78,.84,.92),dia),vec3(.72,.46,.6),oc);c=mix(som,luz,1.-smoothstep(n-.09,n+.01,sh2));}
+   float borde=1.-smoothstep(0.,wq*.9,abs(n-k));c=mix(c,c*.8,borde*.5*smoothstep(.02,.15,y));}
   return c;}
  void main(){vec2 uv=vUv;vec2 px=uv/uPx;vec3 col=texture(uC,uv).rgb;float dS=texture(uDs,uv).r,dF=texture(uDf,uv).r;
   vec3 dir=normalize(uFw+(uv.x*2.-1.)*uTan.x*uRi+(uv.y*2.-1.)*uTan.y*uUp);
@@ -51,28 +51,28 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
   else{
    // color plano: el tono se conserva y la luz se reduce a 3 bandas
    float lu=dot(col,vec3(.299,.587,.114));vec3 tono=col/(lu+.001);
-   float b=.16+.22*smoothstep(.2,.24,lu)+.24*smoothstep(.46,.5,lu)+.2*smoothstep(.76,.8,lu);b=mix(lu,b,.65);
-   col=clamp(tono*b,0.,1.2);col=mix(vec3(dot(col,vec3(.333))),col,1.25);
+   float b=.16+.22*smoothstep(.2,.24,lu)+.24*smoothstep(.46,.5,lu)+.2*smoothstep(.76,.8,lu);b=mix(lu,b,.28);
+   col=clamp(tono*b,0.,1.2);col=mix(vec3(dot(col,vec3(.333))),col,1.1);
    // paleta 70s: luces crema, sombras marrón/teal
-   col=mix(col,col*vec3(1.02,.95,.84),.5);
+   col=mix(col,col*vec3(1.03,.98,.92),.35);
    // trama de puntos en las sombras
-   float som=1.-smoothstep(.2,.55,lu);col=mix(col,col*.55,trama(px,som*.8,4.5)*.7);
-   {float ph=(uHora-6.)/24.*6.2832,se=sin(ph),dd=smoothstep(-.1,.28,se),oc=clamp(1.-abs(se)*3.,0.,1.);col=mix(col,col*vec3(1.12,.86,.72),oc*.35);col=mix(col*vec3(.62,.7,1.05),col,dd);
+   
+   {float ph=(uHora-6.)/24.*6.2832,se=sin(ph),dd=smoothstep(-.1,.28,se),oc=clamp(1.-abs(se)*3.,0.,1.);col=mix(col,col*vec3(1.12,.86,.72),oc*.35);col=mix(col*vec3(.74,.78,.96),col,dd);
    if(!vm){float f=smoothstep(60.,uF*.8,l);col=mix(col,horizonte(se,oc,dd)*(.8+.2*dd),f*.8);}}
   }
   // tinta: saltos de profundidad y pliegues, más gruesa cerca
-  float e=0.;{float g=clamp(2.4-l/40.,.8,2.4);vec2 p2=uPx*g;
+  float e=0.;{float g=clamp(1.6-l/40.,.8,1.6);vec2 p2=uPx*g;
    float lx1=ls(uv+vec2(p2.x,0.)),lx0=ls(uv-vec2(p2.x,0.)),ly1=ls(uv+vec2(0.,p2.y)),ly0=ls(uv-vec2(0.,p2.y));
    float salto=max(max(abs(lx1-l),abs(lx0-l)),max(abs(ly1-l),abs(ly0-l)))/l;
    float il=1./l,pl=(abs(1./lx1+1./lx0-2.*il)+abs(1./ly1+1./ly0-2.*il))/il;
-   e=smoothstep(.04,.09,salto)+smoothstep(.02,.05,pl)*.8;
+   e=smoothstep(.05,.12,salto)+smoothstep(.03,.07,pl)*.25;
    if(cieloP)e=0.;e*=1.-smoothstep(150.,uF*.95,l)*.7;
    float m1=texture(uDf,uv+vec2(p2.x,0.)).r,m0=texture(uDf,uv-vec2(p2.x,0.)).r,m2=texture(uDf,uv+vec2(0.,p2.y)).r,m3=texture(uDf,uv-vec2(0.,p2.y)).r;
    float bm=step(m1,.9999)+step(m0,.9999)+step(m2,.9999)+step(m3,.9999);if(!vm&&bm>.5)e=1.;if(vm)e=bm<3.5?1.:0.;}
-  col=mix(col,vec3(.1,.06,.09),clamp(e,0.,1.)*.92);
+  col=mix(col,col*vec3(.32,.3,.36),clamp(e,0.,1.)*.6);
   // papel: tono crema y grano
-  col=col*vec3(1.,.97,.9)+vec3(.02,.015,0.);col*=.96+.05*h2(floor(px/2.));
-  vec2 v=uv-.5;col*=1.-dot(v,v)*.35;
+  col=col*vec3(1.,.99,.96);
+  vec2 v=uv-.5;col*=1.-dot(v,v)*.2;
   o=vec4(clamp(col,0.,1.),1.);}`;
  function sh(t,src){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('estilo80: '+gl.getShaderInfoLog(s));return s}
  function init(){prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);

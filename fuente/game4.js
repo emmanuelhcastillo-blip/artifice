@@ -105,7 +105,7 @@ function removeBlock(){const f=fwdV(),ix=1/(Math.abs(f[0])<1e-9?1e-9:f[0]),iy=1/
  blocks.forEach((b,i)=>{if(NET.on&&!b.netMio)return;const t=rayBox(cam.x,cam.y,cam.z,ix,iy,iz,b.bx);if(t>=0&&t<bt){bt=t;bi=i}});if(bi<0){toast('Apunta a un bloque tuyo');return}
  const b=blocks.splice(bi,1)[0];dyn.splice(dyn.indexOf(b.bx),1);G.energy=Math.min(100,G.energy+2);burst(b.x,b.y+1,b.z,12,3,.5,.2,[0xcfd6de],10);sfx('hit')}
 function groundH(x,z,y,r){let g=0;const t=y+.6,e=r*.6;for(const b of dyn)if(x>b.x0-e&&x<b.x1+e&&z>b.z0-e&&z<b.z1+e&&b.h<=t&&b.h>g)g=b.h;
- const ci=Math.round(x/BLK),cj=Math.round(z/BLK);for(let a=-1;a<=1;a++)for(let q=-1;q<=1;q++){const c=chunks.get((ci+a)+','+(cj+q));if(c)for(const b of c.boxes)if(b.bk===undefined&&x>b.x0-e&&x<b.x1+e&&z>b.z0-e&&z<b.z1+e&&b.h<=t&&b.h>g)g=b.h}return g}
+ const ci=Math.round(x/BLK),cj=Math.round(z/BLK);for(let a=-1;a<=1;a++)for(let q=-1;q<=1;q++){const c=chunks.get((ci+a)+','+(cj+q));if(c)for(const b of c.boxes)if(x>b.x0-e&&x<b.x1+e&&z>b.z0-e&&z<b.z1+e&&b.h<=t&&b.h>g)g=b.h}return g}
 /* ---- armas especiales ---- */
 ELCOL.shrink=0x7affd0;ELCOL.launch=0xffffff;ELCOL.desint=0xff40ff;ELCOL.portal=0x2f9bff;
 function shrinkEnt(e){if(e.shr>0){e.shr=8;return}e.shr=8;e.sc=.45;e.r*=.45;e.h*=.45;e.dmg*=.35;e.spd*=1.15;burst(e.x,e.y+e.h,e.z,10,2,.5,.1,[0x7affd0,0xffffff],0)}

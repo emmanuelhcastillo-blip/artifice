@@ -182,8 +182,8 @@ function dmgVeh(v,d,src){if(!v||v.wreck||v.god||d<=0)return;v.mhp=v.mhp||v.hp||6
  if(r<.18&&!v.s3){v.s3=1;v.exT=.5}
  if(v.hp<=0)wreckVeh(v,src);else burst(v.x,(v.y||0)+1,v.z,4,3,.35,.1,[0xffd070,0xdddddd],8)}
 function wreckVeh(v,src){if(v.wreck)return;v.wreck=1;v.hp=0;v.tint=[.17,.15,.14];v.fireT=14;v.max=0;v.speed=0;if(v.parked)PARKDEAD.add(v.parked);
- const e=v.it.ext||{w:2,d:4};explode(v.x,(v.y||0)+1,v.z,6,70,src==='enemy'?'enemy':'player',false,2);spawnDebris(v.x,(v.y||0)+1,v.z,e.w,1.2,e.d,0x505058,16,13);spawnDebris(v.x,(v.y||0)+.5,v.z,e.w,.6,e.d,0x1a1a1a,6,9);
- burst(v.x,(v.y||0)+1,v.z,45,10,1.1,.7,[0xff7a1a,0xffd24a,0x333333],-1);G.shake=Math.max(G.shake||0,.8);vibr(80);if(P.veh===v){try{dismount(true)}catch(x){LOGE(x)}hurtP(30)}}
+ const e=v.it.ext||{w:2,d:4},iba=P.veh===v,ph=P.protegidoHasta;if(iba){try{dismount(true)}catch(x){LOGE(x)}P.protegidoHasta=G.time+.05}explode(v.x,(v.y||0)+1,v.z,6,70,src==='enemy'?'enemy':'player',false,2);spawnDebris(v.x,(v.y||0)+1,v.z,e.w,1.2,e.d,0x505058,16,13);spawnDebris(v.x,(v.y||0)+.5,v.z,e.w,.6,e.d,0x1a1a1a,6,9);
+ burst(v.x,(v.y||0)+1,v.z,45,10,1.1,.7,[0xff7a1a,0xffd24a,0x333333],-1);G.shake=Math.max(G.shake||0,.8);vibr(80);if(iba){P.protegidoHasta=ph;hurtP(30)}}
 {const _ex=explode;explode=function(x,y,z,R,dmg,team,...r){if(R>=2.5&&dmg>0){const RR=R*1.4;for(const v of vehs.slice()){const d=Math.hypot(v.x-x,v.z-z);if(d<RR&&!v.wreck)dmgVeh(v,dmg*(1-d/RR),team==='enemy'?'enemy':'player')}
   for(const p of propsNear(x,z,R*1.2))dmgProp(p,dmg*1.2*(1-Math.hypot(p.x-x,p.z-z)/(R*1.3)))}
  return _ex(x,y,z,R,dmg,team,...r)}}

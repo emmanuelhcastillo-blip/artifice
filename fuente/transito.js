@@ -1,6 +1,6 @@
 /* Tráfico urbano, con prioridad alterna, frenado anticipado y cesión de paso. */
 const carrilUrbano = v => Math.round((v-22)/BLK)*BLK+22;
-function viaUrbana(b){return b==='centro'||b==='urbano'||b==='residencial'||b==='industria'}
+function viaUrbana(b){return b==='parque'||b==='centro'||b==='urbano'||b==='residencial'||b==='industria'}
 
 function actualizarTransito(v,dt){
  if(!v.transito){

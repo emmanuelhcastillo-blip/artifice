@@ -11,7 +11,7 @@ const TODAS = {
  const pedidas = (process.env.MTZ_VISTAS ? process.env.MTZ_VISTAS.split('|') : (process.argv[2] || Object.keys(TODAS).join(',')).split(',')).map(n => TODAS[n] || JSON.parse(n));
  const srv = spawn('node', ['servidor/server.js'], { env: Object.assign({}, process.env, { PORT: String(PUERTO), QR: '0' }) }); await new Promise(r => setTimeout(r, 1200));
  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
- const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack.slice(0, 300))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)) });
+ const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack.slice(0, 300))); p.on('console', m => { const t = m.text(); if (m.type() === 'error' || (m.type() === 'warning' && /ARTÍFICE|mtz/i.test(t) && !/calidad/i.test(t))) errs.push(t.slice(0, 200)) });
  await p.addInitScript(() => localStorage.setItem('art_lore', JSON.stringify({ intro: 1, got: [] })));
  await p.goto('http://localhost:' + PUERTO + '/'); await p.waitForFunction(() => typeof startGame === 'function', null, { timeout: 120000 });
  if (process.env.MTZ_HORA) await p.evaluate(h => { window.__hora = +h }, process.env.MTZ_HORA);
@@ -20,7 +20,7 @@ const TODAS = {
  for (const [n, x, z, yaw, pitch, y] of pedidas) {
   await p.evaluate(([x, z, yaw, pitch, y]) => { ESTILO80.activar(true);if(window.__hora!==undefined){G.time=((((window.__hora-6)/24-.28)%1+1)%1)*DAYLEN} P.x = x; P.z = z; P.y = y || 0; P.vy = 0; P.yaw = yaw; P.pitch = pitch; G.paused = false; if (y) { P.fly = true } }, [x, z, yaw, pitch, y]);
   await p.waitForTimeout(3000);
-  await p.evaluate(([x, z, yaw, pitch, y]) => { P.x = x; P.z = z; P.y = y || 0; P.vy = 0; P.yaw = yaw; P.pitch = pitch; if(window.__hora!==undefined){G.time=((((window.__hora-6)/24-.28)%1+1)%1)*DAYLEN} }, [x, z, yaw, pitch, y]); await p.waitForTimeout(600);
+  await p.evaluate(([x, z, yaw, pitch, y]) => { try{GFX.auto=false;PR=PRmax=1;resize(1)}catch(e){} P.x = x; P.z = z; P.y = y || 0; P.vy = 0; P.yaw = yaw; P.pitch = pitch; if(window.__hora!==undefined){G.time=((((window.__hora-6)/24-.28)%1+1)%1)*DAYLEN} }, [x, z, yaw, pitch, y]); await p.waitForTimeout(600);
   await p.screenshot({ path: path.join(out, n + '.jpg'), type: 'jpeg', quality: 82 });
  }
  const tri = await p.evaluate(() => { let t = 0, n = 0, mx = 0; for (const c of chunks.values()) { let s = 0; for (const k of ['walls', 'plain', 'arboles']) if (c[k]) s += (c[k].n || c[k].count || 0) / 3; t += s; n++; mx = Math.max(mx, s) } return { sectores: n, triangulos: Math.round(t), maxSector: Math.round(mx), HALF } });

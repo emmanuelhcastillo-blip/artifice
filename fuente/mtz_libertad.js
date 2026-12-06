@@ -80,11 +80,11 @@ function mtzLBandera(G,x,y,z){const H=MTZ.hierro;tubeG(G,[[x,y,z],[x,y+4.4,z]],.
  mtzSlope(G,[b[0],b[1],z+.03],[m[0],m[1],z+.03],[t[0],t[1],z+.03],[t[0],t[1],z+.03],R);mtzSlope(G,[t[0],t[1],z-.03],[m[0],m[1],z-.03],[b[0],b[1],z-.03],[b[0],b[1],z-.03],R);
  ellG(G,x+.42,y+3.7,z,.13,.13,.045,0xffffff,5,3)}
 /* jarrones de botica (porcelana francesa) para la estantería */
-function mtzLPomo(k){return scu('mtzLPomo'+k,G=>{const c=[0xf6f4ee,0xdfe8f5,0xb8742a][k];latheG(G,[[0,0],[.11,0],[.13,.12],[.12,.28],[.08,.32],[.09,.37],[.05,.41],[0,.42]],c,5);if(k<2)latheG(G,[[.135,.13],[.135,.2],[0,.2]],0x2f5fa8,5)})}
+function mtzLPomo(k){return scu('mtzLPomo'+k,G=>{const c=[0xf6f4ee,0xdfe8f5,0xb8742a][k];latheG(G,[[0,0],[.11,0],[.13,.12],[.12,.28],[.08,.32],[.09,.37],[.05,.41],[0,.42]],c,5);if(k<2)latheG(G,[[.135,.13],[.135,.2]],0x2f5fa8,5)})}
 /* bajos de la botica: tres puertas altas abiertas con vitral en el medio punto, estantería con pomos y mostrador */
-function mtzLBotica(G,W,zb,h1,col,T,V){const room=2.6,zr=zb-room,nd=3,dw=1.8,dh=3.6,sp=W/nd,y0=.26,MAD=0x4a2a18;
+function mtzLBotica(G,W,zb,h1,col,T,V){const room=2.6,zr=zb-room,nd=3,dw=1.8,dh=3.6,sp=W/nd,y0=.26,MAD=0x7a4a28;
  mtzB(G,-W/2,.16,zr,-W/2+.3,h1,zb,col);mtzB(G,W/2-.3,.16,zr,W/2,h1,zb,col);
- for(let x=-W/2+.3;x<W/2-.3;x+=.6)for(let z=zr;z<zb-.3;z+=.6)if(((x+z)/.6|0)%2===0)mtzB(G,x,.26,z,x+.6,.27,z+.6,0x2b2b2b,{lo:1});
+ for(let z=zr+.3;z<zb-.3;z+=1.2)mtzB(G,-W/2+.3,.26,z,W/2-.3,.27,z+.6,0x2b2b2b,{lo:1});
  mtzB(G,-W/2+.5,.26,zr+1.3,W/2-.5,1.05,zr+1.8,shade(MAD,1.2));mtzB(G,-W/2+.45,1.05,zr+1.25,W/2-.45,1.12,zr+1.85,0xf0ece2);
  let st=-W/2;for(let k=0;k<nd;k++){const xc=-W/2+sp*(k+.5),a=xc-dw/2,b=xc+dw/2,yi=y0+dh;
   if(a-st>.05)mtzB(G,st,.16,zb-.3,a,h1,zb,col);st=b;
@@ -95,7 +95,7 @@ function mtzLBotica(G,W,zb,h1,col,T,V){const room=2.6,zr=zb-room,nd=3,dw=1.8,dh=
   mtzB(G,a-.16,y0,zb,a,yi,zb+.12,T);mtzB(G,b,y0,zb,b+.16,yi,zb+.12,T);
   for(const s of[-1,1]){const xe=s<0?a+.05:b-.13;mtzB(G,xe,y0,zb-.95,xe+.08,yi-.1,zb-.05,V);for(let q=0;q<3;q++)mtzB(G,s<0?xe+.08:xe-.02,y0+.4+q*1.05,zb-.85,s<0?xe+.1:xe,y0+1.2+q*1.05,zb-.15,shade(V,.75))}
   mtzB(G,xc-1.45,.26,zr,xc+1.45,4.7,zr+.55,MAD);
-  for(let q=0;q<5;q++){const ys=.75+q*.78;mtzB(G,xc-1.35,ys,zr+.05,xc+1.35,ys+.05,zr+.6,0x8a5a32);for(let j=0;j<6;j++)putGB(G,mtzLPomo((j+q+k)%3===2?2:(j+q)%2),xc-1.1+j*.44,ys+.05,zr+.34,0,1)}
+  for(let q=0;q<4;q++){const ys=1.2+q*.82;mtzB(G,xc-1.35,ys,zr+.05,xc+1.35,ys+.05,zr+.6,0xb07a48);for(let j=0;j<5;j++)putGB(G,mtzLPomo((j+q+k)%3===2?2:(j+q)%2),xc-1.0+j*.5,ys+.05,zr+.34,0,1.25)}
   mtzB(G,xc-1.55,4.7,zr,xc+1.55,4.9,zr+.7,shade(MAD,1.3));latheG(G,[[.3,4.9],[.1,5.2],[0,5.3]],shade(MAD,1.3),6,xc,zr+.3)}
  mtzB(G,st,.16,zb-.3,W/2,h1,zb,col)}
 /* edificio neoclásico/ecléctico de portal: o={col,mad,hs:[alturas],prof,n,portal:'arcos'|'col'|'pares',nv,balcon:'ind'|'corrido',colAlta,frontoncillos,remate:'bal'|'pretil',fronton,cresta,bandera,tienda} */
@@ -218,7 +218,7 @@ mtzHito('libertad',C=>{const{cx,cz,PG,boxes,r}=C;mtzSuelo(C);
 /* ---------- edificios alrededor del parque ---------- */
 mtzHito('palacio_gobierno',C=>{const o=mtzLOrient(C,{cara:'o',a0:-16,a1:16});const col=0xf0dfb4;
  mtzLBloque(C,o.cara,o.u0,o.u1,16,col,14,(W,D)=>mtzLNeo(W,D,{col,mad:0x3a5f3a,hs:[6.2,5.4],prof:3.6,n:9,portal:'arcos',balcon:'ind',frontoncillos:true,remate:'bal',fronton:W/9*3+.4,frH:2.4,bandera:true}))});
-mtzHito('farmacia_triolet',C=>{const o=mtzLOrient(C,{cara:'n',a0:-16,a1:-1});const col=0xf4eee0;
+mtzHito('farmacia_triolet',C=>{const o=mtzLOrient(C,{cara:'n',a0:-16,a1:-1});const col=0xcfe6d6;
  mtzLBloque(C,o.cara,o.u0,o.u1,13,col,11,(W,D)=>mtzLNeo(W,D,{col,mad:MTZL.verdeV,hs:[5.6,4.6],prof:2.8,n:4,portal:'col',tienda:true,balcon:'corrido',nv:4,remate:'bal',fronton:4.2,frH:1.5}))});
 mtzHito('casino_espanol',C=>{const o=mtzLOrient(C,{cara:'s',a0:-16,a1:0});const col=0xf2d98c;
  mtzLBloque(C,o.cara,o.u0,o.u1,14,col,12,(W,D)=>mtzLNeo(W,D,{col,mad:0x6b3f22,hs:[5.4,5.2],prof:3.2,n:4,portal:'pares',colAlta:true,balcon:'corrido',nv:4,remate:'bal',fronton:W/2,frH:2}))});

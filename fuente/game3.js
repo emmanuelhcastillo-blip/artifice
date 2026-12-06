@@ -104,7 +104,7 @@ function resizeAll(){resize(PR)}addEventListener('resize',resizeAll);
 /* ===== partida ===== */
 function clearWorldEnts(){blocks.length=0;holes.length=0;mines.length=0;PORT[0]=PORT[1]=null;G.warp=null;ents.length=0;projs.length=0;tracers.length=0;structs.length=0;dyn.length=0;vehs.length=0}
 function startGame(mode){ac();resetEvents();DB.length=0;G.heat=0;SHOPS.clear();SP.on=false;G.inSpace=false;cam.far=420;cam.near=.1;G.mode=mode;const regen=setMode(mode);G.state='play';G.paused=false;G.time=0;P.protegidoHasta=0;cerrarPersecucion();G.score=0;G.kills=0;G.wave=0;G.toSpawn=0;G.nextWave=2;G.spawnT=1;G.energy=100;G.shake=0;
- clearWorldEnts();Object.assign(P,{x:22,y:0,z:22,vx:0,vz:0,vy:0,yaw:0,pitch:0,hp:100,veh:null,ground:true,lastHit:-9});if(regen||G.world!==0||DEAD.size||HPM.size)enterWorld(0,true);creating=null;fusing=-1;slots[0]=makeItem('pistola');slots[1]=slots[2]=null;sel=0;refreshVM();slotUI();stat('');
+ clearWorldEnts();Object.assign(P,{x:22,y:0,z:22,vx:0,vz:0,vy:0,yaw:0,pitch:0,hp:100,veh:null,ground:true,lastHit:-9});if(regen||G.world!==0||DEAD.size||HPM.size)enterWorld(0,true);creating=null;fusing=-1;slots.fill(null);slots[0]=makeItem('pistola');sel=0;refreshVM();slotUI();stat('');
  for(let k=0;k<NP;k++)pa[k].l=0;chunks.forEach(c=>{c.t=Math.max(c.t,1)});
  $('#menu').classList.add('hide');$('#dead').classList.add('hide');$('#pause').classList.add('hide');
  $('#hud').classList.remove('hide');if(isTouch)$('#touch').classList.remove('hide');

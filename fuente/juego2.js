@@ -29,7 +29,7 @@ function openTienda(R){const T=SHOPT[R.t],ids=T.ids.filter(i=>BASES[i]);
    if(BASES[id].k==='vehicle'){const v=makeVeh(it,R.door[0],R.door[1],R.yaw,{pop:.5});toast('Compraste: '+it.name+' · en la puerta',2400)}
    else if(BASES[id].k==='creature'){const e=spawnEnt(it,'ally',R.door[0],R.door[1],1);e.name=null;toast('Tu nueva mascota: '+it.name,2400)}
    else{giveItem(it);toast('Compraste: '+it.name,2200)}}}})}))}
-{const f=updShops;updShops=function(dt){f(dt);if(G.open&&G.world===0&&!P.veh&&!inShop&&Math.hypot(P.x,P.z)<14){if(inShop!=='TALLER')toast('TALLER · toca COMPRAR para mejorar tu personaje',2600);inShop='TALLER'}}}
+{const f=updShops;updShops=function(dt){const prev=inShop;f(dt);if(G.open&&G.world===0&&!P.veh&&!inShop&&Math.hypot(P.x,P.z)<14){if(prev!=='TALLER')toast('TALLER · toca COMPRAR para mejorar tu personaje',2600);inShop='TALLER'}}}
 {const f=buyShop;buyShop=function(){if(!inShop)return;if(inShop==='TALLER')return openTaller();const R=SHOPS.get(inShop);if(R)openTienda(R)}}
 /* ---- muerte con consecuencia ---- */
 {const f=die;die=function(){const m0=G.money||0,px=P.x,pz=P.z,op=G.open,w=G.world||0,r=f();if(op&&m0>=30){const lost=Math.floor(m0*.35);G.money=m0-lost;BAG={x:px,z:pz,a:lost,w};upSave();setTimeout(()=>toast('Perdiste $'+lost+' · recupera tu bolsa donde caíste (luz dorada)',4200),1200)}return r}}

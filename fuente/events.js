@@ -52,7 +52,7 @@ function openEv(){if(typing||G.state!=='play')return;if(!evEl){const st=document
   EVL.forEach(([k,n])=>{const b=document.createElement('button');b.textContent=n+(EVS[k]?' · ACTIVO':'');if(EVS[k])b.className='on';b.onclick=()=>{evToggle(k);draw()};g.appendChild(b)});
   evEl.querySelector('#evx').onclick=()=>{evClearAll();draw()};evEl.querySelector('#evc').onclick=closeEv};
  draw();evEl.classList.remove('hide');typing=true;document.body.classList.add('uiopen');for(const k in keys)keys[k]=false;firing=false;try{document.exitPointerLock&&document.exitPointerLock()}catch(e){LOGE(e)}}
-function closeEv(){if(evEl)evEl.classList.add('hide');typing=false;document.body.classList.remove('uiopen')}
+function closeEv(){if(!evEl||evEl.classList.contains('hide'))return;evEl.classList.add('hide');typing=false;document.body.classList.remove('uiopen')}
 function resetEvents(){for(const k in EVS)delete EVS[k];MET.length=0;G.storm=0;nearT=0;for(const e of ents.slice())if(e.ev){e.dead=true;removeEnt(e)}closeEv()}
 let nearT=0;
 function nearComp(){for(const s of structs)if(s.it.id==='computadora'&&Math.hypot(s.x-P.x,s.z-P.z)<5.5)return s;return null}

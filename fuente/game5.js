@@ -210,7 +210,7 @@ function startMission(p,g){const m=Object.assign({},p);G.mis=m;G.lastMade=null;
  if(m.type==='cazar'){m.foes=[];const ids=['ladron','vaquero','pirata'];for(let k=0;k<m.n;k++){for(let t=0;t<8;t++){const x=m.x+(rnd()-.5)*18,z=m.z+(rnd()-.5)*18;if(!freeSpot(x,z,1.2))continue;const e=spawnEnt(eItem(ids[(rnd()*3)|0]),'enemy',x,z,1.2);e.idle=42;m.foes.push(e);break}}
   if(!m.foes.length){const e=spawnEnt(eItem('ladron'),'enemy',m.x,m.z,1.2);e.idle=42;m.foes.push(e)}}
  else if(m.type==='entrega'){let x=m.x,z=m.z;for(let t=0;t<12&&!freeSpot(x,z,.8);t++){x=m.x+(rnd()-.5)*16;z=m.z+(rnd()-.5)*16}const e=spawnCiv(CIVS[(rnd()*CIVS.length)|0],x,z,{name:m.rn});e.stay=true;e.keep=true;e.recv=true;m.recv=e;m.x=x;m.z=z}
- else if(m.type==='recolectar'){m.pick=[];m.k=0;for(let k=0;k<m.n;k++){let x=m.x+(rnd()-.5)*30,z=m.z+(rnd()-.5)*30;for(let t=0;t<8&&!freeSpot(x,z,.6);t++){x=m.x+(rnd()-.5)*34;z=m.z+(rnd()-.5)*34}m.pick.push({x,z,got:false})}}
+ else if(m.type==='recolectar'){m.pick=[];m.k=0;for(let k=0;k<m.n;k++){let x=m.x+(rnd()-.5)*30,z=m.z+(rnd()-.5)*30;for(let t=0;t<8&&!freeSpot(x,z,.6);t++){x=m.x+(rnd()-.5)*34;z=m.z+(rnd()-.5)*34}if(typeof mtzEnCalle==='function'){const q=mtzEnCalle({x,z});x=q.x;z=q.z}m.pick.push({x,z,got:false})}}
  if(g)g.givenOnce=true;toast('Misión aceptada: '+m.title,3500);sfx('ready')}
 function completeMission(){const m=G.mis;if(!m)return;setTimeout(()=>storyDone(m),0);G.mis=null;G.money=(G.money||0)+m.reward;G.score+=m.reward>>1;P.hp=100;G.energy=100;G.done=(G.done||0)+1;
  for(const e of ents)if(e.recv)removeEnt(e);let extra='';

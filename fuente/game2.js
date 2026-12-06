@@ -218,7 +218,7 @@ function updEnt(e,dt){if(e.dead)return;e.t+=dt;e.cd-=dt;e.flash-=dt;e.pop=Math.m
    e.x+=ax*sp*dt;e.z+=az*sp*dt;e.mv=sp;const ty=Math.atan2(-ax,-az);let df=ty-e.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));e.yaw+=df*Math.min(1,dt*8)}
   else{const ty=Math.atan2(-dx,-dz);let df=ty-e.yaw;df=Math.atan2(Math.sin(df),Math.cos(df));e.yaw+=df*Math.min(1,dt*8)}
   if(tg&&e.cd<=0){if(ranged&&visible&&d<e.gun.range){entShoot(e,tg,e.gun);e.cd=1/Math.max(.3,e.gun.rate)}
-   else if(!ranged&&d<e.r+(tg.r||.5)+.9){const fx=elemOf(e.tr);if(tg===P)hurtP(e.dmg);else dmgEnt(tg,e.dmg,fx,e.team);e.cd=.8;if(e.tr.includes('explosivo')){killEnt(e,'kamikaze');return}}}}
+   else if(!ranged&&d<e.r+(tg.r||.5)+.9&&Math.abs((tg.y||0)-(e.y||0))<Math.max(1.8,e.h||0)){const fx=elemOf(e.tr);if(tg===P)hurtP(e.dmg);else dmgEnt(tg,e.dmg,fx,e.team);e.cd=.8;if(e.tr.includes('explosivo')){killEnt(e,'kamikaze');return}}}}
  if(pushOut(e,e.r,e.y)){e.avoid=.7;if(rnd()<.3)e.side=-e.side}
  for(const o of ents)if(o!==e&&!o.dead&&!o.net){const dx=e.x-o.x,dz=e.z-o.z,m=e.r+o.r,d=Math.hypot(dx,dz);if(d<m*.8&&d>1e-4){e.x+=dx/d*dt*2;e.z+=dz/d*dt*2}}
  pushOut(e,e.r,e.y);
