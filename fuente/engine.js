@@ -88,12 +88,12 @@ void main(){
   else if(uBr>1.5&&n.y>.9){if(uRoad>.5&&abs(vW.y)<.02){mL=0.;msc=.3;mt=vec3(1.25);}else if(abs(vW.y+.06)<.02){mL=5.;msc=.28;}}
   else if(uBr>.5&&uBr<1.5&&uUseTex==0&&n.y>.9){
    if(abs(vW.y-.16)<.02&&vC.r>.7&&vC.b>vC.r&&vC.b>.78){mL=1.;msc=.45;mt=vec3(1.1);}
-   else if(abs(vW.y-.24)<.02&&vC.g>vC.r*1.25&&vC.g>vC.b*1.5){mL=2.;msc=.38;}
+   /* césped: sin textura PBR (su relieve fino producía un dibujo de «letras» en pantalla) */
    else if(abs(vW.y-.16)<.02&&vC.r>.8&&vC.r>vC.b*1.1&&vC.b>.7){mL=3.;msc=.5;mt=vec3(1.15);}
    else if(vW.y>3.&&vC.r>.2){mL=4.;msc=.55;mt=mix(vec3(1.),vC*2.2,.55);}}
   else if(uBr>.5&&uBr<1.5&&uUseTex==1&&abs(n.y)<.5&&vW.y>.3){float bh=h3(vec3(floor(vW.x*.09),floor(vW.z*.09),4.));mL=bh<.4?7.:bh<.72?8.:9.;msc=bh<.4?.55:.4;float lc=dot(vC,vec3(.3,.59,.11));mt=mix(vec3(1.),vC/(lc+.04),.8)*(.55+.9*lc);if(mL==7.)mt=mix(vec3(1.),mt,.5);}
   else if(uBr<.5&&uUseTex==0&&abs(vC.r-.54)<.04&&abs(vC.g-.353)<.035&&abs(vC.b-.212)<.035){mL=12.;mp=vO;msc=2.2;}
-  if(mL>=0.){vec3 a,nn;float r;pbm(mL,mp,msc,n,a,nn,r);float wt=uUseTex==1?1.-gm:1.;if(mL==12.)wt=.9;if(mL==2.)a=mix(vC,vec3(.3,.47,.16),.75)*uMul*(a/(dot(a,vec3(.333))+.03))*.95;c=mix(c,a*mt,wt);n=normalize(mix(n,nn,wt));mw=wt;mr=r;}}
+  if(mL>=0.){vec3 a,nn;float r;pbm(mL,mp,msc,n,a,nn,r);float wt=uUseTex==1?1.-gm:1.;if(mL==12.)wt=.9;if(mL==2.){float gl2=dot(a,vec3(.299,.587,.114));a=mix(vC,vec3(.26,.42,.15),.7)*uMul*(.45+gl2*2.1)*mix(vec3(1.),a/(gl2+.12),.18);nn=normalize(mix(n,nn,.18));r=max(r,.97);}c=mix(c,a*mt,wt);n=normalize(mix(n,nn,wt));mw=wt;mr=r;}}
  if(uMode==0&&uUseTex==0&&uLo<.5&&mw<.5&&uSkin==0&&uGHas!=1&&uBr<2.5&&vD<52.){vec3 q=uBr>.5?vW:vO;float bs=.006;
   if(uBr<.5){float mx=max(vC.r,max(vC.g,vC.b)),mn=min(vC.r,min(vC.g,vC.b)),sat=mx-mn;float fine=vn3(q*90.)*.6+vn3(q*230.)*.4,pat;
    if(sat<.14)pat=.5+.5*sin(q.y*260.+vn3(q*25.)*5.);
