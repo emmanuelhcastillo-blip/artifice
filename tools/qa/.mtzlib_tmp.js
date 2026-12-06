@@ -23,5 +23,5 @@ const TODAS = {
   await p.evaluate(([x, z, yaw, pitch, y]) => { P.x = x; P.z = z; P.y = y || 0; P.vy = 0; P.yaw = yaw; P.pitch = pitch; if(window.__hora!==undefined){G.time=((((window.__hora-6)/24-.28)%1+1)%1)*DAYLEN} }, [x, z, yaw, pitch, y]); await p.waitForTimeout(600);
   await p.screenshot({ path: path.join(out, n + '.jpg'), type: 'jpeg', quality: 82, timeout: 240000 });
  }
- const tri = await p.evaluate(() => { let t = 0, n = 0, mx = 0; for (const c of chunks.values()) { let s = 0; for (const k of ['walls', 'plain', 'arboles']) if (c[k]) s += (c[k].n || c[k].count || 0) / 3; t += s; n++; mx = Math.max(mx, s) } return { sectores: n, triangulos: Math.round(t), maxSector: Math.round(mx), HALF } });
+ const tri = await p.evaluate(() => { let t = 0, n = 0, mx = 0; for (const c of chunks.values()) { let s = 0; for (const k of ['walls', 'plain', 'arboles']) if (c[k]) s += (c[k].n || c[k].count || 0) / 3; t += s; n++; if(['0,0','1,0','0,-1','0,1','-1,-1'].includes(c.i+','+c.j)||s>24000)(globalThis.__L=globalThis.__L||[]).push((c.i+','+c.j)+':'+Math.round(s)); mx = Math.max(mx, s) } return { mios: globalThis.__L, sectores: n, triangulos: Math.round(t), maxSector: Math.round(mx), HALF } });
  console.log(JSON.stringify(tri)); console.log('errores', errs.slice(0, 6)); await b.close(); srv.kill(); process.exit(0) })();

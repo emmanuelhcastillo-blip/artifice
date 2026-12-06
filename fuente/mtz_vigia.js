@@ -130,7 +130,7 @@ mtzHito('vigia_plaza',C=>{const{cx,cz,PG}=C,F=vgMarco(C,'s');mtzSuelo(C,0xd8ccb4
 
 /* =================== TEATRO SAUTO =================== */
 mtzHito('sauto',C=>{const cara=vgCara(C,'vigia_plaza','o'),F=vgMarco(C,cara);mtzSuelo(C,0xd8ccb4);
- const W=0xf0dfb4,ZC=0x8f949b,PL=.76;/* muro crema, cubierta de zinc, nivel del pórtico */
+ const W=0xf6dfa6,ZC=0x8f949b,PL=.76;/* muro crema, cubierta de zinc, nivel del pórtico */
  /* casonas detrás del teatro (la manzana queda completa) */
  vgHilera(F,'n',-16,16,-12.5,7);
  const g=new GB(),Z1=8;/* fachada del cuerpo en z=8; pórtico hasta z=12 */
@@ -138,12 +138,12 @@ mtzHito('sauto',C=>{const cara=vgCara(C,'vigia_plaza','o'),F=vgMarco(C,cara);mtz
  mtzB(g,-10.2,.16,-8.2,10.2,.9,8.2,PIEDRA);mtzB(g,-10,.9,-8,10,13,Z1,W,{lo:.8});
  for(let y=1.4;y<6.2;y+=.55)for(const s of[-1,1])mtzB(g,s<0?-10.04:7.6,y,Z1-.02,s<0?-7.6:10.04,y+.06,Z1+.04,shade(W,.82));
  mtzB(g,-10.15,6.2,-8.15,10.15,6.5,Z1+.15,T);mtzB(g,-10.25,12.9,-8.25,10.25,13.3,Z1+.3,T);mtzB(g,-10.45,13.3,-8.45,10.45,13.75,Z1+.55,T);
- for(let x=-10.2;x<=10.2;x+=.55)mtzB(g,x-.1,12.72,Z1+.15,x+.1,12.9,Z1+.32,T);
+ for(let x=-10.2;x<=10.2;x+=.85)mtzB(g,x-.1,12.72,Z1+.15,x+.1,12.9,Z1+.32,T);
  /* caja escénica (más alta, atrás) y cubierta a cuatro aguas del auditorio */
  mtzB(g,-8.5,13,-8,8.5,18.6,-2,W);mtzB(g,-8.7,18.4,-8.2,8.7,18.9,-1.8,T);for(const x of[-8.5,-4.25,0,4.25,8.5])mtzB(g,x-.3,13,-2.05,x+.3,18.4,-1.85,T);
  vgQ(g,[-10.2,13.75,Z1+.4],[10.2,13.75,Z1+.4],[6,16.2,0],[-6,16.2,0],ZC,[0,1,1]);vgQ(g,[-10.2,13.75,-2],[-10.2,13.75,Z1+.4],[-6,16.2,0],[-6,16.2,-2],shade(ZC,.9),[-1,1,0]);
  vgQ(g,[10.2,13.75,Z1+.4],[10.2,13.75,-2],[6,16.2,-2],[6,16.2,0],shade(ZC,.9),[1,1,0]);mtzB(g,-6,13.75,-2,6,16.2,0,ZC);
- for(let x=-9;x<=9;x+=.9)vgQ(g,[x-.03,13.8,Z1+.42],[x+.03,13.8,Z1+.42],[x*.62+.03,16.22,0],[x*.62-.03,16.22,0],shade(ZC,.75),[0,1,1]);
+ for(let x=-9;x<=9;x+=1.5)vgQ(g,[x-.03,13.8,Z1+.42],[x+.03,13.8,Z1+.42],[x*.62+.03,16.22,0],[x*.62-.03,16.22,0],shade(ZC,.75),[0,1,1]);
  /* planta baja tras el pórtico: 5 puertas de medio punto con montantes de vidrio */
  for(let k=0;k<5;k++)vgVentArco(g,-6+k*3,PL,1.7,4.6,Z1,{puerta:MAD,vid:0x33404a});
  /* alas: ventanas de medio punto abajo y ventanas con frontoncillo arriba, pilastras jónicas */
