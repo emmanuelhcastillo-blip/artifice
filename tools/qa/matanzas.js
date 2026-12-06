@@ -27,5 +27,5 @@ const TODAS = {
   await p.evaluate(([x, z, yaw, pitch, y]) => { try{GFX.auto=false;PR=PRmax=1;resize(1)}catch(e){} P.x = x; P.z = z; P.y = y || 0; P.vy = 0; P.yaw = yaw; P.pitch = pitch; if(window.__hora!==undefined){G.time=((((window.__hora-6)/24-.28)%1+1)%1)*DAYLEN} }, [x, z, yaw, pitch, y]); await p.waitForTimeout(600);
   await p.screenshot({ path: path.join(out, n + '.jpg'), type: 'jpeg', quality: 82 });
  }
- const tri = await p.evaluate(() => { let t = 0, n = 0, mx = 0; for (const c of chunks.values()) { let s = 0; for (const k of ['walls', 'plain', 'arboles']) if (c[k]) s += (c[k].n || c[k].count || 0) / 3; t += s; n++; mx = Math.max(mx, s) } return { sectores: n, triangulos: Math.round(t), maxSector: Math.round(mx), HALF } });
+ const tri = await p.evaluate(() => { let t = 0, n = 0, mx = 0; for (const c of chunks.values()) { let s = 0; for (const k of ['walls', 'plain', 'arboles']) if (c[k]) s += (c[k].n || c[k].count || 0) / 3; t += s; n++; mx = Math.max(mx, s); (window.__top=window.__top||[]).push([c.i+','+c.j,Math.round(s)]) } return { sectores: n, triangulos: Math.round(t), maxSector: Math.round(mx), HALF, top: (window.__top||[]).sort((a,b)=>b[1]-a[1]).slice(0,5) } });
  console.log(JSON.stringify(tri)); console.log('errores', errs.slice(0, 6)); await b.close(); srv.kill(); process.exit(0) })();

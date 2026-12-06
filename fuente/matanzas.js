@@ -95,8 +95,7 @@ function mtzCasonaGB(W,D,o){const L=new GB(),luz=(x,y,w,h,z)=>{if(o.r()<.55)mtzQ
  const nb=Math.max(1,Math.round(W/2.7)),bw=W/nb;
  if(!o.placa)for(let k=0;k<=nb;k++){const x=-W/2+k*bw;mtzP(G,x-.2,.75,zb,x+.2,H-.9,zb+.12,T)}
  mtzMold(G,-W/2-.05,W/2+.05,H-1.02,zb,MTZ_CORNISA,T);
- if(o.teja){const e=zb+.7,yt=H-.42;mtzSlope(G,[-W/2-.3,yt,e],[W/2+.3,yt,e],[W/2+.3,yt+1.9,-D/2+1],[-W/2-.3,yt+1.9,-D/2+1],MTZ.teja);
-  for(let k=0;k<W/.5;k++){const x=-W/2+k*.5+.12;mtzSlope(G,[x,yt+.02,e+.02],[x+.14,yt+.02,e+.02],[x+.14,yt+1.92,-D/2+1.02],[x,yt+1.92,-D/2+1.02],shade(MTZ.teja,.78))}
+ if(o.teja){const e=zb+.7,yt=H-.42,Rz=-D/2+1,tw=.46,n=Math.ceil((W+.6)/tw),hh=.13;for(let k=0;k<n;k++){const x0=-W/2-.3+k*tw,xm=x0+tw/2,x1=x0+tw,tc=shade(MTZ.teja,.9+((k*37)%7)*.03);mtzSlope(G,[x0,yt,e],[xm,yt+hh,e],[xm,yt+1.9+hh,Rz],[x0,yt+1.9,Rz],tc);mtzSlope(G,[xm,yt+hh,e],[x1,yt,e],[x1,yt+1.9,Rz],[xm,yt+1.9+hh,Rz],shade(tc,.8))}
   mtzP(G,-W/2-.3,yt+1.85,-D/2+.8,W/2+.3,yt+2.05,-D/2+1.2,shade(MTZ.teja,.7))}
  else{mtzB(G,-W/2,H-.42,zb-.25,W/2,H+.55,zb+.05,col);mtzP(G,-W/2-.06,H+.5,zb-.3,W/2+.06,H+.64,zb+.12,T);
   if(o.balaustre){for(let x=-W/2+.25;x<W/2-.2;x+=.38)mtzP(G,x-.07,H-.42,zb+.05,x+.07,H+.5,zb+.17,T)}

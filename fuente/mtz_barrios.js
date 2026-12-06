@@ -58,7 +58,7 @@ function mtzbFachada(W,pisos,hp,o,esFrente){const G=new GB(),L=new GB(),T=o.trim
   for(let k=0;k<n;k++){const x=-W/2+bw*(k+.5);
    if(p===0&&esFrente&&o.puertas&&o.puertas.includes(k)){mtzVano(G,x,.16,Math.min(2.2,bw-.5),Math.min(3,hp-.4),0,'puerta',cm,T);continue}
    const y0=y+(p===0?1:.85);mtzVano(G,x,y0,vw,vh,0,o.tipo||'persiana',cm,T);mtzQ(L,x-vw/2,y0,x+vw/2,y0+vh,.03,0x3a4048);
-   if(o.balcones&&p>0){mtzB(G,x-vw/2-.3,y-.02,0,x+vw/2+.3,y+.12,.85,T,{bot:true,lo:.9});putGB(G,mtzBaranda(),x-vw/4,y+.12,.8,0,1);putGB(G,mtzBaranda(),x+vw/4,y+.12,.8,0,1);
+   if(o.balcones&&p>0){mtzB(G,x-vw/2-.3,y-.02,0,x+vw/2+.3,y+.12,.85,T,{bot:true,lo:.9});{const bx0=x-vw/2-.28,bx1=x+vw/2+.28;mtzQ(G,bx0,y+.14,bx1,y+1.05,.84,0x2a2c32);mtzP(G,bx0,y+1.02,.78,bx1,y+1.1,.9,MTZ.hierro);for(let q=0;q<=3;q++){const xx=bx0+q*(bx1-bx0)/3;mtzP(G,xx-.03,y+.12,.8,xx+.03,y+1.05,.86,MTZ.hierro)}}
     if(((k*7+p*3)%5)===0){const cs=[0xc0392b,0x2f6fb0,0xf2f2f2,0xe0b040];for(let q=0;q<3;q++)mtzQ(G,x-vw/2+q*.5,y+.55,x-vw/2+q*.5+.38,y+1.1,.7,cs[(k+q)%4])}}}}
  if(o.pilastras)for(let k=0;k<=n;k++){const x=-W/2+k*bw;mtzP(G,x-.16,.85,0,x+.16,.16+pisos*hp,.1,T)}
  return{G,L}}
