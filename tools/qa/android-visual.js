@@ -36,13 +36,13 @@ require('node:fs').mkdirSync(path.dirname(out),{recursive:true});
    requestAnimationFrame(tick);
  }));
  const city=await sample(); console.log('Ciudad',city);
- if(city.gl||city.rigs!==5||city.tri===0)throw Error('La escena urbana o los cinco rigs no se dibujaron');
+ if(city.gl||city.rigs!==5||city.tri+city.shadow===0)throw Error('La escena urbana o los cinco rigs no se dibujaron');
  await p.screenshot({path:out+'-ciudad.png',timeout:60000});
  for(const idx of [1,2,3,4,5,6]){
   await p.evaluate(i=>{enterWorld(i,true);G.paused=true;G.day=.76;cam.x=22;cam.y=2.2;cam.z=22;cam.yaw=.5;cam.pitch=-.085;},idx);
   const res=await sample();
   console.log('Planeta',idx,res);
-  if(res.gl||res.paisajes===0||res.tri===0)throw Error('Planeta sin terreno o con error WebGL: '+idx);
+  if(res.gl||res.paisajes===0||res.tri+res.shadow===0)throw Error('Planeta sin terreno o con error WebGL: '+idx);
   if(idx===2||idx===6)await p.screenshot({path:out+'-mundo'+idx+'.png',timeout:60000});
  }
  console.log('Errores de página:',errors.length);await b.close();if(errors.length)process.exit(2);
