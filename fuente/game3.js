@@ -28,7 +28,7 @@ function render(){
  LODOFF=false;atmos();gl.clearColor(FOGC[0],FOGC[1],FOGC[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);updateCam();prepararFrustum();if(G.inSpace){drawSky();renderSpace();return}gl.uniform1f(U.uAmb,1);shadowPass();
  const niebla=clamp(G.wxf||0,0,1),inicioNiebla=70-48*niebla,finNiebla=255-195*niebla;
  gl.uniformMatrix4fv(U.uVP,false,VP);gl.uniform1f(U.uDay,(G.day===undefined?1:G.day)*(1-.5*(G.storm||0))*(1-.4*(G.wxd||0)));gl.uniform1f(U.uLo,GFX.lo?1:0);gl.uniform3f(U.uCamP,cam.x,cam.y,cam.z);gl.uniform3f(U.uSun,SUN[0],SUN[1],SUN[2]);gl.uniform3f(U.uFogC,FOGC[0],FOGC[1],FOGC[2]);setFog(inicioNiebla,finNiebla);gl.uniform1f(U.uTime,TIME);gl.uniform1i(U.uInst,0);gl.depthMask(true);gl.uniform4f(U.uPL,PL[0],PL[1],PL[2],PL[3]);
- gl.uniformMatrix4fv(U.uM,false,Id);const gt=WORLD.gnd;setU(0,0,1,gt[0],gt[1],gt[2],0);gl.uniform1f(U.uRoad,G.world>0?0:1);gl.uniform1f(U.uBr,2);groundM.draw();sandM.draw();gl.uniform1f(U.uBr,0);setU(1,0,1,Math.min(1.4,gt[0]*.8+.2),Math.min(1.4,gt[1]*.8+.2),Math.min(1.4,gt[2]*.8+.2),0);seaM.draw();
+ gl.uniformMatrix4fv(U.uM,false,Id);const gt=WORLD.gnd;setU(0,0,1,gt[0],gt[1],gt[2],0);gl.uniform1f(U.uRoad,G.world>0?0:(typeof MTZ_MAPA!=='undefined'&&G.open?2:1));gl.uniform1f(U.uBr,2);groundM.draw();sandM.draw();gl.uniform1f(U.uBr,0);setU(1,0,1,Math.min(1.4,gt[0]*.8+.2),Math.min(1.4,gt[1]*.8+.2),Math.min(1.4,gt[2]*.8+.2),0);seaM.draw();
  gl.uniform1f(U.uBr,1);for(const c of chunks.values()){if(!visibilidadSector(c))continue;const sy=Math.max(.001,ease(c.t));trs(Mt,0,0,0,0,0,1,sy,1);gl.uniformMatrix4fv(U.uM,false,Mt);
   if(c.terrain){
    gl.uniform1f(U.uBr,3);gl.uniform1f(U.uSceneMat,PAISAJES[G.world].material);

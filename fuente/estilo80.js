@@ -23,7 +23,7 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
  vec3 cielo(vec3 d,vec2 px){float y=d.y;float ph=(uHora-6.)/24.*6.2832,se=sin(ph);
   vec3 sd=normalize(vec3(cos(ph)*.9,se,.35)),md=normalize(vec3(-cos(ph)*.9,-se,.3));
   float dia=smoothstep(-.1,.28,se),oc=clamp(1.-abs(se)*3.,0.,1.),no=1.-smoothstep(-.25,.05,se);
-  vec3 alto=mix(mix(vec3(.03,.05,.17),vec3(.13,.47,.72),dia),vec3(.3,.22,.52),oc*.85),bajo=horizonte(se,oc,dia);
+  vec3 alto=mix(mix(vec3(.03,.05,.17),vec3(.13,.47,.72),dia),vec3(.46,.36,.62),oc*.7),bajo=horizonte(se,oc,dia);
   float lado=max(0.,dot(normalize(d.xz+1e-4),normalize(sd.xz+1e-4)));bajo=mix(bajo,vec3(1.,.4,.26),oc*lado*.55);
   vec3 c=y>.32?alto:y>.12?mix(alto,bajo,.5):bajo;
   if(oc>.05&&y>.02&&y<.1)c=mix(c,vec3(1.,.78,.4),oc*(.5+.4*lado));
@@ -49,17 +49,24 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
   bool vm=dF<.9999;float l=ls(uv);bool cieloP=!vm&&dS>=.99999;
   if(cieloP){col=cielo(dir,px);}
   else{
-   // color plano: el tono se conserva y la luz se reduce a 3 bandas
+   // relleno limpio: suavizado bilateral que respeta bordes de profundidad y color (quita grano y ruido de texturas)
+   {vec3 sm=col;float w=1.;for(int k=0;k<8;k++){float a=float(k)*.785+.39;vec2 o=vec2(cos(a),sin(a))*uPx*1.7;vec3 c2=texture(uC,uv+o).rgb;float l2=ls(uv+o);
+     float wk=exp(-dot(c2-col,c2-col)*30.)*step(abs(l2-l),l*.015+.02);sm+=c2*wk;w+=wk;}col=sm/w;}
+   // color plano: el tono se conserva y la luz se reduce a 4 bandas limpias
    float lu=dot(col,vec3(.299,.587,.114));vec3 tono=col/(lu+.001);
-   float b=.16+.22*smoothstep(.2,.24,lu)+.24*smoothstep(.46,.5,lu)+.2*smoothstep(.76,.8,lu);b=mix(lu,b,.28);
-   col=clamp(tono*b,0.,1.2);col=mix(vec3(dot(col,vec3(.333))),col,1.1);
-   // paleta 70s: luces crema, sombras marrón/teal
-   col=mix(col,col*vec3(1.03,.98,.92),.35);
-   // trama de puntos en las sombras
-   
-   {float ph=(uHora-6.)/24.*6.2832,se=sin(ph),dd=smoothstep(-.1,.28,se),oc=clamp(1.-abs(se)*3.,0.,1.);col=mix(col,col*vec3(1.12,.86,.72),oc*.35);col=mix(col*vec3(.74,.78,.96),col,dd);
-   if(!vm){float f=smoothstep(60.,uF*.8,l);col=mix(col,horizonte(se,oc,dd)*(.8+.2*dd),f*.8);}}
+   float b=.2+.2*smoothstep(.17,.21,lu)+.26*smoothstep(.41,.45,lu)+.22*smoothstep(.7,.74,lu);b=mix(lu,b,.5);
+   col=clamp(tono*b,0.,1.2);col=mix(vec3(dot(col,vec3(.333))),col,1.15);
+   col=mix(col,col*vec3(1.04,.99,.92),.3);
+   {float ph=(uHora-6.)/24.*6.2832,se=sin(ph),dd=smoothstep(-.1,.28,se),oc=clamp(1.-abs(se)*3.,0.,1.);
+    // hora dorada: luz miel en vez de morado
+    col=mix(col,col*vec3(1.18,.92,.7),oc*.45);col+=vec3(.22,.13,.06)*oc*(1.-smoothstep(.1,.5,lu))*dd;
+    // noche: azul tinta suave y desaturado; las ventanas y farolas conservan su calor
+    float no=1.-dd,lw=smoothstep(.22,.42,lu)*step(col.b*1.15,col.r);vec3 nc=mix(vec3(dot(col,vec3(.333))),col,.3)*vec3(.7,.74,.88);col=mix(col,mix(nc*1.12,col*vec3(1.45,1.05,.5),lw),no);
+    if(!vm){float f=smoothstep(60.,uF*.8,l);col=mix(col,horizonte(se,oc,dd)*(.8+.2*dd),f*.8);}}
   }
+  // de noche: halo cálido alrededor de faroles y ventanas encendidas
+  {float ph=(uHora-6.)/24.*6.2832,no=1.-smoothstep(-.1,.28,sin(ph));if(no>.05&&!cieloP){vec3 gsum=vec3(0.);for(int k=0;k<12;k++){float a=float(k)*.5236;vec2 o=vec2(cos(a),sin(a))*uPx*(k%2==0?7.:15.);vec3 c2=texture(uC,uv+o).rgb;float w=smoothstep(.35,.7,dot(c2,vec3(.299,.587,.114)))*step(c2.b*1.25,c2.r);gsum+=vec3(1.,.72,.38)*w;}
+   col+=gsum/12.*.55*no;}}
   // oclusión ambiental en pantalla: rincones, aleros y pies de pared más oscuros
   if(!cieloP&&!vm){float ao=0.,rr=clamp(36./l,1.5,16.),j0=h2(px)*.785;for(int k=0;k<8;k++){float a=float(k)*.785+j0;vec2 o=vec2(cos(a),sin(a))*rr*uPx*(1.+float(k%2));float l2=ls(uv+o),dd=l-l2;ao+=clamp(dd/(l*.03+.25),0.,1.)*(1.-smoothstep(l*.15+1.5,l*.3+4.,dd));}
    col*=1.-ao/8.*.55;}
@@ -68,11 +75,13 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
    float lx1=ls(uv+vec2(p2.x,0.)),lx0=ls(uv-vec2(p2.x,0.)),ly1=ls(uv+vec2(0.,p2.y)),ly0=ls(uv-vec2(0.,p2.y));
    float salto=max(max(abs(lx1-l),abs(lx0-l)),max(abs(ly1-l),abs(ly0-l)))/l;
    float il=1./l,pl=(abs(1./lx1+1./lx0-2.*il)+abs(1./ly1+1./ly0-2.*il))/il;
-   e=smoothstep(.05,.12,salto)+smoothstep(.03,.07,pl)*.25;
+   e=smoothstep(.03,.07,salto)+smoothstep(.02,.05,pl)*.6;
+   if(!cieloP){vec3 a1=texture(uC,uv+vec2(p2.x,0.)).rgb,a0=texture(uC,uv-vec2(p2.x,0.)).rgb,b1=texture(uC,uv+vec2(0.,p2.y)).rgb,b0=texture(uC,uv-vec2(0.,p2.y)).rgb;
+    float ce=length(a1-a0)+length(b1-b0);e=max(e,smoothstep(.42,.7,ce)*.45*(1.-smoothstep(12.,45.,l)));}
    if(cieloP)e=0.;e*=1.-smoothstep(150.,uF*.95,l)*.7;
    float m1=texture(uDf,uv+vec2(p2.x,0.)).r,m0=texture(uDf,uv-vec2(p2.x,0.)).r,m2=texture(uDf,uv+vec2(0.,p2.y)).r,m3=texture(uDf,uv-vec2(0.,p2.y)).r;
    float bm=step(m1,.9999)+step(m0,.9999)+step(m2,.9999)+step(m3,.9999);if(!vm&&bm>.5)e=1.;if(vm)e=bm<3.5?1.:0.;}
-  col=mix(col,col*vec3(.32,.3,.36),clamp(e,0.,1.)*.6);
+  col=mix(col,vec3(.07,.06,.09)+col*.18,clamp(e,0.,1.)*.88);
   // papel: tono crema y grano
   col=col*vec3(1.,.99,.96);
   vec2 v=uv-.5;col*=1.-dot(v,v)*.2;

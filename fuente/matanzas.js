@@ -45,13 +45,14 @@ function mtzBanco(){return scu('mtzBanco',G=>{const H=MTZ.hierro,M=0x9a5b2e;for(
 function mtzPalmaReal(){return scu('mtzPalma',G=>{tubeG(G,[[0,0,0],[0,4,.05],[.05,8,.08],[0,9.6,0]],[.34,.27,.24,.2],0xd8d2c4,8);
  latheG(G,[[.2,9.4],[.28,10.2],[.22,11.2],[.12,11.6],[0,11.7]],0x6fae3c,8);
  for(let k=0;k<9;k++){const a=k/9*6.283,dx=Math.cos(a),dz=Math.sin(a),L=3.4;const p=[[0,11.5,0],[dx*L*.4,12.3,dz*L*.4],[dx*L*.8,12,dz*L*.8],[dx*L,11.1,dz*L]];ribG(G,p,[.08,.42,.36,.05],k%2?0x4f9a32:0x5fb03a)}})}
-function mtzFlamboyan(){return scu('mtzFlam2',G=>{const rn=mul32(4242);tubeG(G,[[0,0,0],[.05,1.2,0],[.1,2.2,.05]],[.34,.27,.22],0x6f5a44,8);
+function mtzFlamboyan(){return scu('mtzFlam3',G=>{const rn=mul32(4242);tubeG(G,[[0,0,0],[.05,1.2,0],[.1,2.2,.05]],[.34,.27,.22],0x6f5a44,8);
  for(let k=0;k<6;k++){const a=k/6*6.283+rn()*.5,R=2.6+rn()*1.2;tubeG(G,[[.1,2.1,.05],[Math.cos(a)*R*.45,3.1+rn()*.3,Math.sin(a)*R*.45],[Math.cos(a)*R,3.7+rn()*.4,Math.sin(a)*R]],[.17,.1,.05],0x6f5a44,5)}
- for(let k=0;k<13;k++){const a=rn()*6.283,d=Math.sqrt(rn())*4.1,x=Math.cos(a)*d,z=Math.sin(a)*d,y=4.5-d*d*.05+rn()*.35,flor=rn()<.5;
-  ellG(G,x,y,z,1.3+rn()*.7,.5+rn()*.3,1.3+rn()*.7,flor?(rn()<.5?0xd8341f:0xef5a26):(rn()<.5?0x4f8a2e:0x6a9e3a),7,3,.45,k+11)}})}
-function mtzFarola(){return scu('mtzFarola',G=>{const H=MTZ.hierro;latheG(G,[[0,0],[.3,0],[.3,.25],[.18,.35],[.12,.8],[.09,3.6],[.14,3.7],[0,3.72]],H,8);
- for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){tubeG(G,[[0,3.3,0],[a*.4,3.5,b*.4],[a*.6,3.75,b*.6]],.035,H,5);latheG(G,[[0,-.25],[.18,-.15],[.18,.2],[0,.3]],0xfff0a0,6,a*.6,b*.6);}
- for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])latheG(G,[[.22,4.05],[0,4.25]],H,6,a*.6,b*.6);latheG(G,[[0,3.9],[.2,3.95],[.1,4.4],[0,4.5]],0xfff0a0,8)})}
+ for(let k=0;k<16;k++){const a=rn()*6.283,d=Math.sqrt(rn())*4,x=Math.cos(a)*d,z=Math.sin(a)*d,flor=k>=7,y=4.3-d*d*.05+rn()*.3+(flor?.45:0);
+  ellG(G,x,y,z,1.35+rn()*.6,.75+rn()*.3,1.35+rn()*.6,flor?(rn()<.6?0xe0401f:0xf06a2a):(rn()<.5?0x4f8a2e:0x5f963a),10,5,.22,k+11)}})}
+function mtzFarola(){return scu('mtzFarola2',G=>{const H=MTZ.hierro;latheG(G,[[0,0],[.3,0],[.3,.25],[.18,.35],[.12,.8],[.09,3.6],[.14,3.7],[0,3.72]],H,8);
+ for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){tubeG(G,[[0,3.3,0],[a*.4,3.5,b*.4],[a*.6,3.75,b*.6]],.035,H,5);latheG(G,[[0,3.5],[.07,3.52],[.17,3.62],[.19,3.8],[.14,3.97],[0,4.03]],0xfff0a0,8,a*.6,b*.6);}
+ for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])latheG(G,[[.03,4.02],[.2,4.06],[.16,4.14],[0,4.24]],H,8,a*.6,b*.6);latheG(G,[[0,3.9],[.2,3.95],[.1,4.4],[0,4.5]],0xfff0a0,8)})}
+function mtzFarolaLuz(C,x,y,z,s){if(!C.NG)return;s=s||1;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a*.6*s,Z=z+b*.6*s;mtzB(C.NG,X-.15*s,y+3.56*s,Z-.15*s,X+.15*s,y+3.98*s,Z+.15*s,0xffd27a)}mtzB(C.NG,x-.13*s,y+3.95*s,z-.13*s,x+.13*s,y+4.35*s,z+.13*s,0xffd27a)}
 /* letreros: color de la tienda + icono en relieve (sin texto) */
 const MTZ_TIENDAS=[['farmacia',0x2e9e5e],['panaderia',0xd98b3a],['barberia',0x2f5fa8],['heladeria',0xf27ca8],['cafeteria',0x7a4a2a],['bodega',0xc0392b],
  ['ferreteria',0x5d6d7e],['libreria',0x6b4fa0],['paladar',0x2f8f8f],['tabaqueria',0x8e5a2a],['dulceria',0xe86fa0],['zapateria',0xa04040],['floreria',0x4fa84f],['relojeria',0x3d5a80]];
@@ -71,20 +72,29 @@ function mtzIcono(t){return scu('mtzIco'+t,G=>{const W=0xfff6e0,H=MTZ.hierro;swi
  case'floreria':for(let k=0;k<5;k++){const a=k/5*6.283;ellG(G,Math.cos(a)*.2,Math.sin(a)*.2,.1,.15,.15,.08,0xf04070,6,3)}ellG(G,0,0,.14,.1,.1,.06,0xf5d23a,6,3);break;
  case'relojeria':latheG(G,[[0,0],[.36,0],[.36,.06],[0,.06]].map(p=>[p[0],p[1]]),W,14,0,0);mtzB(G,-.02,0,.08,.02,.28,.1,H);mtzB(G,0,-.02,.08,.2,.02,.1,H);break}})}
 /* vano (puerta/ventana) en la fachada local (frente en z=zf), con marco, guardapolvo y persiana o reja */
+/* moldura: extruye un perfil [[dz,dy],...] (de la pared hacia fuera y arriba) a lo largo de x; da cornisas redondeadas en vez de cajas */
+function mtzMold(G,x0,x1,y,z,prof,col){const c=rgb(col);for(let k=0;k<prof.length-1;k++){const a=prof[k],b=prof[k+1],dz=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dz,dy)||1,n=[0,-dz/l,dy/l],sh=.82+.18*Math.max(n[1],0)+.08*n[2],cc=c.map(v=>v*sh);
+  G.q([[x0,y+a[1],z+a[0]],[x1,y+a[1],z+a[0]],[x1,y+b[1],z+b[0]],[x0,y+b[1],z+b[0]]],n,[cc,cc,cc,cc],null)}
+ const e=prof.map(p=>[p[0],p[1]]);for(const[x,sg]of[[x0,-1],[x1,1]]){for(let k=1;k<e.length-1;k++){const P=q=>[x,y+e[q][1],z+e[q][0]];const t=sg<0?[P(0),P(k),P(k+1)]:[P(0),P(k+1),P(k)];G.q([t[0],t[1],t[2],t[2]],[sg,0,0],[c,c,c,c],null)}}}
+const MTZ_CORNISA=[[0,0],[.06,.05],[.1,.16],[.16,.22],[.26,.27],[.36,.36],[.44,.47],[.46,.56],[.4,.6],[0,.6]],MTZ_IMPOSTA=[[0,0],[.1,.03],[.16,.09],[.18,.17],[.12,.23],[0,.25]],MTZ_DINTEL=[[0,0],[.08,.04],[.14,.1],[.24,.16],[.3,.22],[.3,.27],[0,.28]];
 function mtzVano(G,x,y,w,h,zf,tipo,cm,trim){const T=trim||MTZ.trim;
  mtzP(G,x-w/2-.14,y,zf,x-w/2,y+h,zf+.1,T);mtzP(G,x+w/2,y,zf,x+w/2+.14,y+h,zf+.1,T);mtzP(G,x-w/2-.14,y+h,zf,x+w/2+.14,y+h+.16,zf+.12,T);
- mtzP(G,x-w/2-.3,y+h+.26,zf,x+w/2+.3,y+h+.42,zf+.26,T);mtzQ(G,x-w/2,y,x+w/2,y+h,zf+.01,0x2a2622);
+ mtzMold(G,x-w/2-.3,x+w/2+.3,y+h+.16,zf,MTZ_DINTEL,T);mtzQ(G,x-w/2,y,x+w/2,y+h,zf+.01,0x2a2622);
  if(tipo==='reja'){mtzQ(G,x-w/2,y,x+w/2,y+h,zf+.04,shade(cm,.6));for(let k=1;k<6;k++){const bx=x-w/2+k*w/6;mtzP(G,bx-.025,y,zf+.08,bx+.025,y+h,zf+.13,MTZ.hierro)}mtzP(G,x-w/2,y+h*.72,zf+.08,x+w/2,y+h*.72+.05,zf+.13,MTZ.hierro);mtzP(G,x-w/2-.05,y-.1,zf,x+w/2+.05,y,zf+.24,T)}
  else{const hw=w/2-.03;for(const s of[-1,1]){const x0=s<0?x-w/2+.02:x+.01,x1=s<0?x-.01:x+w/2-.02;mtzP(G,x0,y+.03,zf+.03,x1,y+h-.03,zf+.09,cm);
    const n=tipo==='puerta'?2:4;for(let k=0;k<n;k++){const yy=y+.25+k*(h-.5)/n;tipo==='puerta'?mtzP(G,x0+.12,yy+.08,zf+.09,x1-.12,yy+(h-.5)/n-.1,zf+.12,shade(cm,.8)):mtzQ(G,x0+.06,yy,x1-.06,yy+.07,zf+.095,shade(cm,.62))}}
-  if(tipo!=='puerta')mtzP(G,x-w/2-.08,y-.1,zf,x+w/2+.08,y,zf+.2,T)}}
+  if(tipo!=='puerta')mtzP(G,x-w/2-.08,y-.1,zf,x+w/2+.08,y,zf+.2,T)}
+ if(tipo==='puerta'&&h>=2.8&&w<=2.6){const r=w/2*.96,yc=y+h-r,z=zf+.13,c=rgb(T).map(v=>v*FS_.pz),cc=[c,c,c,c];
+  const tira=(x0,y0,x1,y1,wd)=>{const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy)||1,px=-dy/l*wd/2,py=dx/l*wd/2;G.q([[x0-px,y0-py,z],[x1-px,y1-py,z],[x1+px,y1+py,z],[x0+px,y0+py,z]],[0,0,1],cc,null)};
+  mtzQ(G,x-w/2,yc,x+w/2,y+h,zf+.12,0x34505e);for(let k=1;k<6;k++){const an=Math.PI*k/6;tira(x,yc,x+Math.cos(an)*r,yc+Math.sin(an)*r,.05)}
+  for(let k=0;k<10;k++){const a0=Math.PI*k/10,a1=Math.PI*(k+1)/10;tira(x+Math.cos(a0)*r,yc+Math.sin(a0)*r,x+Math.cos(a1)*r,yc+Math.sin(a1)*r,.08)}tira(x-w/2,yc,x+w/2,yc,.09)}}
 /* casona colonial en coordenadas locales: ancho W (x), fondo D (z), frente en z=+D/2. o={pisos,col,tienda,portal,balcon,teja,almacen,r} */
-function mtzCasonaGB(W,D,o){const L=new GB(),luz=(x,y,w,h,z)=>{if(o.r()<.55)mtzQ(L,x-w/2+.05,y+.05,x+w/2-.05,y+h-.05,z,0xffc464)},G=new GB(),r=o.r,col=o.col,T=o.trim||MTZ.trim,cm=o.mad,pisos=o.pisos||1,H1=o.almacen?4.6:4.4,H=pisos===1?(o.placa?4.4:o.teja?4.6:5.2):H1+(pisos-1)*3.8+.6,zf=D/2,base=.16;
+function mtzCasonaGB(W,D,o){const L=new GB(),luz=(x,y,w,h,z)=>{if(o.r()<.55)mtzQ(L,x-w/2+.05,y+.05,x+w/2-.05,y+h-.05,z,0xffaa3c)},G=new GB(),r=o.r,col=o.col,T=o.trim||MTZ.trim,cm=o.mad,pisos=o.pisos||1,H1=o.almacen?4.6:4.4,H=pisos===1?(o.placa?4.4:o.teja?4.6:5.2):H1+(pisos-1)*3.8+.6,zf=D/2,base=.16;
  const zb=o.portal?zf-2.6:zf;G.p.length;
  mtzB(G,-W/2,base,-D/2,W/2,H,zb,col,{lo:.8});mtzP(G,-W/2-.02,base,zb-.02,W/2+.02,.75,zb+.06,shade(col,.72));
  const nb=Math.max(1,Math.round(W/2.7)),bw=W/nb;
  if(!o.placa)for(let k=0;k<=nb;k++){const x=-W/2+k*bw;mtzP(G,x-.2,.75,zb,x+.2,H-.9,zb+.12,T)}
- mtzP(G,-W/2-.05,H-.9,zb,W/2+.05,H-.62,zb+.22,T);mtzP(G,-W/2-.12,H-.62,zb,W/2+.12,H-.42,zb+.4,T);
+ mtzMold(G,-W/2-.05,W/2+.05,H-1.02,zb,MTZ_CORNISA,T);
  if(o.teja){const e=zb+.7,yt=H-.42;mtzSlope(G,[-W/2-.3,yt,e],[W/2+.3,yt,e],[W/2+.3,yt+1.9,-D/2+1],[-W/2-.3,yt+1.9,-D/2+1],MTZ.teja);
   for(let k=0;k<W/.5;k++){const x=-W/2+k*.5+.12;mtzSlope(G,[x,yt+.02,e+.02],[x+.14,yt+.02,e+.02],[x+.14,yt+1.92,-D/2+1.02],[x,yt+1.92,-D/2+1.02],shade(MTZ.teja,.78))}
   mtzP(G,-W/2-.3,yt+1.85,-D/2+.8,W/2+.3,yt+2.05,-D/2+1.2,shade(MTZ.teja,.7))}
@@ -104,7 +114,7 @@ function mtzCasonaGB(W,D,o){const L=new GB(),luz=(x,y,w,h,z)=>{if(o.r()<.55)mtzQ
   if(tienda==='barberia')latheG(G,[[0,0],[.12,0],[.12,1.6],[0,1.6]],0xf2f2f2,8,W/2-.4,zb+.25);}
  else for(let k=0;k<nb;k++){const x=-W/2+bw*(k+.5),pu=(k===((nb/2)|0));mtzVano(G,x,pu?base:1.05,Math.min(1.5,bw-.8),pu?3.3:2.45,zb,pu?'puerta':(r()<.55?'reja':'persiana'),cm,T);if(!pu)luz(x,1.05,Math.min(1.5,bw-.8),2.45,zb+.135)}
  /* plantas altas */
- for(let p=1;p<pisos;p++){const y0=H1+(p-1)*3.8+.2;mtzP(G,-W/2-.04,y0-.25,zb,W/2+.04,y0,zb+.18,T);
+ for(let p=1;p<pisos;p++){const y0=H1+(p-1)*3.8+.2;mtzMold(G,-W/2-.04,W/2+.04,y0-.25,zb,MTZ_IMPOSTA,T);
   const corrido=o.balcon&&p===1&&r()<.4;if(corrido){mtzB(G,-W/2+.3,y0,zb,W/2-.3,y0+.14,zb+.95,T,{bot:true,lo:.9});for(let x=-W/2+.8;x<W/2-.6;x+=1)putGB(G,mtzBaranda(),x,y0+.14,zb+.9,0,1)}
   for(let k=0;k<nb;k++){const x=-W/2+bw*(k+.5),ww=Math.min(1.35,bw-.85);mtzVano(G,x,y0+.15,ww,2.6,zb,o.balcon?'puerta':'persiana',cm,T);luz(x,y0+.15,ww,2.6,zb+.135);
    if(o.balcon&&!corrido){mtzB(G,x-ww/2-.35,y0,zb,x+ww/2+.35,y0+.13,zb+.75,T,{bot:true,lo:.9});mtzP(G,x-.15,y0-.4,zb,x+.15,y0,zb+.5,T);putGB(G,mtzBaranda(),x,y0+.13,zb+.7,0,ww/1+.3>1.6?1.3:1)}}}
@@ -147,7 +157,7 @@ function mtzManzana(C,estilo){const{cx,cz,r}=C,L=LOT/2,D=estilo==='pueblonuevo'?
  let z=-L+D;for(const[k,w]of fila('e',LOT-2*D-3).entries()){mtzLote(C,cx+L-D/2,cz+z+w/2,w,D,'e',op('e',k));z+=w}
  pb(C.PG,cx+L-D/2,.16,cz+L-D-1.5,D,.06,3,0xcfc3a8);
  z=-L+D;for(const[k,w]of fila('o',LOT-2*D).entries()){mtzLote(C,cx-L+D/2,cz+z+w/2,w,D,'o',op('o',k));z+=w}
- for(const[a,b]of[[1,1],[-1,1],[1,-1],[-1,-1]])if(pOK(cx+a*16.6,cz+b*16.6,4.5,'lamp'))putGB(C.PG,mtzFarola(),cx+a*16.6,.16,cz+b*16.6,0,1)}
+ for(const[a,b]of[[1,1],[-1,1],[1,-1],[-1,-1]])if(pOK(cx+a*16.6,cz+b*16.6,4.5,'lamp')){putGB(C.PG,mtzFarola(),cx+a*16.6,.16,cz+b*16.6,0,1);mtzFarolaLuz(C,cx+a*16.6,.16,cz+b*16.6)}}
 function mtzLote(C,x,z,w,d,cara,o){return o.solar&&typeof mtzSolar==='function'?mtzSolar(C,x,z,w,d,cara,o):mtzCasona(C,x,z,w,d,cara,o)}
 /* plazuela de barrio: flamboyanes, bancos, farolas y glorieta */
 function mtzPlazuela(C){const{cx,cz,r,PG}=C;mtzSuelo(C,0xe0d4b8);pb(PG,cx,.16,cz,LOT-6,.07,LOT-6,MTZ.verde);
@@ -156,7 +166,7 @@ function mtzPlazuela(C){const{cx,cz,r,PG}=C;mtzSuelo(C,0xe0d4b8);pb(PG,cx,.16,cz
  latheG(PG,[[3.2,3.15],[2.2,3.9],[.6,4.4],[0,4.6]],0xc0392b,16,cx,cz);latheG(PG,[[3.25,3.05],[3.25,3.2],[0,3.2]],MTZ.trim,16,cx,cz);C.boxes.push({x0:cx-3,x1:cx+3,z0:cz-.3,z1:cz+.3,h:.5});
  for(const[a,b]of[[-9,-9],[9,-9],[-9,9],[9,9]])if(pOK(cx+a,cz+b,6,'tree')){putGB(PG,mtzFlamboyan(),cx+a,.2,cz+b,r()*6,.8+r()*.2);C.boxes.push({x0:cx+a-.4,x1:cx+a+.4,z0:cz+b-.4,z1:cz+b+.4,h:3})}
  for(const[a,b,y]of[[-5,-1.9,0],[5,-1.9,0],[-5,1.9,Math.PI],[5,1.9,Math.PI],[-1.9,-6,-Math.PI/2],[1.9,6,Math.PI/2]])putGB(PG,mtzBanco(),cx+a,.2,cz+b,y,1);
- for(const[a,b]of[[1,1],[-1,1],[1,-1],[-1,-1]])if(pOK(cx+a*13,cz+b*13,4.5,'lamp'))putGB(PG,mtzFarola(),cx+a*13,.2,cz+b*13,0,1)}
+ for(const[a,b]of[[1,1],[-1,1],[1,-1],[-1,-1]])if(pOK(cx+a*13,cz+b*13,4.5,'lamp')){putGB(PG,mtzFarola(),cx+a*13,.2,cz+b*13,0,1);mtzFarolaLuz(C,cx+a*13,.2,cz+b*13)}}
 /* río con malecón (Paseo de Narváez al norte del San Juan) y puentes en las calles N-S */
 function mtzRio(C,ns){if(ns){const L={...C,cx:0,cz:0,PG:new GB(),boxes:[]};mtzRioEW(L,true);putGB(C.PG,L.PG,C.cx,0,C.cz,-Math.PI/2,1);
   for(const b of L.boxes)C.boxes.push({...b,x0:C.cx-b.z1,x1:C.cx-b.z0,z0:C.cz+b.x0,z1:C.cz+b.x1});return}mtzRioEW(C,false)}

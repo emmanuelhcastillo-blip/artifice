@@ -113,18 +113,18 @@ void main(){vec3 vWr=vec3(vW.x,vW.y-relT(vW.xz),vW.z);
    float cl=smoothstep(.45,.72,vn3(vec3(R.xz/(abs(R.y)+.35)*2.2,uTime*.03)))*step(0.,R.y);env=mix(env,vec3(.95,.97,1.)*(.3+.7*uDay),cl*.6);
    em+=env*gm*(.16+.6*fr)*(.35+.65*uDay);c*=1.-gm*.35;}
   if(mw<.5&&uUseTex==0&&n.y>.9&&vWr.y<.3){c*=.93+.12*fract(sin(dot(floor(vW.xz*1.6),vec2(12.9898,78.233)))*43758.5453);}}
- if(mw<.5&&uBr>.5&&abs(n.y)<.5&&vWr.y>.3){vec2 q=abs(n.x)>abs(n.z)?vW.zy:vW.xy;float row=floor(q.y*5.);vec2 br=vec2(q.x*2.5+mod(row,2.)*.5,q.y*5.);vec2 bf=fract(br);float mortar=smoothstep(.0,.07,bf.x)*smoothstep(.0,.1,bf.y);float bv=h3(vec3(floor(br),3.));c*=(.94+.09*vn3(vec3(q*.7,8.)))*(.985+.03*vn3(vec3(q*9.,4.)));{float hy=vWr.y;c*=mix(.66,1.,smoothstep(.05,1.3,hy));float st=vn3(vec3((vW.x+vW.z)*1.9,vW.y*.12,2.));c*=1.-.2*smoothstep(.55,.82,st)*smoothstep(.2,2.5,hy);float mo=vn3(vW*.32+vec3(7.));c=mix(c,c*vec3(.74,.77,.72),.45*smoothstep(.56,.78,mo));c*=1.+.06*smoothstep(4.,9.,hy);}c*=.96+.06*sin(vWr.y*2.1);}
+ if(mw<.5&&uBr>.5&&abs(n.y)<.5&&vWr.y>.3){vec2 q=abs(n.x)>abs(n.z)?vW.zy:vW.xy;float row=floor(q.y*5.);vec2 br=vec2(q.x*2.5+mod(row,2.)*.5,q.y*5.);vec2 bf=fract(br);float mortar=smoothstep(.0,.07,bf.x)*smoothstep(.0,.1,bf.y);float bv=h3(vec3(floor(br),3.));c*=(.97+.05*vn3(vec3(q*.7,8.)));{float hy=vWr.y;c*=mix(.8,1.,smoothstep(.05,1.3,hy));float st=vn3(vec3((vW.x+vW.z)*1.9,vW.y*.12,2.));c*=1.-.07*smoothstep(.6,.85,st)*smoothstep(.2,2.5,hy);float mo=vn3(vW*.32+vec3(7.));c=mix(c,c*vec3(.82,.85,.8),.25*smoothstep(.6,.8,mo));c*=1.+.06*smoothstep(4.,9.,hy);}c*=.96+.06*sin(vWr.y*2.1);}
  if(mw<.5&&uMode==0&&uUseTex==0&&uLo<.5&&uSkin!=2&&uGHas!=1){float tn=vn3(vO*21.)*.55+vn3(vO*57.)*.45;c*=(.88+.24*tn)*(.82+.36*hgt);}
  if(uBr>1.5&&uRoad>.5&&n.y>.9&&abs(vWr.y)<.05){vec2 m=mod(vW.xz,44.)-22.;float ax=abs(m.x),az=abs(m.y);bool rX=ax<5.,rZ=az<5.;float aw=max(fwidth(vW.x),fwidth(vW.z))+.001;float pa=0.;vec3 pc=vec3(.95,.95,.9);
   float fade=1.-smoothstep(40.,110.,vD);
-  if(rX||rZ){float wr=vn3(vec3(vW.xz*.6,1.))*.5+vn3(vec3(vW.xz*3.,2.))*.5;c*=.86+.3*wr;
+  if(rX||rZ){float wr=vn3(vec3(vW.xz*.6,1.))*.5+vn3(vec3(vW.xz*3.,2.))*.5;c*=.9+.16*wr;
    float tr=smoothstep(.5,0.,abs(ax-1.7))+smoothstep(.5,0.,abs(ax-3.4));float tz=smoothstep(.5,0.,abs(az-1.7))+smoothstep(.5,0.,abs(az-3.4));if(rX&&!rZ)c*=1.-.07*tr;if(rZ&&!rX)c*=1.-.07*tz;
-   float cr=smoothstep(.62,.7,vn3(vec3(vW.xz*7.,5.)))*smoothstep(.55,.5,vn3(vec3(vW.xz*1.3,9.)));c*=1.-.25*cr*fade;
+   float cr=smoothstep(.62,.7,vn3(vec3(vW.xz*7.,5.)))*smoothstep(.55,.5,vn3(vec3(vW.xz*1.3,9.)));c*=1.-.05*cr*fade;
    if(rX&&!rZ){float yl=1.-smoothstep(.07,.07+aw,abs(ax-.2));pa=max(pa,yl);pc=mix(pc,vec3(.95,.72,.15),yl);float ed=1.-smoothstep(.07,.07+aw,abs(ax-4.35));pa=max(pa,ed*.9);
     float cw=step(5.4,az)*step(az,8.)*step(.5,fract(vW.x*.8))*step(ax,4.2);pa=max(pa,cw*.85);float sl=step(5.1,az)*step(az,5.4)*step(ax,4.2);pa=max(pa,sl*.9);}
    if(rZ&&!rX){float yl=1.-smoothstep(.07,.07+aw,abs(az-.2));pa=max(pa,yl);pc=mix(pc,vec3(.95,.72,.15),yl);float ed=1.-smoothstep(.07,.07+aw,abs(az-4.35));pa=max(pa,ed*.9);
     float cw=step(5.4,ax)*step(ax,8.)*step(.5,fract(vW.z*.8))*step(az,4.2);pa=max(pa,cw*.85);float sl=step(5.1,ax)*step(ax,5.4)*step(az,4.2);pa=max(pa,sl*.9);}
-   float wear=.55+.45*vn3(vec3(vW.xz*4.,3.));c=mix(c,pc*(.9+.1*wr),pa*wear*fade);}}
+   pa*=step(uRoad,1.5);float wear=.55+.45*vn3(vec3(vW.xz*4.,3.));c=mix(c,pc*(.9+.1*wr),pa*wear*fade);}}
  if(mw<.5&&uMode==0&&uUseTex==0&&uLo<.5&&n.y>.9&&uBr<1.5){float fd=1.-smoothstep(30.,90.,vD);
   if(abs(vWr.y-.16)<.02&&vC.r>.7&&vC.b>vC.r&&vC.b>.78){vec2 g=vW.xz/1.4;vec2 f=abs(fract(g)-.5);float j=smoothstep(.465,.5,max(f.x,f.y));float v=h3(vec3(floor(g),2.));c*=(.92+.14*v)*(1.-.3*j*fd);c*=.94+.1*hn(vW.xz*4.+13.);c*=1.-.18*smoothstep(.66,.8,hn(vW.xz*.8+39.));}
   else if(abs(vWr.y-.24)<.02&&vC.g>vC.r*1.25&&vC.g>vC.b*1.5){float st=.5+.5*sin(vW.x*2.4+vW.z*.5);c*=.9+.16*smoothstep(.3,.7,st);float pt=hn(vW.xz*1.6+52.);c*=.82+.34*pt;c*=.92+.16*hn(vW.xz*14.+78.);float dt=step(.955,h3(vec3(floor(vW.xz*6.),1.)));c=mix(c,vec3(.98,.95,.4),dt*.5*fd);}
