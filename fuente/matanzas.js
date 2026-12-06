@@ -79,18 +79,18 @@ function mtzVano(G,x,y,w,h,zf,tipo,cm,trim){const T=trim||MTZ.trim;
    const n=tipo==='puerta'?2:4;for(let k=0;k<n;k++){const yy=y+.25+k*(h-.5)/n;tipo==='puerta'?mtzP(G,x0+.12,yy+.08,zf+.09,x1-.12,yy+(h-.5)/n-.1,zf+.12,shade(cm,.8)):mtzQ(G,x0+.06,yy,x1-.06,yy+.07,zf+.095,shade(cm,.62))}}
   if(tipo!=='puerta')mtzP(G,x-w/2-.08,y-.1,zf,x+w/2+.08,y,zf+.2,T)}}
 /* casona colonial en coordenadas locales: ancho W (x), fondo D (z), frente en z=+D/2. o={pisos,col,tienda,portal,balcon,teja,almacen,r} */
-function mtzCasonaGB(W,D,o){const L=new GB(),luz=(x,y,w,h,z)=>{if(o.r()<.55)mtzQ(L,x-w/2+.05,y+.05,x+w/2-.05,y+h-.05,z,0xffc464)},G=new GB(),r=o.r,col=o.col,T=o.trim||MTZ.trim,cm=o.mad,pisos=o.pisos||1,H1=o.almacen?4.6:4.4,H=pisos===1?(o.teja?4.6:5.2):H1+(pisos-1)*3.8+.6,zf=D/2,base=.16;
+function mtzCasonaGB(W,D,o){const L=new GB(),luz=(x,y,w,h,z)=>{if(o.r()<.55)mtzQ(L,x-w/2+.05,y+.05,x+w/2-.05,y+h-.05,z,0xffc464)},G=new GB(),r=o.r,col=o.col,T=o.trim||MTZ.trim,cm=o.mad,pisos=o.pisos||1,H1=o.almacen?4.6:4.4,H=pisos===1?(o.placa?4.4:o.teja?4.6:5.2):H1+(pisos-1)*3.8+.6,zf=D/2,base=.16;
  const zb=o.portal?zf-2.6:zf;G.p.length;
  mtzB(G,-W/2,base,-D/2,W/2,H,zb,col,{lo:.8});mtzP(G,-W/2-.02,base,zb-.02,W/2+.02,.75,zb+.06,shade(col,.72));
  const nb=Math.max(1,Math.round(W/2.7)),bw=W/nb;
- for(let k=0;k<=nb;k++){const x=-W/2+k*bw;mtzP(G,x-.2,.75,zb,x+.2,H-.9,zb+.12,T)}
+ if(!o.placa)for(let k=0;k<=nb;k++){const x=-W/2+k*bw;mtzP(G,x-.2,.75,zb,x+.2,H-.9,zb+.12,T)}
  mtzP(G,-W/2-.05,H-.9,zb,W/2+.05,H-.62,zb+.22,T);mtzP(G,-W/2-.12,H-.62,zb,W/2+.12,H-.42,zb+.4,T);
  if(o.teja){const e=zb+.7,yt=H-.42;mtzSlope(G,[-W/2-.3,yt,e],[W/2+.3,yt,e],[W/2+.3,yt+1.9,-D/2+1],[-W/2-.3,yt+1.9,-D/2+1],MTZ.teja);
   for(let k=0;k<W/.5;k++){const x=-W/2+k*.5+.12;mtzSlope(G,[x,yt+.02,e+.02],[x+.14,yt+.02,e+.02],[x+.14,yt+1.92,-D/2+1.02],[x,yt+1.92,-D/2+1.02],shade(MTZ.teja,.78))}
   mtzP(G,-W/2-.3,yt+1.85,-D/2+.8,W/2+.3,yt+2.05,-D/2+1.2,shade(MTZ.teja,.7))}
  else{mtzB(G,-W/2,H-.42,zb-.25,W/2,H+.55,zb+.05,col);mtzP(G,-W/2-.06,H+.5,zb-.3,W/2+.06,H+.64,zb+.12,T);
   if(o.balaustre){for(let x=-W/2+.25;x<W/2-.2;x+=.38)mtzP(G,x-.07,H-.42,zb+.05,x+.07,H+.5,zb+.17,T)}
-  for(let k=0;k<=nb;k++){const x=-W/2+k*bw;mtzP(G,x-.24,H-.42,zb-.1,x+.24,H+.75,zb+.16,T);if(k%2===0||nb<3)latheG(G,[[0,H+.75],[.2,H+.75],[.24,H+.95],[.14,H+1.15],[.03,H+1.35],[0,H+1.4]],T,6,x,zb)}}
+  for(let k=0;k<=nb;k++){const x=-W/2+k*bw;mtzP(G,x-.24,H-.42,zb-.1,x+.24,H+.75,zb+.16,T);if(!o.placa&&(k%2===0||nb<3))latheG(G,[[0,H+.75],[.2,H+.75],[.24,H+.95],[.14,H+1.15],[.03,H+1.35],[0,H+1.4]],T,6,x,zb)}}
  /* planta baja */
  const tienda=o.tienda;
  if(tienda){const tc=MTZ_TIENDAS.find(t=>t[0]===tienda)[1],nv=Math.max(1,Math.min(2,Math.floor(W/3.6))),sw=W/nv;
@@ -137,17 +137,18 @@ const MTZ_TIPOS=MTZ_TIENDAS.map(t=>t[0]);
 function mtzManzana(C,estilo){const{cx,cz,r}=C,L=LOT/2,D=estilo==='pueblonuevo'?8:9;mtzSuelo(C);
  pb(C.PG,cx,.16,cz,LOT-2*D,.08,LOT-2*D,0x7fb85a);{const a=r(),b=r()*6,e=r();if(pOK(cx,cz,6,'tree'))putGB(C.PG,a<.5?mtzFlamboyan():mtzPalmaReal(),cx,.2,cz,b,e<.5?.8:.7)}
  const fila=(cara,len)=>{const ws=[];let s=0;while(s<len-.1){let w=Math.min(len-s,5+Math.floor(r()*4)*1.3);if(len-s-w<4.5)w=len-s;ws.push(w);s+=w}return ws};
- const op=(cara,idx)=>{const centro=estilo==='centro',p=estilo==='pueblonuevo'?(r()<.8?1:2):centro?(r()<.68?2:(r()<.5?1:3)):(r()<.6?1:2);
+ const op=(cara,idx)=>typeof mtzOpcion==='function'?mtzOpcion(C,estilo,cara,idx):(()=>{const centro=estilo==='centro',p=estilo==='pueblonuevo'?(r()<.8?1:2):centro?(r()<.68?2:(r()<.5?1:3)):(r()<.6?1:2);
   const t=r()<(centro?.5:.25)?MTZ_TIPOS[(hstr('t'+C.i+','+C.j+cara+idx)>>>0)%MTZ_TIPOS.length]:null;
-  return{pisos:p,tienda:t,teja:p===1&&r()<(estilo==='pueblonuevo'?.75:.35),balcon:p>1&&r()<.75,balaustre:r()<.3,portal:(estilo==='versalles'&&r()<.6)||(centro&&r()<.18),almacen:C.almacen&&cara===C.almacen}};
- let x=-L;for(const[k,w]of fila('n',LOT).entries()){mtzCasona(C,cx+x+w/2,cz-L+D/2,w,D,'n',op('n',k));x+=w}
+  return{pisos:p,tienda:t,teja:p===1&&r()<(estilo==='pueblonuevo'?.75:.35),balcon:p>1&&r()<.75,balaustre:r()<.3,portal:(estilo==='versalles'&&r()<.6)||(centro&&r()<.18),almacen:C.almacen&&cara===C.almacen}})();
+ let x=-L;for(const[k,w]of fila('n',LOT).entries()){mtzLote(C,cx+x+w/2,cz-L+D/2,w,D,'n',op('n',k));x+=w}
  {const ws=fila('s',LOT),tp=typeof shopTp==='function'?shopTp(C.i,C.j):undefined;let km=-1;if(tp!==undefined){let mw=0;ws.forEach((w,k)=>{if(w>mw){mw=w;km=k}})}
-  x=-L;for(const[k,w]of ws.entries()){const o=op('s',k);if(k===km){const bk=C.bi++;if(!(C.dd&&C.dd.has(bk)))shop(C.PG,C.boxes,C.i+','+C.j,cx+x+w/2,cz+L-D/2,w,D,o.col??MTZ.col[(hstr('sc'+C.i+','+C.j)>>>0)%MTZ.col.length],1,tp)}else mtzCasona(C,cx+x+w/2,cz+L-D/2,w,D,'s',o);x+=w}}
+  x=-L;for(const[k,w]of ws.entries()){const o=op('s',k);if(k===km){const bk=C.bi++;if(!(C.dd&&C.dd.has(bk)))shop(C.PG,C.boxes,C.i+','+C.j,cx+x+w/2,cz+L-D/2,w,D,o.col??MTZ.col[(hstr('sc'+C.i+','+C.j)>>>0)%MTZ.col.length],1,tp)}else mtzLote(C,cx+x+w/2,cz+L-D/2,w,D,'s',o);x+=w}}
  // zaguán: paso de 3 m en la fila este para que el patio no sea una trampa
- let z=-L+D;for(const[k,w]of fila('e',LOT-2*D-3).entries()){mtzCasona(C,cx+L-D/2,cz+z+w/2,w,D,'e',op('e',k));z+=w}
+ let z=-L+D;for(const[k,w]of fila('e',LOT-2*D-3).entries()){mtzLote(C,cx+L-D/2,cz+z+w/2,w,D,'e',op('e',k));z+=w}
  pb(C.PG,cx+L-D/2,.16,cz+L-D-1.5,D,.06,3,0xcfc3a8);
- z=-L+D;for(const[k,w]of fila('o',LOT-2*D).entries()){mtzCasona(C,cx-L+D/2,cz+z+w/2,w,D,'o',op('o',k));z+=w}
+ z=-L+D;for(const[k,w]of fila('o',LOT-2*D).entries()){mtzLote(C,cx-L+D/2,cz+z+w/2,w,D,'o',op('o',k));z+=w}
  for(const[a,b]of[[1,1],[-1,1],[1,-1],[-1,-1]])if(pOK(cx+a*16.6,cz+b*16.6,4.5,'lamp'))putGB(C.PG,mtzFarola(),cx+a*16.6,.16,cz+b*16.6,0,1)}
+function mtzLote(C,x,z,w,d,cara,o){return o.solar&&typeof mtzSolar==='function'?mtzSolar(C,x,z,w,d,cara,o):mtzCasona(C,x,z,w,d,cara,o)}
 /* plazuela de barrio: flamboyanes, bancos, farolas y glorieta */
 function mtzPlazuela(C){const{cx,cz,r,PG}=C;mtzSuelo(C,0xe0d4b8);pb(PG,cx,.16,cz,LOT-6,.07,LOT-6,MTZ.verde);
  for(const s of[-1,1]){pb(PG,cx,.17,cz+s*0,LOT-6,.08,2.2,0xe8dcc0);pb(PG,cx,.17,cz,2.2,.08,LOT-6,0xe8dcc0)}
