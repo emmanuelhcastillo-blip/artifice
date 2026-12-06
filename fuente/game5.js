@@ -120,7 +120,7 @@ function updCivil(e,dt){
  if(e.lhp===undefined)e.lhp=e.hp;
  if(e.hp<e.lhp-.5)asustarCivil(e,P.x,P.z,7);
  e.lhp=e.hp;
- if(e.vy||e.y>0){e.vy=(e.vy||0)-24*dt;e.y+=e.vy*dt;if(e.y<=0){e.y=0;e.vy=0}}
+ {const gT=terrenoY(e.x,e.z);if(e.vy||e.y>gT+.01){e.vy=(e.vy||0)-24*dt;e.y+=e.vy*dt;if(e.y<=gT){e.y=gT;e.vy=0}}else e.y=gT}
  const dP=d2(e,P);
  if(e.animal&&dP<(P.veh?12:6))asustarCivil(e,P.x,P.z,2.2);
  if(!e.animal&&P.veh&&Math.abs(P.veh.speed)>7&&dP<9)asustarCivil(e,P.veh.x,P.veh.z,2.3);

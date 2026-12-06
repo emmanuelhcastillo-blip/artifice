@@ -53,7 +53,7 @@ function pushBoxes(o,r,y,bs){let hit=false;for(const b of bs){if(y>b.h-.02)conti
 function pushOut(o,r,y,permitePortal=true){let hit=false;if(permitePortal&&PORT[0]&&PORT[1]&&portalOpen(o.x,(o.y||0)+.9,o.z))return false;const ci=Math.round(o.x/BLK),cj=Math.round(o.z/BLK);
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=chunks.get((ci+a)+','+(cj+b));if(c)hit=pushBoxes(o,r,y,c.boxes)||hit}
  hit=pushBoxes(o,r,y,dyn)||hit;o.x=clamp(o.x,-LIM,LIM);o.z=clamp(o.z,-LIM,LIM);return hit}
-function solidAt(x,y,z){if(y<0)return true;const ci=Math.round(x/BLK),cj=Math.round(z/BLK);
+function solidAt(x,y,z){if(y<terrenoY(x,z))return true;const ci=Math.round(x/BLK),cj=Math.round(z/BLK);
  for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=chunks.get((ci+a)+','+(cj+b));if(c)for(const q of c.boxes)if(x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1&&y<q.h)return true}
  for(const q of dyn)if(x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1&&y<q.h)return true;return false}
 function rayBox(ox,oy,oz,ix,iy,iz,b){let a=(b.x0-ox)*ix,c=(b.x1-ox)*ix,t0=Math.min(a,c),t1=Math.max(a,c);a=((b.base||0)-oy)*iy;c=(b.h-oy)*iy;t0=Math.max(t0,Math.min(a,c));t1=Math.min(t1,Math.max(a,c));a=(b.z0-oz)*iz;c=(b.z1-oz)*iz;t0=Math.max(t0,Math.min(a,c));t1=Math.min(t1,Math.max(a,c));return t1>=Math.max(t0,0)?Math.max(t0,0):-1}
@@ -189,11 +189,11 @@ function updEnt(e,dt){if(e.dead)return;e.t+=dt;e.cd-=dt;e.flash-=dt;e.pop=Math.m
   if(e.desenganchado&&distancia>alcance+8)e.desenganchado=false;
   if(e.desenganchado||G.time<(P.protegidoHasta||0)||distancia>alcance){
    e.mv=0;
-   if(e.vy||(!e.fly&&e.y>0)){e.vy=(e.vy||0)-24*dt;e.y=Math.max(0,e.y+e.vy*dt);if(!e.y)e.vy=0}
+   if(e.vy||(!e.fly&&e.y>0)){e.vy=(e.vy||0)-24*dt;e.y=Math.max(terrenoY(e.x,e.z),e.y+e.vy*dt);if(!e.y)e.vy=0}
    return;
   }
  }
- if(e.idle&&e.team==='enemy'&&d2(e,P)>e.idle){e.mv=0;if(e.vy||e.y>0){e.vy=(e.vy||0)-24*dt;e.y=Math.max(0,e.y+e.vy*dt)}return}
+ if(e.idle&&e.team==='enemy'&&d2(e,P)>e.idle){e.mv=0;if(e.vy||e.y>0){e.vy=(e.vy||0)-24*dt;e.y=Math.max(terrenoY(e.x,e.z),e.y+e.vy*dt)}return}
  let tg=null,td=1e9;
  if(e.team==='enemy'){tg=P;td=d2(e,P);for(const a of ents)if(a.team==='ally'){const d=d2(e,a);if(d<td-4){td=d;tg=a}}}
  else{for(const a of ents)if(a.team==='enemy'){const d=d2(e,a);if(d<td){td=d;tg=a}}if(td>32)tg=null;
@@ -222,7 +222,7 @@ function updEnt(e,dt){if(e.dead)return;e.t+=dt;e.cd-=dt;e.flash-=dt;e.pop=Math.m
  if(pushOut(e,e.r,e.y)){e.avoid=.7;if(rnd()<.3)e.side=-e.side}
  for(const o of ents)if(o!==e&&!o.dead&&!o.net){const dx=e.x-o.x,dz=e.z-o.z,m=e.r+o.r,d=Math.hypot(dx,dz);if(d<m*.8&&d>1e-4){e.x+=dx/d*dt*2;e.z+=dz/d*dt*2}}
  pushOut(e,e.r,e.y);
- if(e.vy||(e.y>0&&!e.fly)){e.vy=(e.vy||0)-24*dt;e.y+=e.vy*dt;if(e.y<=0){if(e.vy<-12)dmgEnt(e,Math.abs(e.vy)*2.2,null,'player');e.y=0;e.vy=0}}else if(e.fly){const near=tg&&e.team==='enemy'&&d2(e,tg)<7&&e.fly<4;const ty=near?(tg.y||0)+.8:e.fly;e.y+=(ty+Math.sin(e.t*2)*.25-e.y)*Math.min(1,dt*2)}else e.y=0;
+ const gT=terrenoY(e.x,e.z);if(e.vy||(e.y>gT+.01&&!e.fly)){e.vy=(e.vy||0)-24*dt;e.y+=e.vy*dt;if(e.y<=gT){if(e.vy<-12)dmgEnt(e,Math.abs(e.vy)*2.2,null,'player');e.y=gT;e.vy=0}}else if(e.fly){const near=tg&&e.team==='enemy'&&d2(e,tg)<7&&e.fly<4;const ty=near?(tg.y||0)+.8:gT+e.fly;e.y+=(ty+Math.sin(e.t*2)*.25-e.y)*Math.min(1,dt*2)}else e.y=gT;
  if(e.tr.includes('fuego')&&rnd()<.15)emit(e.x+(rnd()-.5)*e.r,e.y+rnd()*e.h,e.z+(rnd()-.5)*e.r,0,1.5,0,.5,.16,0xff9a2a,-2);
  if(e.tr.includes('hielo')&&rnd()<.1)emit(e.x+(rnd()-.5)*e.r,e.y+rnd()*e.h,e.z+(rnd()-.5)*e.r,0,-.5,0,.8,.12,0xdff6ff,0);
  if(e.tr.includes('rayo')&&rnd()<.12)emit(e.x+(rnd()-.5)*e.r,e.y+rnd()*e.h,e.z+(rnd()-.5)*e.r,rnd()-.5,rnd(),rnd()-.5,.2,.14,0xffe94a,0);

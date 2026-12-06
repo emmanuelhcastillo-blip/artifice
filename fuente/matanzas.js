@@ -206,8 +206,8 @@ function mtzMar(C,malecon){const{cx,cz,PG,boxes,r}=C,ag=rgb(MTZ.agua),x0=malecon
 function mtzCampo(C,t){const{cx,cz,r,PG,boxes}=C;pb(PG,cx,0,cz,LOT+2,.16,LOT+2,t==='loma'?0x8fb85a:0x9cc466);
  for(let k=0;k<(t==='loma'?5:7);k++){const x=cx+(r()-.5)*28,z=cz+(r()-.5)*28,ry=r()*6,rs=.6+r()*.35;if(pOK(x,z,12,'palm')){putGB(PG,mtzPalmaReal(),x,.16,z,ry,rs);boxes.push({x0:x-.3,x1:x+.3,z0:z-.3,z1:z+.3,h:6})}}
  if(r()<.6){const x=cx+(r()-.5)*12,z=cz+(r()-.5)*12;mtzCasona(C,x,z,7,6,['s','n','e','o'][(r()*4)|0],{pisos:1,teja:true})}}
-function mtzChunk(i,j,sync){const r=mul32(hstr('mtz'+i+','+j)+5),C={i,j,cx:i*BLK,cz:j*BLK,WG:new GB(),PG:new GB(),DG:new GB(),LG:new GB(),NG:new GB(),boxes:[],r,dd:DEAD.get(i+','+j),bi:0};
- const z=mtzZona(i,j);
+function mtzChunk(i,j,sync){const r=mul32(hstr('mtz'+i+','+j)+5),C={i,j,cx:i*BLK,cz:j*BLK,WG:new GB(),PG:new GB(),DG:new GB(),LG:new GB(),NG:new GB(),boxes:[],r,dd:DEAD.get(i+','+j),bi:0,rig:[]};
+ const borde=Math.max(Math.abs(i),Math.abs(j))>=HALF,z=borde?(i>=HALF?'mar':'loma'):mtzZona(i,j);
  if(z==='hito')mtzHitoEn(i,j)(C);
  else if(z==='mar'||z==='malecon')mtzMar(C,z==='malecon');
  else if(z==='rio'||z==='rio_ew'||z==='rio_ns'){const M=mtzMapa(),cn=M&&M.conexiones&&M.conexiones[i+','+j];if(cn&&!/^(eo|oe|ns|sn)$/.test(cn))mtzRioGen(C,cn);else mtzRio(C,z==='rio_ns')}
@@ -215,12 +215,13 @@ function mtzChunk(i,j,sync){const r=mul32(hstr('mtz'+i+','+j)+5),C={i,j,cx:i*BLK
  else if(z==='campo'||z==='loma')mtzCampo(C,z);
  else if(z!=='centro'&&(hstr('pz'+i+','+j)>>>0)%7===0)mtzPlazuela(C);
  else{C.almacen=(j===MTZ.RIO_SJ-1)?'s':null;mtzManzana(C,z==='manzana'?'centro':z)}
+ if(typeof mtzRelieveAplicar==='function')mtzRelieveAplicar(C);
  const fin=c=>{if(C.NG.i.length)c.luces=C.NG.mesh();return c};
  if(!C.DG.i.length)return fin(mkChunk(i,j,sync,C.boxes,C.WG,C.PG));
  const cerca=new GB(),lejos=new GB();putGB(cerca,C.PG,0,0,0,0,1);putGB(cerca,C.DG,0,0,0,0,1);putGB(lejos,C.PG,0,0,0,0,1);putGB(lejos,C.LG,0,0,0,0,1);
  const c=mkChunk(i,j,sync,C.boxes,C.WG,cerca);c.cerca=c.plain;c.lejos=lejos.mesh();return fin(c)}
 {const prev=genChunk;genChunk=function(i,j,sync){
- if(!(G.open&&(G.world||0)===0)||Math.max(Math.abs(i),Math.abs(j))>=HALF)return prev(i,j,sync);
+ if(!(G.open&&(G.world||0)===0)||Math.max(Math.abs(i),Math.abs(j))>HALF)return prev(i,j,sync);
  PK=[];CKEY=i+','+j;pkn=0;PKR=[];try{return mtzChunk(i,j,sync)}catch(e){LOGE(e);PK=[];CKEY=i+','+j;pkn=0;PKR=[];return prev(i,j,sync)}}}
 
 /* tiendas solo en manzanas de casonas; zonas, biomas y agua desde el mapa real */
