@@ -8,6 +8,8 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
@@ -48,7 +50,17 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk ../ARTIFICE-debug.apk
           ls -la ../ARTIFICE-debug.apk
 
+      # Copia en una release (no gasta la cuota de artefactos). Solo al lanzarlo a mano.
+      - name: Publicar APK en release de prueba
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-prueba -y --cleanup-tag || true
+          gh release create apk-prueba ARTIFICE-debug.apk --target ${{ github.sha }} --prerelease --title "ARTÍFICE APK de prueba" --notes "Compilado desde ${{ github.ref_name }} (${{ github.sha }})."
+
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: ARTIFICE-apk
           path: ARTIFICE-debug.apk
