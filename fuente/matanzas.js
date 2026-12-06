@@ -45,8 +45,10 @@ function mtzBanco(){return scu('mtzBanco',G=>{const H=MTZ.hierro,M=0x9a5b2e;for(
 function mtzPalmaReal(){return scu('mtzPalma',G=>{tubeG(G,[[0,0,0],[0,4,.05],[.05,8,.08],[0,9.6,0]],[.34,.27,.24,.2],0xd8d2c4,8);
  latheG(G,[[.2,9.4],[.28,10.2],[.22,11.2],[.12,11.6],[0,11.7]],0x6fae3c,8);
  for(let k=0;k<9;k++){const a=k/9*6.283,dx=Math.cos(a),dz=Math.sin(a),L=3.4;const p=[[0,11.5,0],[dx*L*.4,12.3,dz*L*.4],[dx*L*.8,12,dz*L*.8],[dx*L,11.1,dz*L]];ribG(G,p,[.08,.42,.36,.05],k%2?0x4f9a32:0x5fb03a)}})}
-function mtzFlamboyan(){return scu('mtzFlam',G=>{tubeG(G,[[0,0,0],[.1,1.6,0],[.5,2.8,.2],[1.2,3.5,.4]],[.3,.24,.18,.1],0x7a5a3c,7);tubeG(G,[[.1,1.6,0],[-.8,3.2,-.3],[-1.6,3.6,-.6]],[.2,.14,.08],0x7a5a3c,6);
- ellG(G,0,4,0,4.2,1.2,4,0xe2452a,12,6,.25,3);ellG(G,1.2,4.5,.6,2.4,.9,2.2,0xf2702e,10,5,.3,5);ellG(G,-1.4,4.3,-.8,2.2,.8,2,0xd83a24,10,5,.3,7);ellG(G,.4,3.7,-1.5,2,.6,1.8,0x5d9a34,9,4,.2,9)})}
+function mtzFlamboyan(){return scu('mtzFlam2',G=>{const rn=mul32(4242);tubeG(G,[[0,0,0],[.05,1.2,0],[.1,2.2,.05]],[.34,.27,.22],0x6f5a44,8);
+ for(let k=0;k<6;k++){const a=k/6*6.283+rn()*.5,R=2.6+rn()*1.2;tubeG(G,[[.1,2.1,.05],[Math.cos(a)*R*.45,3.1+rn()*.3,Math.sin(a)*R*.45],[Math.cos(a)*R,3.7+rn()*.4,Math.sin(a)*R]],[.17,.1,.05],0x6f5a44,5)}
+ for(let k=0;k<13;k++){const a=rn()*6.283,d=Math.sqrt(rn())*4.1,x=Math.cos(a)*d,z=Math.sin(a)*d,y=4.5-d*d*.05+rn()*.35,flor=rn()<.5;
+  ellG(G,x,y,z,1.3+rn()*.7,.5+rn()*.3,1.3+rn()*.7,flor?(rn()<.5?0xd8341f:0xef5a26):(rn()<.5?0x4f8a2e:0x6a9e3a),7,3,.45,k+11)}})}
 function mtzFarola(){return scu('mtzFarola',G=>{const H=MTZ.hierro;latheG(G,[[0,0],[.3,0],[.3,.25],[.18,.35],[.12,.8],[.09,3.6],[.14,3.7],[0,3.72]],H,8);
  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){tubeG(G,[[0,3.3,0],[a*.4,3.5,b*.4],[a*.6,3.75,b*.6]],.035,H,5);latheG(G,[[0,-.25],[.18,-.15],[.18,.2],[0,.3]],0xfff0a0,6,a*.6,b*.6);}
  for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])latheG(G,[[.22,4.05],[0,4.25]],H,6,a*.6,b*.6);latheG(G,[[0,3.9],[.2,3.95],[.1,4.4],[0,4.5]],0xfff0a0,8)})}

@@ -60,6 +60,9 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
    {float ph=(uHora-6.)/24.*6.2832,se=sin(ph),dd=smoothstep(-.1,.28,se),oc=clamp(1.-abs(se)*3.,0.,1.);col=mix(col,col*vec3(1.12,.86,.72),oc*.35);col=mix(col*vec3(.74,.78,.96),col,dd);
    if(!vm){float f=smoothstep(60.,uF*.8,l);col=mix(col,horizonte(se,oc,dd)*(.8+.2*dd),f*.8);}}
   }
+  // oclusión ambiental en pantalla: rincones, aleros y pies de pared más oscuros
+  if(!cieloP&&!vm){float ao=0.,rr=clamp(36./l,1.5,16.),j0=h2(px)*.785;for(int k=0;k<8;k++){float a=float(k)*.785+j0;vec2 o=vec2(cos(a),sin(a))*rr*uPx*(1.+float(k%2));float l2=ls(uv+o),dd=l-l2;ao+=clamp(dd/(l*.03+.25),0.,1.)*(1.-smoothstep(l*.15+1.5,l*.3+4.,dd));}
+   col*=1.-ao/8.*.55;}
   // tinta: saltos de profundidad y pliegues, más gruesa cerca
   float e=0.;{float g=clamp(1.6-l/40.,.8,1.6);vec2 p2=uPx*g;
    float lx1=ls(uv+vec2(p2.x,0.)),lx0=ls(uv-vec2(p2.x,0.)),ly1=ls(uv+vec2(0.,p2.y)),ly0=ls(uv-vec2(0.,p2.y));
