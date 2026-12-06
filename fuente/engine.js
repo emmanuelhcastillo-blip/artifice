@@ -112,7 +112,7 @@ void main(){
    float cl=smoothstep(.45,.72,vn3(vec3(R.xz/(abs(R.y)+.35)*2.2,uTime*.03)))*step(0.,R.y);env=mix(env,vec3(.95,.97,1.)*(.3+.7*uDay),cl*.6);
    em+=env*gm*(.16+.6*fr)*(.35+.65*uDay);c*=1.-gm*.35;}
   if(mw<.5&&uUseTex==0&&n.y>.9&&vW.y<.3){c*=.93+.12*fract(sin(dot(floor(vW.xz*1.6),vec2(12.9898,78.233)))*43758.5453);}}
- if(mw<.5&&uBr>.5&&abs(n.y)<.5&&vW.y>.3){vec2 q=abs(n.x)>abs(n.z)?vW.zy:vW.xy;float row=floor(q.y*5.);vec2 br=vec2(q.x*2.5+mod(row,2.)*.5,q.y*5.);vec2 bf=fract(br);float mortar=smoothstep(.0,.07,bf.x)*smoothstep(.0,.1,bf.y);float bv=h3(vec3(floor(br),3.));c*=(.98+.03*bv)*(.96+.04*mortar)*(.93+.1*vn3(vec3(q*.7,8.)));c*=.96+.06*sin(vW.y*2.1);}
+ if(mw<.5&&uBr>.5&&abs(n.y)<.5&&vW.y>.3){vec2 q=abs(n.x)>abs(n.z)?vW.zy:vW.xy;float row=floor(q.y*5.);vec2 br=vec2(q.x*2.5+mod(row,2.)*.5,q.y*5.);vec2 bf=fract(br);float mortar=smoothstep(.0,.07,bf.x)*smoothstep(.0,.1,bf.y);float bv=h3(vec3(floor(br),3.));c*=(.94+.09*vn3(vec3(q*.7,8.)))*(.985+.03*vn3(vec3(q*9.,4.)));c*=.96+.06*sin(vW.y*2.1);}
  if(mw<.5&&uMode==0&&uUseTex==0&&uLo<.5&&uSkin!=2&&uGHas!=1){float tn=vn3(vO*21.)*.55+vn3(vO*57.)*.45;c*=(.88+.24*tn)*(.82+.36*hgt);}
  if(uBr>1.5&&uRoad>.5&&n.y>.9&&abs(vW.y)<.02){vec2 m=mod(vW.xz,44.)-22.;float ax=abs(m.x),az=abs(m.y);bool rX=ax<5.,rZ=az<5.;float aw=max(fwidth(vW.x),fwidth(vW.z))+.001;float pa=0.;vec3 pc=vec3(.95,.95,.9);
   float fade=1.-smoothstep(40.,110.,vD);
