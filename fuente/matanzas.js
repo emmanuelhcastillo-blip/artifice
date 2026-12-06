@@ -4,7 +4,7 @@
    puentes; bahía con malecón. Los hitos (Teatro Sauto, Parque de la Libertad, catedral…) se registran con mtzReg().
    Orientación: este (+x) = bahía, norte (−z) = Yumurí / Versalles, sur (+z) = San Juan / Pueblo Nuevo.
    API para hitos (ver docs/matanzas/API.md): ctx C = {i,j,cx,cz,WG,PG,boxes,r,dd,bi}. */
-const MTZ={HALF:8,BAHIA:5,RIO_SJ:2,RIO_YU:-4,hitos:new Map(),
+const MTZ={HALF:10,BAHIA:5,RIO_SJ:2,RIO_YU:-4,hitos:new Map(),
  col:[0xf2d16b,0x8fd0c8,0xf3a38a,0x9bc4e8,0xe8b4d0,0xf6ead2,0xb9dd9a,0xf0b060,0xd8c0e8,0xa8e0d0,0xf7c9a0,0xc9e2f2],
  trim:0xf7f1e3,mad:[0x2f6b4f,0x2f5f8f,0x6b3f22,0x3a7a7a,0x7a2f2f,0x4d7f3a],hierro:0x23252b,teja:0xb4532e,
  piedra:0xd9ccb0,acera:0xcfc4ae,agua:0x3b8fb5,verde:0x6cb04a};
@@ -74,7 +74,7 @@ function mtzVano(G,x,y,w,h,zf,tipo,cm,trim){const T=trim||MTZ.trim;
    const n=tipo==='puerta'?2:4;for(let k=0;k<n;k++){const yy=y+.25+k*(h-.5)/n;tipo==='puerta'?mtzP(G,x0+.12,yy+.08,zf+.09,x1-.12,yy+(h-.5)/n-.1,zf+.12,shade(cm,.8)):mtzQ(G,x0+.06,yy,x1-.06,yy+.07,zf+.095,shade(cm,.62))}}
   if(tipo!=='puerta')mtzP(G,x-w/2-.08,y-.1,zf,x+w/2+.08,y,zf+.2,T)}}
 /* casona colonial en coordenadas locales: ancho W (x), fondo D (z), frente en z=+D/2. o={pisos,col,tienda,portal,balcon,teja,almacen,r} */
-function mtzCasonaGB(W,D,o){const G=new GB(),r=o.r,col=o.col,T=o.trim||MTZ.trim,cm=o.mad,pisos=o.pisos||1,H1=o.almacen?4.6:4.4,H=pisos===1?(o.teja?4.6:5.2):H1+(pisos-1)*3.8+.6,zf=D/2,base=.16;
+function mtzCasonaGB(W,D,o){const L=new GB(),luz=(x,y,w,h,z)=>{if(o.r()<.55)mtzQ(L,x-w/2+.05,y+.05,x+w/2-.05,y+h-.05,z,0xffc464)},G=new GB(),r=o.r,col=o.col,T=o.trim||MTZ.trim,cm=o.mad,pisos=o.pisos||1,H1=o.almacen?4.6:4.4,H=pisos===1?(o.teja?4.6:5.2):H1+(pisos-1)*3.8+.6,zf=D/2,base=.16;
  const zb=o.portal?zf-2.6:zf;G.p.length;
  mtzB(G,-W/2,base,-D/2,W/2,H,zb,col,{lo:.8});mtzP(G,-W/2-.02,base,zb-.02,W/2+.02,.75,zb+.06,shade(col,.72));
  const nb=Math.max(1,Math.round(W/2.7)),bw=W/nb;
@@ -89,7 +89,7 @@ function mtzCasonaGB(W,D,o){const G=new GB(),r=o.r,col=o.col,T=o.trim||MTZ.trim,
  /* planta baja */
  const tienda=o.tienda;
  if(tienda){const tc=MTZ_TIENDAS.find(t=>t[0]===tienda)[1],nv=Math.max(1,Math.min(2,Math.floor(W/3.6))),sw=W/nv;
-  for(let k=0;k<nv;k++){const x=-W/2+sw*(k+.5),ww=Math.min(2.6,sw-.9);mtzQ(G,x-ww/2,base,x+ww/2,3.3,zb+.01,0x23303c);mtzQ(G,x-ww/2+.1,base+.9,x+ww/2-.1,3.1,zb+.03,0x5f8fa8);
+  for(let k=0;k<nv;k++){const x=-W/2+sw*(k+.5),ww=Math.min(2.6,sw-.9);mtzQ(G,x-ww/2,base,x+ww/2,3.3,zb+.01,0x23303c);mtzQ(G,x-ww/2+.1,base+.9,x+ww/2-.1,3.1,zb+.03,0x5f8fa8);mtzQ(L,x-ww/2+.1,base+.9,x+ww/2-.1,3.1,zb+.04,0xffd27a);
    mtzP(G,x-.04,base+.9,zb+.05,x+.04,3.1,zb+.08,T);mtzP(G,x-ww/2-.15,base,zb,x-ww/2,3.45,zb+.12,T);mtzP(G,x+ww/2,base,zb,x+ww/2+.15,3.45,zb+.12,T);mtzP(G,x-ww/2-.15,3.3,zb,x+ww/2+.15,3.45,zb+.12,T);
    for(let s=0;s<Math.ceil(ww/.5);s++){const x0=x-ww/2+s*.5,x1=Math.min(x+ww/2,x0+.5);mtzSlope(G,[x0,3.05,zb+1.4],[x1,3.05,zb+1.4],[x1,3.55,zb+.04],[x0,3.55,zb+.04],s%2?MTZ.trim:tc)}
    mtzP(G,x-ww/2,2.8,zb+1.36,x+ww/2,3.07,zb+1.42,tc)}
@@ -97,22 +97,22 @@ function mtzCasonaGB(W,D,o){const G=new GB(),r=o.r,col=o.col,T=o.trim||MTZ.trim,
   putGB(G,mtzIcono(tienda),-sl/2+.55,4,zb+.16,0,.72);putGB(G,mtzIcono(tienda),sl/2-.55,4,zb+.16,0,.72);
   for(let k=0;k<Math.floor(sl/.9)-2;k++)mtzQ(G,-sl/2+1.2+k*.9,3.85,-sl/2+1.2+k*.9+.55,4.15,zb+.17,0xfff6e0);
   if(tienda==='barberia')latheG(G,[[0,0],[.12,0],[.12,1.6],[0,1.6]],0xf2f2f2,8,W/2-.4,zb+.25);}
- else for(let k=0;k<nb;k++){const x=-W/2+bw*(k+.5),pu=(k===((nb/2)|0));mtzVano(G,x,pu?base:1.05,Math.min(1.5,bw-.8),pu?3.3:2.45,zb,pu?'puerta':(r()<.55?'reja':'persiana'),cm,T)}
+ else for(let k=0;k<nb;k++){const x=-W/2+bw*(k+.5),pu=(k===((nb/2)|0));mtzVano(G,x,pu?base:1.05,Math.min(1.5,bw-.8),pu?3.3:2.45,zb,pu?'puerta':(r()<.55?'reja':'persiana'),cm,T);if(!pu)luz(x,1.05,Math.min(1.5,bw-.8),2.45,zb+.135)}
  /* plantas altas */
  for(let p=1;p<pisos;p++){const y0=H1+(p-1)*3.8+.2;mtzP(G,-W/2-.04,y0-.25,zb,W/2+.04,y0,zb+.18,T);
   const corrido=o.balcon&&p===1&&r()<.4;if(corrido){mtzB(G,-W/2+.3,y0,zb,W/2-.3,y0+.14,zb+.95,T,{bot:true,lo:.9});for(let x=-W/2+.8;x<W/2-.6;x+=1)putGB(G,mtzBaranda(),x,y0+.14,zb+.9,0,1)}
-  for(let k=0;k<nb;k++){const x=-W/2+bw*(k+.5),ww=Math.min(1.35,bw-.85);mtzVano(G,x,y0+.15,ww,2.6,zb,o.balcon?'puerta':'persiana',cm,T);
+  for(let k=0;k<nb;k++){const x=-W/2+bw*(k+.5),ww=Math.min(1.35,bw-.85);mtzVano(G,x,y0+.15,ww,2.6,zb,o.balcon?'puerta':'persiana',cm,T);luz(x,y0+.15,ww,2.6,zb+.135);
    if(o.balcon&&!corrido){mtzB(G,x-ww/2-.35,y0,zb,x+ww/2+.35,y0+.13,zb+.75,T,{bot:true,lo:.9});mtzP(G,x-.15,y0-.4,zb,x+.15,y0,zb+.5,T);putGB(G,mtzBaranda(),x,y0+.13,zb+.7,0,ww/1+.3>1.6?1.3:1)}}}
  if(o.almacen){for(let k=0;k<nb;k++){const x=-W/2+bw*(k+.5);mtzP(G,x-.5,H-1.35,zb,x+.5,H-1.0,zb+.08,0x6b3f22)}}
  if(o.portal){const ch=H1-.25;for(let k=0;k<=nb;k++){const x=-W/2+.35+k*(W-.7)/nb;putGB(G,mtzColumna(Math.round(ch*10)/10),x,base,zf-.35,0,1)}
   mtzB(G,-W/2,ch,zf-.75,W/2,ch+.6,zf+.05,T,{bot:true,lo:.9});mtzB(G,-W/2,ch+.5,zb,W/2,ch+.65,zf,shade(col,.92),{bot:true,lo:.9});mtzP(G,-W/2-.04,base,zb,W/2+.04,base+.06,zf,0xc96a4a);
   for(let k=0;k<nb;k++)putGB(G,mtzFarolPared(),-W/2+bw*(k+.5),ch-.2,zb+.02,0,1)}
  else if(r()<.45)putGB(G,mtzFarolPared(),-W/2+.05+bw*(r()<.5?0:nb),3.1,zb,0,1);
- return{G,H:o.teja?H+1.9:H+.9}}
+ return{G,L,H:o.teja?H+1.9:H+.9}}
 /* coloca una casona en el mundo: cara ∈ s|n|e|o; (x,z) es el centro de su planta en el mundo */
 function mtzCasona(C,x,z,W,D,cara,o){o.r=o.r||C.r;o.col=o.col??MTZ.col[(C.r()*MTZ.col.length)|0];o.mad=o.mad??MTZ.mad[(C.r()*MTZ.mad.length)|0];
  const lat=cara==='e'||cara==='o',w=lat?D:W,d=lat?W:D;let Hh=8;
- mtzEdif(C,x,z,w,d,o.pisos>1?9:5,o.col,()=>{const g=mtzCasonaGB(W,D,o);Hh=g.H;putGB(C.DG||C.PG,g.G,x,0,z,MTZ_YAW[cara],1);if(C.LG)putGB(C.LG,mtzCasonaLejos(W,D,o,g.H),x,0,z,MTZ_YAW[cara],1)});return Hh}
+ mtzEdif(C,x,z,w,d,o.pisos>1?9:5,o.col,()=>{const g=mtzCasonaGB(W,D,o);Hh=g.H;putGB(C.DG||C.PG,g.G,x,0,z,MTZ_YAW[cara],1);if(C.NG&&g.L.i.length)putGB(C.NG,g.L,x,0,z,MTZ_YAW[cara],1);if(C.LG)putGB(C.LG,mtzCasonaLejos(W,D,o,g.H),x,0,z,MTZ_YAW[cara],1)});return Hh}
 /* versión lejana (≈60 triángulos): volumen, cornisa, huecos oscuros y toldo */
 function mtzCasonaLejos(W,D,o,Ht){const G=new GB(),T=o.trim||MTZ.trim,H=o.teja?Ht-1.9:Ht-.9,zb=o.portal?D/2-2.6:D/2,nb=Math.max(1,Math.round(W/2.7)),bw=W/nb;
  mtzB(G,-W/2,.16,-D/2,W/2,H,zb,o.col,{lo:.8});mtzP(G,-W/2-.1,H-.9,zb,W/2+.1,H-.42,zb+.35,T);
@@ -120,9 +120,12 @@ function mtzCasonaLejos(W,D,o,Ht){const G=new GB(),T=o.trim||MTZ.trim,H=o.teja?H
  const pis=o.pisos||1;for(let p=0;p<pis;p++)for(let k=0;k<nb;k++){const x=-W/2+bw*(k+.5),y=p?4.6+(p-1)*3.8+.35:(o.tienda?.16:1.05),h=p?2.6:(o.tienda?3.1:2.45),w=o.tienda&&!p?Math.min(2.6,bw-.6):Math.min(1.4,bw-.8);mtzQ(G,x-w/2-.14,y,x+w/2+.14,y+h+.16,zb+.01,T);mtzQ(G,x-w/2,y,x+w/2,y+h,zb+.02,p?o.mad:shade(o.mad,.8))}
  if(o.tienda){const tc=MTZ_TIENDAS.find(t=>t[0]===o.tienda)[1];mtzSlope(G,[-W/2+.4,3.05,zb+1.4],[W/2-.4,3.05,zb+1.4],[W/2-.4,3.55,zb+.04],[-W/2+.4,3.55,zb+.04],tc);mtzQ(G,-Math.min(W-.6,5.2)/2,3.65,Math.min(W-.6,5.2)/2,4.35,zb+.05,tc)}
  if(o.portal)mtzB(G,-W/2,H-1.4,zb,W/2,H-.8,D/2,T,{bot:true});return G}
+/* ventanas encendidas de noche: se dibujan a plena luz (parecen emitir) solo cuando oscurece */
+{const dv=dibujarVegetacion;dibujarVegetacion=function(c){dv(c);if(!c.luces)return;const d=G.day===undefined?1:G.day;if(d>.45)return;
+ gl.uniform1f(U.uDay,1.25);setU(0,0,1,1,1,1,0);c.luces.draw();gl.uniform1f(U.uDay,d*(1-.5*(G.storm||0))*(1-.4*(G.wxd||0)))}}
 /* LOD: cerca = todo el detalle; lejos = versión ligera de las casonas */
 {const vis=visibilidadSector;visibilidadSector=function(c){const v=vis(c);if(v&&c.lejos){const dx=c.i*BLK-cam.x,dz=c.j*BLK-cam.z,u=GFX.lo?58:GFX.q==='ultra'?110:80;c.plain=dx*dx+dz*dz>u*u?c.lejos:c.cerca}return v};
- const dsp=disposeChunk;disposeChunk=function(c){if(c.lejos){const a=c.cerca,b=c.lejos;c.plain=null;dsp(c);a&&a.dispose();b&&b.dispose()}else dsp(c)}}
+ const dsp=disposeChunk;disposeChunk=function(c){c.luces&&c.luces.dispose();c.luces=null;if(c.lejos){const a=c.cerca,b=c.lejos;c.plain=null;dsp(c);a&&a.dispose();b&&b.dispose()}else dsp(c)}}
 function mtzSuelo(C,col){pb(C.PG,C.cx,0,C.cz,LOT+2,.16,LOT+2,col||MTZ.acera);for(const s of[-1,1]){pb(C.PG,C.cx+s*(LOT/2+.95),.16,C.cz,.12,.06,LOT+2,0xe9e2d2);pb(C.PG,C.cx,.16,C.cz+s*(LOT/2+.95),LOT+2,.06,.12,0xe9e2d2)}}
 const MTZ_TIPOS=MTZ_TIENDAS.map(t=>t[0]);
 /* manzana de casonas en hilera alrededor de un patio */
@@ -154,7 +157,7 @@ function mtzRioEW(C,rot){const{cx,cz,PG,boxes,r}=C,A=9,narv=C.j===MTZ.RIO_SJ,pu=
  for(let k=0;k<7;k++){const x=cx-15+k*4.6+r()*2,z=cz+(r()-.5)*12;mtzB(PG,x,.05,z,x+1.6,.07,z+.12,0x8fd0e8)}
  for(const s of[-1,1]){const z=cz+s*A;mtzB(PG,cx-16,-.4,z-.3,cx+16,.9,z+.3,0xbfae8c);mtzB(PG,cx-16.1,.9,z-.4,cx+16.1,1.05,z+.4,MTZ.trim);
   for(let x=cx-15;x<cx+15.5;x+=3)mtzB(PG,x-.3,.9,z-.35,x+.3,1.3,z+.35,MTZ.trim);boxes.push({x0:cx-16,x1:cx+16,z0:z-.35,z1:z+.35,h:1.2});
-  for(let x=cx-12;x<cx+13;x+=8)if(pOK(x,z-s*1.6,4,'lamp'))putGB(PG,mtzFarola(),x,.16,z-s*1.6,0,.85)}
+  for(let x=cx-12;x<cx+13;x+=8)if(pOK(x,z+s*1.6,4,'lamp'))putGB(PG,mtzFarola(),x,.16,z+s*1.6,0,.85)}
  /* puente en la calle del este del bloque (x de cx+16 a cx+28) */
  const xb0=cx+16.2,xb1=cx+27.8,hier=pu?pu.tipo==='hierro':(C.i+C.j)%2===0;
  if(pu===null){PG.q([[cx+16,.03,cz+A],[cx+28,.03,cz+A],[cx+28,.03,cz-A],[cx+16,.03,cz-A]],[0,1,0],[ag,ag,ag,ag],null);for(const s of[-1,1]){const z=cz+s*A;mtzB(PG,cx+16,-.4,z-.3,cx+28,1.05,z+.3,MTZ.trim);boxes.push({x0:cx+16,x1:cx+28,z0:z-.35,z1:z+.35,h:1.2})}}
@@ -165,7 +168,8 @@ function mtzRioEW(C,rot){const{cx,cz,PG,boxes,r}=C,A=9,narv=C.j===MTZ.RIO_SJ,pu=
   boxes.push({x0:x-.3,x1:x+.3,z0:cz-A,z1:cz+A,h:1.2});
   for(const s of[-1,1]){const z=cz+s*(A+.4);mtzB(PG,x-.55,0,z-.55,x+.55,hier?1.6:2.4,z+.55,MTZ.piedra);if(!hier){latheG(PG,[[.4,2.4],[.12,4.8],[0,5.1]],MTZ.trim,4,x,z)}else putGB(PG,mtzFarola(),x,1.6,z,0,.6)}}
   if(narv)for(let k=0;k<3;k++){const x=cx-10+k*10;putGB(PG,mtzBanco(),x,.16,cz-A-1.4,Math.PI,1)}
- if(r()<.6){const x=cx+(r()-.5)*18,z=cz+(r()-.5)*6;ellG(PG,x,.1,z,2,.35,.7,[0xc0392b,0x2f5fa8,0xf2d16b][(r()*3)|0],10,3);mtzB(PG,x-.1,.2,z-.05,x+.1,1.6,z+.05,0x6b3f22)}}
+ if(r()<.6){const x=cx+(r()-.5)*18,z=cz+(r()-.5)*6;ellG(PG,x,.1,z,2,.35,.7,[0xc0392b,0x2f5fa8,0xf2d16b][(r()*3)|0],10,3);mtzB(PG,x-.1,.2,z-.05,x+.1,1.6,z+.05,0x6b3f22)}
+ if(typeof mtzRiberaExtra==='function')mtzRiberaExtra(C)}
 function mtzMar(C,malecon){const{cx,cz,PG,boxes,r}=C,ag=rgb(MTZ.agua),x0=malecon?cx+16:cx-22;
  PG.q([[x0,.03,cz+28],[cx+28,.03,cz+28],[cx+28,.03,cz-22],[x0,.03,cz-22]],[0,1,0],[ag,ag,ag,ag],null);
  for(let k=0;k<(malecon?3:9);k++){const x=x0+2+r()*(cx+26-x0),z=cz-20+r()*46;mtzB(PG,x,.05,z,x+1.8,.07,z+.14,0x9fdcf0)}
@@ -178,7 +182,7 @@ function mtzMar(C,malecon){const{cx,cz,PG,boxes,r}=C,ag=rgb(MTZ.agua),x0=malecon
 function mtzCampo(C,t){const{cx,cz,r,PG,boxes}=C;pb(PG,cx,0,cz,LOT+2,.16,LOT+2,t==='loma'?0x8fb85a:0x9cc466);
  for(let k=0;k<(t==='loma'?5:7);k++){const x=cx+(r()-.5)*28,z=cz+(r()-.5)*28;if(pOK(x,z,12,'palm')){putGB(PG,mtzPalmaReal(),x,.16,z,r()*6,.6+r()*.35);boxes.push({x0:x-.3,x1:x+.3,z0:z-.3,z1:z+.3,h:6})}}
  if(r()<.6){const x=cx+(r()-.5)*12,z=cz+(r()-.5)*12;mtzCasona(C,x,z,7,6,['s','n','e','o'][(r()*4)|0],{pisos:1,teja:true})}}
-function mtzChunk(i,j,sync){const r=mul32(hstr('mtz'+i+','+j)+5),C={i,j,cx:i*BLK,cz:j*BLK,WG:new GB(),PG:new GB(),DG:new GB(),LG:new GB(),boxes:[],r,dd:DEAD.get(i+','+j),bi:0};
+function mtzChunk(i,j,sync){const r=mul32(hstr('mtz'+i+','+j)+5),C={i,j,cx:i*BLK,cz:j*BLK,WG:new GB(),PG:new GB(),DG:new GB(),LG:new GB(),NG:new GB(),boxes:[],r,dd:DEAD.get(i+','+j),bi:0};
  const z=mtzZona(i,j);
  if(z==='hito')mtzHitoEn(i,j)(C);
  else if(z==='mar'||z==='malecon')mtzMar(C,z==='malecon');
@@ -187,9 +191,10 @@ function mtzChunk(i,j,sync){const r=mul32(hstr('mtz'+i+','+j)+5),C={i,j,cx:i*BLK
  else if(z==='campo'||z==='loma')mtzCampo(C,z);
  else if(z!=='centro'&&(hstr('pz'+i+','+j)>>>0)%7===0)mtzPlazuela(C);
  else{C.almacen=(j===MTZ.RIO_SJ-1)?'s':null;mtzManzana(C,z==='manzana'?'centro':z)}
- if(!C.DG.i.length)return mkChunk(i,j,sync,C.boxes,C.WG,C.PG);
+ const fin=c=>{if(C.NG.i.length)c.luces=C.NG.mesh();return c};
+ if(!C.DG.i.length)return fin(mkChunk(i,j,sync,C.boxes,C.WG,C.PG));
  const cerca=new GB(),lejos=new GB();putGB(cerca,C.PG,0,0,0,0,1);putGB(cerca,C.DG,0,0,0,0,1);putGB(lejos,C.PG,0,0,0,0,1);putGB(lejos,C.LG,0,0,0,0,1);
- const c=mkChunk(i,j,sync,C.boxes,C.WG,cerca);c.cerca=c.plain;c.lejos=lejos.mesh();return c}
+ const c=mkChunk(i,j,sync,C.boxes,C.WG,cerca);c.cerca=c.plain;c.lejos=lejos.mesh();return fin(c)}
 {const prev=genChunk;genChunk=function(i,j,sync){
  if(!(G.open&&(G.world||0)===0)||Math.max(Math.abs(i),Math.abs(j))>=HALF)return prev(i,j,sync);
  PK=[];CKEY=i+','+j;pkn=0;PKR=[];try{return mtzChunk(i,j,sync)}catch(e){LOGE(e);PK=[];CKEY=i+','+j;pkn=0;PKR=[];return prev(i,j,sync)}}}

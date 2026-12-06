@@ -23,9 +23,8 @@
      central con cabina de maniobra elevada, vía férrea en el tablero.
    - hierro_yumuri: el «Puente de Hierro» sobre el Yumurí, por donde pasan los trenes de carga al puerto: celosía Warren de tablero
      inferior, pintada de negro, con vía.
-   - guiteras / viaducto: el viaducto Antonio Guiteras real está en Canímar (fuera del centro); por si el cartógrafo lo usa: puente
-     moderno de hormigón con pretil y tubo metálico, farolas de brazo y línea central.
-   - bailen: no se encontró fuente; puente genérico de piedra con balaustres y pilastras.
+   - NO se registran: 'guiteras'/'viaducto' (el viaducto Antonio Guiteras está en Canímar, fuera del centro) ni 'bailen' (sin fuente
+     que confirme un puente de ese nombre en Matanzas). Sin diseños genéricos: si el mapa pone otro nombre, el núcleo usa su puente por defecto.
    Coordenadas: el núcleo (mtzRioEW) llama mtzPuenteTipo(nombre)(C,xb0,xb1,z0,z1,eje) dibujando SIEMPRE como si el río corriera a lo
    largo de x y el puente fuera a lo largo de z (para sectores 'rio_ns' el núcleo rota todo). El tablero queda a nivel de calle (y≈0). */
 
@@ -63,12 +62,6 @@ function mtzPuBarandaAros(){return scu('mtzPuBarAro',G=>{const H=MTZPU.hierroF;m
 function mtzPuBalHorm(){return scu('mtzPuBalH',G=>{const c=MTZPU.hormigon,c2=MTZPU.horm2;mtzB(G,-.2,.16,-1,.2,.36,1,c2);mtzB(G,-.18,1.02,-1,.18,1.18,1,c);mtzB(G,-.21,1.12,-1,.21,1.2,1,shade(c,1.04));
  mtzB(G,-.22,.16,-1,.22,1.28,-.72,c);mtzB(G,-.25,1.22,-1.03,.25,1.32,-.69,shade(c,1.04));mtzB(G,-.13,.36,-.72,.13,1.02,.72,c2);
  for(const s of[-1,1]){mtzB(G,s*.13-.03,.44,-.6,s*.13+.03,.94,.6,c);mtzB(G,s*.16-.03,.6,-.25,s*.16+.03,.78,.25,shade(c,1.05));latheG(G,[[0,.56],[.12,.6],[.12,.82],[0,.86]],c,6,s*.16,0)}})}
-/* balaustrada de piedra con balaustres torneados (genérico 'bailen'); tramo de 2 m */
-function mtzPuBalPiedra(){return scu('mtzPuBalP',G=>{const c=MTZPU.canteria,t=MTZ.trim;mtzB(G,-.24,.16,-1,.24,.36,1,c);mtzB(G,-.24,.96,-1,.24,1.08,1,t);mtzB(G,-.26,.16,-1,.26,1.16,-.7,c);mtzB(G,-.28,1.16,-1.02,.28,1.24,-.68,t);
- for(let z=-.5;z<.95;z+=.3)latheG(G,[[.07,.36],[.1,.42],[.06,.52],[.11,.7],[.06,.88],[.09,.96]],t,6,0,z)})}
-/* baranda moderna: pretil de hormigón + tubo; tramo de 2 m */
-function mtzPuBalModerna(){return scu('mtzPuBalM',G=>{mtzB(G,-.18,.16,-1,.18,.85,1,0xc9c6bf);mtzB(G,-.2,.85,-1,.2,.9,1,0xdedbd4);for(const z of[-.95])mtzB(G,-.04,.9,z-.04,.04,1.15,z+.04,0x8d949b);
- tubeG(G,[[0,1.15,-1],[0,1.15,1]],.045,0x9aa1a8,5)})}
 /* columna triunfal de piedra de la Concordia (4 en las entradas) */
 function mtzPuColTriunfal(){return scu('mtzPuColTr',G=>{const c=MTZPU.canteria,t=MTZ.trim,H=MTZ.hierro;
  mtzB(G,-.85,0,-.85,.85,.35,.85,shade(c,.92));mtzB(G,-.7,.35,-.7,.7,1.9,.7,c);mtzB(G,-.8,1.9,-.8,.8,2.1,.8,t);mtzB(G,-.6,.6,-.72,.6,1.6,-.69,shade(c,1.06));mtzB(G,-.6,.6,.69,.6,1.6,.72,shade(c,1.06));
@@ -82,9 +75,6 @@ function mtzPuColTriunfal(){return scu('mtzPuColTr',G=>{const c=MTZPU.canteria,t
 /* farola de columna ligera de hormigón con globo (accesos de Sánchez Figueras) */
 function mtzPuFarolaHorm(){return scu('mtzPuFarH',G=>{const c=MTZPU.hormigon;mtzB(G,-.3,0,-.3,.3,.9,.3,c);mtzB(G,-.34,.9,-.34,.34,1,.34,shade(c,1.05));
  latheG(G,[[.18,1],[.15,1.2],[.12,3.6],[.16,3.7],[.2,3.75],[0,3.78]],c,8);ellG(G,0,4.05,0,.3,.32,.3,0xfff3c8,8,5);latheG(G,[[0,4.3],[.1,4.32],[0,4.45]],MTZ.hierro,6)})}
-/* farola moderna de brazo */
-function mtzPuFarolaMod(){return scu('mtzPuFarM',G=>{latheG(G,[[.16,0],[.12,.3],[.07,6.2],[0,6.25]],0x8d949b,6);tubeG(G,[[0,6,0],[.4,6.35,0],[1.4,6.4,0]],.05,0x8d949b,5);
- mtzB(G,1.2,6.2,-.17,1.9,6.42,.17,0x6b7278);mtzB(G,1.25,6.17,-.13,1.85,6.2,.13,0xfff3c8)})}
 /* bote de pesca de madera (casco abierto facetado) a lo largo de x, proa en +x */
 function mtzPuBote(col,franja){return scu('mtzPuBote'+col+'_'+franja,G=>{const N=7,len=4.2,pts=[];
  for(let k=0;k<=N;k++){const t=k/N,x=-len/2+t*len,w=k===N?.04:.85*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.05+.12)),.6)*(k===0?.75:1),hs=.55+.25*Math.pow(t,3),d=.6*(k===N?.5:1);
@@ -202,25 +192,11 @@ function mtzPuenteHierro(C,xb0,xb1,z0,z1){const PG=C.PG,A=MTZPU.negro,A2=0x1d1f2
  const xa=xb0+ac+.25,xc=xb1-ac-.25;for(let k=0;k<n;k++){const z=z0+k*dz+dz/2;mtzPuVig(PG,[xa,H,z],[xc,H,z],.22,.3,A);if(k<n-1){mtzPuVig(PG,[xa,H+.1,z],[xc,H+.1,z+dz],.1,.08,A2);mtzPuVig(PG,[xc,H+.1,z],[xa,H+.1,z+dz],.1,.08,A2)}}
  for(const z of[z0+dz/2,z1-dz/2]){const ar=[];for(let k=0;k<=10;k++){const t=k/10;ar.push([xa+.2+t*(xc-xa-.4),H-.35-(1-Math.pow(Math.abs(t-.5)*2,1.7))*.6,z])}tubeG(PG,ar,.09,A2,4)}}
 
-/* ---------- 6. MODERNO (guiteras / viaducto) ---------- */
-function mtzPuenteModerno(C,xb0,xb1,z0,z1){const PG=C.PG,ac=1.3,zm=(z0+z1)/2;mtzPuImposta(C,xb0,xb1,z0,z1,0xbab6ad,.4);mtzPuEstribos(C,xb0,xb1,z0,z1,0xbab6ad,.7);
- mtzPuCalzada(C,xb0+ac,xb1-ac,z0,z1,MTZPU.asfalto,3);const xm=(xb0+xb1)/2;for(let z=z0+.5;z<z1-1;z+=3)mtzB(PG,xm-.07,.03,z,xm+.07,.04,z+1.5,0xf2efe6);
- for(const s of[-1,1]){const xe=s<0?xb0:xb1,xi=xe-s*ac;mtzB(PG,Math.min(xe,xi),0,z0,Math.max(xe,xi),.16,z1,0xc9c4ba);mtzB(PG,Math.min(xi,xi+s*.12),0,z0,Math.max(xi,xi+s*.12),.2,z1,0xe9e2d2);
-  for(let z=z0+1;z<z1;z+=2)putGB(PG,mtzPuBalModerna(),xe-s*.18,0,z,0,1);mtzPuCol(C,xe-s*.38,xe+s*.02,z0,z1,1.2);
-  for(const z of[z0+3,z1-3])putGB(PG,mtzPuFarolaMod(),xe-s*.45,.16,z,s<0?0:Math.PI,1);
-  for(let z=z0+2.25;z<z1-1;z+=4.5)mtzB(PG,Math.min(xe,xe+s*.32),-.6,z-.04,Math.max(xe,xe+s*.32),.4,z+.04,0x9d9890)}}
-
-/* ---------- 7. PIEDRA (bailen y genérico): balaustrada de cantería con pilastras y obeliscos ---------- */
-function mtzPuentePiedra(C,xb0,xb1,z0,z1){const PG=C.PG,ac=1.3;mtzPuImposta(C,xb0,xb1,z0,z1,MTZPU.canteria,.45);mtzPuEstribos(C,xb0,xb1,z0,z1,MTZPU.canteria,.9);mtzPuCalzada(C,xb0+ac,xb1-ac,z0,z1,MTZPU.adoq,.6);
- for(const s of[-1,1]){const xe=s<0?xb0:xb1,xi=xe-s*ac;mtzB(PG,Math.min(xe,xi),0,z0,Math.max(xe,xi),.16,z1,0xd8ceb6);for(let z=z0+1;z<z1;z+=2)putGB(PG,mtzPuBalPiedra(),xe-s*.22,0,z,0,1);mtzPuCol(C,xe-s*.48,xe+s*.02,z0,z1,1.3);
-  for(const z of[z0-.5,z1+.5]){const x=xe-s*.35;mtzB(PG,x-.5,0,z-.5,x+.5,1.6,z+.5,MTZPU.canteria);mtzB(PG,x-.58,1.6,z-.58,x+.58,1.75,z+.58,MTZ.trim);latheG(PG,[[.42,1.75],[.12,4],[0,4.25]],MTZ.trim,4,x,z);mtzPuCol(C,x-.5,x+.5,z-.5,z+.5,4)}}}
-
 mtzPuenteTipo('calixto_garcia',mtzPuenteCalixto);mtzPuenteTipo('tirry',mtzPuenteCalixto);
 mtzPuenteTipo('concordia',mtzPuenteConcordia);mtzPuenteTipo('lacret',mtzPuenteConcordia);
 mtzPuenteTipo('sanchez_figueras',mtzPuenteSanchez);mtzPuenteTipo('san_luis',mtzPuenteSanchez);
-mtzPuenteTipo('giratorio',mtzPuenteGiratorio);mtzPuenteTipo('hierro_yumuri',mtzPuenteHierro);mtzPuenteTipo('ferrocarril',mtzPuenteHierro);
-mtzPuenteTipo('guiteras',mtzPuenteModerno);mtzPuenteTipo('viaducto',mtzPuenteModerno);mtzPuenteTipo('moderno',mtzPuenteModerno);
-mtzPuenteTipo('bailen',mtzPuentePiedra);mtzPuenteTipo('piedra',mtzPuentePiedra);
+mtzPuenteTipo('giratorio',mtzPuenteGiratorio);mtzPuenteTipo('hierro_yumuri',mtzPuenteHierro);
+/* solo puentes reales del centro; cada uno con diseño propio. Alias = el mismo puente con su otro nombre. */
 
 /* ---------- RIBERAS: mtzRiberaExtra(C) ----------
    Llamar desde mtzRioEW(C,rot) AL FINAL, con el mismo C (mismo marco local: río a lo largo de x, agua en z∈[cz−9,cz+9],

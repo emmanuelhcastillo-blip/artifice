@@ -14,12 +14,13 @@ const TODAS = {
  const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.stack.slice(0, 300))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)) });
  await p.addInitScript(() => localStorage.setItem('art_lore', JSON.stringify({ intro: 1, got: [] })));
  await p.goto('http://localhost:' + PUERTO + '/'); await p.waitForFunction(() => typeof startGame === 'function', null, { timeout: 120000 });
+ if (process.env.MTZ_HORA) await p.evaluate(h => { window.__hora = +h }, process.env.MTZ_HORA);
  await p.evaluate(() => startGame('open')); await p.waitForTimeout(3500);
  await p.evaluate(() => { for (let k = 0; k < 6; k++) { const b = document.querySelector('#cin.on button'); if (b) b.click() } document.querySelectorAll('#cin').forEach(e => e.style.visibility = 'hidden') });
  for (const [n, x, z, yaw, pitch, y] of pedidas) {
-  await p.evaluate(([x, z, yaw, pitch, y]) => { ESTILO80.activar(true); P.x = x; P.z = z; P.y = y || 0; P.vy = 0; P.yaw = yaw; P.pitch = pitch; G.paused = false; if (y) { P.fly = true } }, [x, z, yaw, pitch, y]);
+  await p.evaluate(([x, z, yaw, pitch, y]) => { ESTILO80.activar(true);if(window.__hora!==undefined){G.time=((((window.__hora-6)/24-.28)%1+1)%1)*DAYLEN} P.x = x; P.z = z; P.y = y || 0; P.vy = 0; P.yaw = yaw; P.pitch = pitch; G.paused = false; if (y) { P.fly = true } }, [x, z, yaw, pitch, y]);
   await p.waitForTimeout(3000);
-  await p.evaluate(([x, z, yaw, pitch, y]) => { P.x = x; P.z = z; P.y = y || 0; P.vy = 0; P.yaw = yaw; P.pitch = pitch }, [x, z, yaw, pitch, y]); await p.waitForTimeout(600);
+  await p.evaluate(([x, z, yaw, pitch, y]) => { P.x = x; P.z = z; P.y = y || 0; P.vy = 0; P.yaw = yaw; P.pitch = pitch; if(window.__hora!==undefined){G.time=((((window.__hora-6)/24-.28)%1+1)%1)*DAYLEN} }, [x, z, yaw, pitch, y]); await p.waitForTimeout(600);
   await p.screenshot({ path: path.join(out, n + '.jpg'), type: 'jpeg', quality: 82 });
  }
  const tri = await p.evaluate(() => { let t = 0, n = 0, mx = 0; for (const c of chunks.values()) { let s = 0; for (const k of ['walls', 'plain', 'arboles']) if (c[k]) s += (c[k].n || c[k].count || 0) / 3; t += s; n++; mx = Math.max(mx, s) } return { sectores: n, triangulos: Math.round(t), maxSector: Math.round(mx), HALF } });

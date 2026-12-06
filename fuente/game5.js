@@ -1,5 +1,5 @@
 /* ===== ARTÍFICE · parte 5: MUNDO ABIERTO (ciudad grande, gente, misiones, bosques) ===== */
-const OPENHALF=8; /* Matanzas: mundo más pequeño y con más detalle */
+const OPENHALF=10; /* Matanzas: mundo más pequeño y con más detalle */
 function mkGround(){const mk=(s,y,col)=>{const g=new GB(),c=rgb(col);g.q([[-s,y,s],[s,y,s],[s,y,-s],[-s,y,-s]],[0,1,0],[c,c,c,c],null);return g.mesh()};
  try{groundM.dispose&&groundM.dispose();sandM.dispose&&sandM.dispose()}catch(e){LOGE(e)}
  groundM=mk(HALF*BLK+22,0,0x484a50);sandM=mk(LIM+40,-.06,0xe9d9a8)}

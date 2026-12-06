@@ -68,7 +68,7 @@ const vgBal=c=>scu('vgBal'+c,G=>{mtzB(G,-.5,0,-.15,.5,.15,.15,c);mtzB(G,-.52,.84
 const vgBalS=c=>scu('vgBalS'+c,G=>{mtzB(G,-.5,0,-.13,.5,.15,.13,c);mtzB(G,-.52,.84,-.16,.52,.98,.16,c);for(let k=0;k<3;k++)mtzB(G,-.39+k*.33,.15,-.06,-.27+k*.33,.84,.06,c)});
 const vgJarron=c=>scu('vgJar'+c,G=>{mtzB(G,-.28,0,-.28,.28,.2,.28,c);latheG(G,[[.12,.2],[.1,.32],[.26,.5],[.28,.72],[.16,.9],[.2,.98],[0,1.02]],c,8);ellG(G,0,1.08,0,.08,.08,.08,c,6,3)});
 /* reja de hierro para un vano de ancho w (balcón de arcada) */
-const vgReja=w=>scu('vgRej'+w,G=>{mtzB(G,-w/2,.92,-.04,w/2,1,.04,HI);mtzB(G,-w/2,.05,-.03,w/2,.1,.03,HI);const n=Math.max(4,Math.round(w/.16));
+const vgReja=w=>scu('vgRej'+w,G=>{mtzB(G,-w/2,.92,-.04,w/2,1,.04,HI);mtzB(G,-w/2,.05,-.03,w/2,.1,.03,HI);const n=Math.max(4,Math.round(w/.22));
  for(let k=1;k<n;k++){const x=-w/2+k*w/n;mtzB(G,x-.014,.1,-.014,x+.014,.92,.014,HI)}for(let k=0;k<Math.floor(w/.55);k++)ellG(G,-w/2+.3+k*.55,.52,0,.1,.1,.025,HI,6,3)});
 /* musa de mármol (k = gesto) sobre pedestal */
 const vgMusa=k=>scu('vgMusa'+k,G=>{const M=MARM;mtzB(G,-.4,0,-.4,.4,.85,.4,0xe4ddcd);mtzB(G,-.46,.85,-.46,.46,.97,.46,M);mtzB(G,-.46,-.02,-.46,.46,.1,.46,M);
@@ -108,7 +108,7 @@ const vgPalmas=(F,pts,s)=>{for(const[x,z]of pts){const p=F.w(x,z);if(pOK(p[0],p[
 mtzHito('vigia_plaza',C=>{const{cx,cz,PG}=C,F=vgMarco(C,'s');mtzSuelo(C,0xd8ccb4);
  const L=15.6;pb(PG,cx,.16,cz,2*L,.02,2*L,0xcdbd9c);
  /* adoquinado: losas en damero de dos tonos y fajas de piedra clara en cruz y en el perímetro */
- for(let a=-7;a<7;a++)for(let b=-7;b<7;b++)if((a+b)&1){const x=cx+a*2.2+.05,z=cz+b*2.2+.05;fq(PG,x,z,x+2.1,z+2.1,.185,0xbfae8e)}
+ for(let a=-7;a<7;a++)for(let b=-7;b<7;b++)if((a+b)&1){const x=cx+a*2.2+.05,z=cz+b*2.2+.05;fq(PG,x,z,x+2.1,z+2.1,.185,0xa88f6c)}
  for(const s of[-1,1]){pb(PG,cx+s*(L-.4),.18,cz,.8,.03,2*L,0xe6dcc6);pb(PG,cx,.18,cz+s*(L-.4),2*L,.03,.8,0xe6dcc6)}pb(PG,cx,.18,cz,1.4,.03,2*L-2,0xe6dcc6);pb(PG,cx,.18,cz,2*L-2,.03,1.4,0xe6dcc6);
  latheG(PG,[[6.2,.16],[6.2,.215],[0,.215]],0xe6dcc6,16,cx,cz+1.5);latheG(PG,[[5.6,.17],[5.6,.225],[0,.225]],0xb9a988,16,cx,cz+1.5);
  /* monumento al Soldado Desconocido: escalinata, pedestal con coronas de laurel en relieve, cornisa y estatua del mambí */

@@ -9,7 +9,7 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
  out vec2 vUv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);vUv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
  const fs=`#version 300 es
  precision highp float;in vec2 vUv;out vec4 o;
- uniform sampler2D uC,uDs,uDf;uniform vec2 uPx;uniform float uN,uF,uT,uDia;uniform vec3 uCam,uSol,uFw,uRi,uUp;uniform vec2 uTan;
+ uniform sampler2D uC,uDs,uDf;uniform vec2 uPx;uniform float uN,uF,uT,uDia,uHora;uniform vec3 uCam,uSol,uFw,uRi,uUp;uniform vec2 uTan;
  float lin(float d,float n,float f){float z=d*2.-1.;return 2.*n*f/(f+n-z*(f-n));}
  float ls(vec2 uv){return lin(texture(uDs,uv).r,uN,uF);}
  float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -17,18 +17,31 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
  float nubeF(vec2 p){return vn(p)*.55+vn(p*2.1+3.7)*.3+vn(p*4.3+9.1)*.15;}
  // trama de imprenta (puntos Ben-Day) en pantalla, girada 45°
  float trama(vec2 px,float cobertura,float tam){vec2 q=mat2(.707,-.707,.707,.707)*px/tam;vec2 f=fract(q)-.5;float r=sqrt(clamp(cobertura,0.,1.))*.62;return 1.-smoothstep(r-.08,r+.08,length(f));}
- vec3 cielo(vec3 d,vec2 px){float y=d.y;float dia=uDia;
-  vec3 alto=mix(vec3(.13,.47,.72),vec3(.05,.08,.2),1.-dia),bajo=mix(vec3(.55,.83,.9),vec3(.2,.16,.32),1.-dia);
-  vec3 c=y>.32?alto:y>.12?mix(alto,bajo,.5):bajo; // degradado en 3 bandas planas, como en la imprenta
+ // ciclo de 24 h en cómic: noche azul tinta con estrellas y luna, amanecer/atardecer en bandas naranja-rosa, día azul
+ float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ vec3 horizonte(float se,float oc,float dia){return mix(mix(vec3(.1,.12,.3),vec3(.55,.83,.9),dia),vec3(1.,.58,.36),oc);}
+ vec3 cielo(vec3 d,vec2 px){float y=d.y;float ph=(uHora-6.)/24.*6.2832,se=sin(ph);
+  vec3 sd=normalize(vec3(cos(ph)*.9,se,.35)),md=normalize(vec3(-cos(ph)*.9,-se,.3));
+  float dia=smoothstep(-.1,.28,se),oc=clamp(1.-abs(se)*3.,0.,1.),no=1.-smoothstep(-.25,.05,se);
+  vec3 alto=mix(mix(vec3(.03,.05,.17),vec3(.13,.47,.72),dia),vec3(.3,.22,.52),oc*.85),bajo=horizonte(se,oc,dia);
+  float lado=max(0.,dot(normalize(d.xz+1e-4),normalize(sd.xz+1e-4)));bajo=mix(bajo,vec3(1.,.4,.26),oc*lado*.55);
+  vec3 c=y>.32?alto:y>.12?mix(alto,bajo,.5):bajo;
+  if(oc>.05&&y>.02&&y<.1)c=mix(c,vec3(1.,.78,.4),oc*(.5+.4*lado));
   c=mix(c,c*.82,trama(px,smoothstep(.05,.6,y)*.55,5.)*.6);
   if(y<0.)c=bajo*.92;
-  // sol plano con contorno
-  vec3 s=normalize(vec3(.35,.42,-1.));float a=1.-dot(d,s);float sr=.0045;
-  if(a<sr){c=vec3(1.,.86,.3);}if(abs(a-sr)<.0007)c=vec3(.12,.07,.1);
-  // nubes de cómic: forma blanda, relleno plano, sombra en bandas y contorno de tinta
+  // estrellas de cómic (punto + cruz) que titilan
+  if(no>.05&&y>.03){vec2 q=d.xz/(y+.25)*38.;vec2 cel=floor(q),f=fract(q)-.5;float h=hh(cel);
+   if(h>.93){vec2 o=vec2(hh(cel+3.1),hh(cel+7.7))*.5-.25;vec2 g=abs(f-o);float tw=.6+.4*sin(uT*2.+h*40.);
+    float st=step(length(f-o),.06*tw)+step(g.x,.018)*step(g.y,.16*tw)+step(g.y,.018)*step(g.x,.16*tw);c=mix(c,vec3(1.,.96,.8),clamp(st,0.,1.)*no);}}
+  // sol plano con contorno (más grande y naranja al atardecer)
+  {float a=1.-dot(d,sd),sr=.0045*(1.+oc*1.6);if(se>-.08){if(a<sr)c=mix(vec3(1.,.86,.3),vec3(1.,.5,.2),oc);if(abs(a-sr)<.0007)c=vec3(.12,.07,.1);}}
+  // luna crema con cráteres y contorno
+  {float a=1.-dot(d,md),mr=.0032;if(se<.08&&a<mr){vec3 l=vec3(.97,.93,.78);vec3 r=normalize(cross(md,vec3(0.,1.,0.))),u=cross(r,md);vec2 p=vec2(dot(d-md,r),dot(d-md,u))/sqrt(2.*mr);
+    if(length(p-vec2(.25,.2))<.22||length(p+vec2(.3,.1))<.15||length(p-vec2(-.1,-.35))<.12)l*=.82;c=l;}if(se<.08&&abs(a-mr)<.0006)c=vec3(.12,.07,.1);}
+  // nubes de cómic: blancas de día, rosadas al atardecer, azul pizarra de noche
   if(y>.02){vec2 q=d.xz/(y+.12)*.55+vec2(uT*.006,0.);float n=nubeF(q*1.7);float k=.64;
    float wq=fwidth(n)*1.4+.002;
-   if(n>k){float sh2=nubeF(q*1.7+vec2(.05,.08));c=sh2<n-.03?vec3(.99,.97,.92):vec3(.78,.84,.92);c=mix(c,c*.86,trama(px,.35,4.)*step(sh2,n-.03)*.0);}
+   if(n>k){float sh2=nubeF(q*1.7+vec2(.05,.08));vec3 luz=mix(mix(vec3(.3,.34,.52),vec3(.99,.97,.92),dia),vec3(1.,.72,.55),oc),som=mix(mix(vec3(.16,.18,.32),vec3(.78,.84,.92),dia),vec3(.72,.46,.6),oc);c=sh2<n-.03?luz:som;}
    float borde=1.-smoothstep(0.,wq*.9,abs(n-k));c=mix(c,vec3(.12,.07,.12),borde*smoothstep(.02,.15,y));}
   return c;}
  void main(){vec2 uv=vUv;vec2 px=uv/uPx;vec3 col=texture(uC,uv).rgb;float dS=texture(uDs,uv).r,dF=texture(uDf,uv).r;
@@ -44,7 +57,8 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
    col=mix(col,col*vec3(1.02,.95,.84),.5);
    // trama de puntos en las sombras
    float som=1.-smoothstep(.2,.55,lu);col=mix(col,col*.55,trama(px,som*.8,4.5)*.7);
-   if(!vm){float f=smoothstep(60.,uF*.8,l);col=mix(col,mix(vec3(.62,.82,.88),vec3(.22,.18,.32),1.-uDia),f*.8);}
+   {float ph=(uHora-6.)/24.*6.2832,se=sin(ph),dd=smoothstep(-.1,.28,se),oc=clamp(1.-abs(se)*3.,0.,1.);col=mix(col,col*vec3(1.12,.86,.72),oc*.35);col=mix(col*vec3(.62,.7,1.05),col,dd);
+   if(!vm){float f=smoothstep(60.,uF*.8,l);col=mix(col,horizonte(se,oc,dd)*(.8+.2*dd),f*.8);}}
   }
   // tinta: saltos de profundidad y pliegues, más gruesa cerca
   float e=0.;{float g=clamp(2.4-l/40.,.8,2.4);vec2 p2=uPx*g;
@@ -63,7 +77,7 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
  function sh(t,src){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('estilo80: '+gl.getShaderInfoLog(s));return s}
  function init(){prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
   if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error('estilo80: '+gl.getProgramInfoLog(prog));
-  for(const n of['uC','uDs','uDf','uPx','uN','uF','uT','uFw','uRi','uUp','uTan','uCam','uSol','uDia'])u[n]=gl.getUniformLocation(prog,n)}
+  for(const n of['uC','uDs','uDf','uPx','uN','uF','uT','uFw','uRi','uUp','uTan','uCam','uSol','uDia','uHora'])u[n]=gl.getUniformLocation(prog,n)}
  const tex=(f,w,h,ty,fi)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,f,w,h);
   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,fi],[gl.TEXTURE_MAG_FILTER,fi],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
  function tamano(){const w=canvas.width,h=canvas.height;if(w===R.w&&h===R.h&&fb)return;R.w=w;R.h=h;
@@ -100,7 +114,7 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
   gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.useProgram(prog);
   gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,tC);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,tS);gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,tD);
   gl.uniform1i(u.uC,8);gl.uniform1i(u.uDs,9);gl.uniform1i(u.uDf,10);gl.uniform2f(u.uPx,1/R.w,1/R.h);gl.uniform1f(u.uN,cam.near);gl.uniform1f(u.uF,cam.far);gl.uniform1f(u.uT,TIME);
-  gl.uniform1f(u.uDia,clamp(G.day===undefined?1:G.day,0,1));{const fw=fwdV(),rl=Math.hypot(fw[2],fw[0])||1,ri=[-fw[2]/rl,0,fw[0]/rl],up=[ri[1]*fw[2]-ri[2]*fw[1],ri[2]*fw[0]-ri[0]*fw[2],ri[0]*fw[1]-ri[1]*fw[0]],t=Math.tan(cam.fov/2);gl.uniform3f(u.uFw,fw[0],fw[1],fw[2]);gl.uniform3f(u.uRi,ri[0],ri[1],ri[2]);gl.uniform3f(u.uUp,up[0],up[1],up[2]);gl.uniform2f(u.uTan,t*R.w/R.h,t)}gl.uniform3f(u.uCam,cam.x,cam.y,cam.z);gl.uniform3f(u.uSol,SUN[0],SUN[1],SUN[2]);
+  gl.uniform1f(u.uDia,clamp(G.day===undefined?1:G.day,0,1));gl.uniform1f(u.uHora,G.hour===undefined?12:G.hour);{const fw=fwdV(),rl=Math.hypot(fw[2],fw[0])||1,ri=[-fw[2]/rl,0,fw[0]/rl],up=[ri[1]*fw[2]-ri[2]*fw[1],ri[2]*fw[0]-ri[0]*fw[2],ri[0]*fw[1]-ri[1]*fw[0]],t=Math.tan(cam.fov/2);gl.uniform3f(u.uFw,fw[0],fw[1],fw[2]);gl.uniform3f(u.uRi,ri[0],ri[1],ri[2]);gl.uniform3f(u.uUp,up[0],up[1],up[2]);gl.uniform2f(u.uTan,t*R.w/R.h,t)}gl.uniform3f(u.uCam,cam.x,cam.y,cam.z);gl.uniform3f(u.uSol,SUN[0],SUN[1],SUN[2]);
   gl.bindVertexArray&&gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);
   for(const k of[10,9,8]){gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,null)}gl.activeTexture(gl.TEXTURE0);
   gl.useProgram(pr);if(dt)gl.enable(gl.DEPTH_TEST);if(cf)gl.enable(gl.CULL_FACE);if(bl)gl.enable(gl.BLEND);
