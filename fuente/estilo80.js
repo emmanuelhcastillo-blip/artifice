@@ -1,0 +1,110 @@
+/* ===== estilo cómic 70s (archivo estilo80.js) =====
+   - el shader principal sombrea por bandas (uToon);
+   - la escena se dibuja en una textura y una pasada final añade contorno de tinta (a partir de la profundidad),
+     cielo synthwave con sol rayado, niebla de atardecer, colores neón y viñeta.
+   Se activa con ESTILO80.activar(true) o desde Ajustes. */
+const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
+ let fb=null,fbS=null,tC=null,tD=null,tS=null,prog=null,u={};
+ const vs=`#version 300 es
+ out vec2 vUv;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);vUv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
+ const fs=`#version 300 es
+ precision highp float;in vec2 vUv;out vec4 o;
+ uniform sampler2D uC,uDs,uDf;uniform vec2 uPx;uniform float uN,uF,uT,uDia;uniform vec3 uCam,uSol,uFw,uRi,uUp;uniform vec2 uTan;
+ float lin(float d,float n,float f){float z=d*2.-1.;return 2.*n*f/(f+n-z*(f-n));}
+ float ls(vec2 uv){return lin(texture(uDs,uv).r,uN,uF);}
+ float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+ float nubeF(vec2 p){return vn(p)*.55+vn(p*2.1+3.7)*.3+vn(p*4.3+9.1)*.15;}
+ // trama de imprenta (puntos Ben-Day) en pantalla, girada 45°
+ float trama(vec2 px,float cobertura,float tam){vec2 q=mat2(.707,-.707,.707,.707)*px/tam;vec2 f=fract(q)-.5;float r=sqrt(clamp(cobertura,0.,1.))*.62;return 1.-smoothstep(r-.08,r+.08,length(f));}
+ vec3 cielo(vec3 d,vec2 px){float y=d.y;float dia=uDia;
+  vec3 alto=mix(vec3(.13,.47,.72),vec3(.05,.08,.2),1.-dia),bajo=mix(vec3(.55,.83,.9),vec3(.2,.16,.32),1.-dia);
+  vec3 c=y>.32?alto:y>.12?mix(alto,bajo,.5):bajo; // degradado en 3 bandas planas, como en la imprenta
+  c=mix(c,c*.82,trama(px,smoothstep(.05,.6,y)*.55,5.)*.6);
+  if(y<0.)c=bajo*.92;
+  // sol plano con contorno
+  vec3 s=normalize(vec3(.35,.42,-1.));float a=1.-dot(d,s);float sr=.0045;
+  if(a<sr){c=vec3(1.,.86,.3);}if(abs(a-sr)<.0007)c=vec3(.12,.07,.1);
+  // nubes de cómic: forma blanda, relleno plano, sombra en bandas y contorno de tinta
+  if(y>.02){vec2 q=d.xz/(y+.12)*.55+vec2(uT*.006,0.);float n=nubeF(q*1.7);float k=.64;
+   float wq=fwidth(n)*1.4+.002;
+   if(n>k){float sh2=nubeF(q*1.7+vec2(.05,.08));c=sh2<n-.03?vec3(.99,.97,.92):vec3(.78,.84,.92);c=mix(c,c*.86,trama(px,.35,4.)*step(sh2,n-.03)*.0);}
+   float borde=1.-smoothstep(0.,wq*.9,abs(n-k));c=mix(c,vec3(.12,.07,.12),borde*smoothstep(.02,.15,y));}
+  return c;}
+ void main(){vec2 uv=vUv;vec2 px=uv/uPx;vec3 col=texture(uC,uv).rgb;float dS=texture(uDs,uv).r,dF=texture(uDf,uv).r;
+  vec3 dir=normalize(uFw+(uv.x*2.-1.)*uTan.x*uRi+(uv.y*2.-1.)*uTan.y*uUp);
+  bool vm=dF<.9999;float l=ls(uv);bool cieloP=!vm&&dS>=.99999;
+  if(cieloP){col=cielo(dir,px);}
+  else{
+   // color plano: el tono se conserva y la luz se reduce a 3 bandas
+   float lu=dot(col,vec3(.299,.587,.114));vec3 tono=col/(lu+.001);
+   float b=.16+.22*smoothstep(.2,.24,lu)+.24*smoothstep(.46,.5,lu)+.2*smoothstep(.76,.8,lu);b=mix(lu,b,.65);
+   col=clamp(tono*b,0.,1.2);col=mix(vec3(dot(col,vec3(.333))),col,1.25);
+   // paleta 70s: luces crema, sombras marrón/teal
+   col=mix(col,col*vec3(1.02,.95,.84),.5);
+   // trama de puntos en las sombras
+   float som=1.-smoothstep(.2,.55,lu);col=mix(col,col*.55,trama(px,som*.8,4.5)*.7);
+   if(!vm){float f=smoothstep(60.,uF*.8,l);col=mix(col,mix(vec3(.62,.82,.88),vec3(.22,.18,.32),1.-uDia),f*.8);}
+  }
+  // tinta: saltos de profundidad y pliegues, más gruesa cerca
+  float e=0.;{float g=clamp(2.4-l/40.,.8,2.4);vec2 p2=uPx*g;
+   float lx1=ls(uv+vec2(p2.x,0.)),lx0=ls(uv-vec2(p2.x,0.)),ly1=ls(uv+vec2(0.,p2.y)),ly0=ls(uv-vec2(0.,p2.y));
+   float salto=max(max(abs(lx1-l),abs(lx0-l)),max(abs(ly1-l),abs(ly0-l)))/l;
+   float il=1./l,pl=(abs(1./lx1+1./lx0-2.*il)+abs(1./ly1+1./ly0-2.*il))/il;
+   e=smoothstep(.04,.09,salto)+smoothstep(.02,.05,pl)*.8;
+   if(cieloP)e=0.;e*=1.-smoothstep(150.,uF*.95,l)*.7;
+   float m1=texture(uDf,uv+vec2(p2.x,0.)).r,m0=texture(uDf,uv-vec2(p2.x,0.)).r,m2=texture(uDf,uv+vec2(0.,p2.y)).r,m3=texture(uDf,uv-vec2(0.,p2.y)).r;
+   float bm=step(m1,.9999)+step(m0,.9999)+step(m2,.9999)+step(m3,.9999);if(!vm&&bm>.5)e=1.;if(vm)e=bm<3.5?1.:0.;}
+  col=mix(col,vec3(.1,.06,.09),clamp(e,0.,1.)*.92);
+  // papel: tono crema y grano
+  col=col*vec3(1.,.97,.9)+vec3(.02,.015,0.);col*=.96+.05*h2(floor(px/2.));
+  vec2 v=uv-.5;col*=1.-dot(v,v)*.35;
+  o=vec4(clamp(col,0.,1.),1.);}`;
+ function sh(t,src){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('estilo80: '+gl.getShaderInfoLog(s));return s}
+ function init(){prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error('estilo80: '+gl.getProgramInfoLog(prog));
+  for(const n of['uC','uDs','uDf','uPx','uN','uF','uT','uFw','uRi','uUp','uTan','uCam','uSol','uDia'])u[n]=gl.getUniformLocation(prog,n)}
+ const tex=(f,w,h,ty,fi)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,f,w,h);
+  for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,fi],[gl.TEXTURE_MAG_FILTER,fi],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t};
+ function tamano(){const w=canvas.width,h=canvas.height;if(w===R.w&&h===R.h&&fb)return;R.w=w;R.h=h;
+  for(const t of[tC,tD,tS])if(t)gl.deleteTexture(t);for(const f of[fb,fbS])if(f)gl.deleteFramebuffer(f);
+  gl.activeTexture(gl.TEXTURE11);tC=tex(gl.RGBA8,w,h,0,gl.LINEAR);tD=tex(gl.DEPTH_COMPONENT24,w,h,0,gl.NEAREST);tS=tex(gl.DEPTH_COMPONENT24,w,h,0,gl.NEAREST);
+  fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tC,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tD,0);
+  const okA=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+  fbS=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbS);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,tS,0);gl.drawBuffers([gl.NONE]);
+  const okB=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
+  if(!okA||!okB)throw new Error('estilo80: framebuffer incompleto')}
+ // la escena borra la profundidad antes del arma en primera persona: guardamos antes una copia de la profundidad de la escena
+ let copiado=false;const clear0=gl.clear.bind(gl);
+ gl.clear=function(m){if(R.activo&&m===gl.DEPTH_BUFFER_BIT&&gl.getParameter(gl.FRAMEBUFFER_BINDING)===fb){
+   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,fbS);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.DEPTH_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);copiado=true}
+  return clear0(m)};
+ const inv=new Float32Array(16);
+ function invertir(m,o){const a=m,b00=a[0]*a[5]-a[1]*a[4],b01=a[0]*a[6]-a[2]*a[4],b02=a[0]*a[7]-a[3]*a[4],b03=a[1]*a[6]-a[2]*a[5],b04=a[1]*a[7]-a[3]*a[5],b05=a[2]*a[7]-a[3]*a[6],b06=a[8]*a[13]-a[9]*a[12],b07=a[8]*a[14]-a[10]*a[12],b08=a[8]*a[15]-a[11]*a[12],b09=a[9]*a[14]-a[10]*a[13],b10=a[9]*a[15]-a[11]*a[13],b11=a[10]*a[15]-a[11]*a[14];
+  let d=b00*b11-b01*b10+b02*b09+b03*b08-b04*b07+b05*b06;if(!d)return;d=1/d;
+  o[0]=(a[5]*b11-a[6]*b10+a[7]*b09)*d;o[1]=(a[2]*b10-a[1]*b11-a[3]*b09)*d;o[2]=(a[13]*b05-a[14]*b04+a[15]*b03)*d;o[3]=(a[10]*b04-a[9]*b05-a[11]*b03)*d;
+  o[4]=(a[6]*b08-a[4]*b11-a[7]*b07)*d;o[5]=(a[0]*b11-a[2]*b08+a[3]*b07)*d;o[6]=(a[14]*b02-a[12]*b05-a[15]*b01)*d;o[7]=(a[8]*b05-a[10]*b02+a[11]*b01)*d;
+  o[8]=(a[4]*b10-a[5]*b08+a[7]*b06)*d;o[9]=(a[1]*b08-a[0]*b10-a[3]*b06)*d;o[10]=(a[12]*b04-a[13]*b02+a[15]*b00)*d;o[11]=(a[9]*b02-a[8]*b04-a[11]*b00)*d;
+  o[12]=(a[5]*b07-a[4]*b09-a[6]*b06)*d;o[13]=(a[0]*b09-a[1]*b07+a[2]*b06)*d;o[14]=(a[13]*b01-a[12]*b03-a[14]*b00)*d;o[15]=(a[12]*b03-a[13]*b01+a[14]*b00)*d}
+ const f=render;
+ render=function(){
+  if(!R.on||!R.ok||G.inSpace){R.activo=false;gl.useProgram(PM);gl.uniform1f(U.uToon,0);return f()}
+  try{if(!prog)init();tamano()}catch(e){LOGE(e);R.ok=false;return f()}
+  R.activo=true;copiado=false;window.FB_DESTINO=fb;gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.useProgram(PM);gl.uniform1f(U.uToon,1);
+  let r;try{r=f()}finally{window.FB_DESTINO=null;R.activo=false}
+  if(!copiado){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,fbS);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.DEPTH_BUFFER_BIT,gl.NEAREST);}
+  // la profundidad final sin arma = 1 en todo: así la máscara del arma queda vacía
+  if(!copiado){gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.clear(gl.DEPTH_BUFFER_BIT)}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,R.w,R.h);
+  const pr=gl.getParameter(gl.CURRENT_PROGRAM),dt=gl.isEnabled(gl.DEPTH_TEST),cf=gl.isEnabled(gl.CULL_FACE),bl=gl.isEnabled(gl.BLEND);
+  gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.useProgram(prog);
+  gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,tC);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,tS);gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,tD);
+  gl.uniform1i(u.uC,8);gl.uniform1i(u.uDs,9);gl.uniform1i(u.uDf,10);gl.uniform2f(u.uPx,1/R.w,1/R.h);gl.uniform1f(u.uN,cam.near);gl.uniform1f(u.uF,cam.far);gl.uniform1f(u.uT,TIME);
+  gl.uniform1f(u.uDia,clamp(G.day===undefined?1:G.day,0,1));{const fw=fwdV(),rl=Math.hypot(fw[2],fw[0])||1,ri=[-fw[2]/rl,0,fw[0]/rl],up=[ri[1]*fw[2]-ri[2]*fw[1],ri[2]*fw[0]-ri[0]*fw[2],ri[0]*fw[1]-ri[1]*fw[0]],t=Math.tan(cam.fov/2);gl.uniform3f(u.uFw,fw[0],fw[1],fw[2]);gl.uniform3f(u.uRi,ri[0],ri[1],ri[2]);gl.uniform3f(u.uUp,up[0],up[1],up[2]);gl.uniform2f(u.uTan,t*R.w/R.h,t)}gl.uniform3f(u.uCam,cam.x,cam.y,cam.z);gl.uniform3f(u.uSol,SUN[0],SUN[1],SUN[2]);
+  gl.bindVertexArray&&gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3);
+  for(const k of[10,9,8]){gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,null)}gl.activeTexture(gl.TEXTURE0);
+  gl.useProgram(pr);if(dt)gl.enable(gl.DEPTH_TEST);if(cf)gl.enable(gl.CULL_FACE);if(bl)gl.enable(gl.BLEND);
+  return r};
+ R.activar=v=>{R.on=!!v;try{localStorage.setItem('art_80',v?'1':'0')}catch(e){}};
+ R.on=true;try{R.on=localStorage.getItem('art_80')!=='0'}catch(e){}
+ return R})();

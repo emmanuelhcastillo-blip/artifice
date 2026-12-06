@@ -22,5 +22,5 @@ let SHF=0;function shadowPass(){const on=shOK&&(G.day===undefined?1:G.day)>.14&&
  gl.uniformMatrix4fv(U.uVP,false,LVP);gl.uniform1f(U.uSP,1);gl.uniform1i(U.uInst,0);gl.depthMask(true);
  for(const c of chunks.values()){if(Math.abs(c.i*BLK-cx)>SHE+BLK*.5+6||Math.abs(c.j*BLK-cz)>SHE+BLK*.5+6)continue;const sy=Math.max(.001,ease(c.t));trs(Mt,0,0,0,0,0,1,sy,1);gl.uniformMatrix4fv(U.uM,false,Mt);if(isTouch&&GFX.q!=='ultra')sombraSector(c);else{c.walls?.draw();c.plain?.draw();c.arbolesLejos?.draw()}}
  drawObjs(true);
- gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.activeTexture(gl.TEXTURE0);gl.viewport(0,0,canvas.width,canvas.height);gl.uniform1f(U.uSP,0);gl.uniform1f(U.uShOn,1);
+ gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);gl.bindFramebuffer(gl.FRAMEBUFFER,window.FB_DESTINO||null);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.activeTexture(gl.TEXTURE0);gl.viewport(0,0,canvas.width,canvas.height);gl.uniform1f(U.uSP,0);gl.uniform1f(U.uShOn,1);
  gl.uniformMatrix4fv(U.uLVP,false,LVP)}
