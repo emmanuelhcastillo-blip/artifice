@@ -34,3 +34,7 @@ No se exige atribución; se acredita igualmente. El texto legal CC0 está en el 
 
 ## Multijugador "con amigos"
 - [PeerJS](https://peerjs.com) 1.5.5 (MIT, Michelle Bu y Eric Zhang) en `www/lib/peerjs.min.js`: conexión directa WebRTC entre teléfonos. Su servicio de encuentro público gratuito (`0.peerjs.com`) pone en contacto a los jugadores; no recibe datos de la partida salvo cuando la red exige un relevo.
+
+## Mapa de Matanzas
+- Trazado del mundo basado en datos de OpenStreetMap © colaboradores de OpenStreetMap, licencia ODbL (https://www.openstreetmap.org/copyright). Extracto en `tools/osm/matanzas-centro.osm`; mapa derivado en `fuente/mtz_mapa.js`.
+- Alturas: modelo de elevación SRTM 30 m (NASA/USGS, dominio público), consultado con la API pública de OpenTopoData.
