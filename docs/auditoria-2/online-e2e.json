@@ -1,0 +1,22 @@
+{
+ "fecha": "2026-12-06T03:04:46.303Z",
+ "ok": [
+  "sala creada y Beto unido (54BB)",
+  "la bienvenida trae token de reconexión",
+  "francotirador hace daño de francotirador (100 → 0)",
+  "el tirador recibe el aviso de impacto",
+  "la bazuca explota en el servidor (evento boom)",
+  "la explosión hiere a Beto (100 → 0)",
+  "12 teletransportes no expulsan a un jugador honesto",
+  "jugador en otro mundo queda oculto para los demás",
+  "al volver a la Tierra se le ve otra vez",
+  "al cortarse muestra «Reconectando…» en vez de salir",
+  "vuelve a la sala con el mismo jugador",
+  "Ana sigue viendo a 2 jugadores",
+  "al pulsar SALIR el jugador desaparece al instante",
+  "cooperativo: un portal de 400 m no provoca tirón",
+  "cero errores de JavaScript"
+ ],
+ "mal": [],
+ "errores": []
+}

@@ -8,10 +8,11 @@ const NET={on:false,ws:null,id:0,sala:'',modo:'',seq:0,ping:0,rtt:0,ents:new Map
 const NET_ASPECTOS=[['civil','Vecino'],['policia','Policía'],['bombero','Bombero'],['doctor','Doctora'],['cientifico','Científica'],['rockero','Músico'],['futbolista','Futbolista'],['mariachi','Mariachi'],['chef','Chef'],['granjero','Granjero']];
 const NET_MODOS=[['coop','Cooperativo','Aporten palabras, creen juntos y completen misiones de sala'],['muerte','Combate a muerte','Cualquiera puede eliminarte · reapareces en 4 s · 20 bajas para ganar'],['equipos','Por equipos','Solo puedes dañar al equipo contrario · 30 bajas para ganar'],['oleadas','Supervivencia','Sin fuego amigo · si caes, vuelve en la siguiente oleada'],['carreras','Carreras','8 puntos de control · 2 vueltas'],['construccion','Construcción','Construyan juntos con el constructor']];
 const NET_INTERP=.1;
-const netServidorRender='https://artifice-salas.onrender.com';
-window.SERVIDOR_PUBLICO=netServidorRender;
+const netServidorNube='https://artifice.emmanuelhcastillo.workers.dev',netServidorRender='https://artifice-salas.onrender.com';
+window.SERVIDOR_PUBLICO=netServidorNube;
 fetch('servidor.json').then(r=>r.ok?r.json():null).then(j=>{if(j?.url)window.SERVIDOR_PUBLICO=String(j.url)}).catch(()=>{});
 const netServidorPropio=/\.workers\.dev$/.test(location.hostname)?location.origin:'';
+let netRuta=null;
 const netCfg=(()=>{try{return JSON.parse(localStorage.getItem('art_net')||'{}')}catch(e){return{}}})();
 const netSaveCfg=()=>{try{localStorage.setItem('art_net',JSON.stringify(netCfg))}catch(e){LOGE(e)}};
 function netUrl(s){s=(s||'').trim();if(!s)s='localhost:2567';if(/^wss?:\/\//.test(s))return s.replace(/\/?$/,'').replace(/(\/ws)?$/,'/ws');
@@ -31,7 +32,7 @@ function netPanel(){const d=document.createElement('div');d.id='netp';d.style.cs
  '<label>Color<input id="nCol" type="color" value="'+(netCfg.color||'#4aa8ff')+'"></label>'+
  '<label>Modo'+sel('nMod',NET_MODOS,netCfg.modo||'coop')+'</label>'+
  '<label style="grid-column:1/3">Cómo jugar'+sel('nRed',[['online','Servidor de Artífice (internet)'],['servidor','Servidor personalizado'],['amigos','Conexión directa entre amigos']],netCfg.servicio===1&&netCfg.red==='servidor'&&netCfg.srv?'servidor':'online')+'</label>'+
- '<label id="nSrvL" style="grid-column:1/3">Servidor (IP:puerto de tu red, o dirección en internet)<input id="nSrv" value="'+esc(netCfg.srv||window.SERVIDOR_PUBLICO||'')+'" placeholder="192.168.1.20:2567  ·  artifice-salas.onrender.com"></label>'+
+ '<label id="nSrvL" style="grid-column:1/3">Servidor (IP:puerto de tu red, o dirección en internet)<input id="nSrv" value="'+esc(netCfg.srv||window.SERVIDOR_PUBLICO||'')+'" placeholder="192.168.1.20:2567  ·  mi-servidor.workers.dev"></label>'+
  '</div><p id="nModD" style="font-size:12px;opacity:.7;margin:6px 0 10px"></p>'+
  '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="nCrear">CREAR SALA</button><button class="btn" id="nRap">PARTIDA RÁPIDA</button>'+
  '<input id="nCod" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CÓDIGO" style="width:110px;text-transform:uppercase;text-align:center;letter-spacing:.2em"><button class="btn alt" id="nUnir">UNIRSE</button><button class="btn alt" id="nX">‹ VOLVER</button></div>'+
@@ -49,9 +50,9 @@ function netPanel(){const d=document.createElement('div');d.id='netp';d.style.cs
 async function netConectar(accion,codigo,estado){const intento=NET.intento=(NET.intento||0)+1;if(NET.ws){try{NET.ws.close()}catch(e){}}p2pCerrar();
  const enganchar=(ws,abierto0)=>{let abierto=!!abierto0;NET.ws=ws;
   const tm=setTimeout(()=>{if(!abierto){estado('No responde. ¿El servidor está encendido y en la misma Wi-Fi?');try{ws.close()}catch(e){}}},7000);
-  const hola=()=>{if(ws!==NET.ws)return;abierto=true;clearTimeout(tm);estado('Conectado. Entrando…');ws.send(JSON.stringify({t:'hola',v:1,accion,sala:ws.codigo||codigo,modo:netCfg.modo,nombre:netCfg.nombre,aspecto:netCfg.aspecto,color:netCfg.color}))};
+  const hola=()=>{if(ws!==NET.ws)return;abierto=true;clearTimeout(tm);estado('Conectado. Entrando…');ws.send(JSON.stringify({t:'hola',v:1,accion,sala:ws.codigo||codigo,token:NET.token,modo:netCfg.modo,nombre:netCfg.nombre,aspecto:netCfg.aspecto,color:netCfg.color}))};
   ws.onopen=hola;ws.onerror=()=>{if(!abierto){clearTimeout(tm);estado('No se pudo conectar a ese servidor')}};
-  ws.onclose=()=>{if(ws===NET.ws&&NET.on){toast('Se perdió la conexión con la sala',3500);netSalir(true)}};
+  ws.onclose=()=>{if(ws===NET.ws&&NET.on)netReconectar()};
   ws.onmessage=ev=>{if(ws!==NET.ws)return;let m;try{m=JSON.parse(ev.data)}catch(e){return}netMsg(m,estado)};
   };
  if(netCfg.red==='amigos'){
@@ -64,11 +65,11 @@ async function netConectar(accion,codigo,estado){const intento=NET.intento=(NET.
  if(!(servidor||'').trim()){estado('Falta el servidor: escribe la IP de tu PC o la dirección de un servidor en internet. «localhost» no sirve en el teléfono.');return}
  NET.url=netUrl(servidor);
  if(location.protocol==='https:'&&/^ws:/.test(NET.url)){estado('Esta versión web usa https y solo puede conectar a servidores seguros (wss://). Usa un servidor en internet o la app de Android para jugar en tu Wi-Fi.');return}
- if(!netServidorPropio&&netCfg.red==='online'&&servidor===netServidorRender){
+ if(/onrender\.com/.test(servidor)){
   estado('Preparando el servidor de Artífice…');
   const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),70000);
   try{
-   const r=await fetch(netServidorRender+'/estado',{cache:'no-store',signal:ac.signal});
+   const r=await fetch(servidor.replace(/\/$/,'')+'/estado',{cache:'no-store',signal:ac.signal});
    if(!r.ok)throw new Error('Servidor en arranque');
   }catch(e){
    if(intento===NET.intento)estado('El servidor está tardando en despertar. Intenta de nuevo en unos segundos.');
@@ -76,22 +77,40 @@ async function netConectar(accion,codigo,estado){const intento=NET.intento=(NET.
   }finally{clearTimeout(timer)}
   if(intento!==NET.intento)return;
  }
- estado('Conectando a '+NET.url.replace(/^wss?:\/\//,'').replace(/\/ws$/,'')+' …');let ws;try{ws=new WebSocket(NET.url+'?accion='+accion+'&sala='+encodeURIComponent(codigo||'')+'&modo='+encodeURIComponent(netCfg.modo||'coop'))}catch(e){estado('Dirección no válida');return}enganchar(ws)}
+ if(accion!=='volver')netRuta={accion,modo:netCfg.modo||'coop'};
+ estado('Conectando a '+NET.url.replace(/^wss?:\/\//,'').replace(/\/ws$/,'')+' …');let ws;try{ws=new WebSocket(NET.url+'?accion='+accion+'&sala='+encodeURIComponent(codigo||'')+'&modo='+encodeURIComponent(netCfg.modo||'coop')+(accion==='volver'&&netRuta?.accion==='buscar'?'&pub=1':''))}catch(e){estado('Dirección no válida');return}enganchar(ws)}
+
+/* ---- reconexión: si se corta (Wi-Fi ↔ datos, app en segundo plano), vuelve a la misma sala con el token durante 20 s ---- */
+function netReconectar(){
+ if(NET.url==='p2p'||!NET.token){toast('Se perdió la conexión con la sala',3500);return netSalir(true)}
+ if(NET.reconectando)return;const t0=performance.now();NET.reconectando=true;clearInterval(NET.iv);
+ const aviso=t=>{let d=document.getElementById('netRec');if(!d){d=document.createElement('div');d.id='netRec';d.style.cssText='position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:60;background:rgba(8,12,22,.9);color:#ffd27a;border:1px solid #3a4f72;border-radius:10px;padding:12px 18px;font-weight:700;pointer-events:none';document.body.appendChild(d)}d.textContent=t};
+ const intento=()=>{if(!NET.on||!NET.reconectando)return;
+  if(performance.now()-t0>20000){document.getElementById('netRec')?.remove();NET.reconectando=false;toast('No se pudo volver a la sala',4000);return netSalir(true)}
+  aviso('Reconectando…');
+  netConectar('volver',NET.sala,t=>{if(/terminó|No existe/.test(t)){NET.reconectando=false;document.getElementById('netRec')?.remove();toast(t,3500);netSalir(true)}});
+  const ws=NET.ws;setTimeout(()=>{if(NET.reconectando&&NET.ws===ws)intento()},3000)};
+ intento()}
 
 function netMsg(m,estado){
- if(m.t==='error'){estado&&estado(m.txt);toast(m.txt,3000);return}
+ if(m.t==='error'){estado&&estado(m.txt);if(!NET.reconectando)toast(m.txt,3000);return}
  if(m.t==='bienvenida')return netEntrar(m);
  if(!NET.on)return;
  if(m.t==='snap')return netSnap(m);
  if(m.t==='forjaCoop')return netCoopFabricar(m);
  if(m.t==='recuperarCoop')return netObj(m.o,true);
  if(m.t==='ev'){for(const e of m.e)netEv(e);return}
- if(m.t==='corr'){P.x=m.x;P.y=m.y;P.z=m.z;P.vx=P.vz=0;if(P.vy!=null)P.vy=0;if(m.revive){NET.vivo=true;P.hp=100;P.veh=null;toast('Has vuelto',1500)}return}
+ if(m.t==='corr'){if(m.g!=null)NET.gen=m.g;if(m.revive){NET.vivo=true;P.hp=100;if(P.veh){P.veh.speed=0;P.veh=null}if(G.world)try{enterWorld(0,true)}catch(e){LOGE(e)}toast('Has vuelto',1500)}else if(P.veh){Object.assign(P.veh,{x:m.x,z:m.z,speed:0});if(P.veh.fly)P.veh.y=m.y}
+  P.x=m.x;P.y=m.y;P.z=m.z;P.vx=P.vz=0;if(P.vy!=null)P.vy=0;NET.ultPos=[P.x,P.y,P.z];return}
  if(m.t==='pong'){NET.rtt=performance.now()-m.c;return}
  if(m.t==='aviso')return toast(m.txt,2500);
  if(m.t==='expulsado'){toast('Expulsado: '+m.motivo,5000);netSalir(true)}}
 
 function netEntrar(m){const p=document.getElementById('netp');if(p)p.remove();
+ NET.token=m.token;NET.gen=m.gen|0;NET.reloj=null;
+ if(m.reconectado&&NET.on){NET.reconectando=false;document.getElementById('netRec')?.remove();NET.id=m.id;
+  if(m.posicion)Object.assign(P,{x:m.posicion.x,y:m.posicion.y,z:m.posicion.z});NET.ultPos=[P.x,P.y,P.z];
+  clearInterval(NET.iv);NET.iv=setInterval(netEnviar,50);toast('Conexión recuperada',2000);return}
  Object.assign(NET,{on:true,id:m.id,sala:m.sala,modo:m.modo,modoN:m.modoNombre,circuito:m.circuito,cp:0,vivo:true,fin:null,chatR:m.chatRapido||[]});
  NET.ents.clear();NET.npcs.clear();NET.jug.clear();NET.tabla=[];NET.chat=[];NET.bloquesPendientes=[];NET.misionCoop=m.misionCoop||null;NET.coopRecibidos=new Set();
  startGame('open');try{for(const e of ents.slice())if(e.team==='enemy')e.dead=true}catch(e){}
@@ -107,13 +126,16 @@ function netEntrar(m){const p=document.getElementById('netp');if(p)p.remove();
  netHud();toast('Sala '+m.sala+' · '+m.modoNombre+' · comparte el código',5000);
  clearInterval(NET.iv);NET.iv=setInterval(netEnviar,50);clearInterval(NET.ivp);NET.ivp=setInterval(()=>{if(NET.ws&&NET.ws.readyState===1)NET.ws.send(JSON.stringify({t:'ping',c:performance.now(),rtt:NET.rtt|0}))},2000)}
 
-function netSalir(silencio){netCoopCerrar();NET.misionCoop=null;NET.on=false;document.body.classList.remove('netPlaying');clearInterval(NET.iv);clearInterval(NET.ivp);try{NET.ws&&NET.ws.close()}catch(e){}NET.ws=null;NET.self=null;NET.third=false;p2pCerrar();
+function netSalir(silencio){NET.reconectando=false;document.getElementById('netRec')?.remove();try{if(NET.ws?.readyState===1)NET.ws.send('{"t":"adios"}')}catch(e){}NET.token=null;netCoopCerrar();NET.misionCoop=null;NET.on=false;document.body.classList.remove('netPlaying');clearInterval(NET.iv);clearInterval(NET.ivp);try{NET.ws&&NET.ws.close()}catch(e){}NET.ws=null;NET.self=null;NET.third=false;p2pCerrar();
  for(const e of NET.ents.values())e.dead=true;for(const e of NET.npcs.values())e.dead=true;NET.ents.clear();NET.npcs.clear();
  for(const id of ['neth','nett','netLog','netc','netf','netNombres','netCoopResumen'])document.getElementById(id)?.remove();if(!silencio)toast('Saliste de la sala',2000)}
 
-function netEnviar(){if(!NET.on||!NET.ws||NET.ws.readyState!==1||G.state!=='play')return;
+function netEnviar(){if(!NET.on||!NET.ws||NET.ws.readyState!==1||G.state!=='play'||NET.reconectando)return;
  const v=P.veh?((P.veh.fly||P.veh.space||(P.veh.it&&P.veh.it.st&&P.veh.it.st.fly))?2:1):0;
- NET.ws.send(JSON.stringify({t:'in',s:++NET.seq,x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(3),pitch:+P.pitch.toFixed(3),v,vehCoop:P.veh?.it.coopId||0}))}
+ // salto de más de 25 m en 50 ms sin corrección del servidor = teletransporte del juego (portal, interior, viaje)
+ const u=NET.ultPos,tp=u&&Math.hypot(P.x-u[0],P.z-u[2])>25&&!P.veh?1:0;NET.ultPos=[P.x,P.y,P.z];
+ const it=P.veh?.it,vid=it&&!it.made&&typeof BASES!=='undefined'&&BASES[it.id]?it.id:'';
+ NET.ws.send(JSON.stringify({t:'in',s:++NET.seq,g:NET.gen|0,w:G.world|0,tp,x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),yaw:+P.yaw.toFixed(3),pitch:+P.pitch.toFixed(3),v,vid,vehCoop:P.veh?.it.coopId||0}))}
 
 /* ---- entidades remotas (jugadores y enemigos del servidor) ---- */
 function netAvatar(info){
@@ -134,17 +156,19 @@ function netEnt(map,id,itemId,team){
  }
  e.buf=[];map.set(id,e);return e;
 }
-function netSnap(m){const now=performance.now()/1000;NET.tabla=m.j;
- for(const r of m.j){const[id,x,y,z,yaw,hp,vivo,veh,pts,eq]=r;
+function netSnap(m){const llega=performance.now()/1000,ts=(m.k|0)/20,off=llega-ts;
+ // desfase con el reloj del servidor: baja enseguida, sube despacio (absorbe el temblor de 4G)
+ NET.reloj=NET.reloj==null||off<NET.reloj||off-NET.reloj>1?off:NET.reloj+(off-NET.reloj)*.02;const now=ts;NET.tabla=m.j;
+ for(const r of m.j){const[id,x,y,z,yaw,hp,vivo,veh,pts,eq,w,vid]=r;
   if(id===NET.id){if(NET.posInicial){NET.posInicial=false;Object.assign(P,{x,y,z});streamChunks(false)}if(Math.abs(P.hp-hp)>.5)P.hp=hp;if(!vivo&&NET.vivo){NET.vivo=false}NET.pts=pts;NET.eq=eq;continue}
   const info=NET.jug.get(id);if(!info)continue;const e=netEnt(NET.ents,id,info.aspecto,'jug');
-  e.netEq=eq;e.netVivo=vivo;e.netVeh=veh;e.hp=hp;e.max=100;
+  e.netEq=eq;e.netVivo=vivo&&(w|0)===(G.world|0)?1:0;e.netVeh=veh;e.netVid=vid||'';e.hp=hp;e.max=100;
   e.buf.push([now,x,y,z,yaw]);if(e.buf.length>20)e.buf.shift()}
  const vistos=new Set(m.j.map(r=>r[0]));for(const[id,e]of NET.ents)if(!vistos.has(id)){e.dead=true;e.netEtiqueta?.remove();NET.ents.delete(id)}
  const vn=new Set();for(const r of m.n){const[id,tipo,x,z,yaw,hp]=r;vn.add(id);const e=netEnt(NET.npcs,id,tipo,'npc');e.hp=Math.max(1,hp);e.max=100;e.buf.push([now,x,0,z,yaw]);if(e.buf.length>20)e.buf.shift()}
  for(const[id,e]of NET.npcs)if(!vn.has(id)){burst(e.x,e.y+1,e.z,14,4,.6,.2,[0x8a1a1a,0x444444],10);e.dead=true;NET.npcs.delete(id)}
  netHudUpd()}
-function netInterp(e,dt){const t=performance.now()/1000-NET_INTERP,b=e.buf;if(!b.length)return;
+function netInterp(e,dt){const t=performance.now()/1000-(NET.reloj||0)-NET_INTERP,b=e.buf;if(!b.length)return;
  let i=b.length-1;while(i>0&&b[i-1][0]>t)i--;const a=b[Math.max(0,i-1)],c=b[i];const k=c[0]===a[0]?1:clamp((t-a[0])/(c[0]-a[0]),0,1);
  const nx=lerp(a[1],c[1],k),nz=lerp(a[3],c[3],k);e.mv=Math.min(16,Math.hypot(nx-e.x,nz-e.z)/Math.max(dt,.001));e.x=nx;e.y=lerp(a[2],c[2],k);e.z=nz;
  let dy=c[4]-a[4];dy=Math.atan2(Math.sin(dy),Math.cos(dy));e.yaw=a[4]+dy*k+(e.netTeam==='jug'?0:PI)}
@@ -158,7 +182,7 @@ function netInterp(e,dt){const t=performance.now()/1000-NET_INTERP,b=e.buf;if(!b
 /* ---- cámara y representación de los jugadores ---- */
 const netVehiculosVista=new Map();
 function netDibujarVehiculo(e){
- const id=e.netVeh===2?'helicoptero':'auto';
+ const id=e.netVid&&BASES[e.netVid]?e.netVid:e.netVeh===2?'helicoptero':'auto';
  let v=netVehiculosVista.get(id);
  if(!v){const it=eItem(id);v={it,pr:newPR(it)};netVehiculosVista.set(id,v)}
  for(let i=0;i<v.it.parts.length;i++){
@@ -258,7 +282,7 @@ function netPuedeDañar(e){
  const it=src.it||src,d=fwdV(),dist=g.range||0;
  const pared=rayWorld(cam.x,cam.y,cam.z,d[0],d[1],d[2],dist);
  const alcance=Math.min(dist,pared);
- NET.ws.send(JSON.stringify({t:'tiro',arma:g.proj==='melee'?'melee':it.id,creada:!!it.made,armaCoop:it.coopId||0,dx:d[0],dy:d[1],dz:d[2],alcance}));
+ NET.ws.send(JSON.stringify({t:'tiro',arma:g.proj==='melee'?'melee':String(it.id||'').slice(0,40),creada:!!it.made,armaCoop:it.coopId||0,st:{dmg:g.dmg,rate:g.rate,range:g.range,pellets:g.pellets,splash:g.splash,proj:g.proj},dx:d[0],dy:d[1],dz:d[2],alcance}));
  return r;
 }}
 {const f=buildShot;buildShot=function(g,src){
@@ -312,7 +336,8 @@ function netObj(r,recuperar=false){
   toast('Creación del equipo: '+it.name,3500);return;
  }
  ensureMeshes(it);
- if(it.kind==='vehicle'){makeVeh(it,r.x,r.z,0,{pop:.3})}else if(it.kind==='creature'){const e=spawnEnt(it,'ally',r.x,r.z,1);e.name=null}
+ NET.objs=NET.objs||new Map();
+ if(it.kind==='vehicle'){makeVeh(it,r.x,r.z,0,{pop:.3});NET.objs.set(r.id,vehs.at(-1))}else if(it.kind==='creature'){const e=spawnEnt(it,'ally',r.x,r.z,1);e.name=null;NET.objs.set(r.id,e)}
  else{giveItem(it)}
  const q=NET.jug.get(r.de);toast((q?q.nombre:'Alguien')+' creó: '+(it.name||r.texto),2600)}catch(e){LOGE(e)}}
 
@@ -322,8 +347,8 @@ function netEv(e){const nom=id=>{const j=NET.jug.get(id);return j?j.nombre:id===
  case'entra':NET.jug.set(e.id,Object.assign(NET.jug.get(e.id)||{},{id:e.id,nombre:e.nombre,aspecto:e.aspecto,color:e.color}));if(e.id!==NET.id)toast(e.nombre+' entró a la sala',2000);netPedirInfo();break;
  case'sale':toast(e.nombre+' salió',1800);NET.jug.delete(e.id);break;
  case'chat':netChat((e.equipo?'['+(e.equipo===1?'R':'A')+'] ':'')+e.nombre+': '+e.txt);break;
- case'tiro':if(e.id!==NET.id){burst(e.x+e.dx*.8,e.y+e.dy*.8,e.z+e.dz*.8,3,3,.12,.08,[0xffe08a,0xffffff],2);sfx('shoot',.25)}break;
- case'golpe':if(e.id===NET.id){G.hurtT=.24;P.hp=e.hp;P.lastHit=G.time;G.shake=Math.min(1,(G.shake||0)+.25)}else if(e.por===NET.id){G.hitT=.16;const rival=NET.ents.get(e.id);if(rival)rival.flash=.16}break;
+ case'tiro':if(e.id!==NET.id){burst(e.x+e.dx*.8,e.y+e.dy*.8,e.z+e.dz*.8,3,3,.12,.08,[0xffe08a,0xffffff],2);sfx('fire')}break;
+ case'golpe':if(e.npc){if(e.por===NET.id){G.hitT=e.cab?.24:.16;const n=NET.npcs.get(e.id);if(n)n.flash=.16}}else if(e.id===NET.id){G.hurtT=.24;P.hp=e.hp;P.lastHit=G.time;G.shake=Math.min(1,(G.shake||0)+.25)}else if(e.por===NET.id){G.hitT=e.cab?.24:.16;sfx('hit');const rival=NET.ents.get(e.id);if(rival)rival.flash=.16}break;
  case'baja':netChat('☠ '+e.nombrePor+' eliminó a '+e.nombre);if(e.id===NET.id){NET.vivo=false;P.veh=null;firing=false;clicked=false;toast('Te eliminó '+e.nombrePor+(NET.modo==='oleadas'?' · vuelves en la próxima oleada':' · vuelves en 4 s'),3500)}else if(e.por===NET.id){G.kills=(G.kills||0)+1;toast('Eliminaste a '+e.nombre,1600)}break;
  case'npcMuere':if(e.por===NET.id)G.kills=(G.kills||0)+1;break;
  case'oleada':toast('OLEADA '+e.n+' · '+e.enemigos+' enemigos',3000);break;
@@ -332,7 +357,9 @@ function netEv(e){const nom=id=>{const j=NET.jug.get(id);return j?j.nombre:id===
  case'ronda':NET.fin=null;const f=document.getElementById('netf');if(f)f.remove();toast(e.txt,3000);break;
  case'obj':netObj(e.o);break;
  case'misionCoop':netCoopEstado(e.estado);break;
- case'objQuita':break;
+ case'objQuita':{const o=NET.objs?.get(e.id);if(o){o.dead=true;if(o.wreck!==undefined)o.wreck=true;const i=vehs.indexOf(o);if(i>=0&&o!==P.veh)vehs.splice(i,1);NET.objs.delete(e.id)}break}
+ case'boom':burst(e.x,e.y,e.z,26,9,.9,.35,[0xffb030,0xff5a1a,0x333333],16);if(Math.hypot(e.x-P.x,e.z-P.z)<120)sfx('boom');break;
+ case'aviso':toast(e.txt,2200);break;
  case'bloque':netBloque(e.b);break;
  case'bloqueQuita':{const i=blocks.findIndex(b=>b.netId===e.id);if(i>=0){const o=blocks.splice(i,1)[0];dyn.splice(dyn.indexOf(o.bx),1)}break}}}
 function netPedirInfo(){/* la lista completa llega en la tabla de cada instantánea; los nombres nuevos llegan en 'entra' */}

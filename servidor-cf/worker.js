@@ -22,7 +22,11 @@ export default {
     const modo = MODOS[u.searchParams.get('modo')] ? u.searchParams.get('modo') : 'coop';
     let codigo = '', nombre;
     if (accion === 'buscar') nombre = 'pub-' + modo;
-    else {
+    else if (accion === 'volver') { // vuelve a la misma instancia: sala pública (pub-modo) o sala por código
+      codigo = String(u.searchParams.get('sala') || '').toUpperCase().trim();
+      if (!/^[A-Z2-9]{4}$/.test(codigo)) return new Response('Código no válido', { status: 400, headers: cabeceras });
+      nombre = u.searchParams.get('pub') === '1' ? 'pub-' + modo : 'sala-' + codigo;
+    } else {
       if (accion === 'crear') for (let i = 0; i < 4; i++) codigo += LETRAS[(Math.random() * LETRAS.length) | 0];
       else codigo = String(u.searchParams.get('sala') || '').toUpperCase().trim();
       if (!/^[A-Z2-9]{4}$/.test(codigo)) return new Response('Código no válido', { status: 400, headers: cabeceras });
@@ -54,7 +58,7 @@ export class Salas extends DurableObject {
       h.mensaje(raw);
     });
     let cerrado = false;
-    const cerrar = () => { if (cerrado) return; cerrado = true; h.cerrar(); if (--this.conex <= 0) this.parar() };
+    const cerrar = () => { if (cerrado) return; cerrado = true; h.cerrar(); if (--this.conex <= 0) { clearTimeout(this.espera); this.espera = setTimeout(() => { if (this.conex <= 0) this.parar() }, 40000) } };
     srv.addEventListener('close', cerrar); srv.addEventListener('error', cerrar);
     if (!this.reloj) this.reloj = setInterval(() => this.lobby.paso(), 1000 / TASA);
     return new Response(null, { status: 101, webSocket: cli });

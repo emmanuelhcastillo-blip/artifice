@@ -16,6 +16,11 @@ El plan de trabajo con tareas concretas está en **`PLAN_MAESTRO.md`** (raíz de
 
 ## A. Multijugador (lo más grave)
 
+> **Corregido el 6-dic (2.ª tanda), probado con `node tools/qa/online-e2e.js` → 15/15 y `servidor/test/prueba.js` → 23/23:**
+> A1 (el servidor usa las estadísticas reales del arma, con tope de daño por segundo), A2 (cohetes, minas y agujeros negros explotan con daño de área: evento `boom`), A3 (cadencia por arma real), A6 (aviso de impacto también contra enemigos y a la cabeza), A7 (mundos separados y portales sin expulsión), A8 (reconexión 20–25 s con token, también en Cloudflare), A9 (ya no hay cadenas de tirones: las posiciones viejas se ignoran tras una corrección), A10 (interpolación con el reloj del servidor), A13 (enemigos respetan la altura), A14 (temporizador de carrera), A15 (límite de creaciones y `objQuita`), A5 (se dibuja el vehículo real si existe en el catálogo), disparo a la cabeza ×1,8.
+> **Fallo grave nuevo encontrado y corregido:** la app usaba por defecto el servidor de Render (se duerme y tarda ~1 min en despertar); ahora usa Cloudflare. También el modo «con amigos» llevaba una copia vieja de la simulación (`lobby_navegador.js`), ya regenerada.
+> **Sigue pendiente:** A4 (el servidor no conoce los edificios; el cliente sí recorta el alcance contra paredes), A11 (mundo local no compartido), A12 parcial, A16 (moderación del chat), A17 (anfitrión P2P en segundo plano).
+
 | # | Fallo | Evidencia | Archivo |
 |---|---|---|---|
 | A1 | **35 de 61 armas no existen para el servidor** (6-dic: el cliente ahora envía el id completo, y las que tienen id compuesto también dejaron de coincidir). Bazuca, lanzallamas, minigun, arco, ballesta, granada, mortero, railgun, tesla, agujero negro, minas, etc. se tratan como "arma creada" genérica (20 de daño, 4 tiros/s, disparo instantáneo). | `online.json` → `armas`: 26 reconocidas de 61 (antes 29) | `servidor/sim.js` (`ARMAS`), `fuente/online.js` (envío `tiro`: `it.id.split('_')[0]`) |

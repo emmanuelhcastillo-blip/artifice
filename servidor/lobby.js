@@ -20,6 +20,12 @@ function crearLobby(op = {}) {
           if (m.t !== 'hola') return;
           if (m.v !== 1) return enviar({ t: 'error', txt: 'Versión distinta: actualiza el juego' });
           const modo = MODOS[m.modo] ? m.modo : 'coop';
+          if (m.accion === 'volver') { // reconexión con el token que dio la bienvenida
+            sala = salas.get(String(m.sala || '').toUpperCase().trim());
+            j = sala ? sala.volver(sock, String(m.token || '')) : null;
+            if (!j) { sala = null; return enviar({ t: 'error', txt: 'La partida ya terminó', fin: 1 }) }
+            return enviar(Object.assign(sala.bienvenida(j), { reconectado: true }));
+          }
           if (m.accion === 'unir') {
             sala = salas.get(String(m.sala || '').toUpperCase().trim());
             if (!sala) return enviar({ t: 'error', txt: 'No existe la sala ' + String(m.sala || '').slice(0, 6) });
@@ -43,10 +49,11 @@ function crearLobby(op = {}) {
           case 'misionCoop': sala.coop?.comando(j, m); break;
           case 'bloque': sala.bloque(j, m); break;
           case 'chat': sala.chat(j, m); break;
+          case 'adios': sala.salir(j); j = null; try { sock.close() } catch (e) { } break;
           case 'ping': enviar({ t: 'pong', c: m.c }); if (+m.rtt >= 0) j.ping = Math.min(1000, +m.rtt); break;
         }
       },
-      cerrar() { if (sala && j) { sala.salir(j); j = null } }
+      cerrar() { if (sala && j) { if (j.sock === sock) sala.desconectar(j); j = null } }
     };
   }
   let ult = Date.now();
