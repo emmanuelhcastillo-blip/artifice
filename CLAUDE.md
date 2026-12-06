@@ -1,5 +1,7 @@
 # ARTÍFICE — memoria del proyecto (léelo entero antes de tocar código)
 
+> **Antes de trabajar lee `PLAN_MAESTRO.md`** (tareas priorizadas con criterios de aceptación) y `docs/auditoria-2/AUDITORIA-2.md` (fallos medidos el 1–6 dic 2026).
+
 **Dueño:** Emmanuel H. Castillo (@castleeee_ed). Todo el juego, la interfaz, los textos y los mensajes van en **español**. Marca de autor: "Emmanuel H. Castillo".
 Se comunica en español; quiere entregas rápidas, sin gastar de más, y que se compruebe de verdad antes de decir "listo".
 

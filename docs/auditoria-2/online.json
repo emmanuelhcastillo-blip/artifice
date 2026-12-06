@@ -1,0 +1,648 @@
+{
+ "log": [],
+ "armas": [
+  {
+   "id": "pistola",
+   "nombre": "Pistola",
+   "proj": "hit",
+   "srv": "pistola",
+   "reconocida": true,
+   "cadLocal": 4,
+   "cadSrv": 4,
+   "dmgSrv": 18
+  },
+  {
+   "id": "subfusil",
+   "nombre": "Subfusil",
+   "proj": "hit",
+   "srv": "subfusil",
+   "reconocida": true,
+   "cadLocal": 14,
+   "cadSrv": 11,
+   "dmgSrv": 10
+  },
+  {
+   "id": "ametralladora",
+   "nombre": "Ametralladora",
+   "proj": "hit",
+   "srv": "ametralladora",
+   "reconocida": true,
+   "cadLocal": 10,
+   "cadSrv": 12,
+   "dmgSrv": 12
+  },
+  {
+   "id": "escopeta",
+   "nombre": "Escopeta",
+   "proj": "hit",
+   "srv": "escopeta",
+   "reconocida": true,
+   "cadLocal": 1.3,
+   "cadSrv": 1.2,
+   "dmgSrv": 9
+  },
+  {
+   "id": "francotirador",
+   "nombre": "Francotirador",
+   "proj": "hit",
+   "srv": "francotirador",
+   "reconocida": true,
+   "cadLocal": 0.9,
+   "cadSrv": 0.8,
+   "dmgSrv": 90
+  },
+  {
+   "id": "bazuca",
+   "nombre": "Bazuca",
+   "proj": "rocket",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 0.8,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "lanzallamas",
+   "nombre": "Lanzallamas",
+   "proj": "flame",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 22,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "espada",
+   "nombre": "Espada",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 2.2,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "hacha",
+   "nombre": "Hacha",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 1.6,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "martillo",
+   "nombre": "Martillo",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 1.1,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "lanza",
+   "nombre": "Lanza",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 1.5,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "tridente",
+   "nombre": "Tridente",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 1.5,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "katana",
+   "nombre": "Katana",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 2.6,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "daga",
+   "nombre": "Daga",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 4,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "cuchillo",
+   "nombre": "Cuchillo",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 4.4,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "garrote",
+   "nombre": "Garrote",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 1.7,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "pico",
+   "nombre": "Pico",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 1.6,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "pala",
+   "nombre": "Pala",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 1.8,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "motosierra",
+   "nombre": "Motosierra",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 22,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "latigo",
+   "nombre": "Látigo",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 3,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "escoba",
+   "nombre": "Escoba",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 2.2,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "varita",
+   "nombre": "Varita mágica",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 3,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "guitarra",
+   "nombre": "Guitarra",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 6,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "balon",
+   "nombre": "Balón",
+   "proj": "rocket",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 1.4,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "regalo",
+   "nombre": "Regalo",
+   "proj": "rocket",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 0.6,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "tirachinas",
+   "nombre": "Tirachinas",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 3,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "arco",
+   "nombre": "Arco",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 1.8,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "ballesta",
+   "nombre": "Ballesta",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 1,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "shuriken",
+   "nombre": "Shuriken",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 5,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "boomerang",
+   "nombre": "Boomerang",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 2,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "laser",
+   "nombre": "Pistola láser",
+   "proj": "hit",
+   "srv": "laser",
+   "reconocida": true,
+   "cadLocal": 6,
+   "cadSrv": 9,
+   "dmgSrv": 14
+  },
+  {
+   "id": "plasma",
+   "nombre": "Rifle de plasma",
+   "proj": "rocket",
+   "srv": "plasma",
+   "reconocida": true,
+   "cadLocal": 5,
+   "cadSrv": 3,
+   "dmgSrv": 26
+  },
+  {
+   "id": "railgun",
+   "nombre": "Railgun",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 0.5,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "revolver",
+   "nombre": "Revólver",
+   "proj": "hit",
+   "srv": "revolver",
+   "reconocida": true,
+   "cadLocal": 2,
+   "cadSrv": 1.6,
+   "dmgSrv": 34
+  },
+  {
+   "id": "minigun",
+   "nombre": "Minigun",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 30,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "rifle",
+   "nombre": "Rifle",
+   "proj": "hit",
+   "srv": "rifle",
+   "reconocida": true,
+   "cadLocal": 3,
+   "cadSrv": 8,
+   "dmgSrv": 16
+  },
+  {
+   "id": "mortero",
+   "nombre": "Mortero",
+   "proj": "rocket",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 0.5,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "canon",
+   "nombre": "Cañón",
+   "proj": "rocket",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 0.7,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "hielo_pistola",
+   "nombre": "Rayo congelante",
+   "proj": "flame",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 8,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "granada",
+   "nombre": "Granada",
+   "proj": "rocket",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 0.9,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "pistola_portales",
+   "nombre": "Pistola de portales",
+   "proj": "portal",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 2.2,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "lanza_singularidad",
+   "nombre": "Lanzaagujeros negros",
+   "proj": "blackhole",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 0.35,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "teletransportador",
+   "nombre": "Teletransportador",
+   "proj": "teleport",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 1.6,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "reductor",
+   "nombre": "Rayo reductor",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 3,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "antigravedad",
+   "nombre": "Cañón antigravedad",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 2.2,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "desintegrador",
+   "nombre": "Desintegrador",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 1.4,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "mina",
+   "nombre": "Lanzaminas",
+   "proj": "mine",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 1,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "salva_misiles",
+   "nombre": "Lanzamisiles múltiple",
+   "proj": "rocket",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 0.5,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "tesla",
+   "nombre": "Bobina Tesla",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 12,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "constructor",
+   "nombre": "Pistola constructora",
+   "proj": "build",
+   "srv": "constructor",
+   "reconocida": true,
+   "cadLocal": 3.5
+  },
+  {
+   "id": "bola_demolicion",
+   "nombre": "Bola de demolición",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 0.6,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "sable_luz",
+   "nombre": "Sable de luz",
+   "proj": "melee",
+   "srv": "melee",
+   "reconocida": true,
+   "cadLocal": 3,
+   "cadSrv": 2,
+   "dmgSrv": 30
+  },
+  {
+   "id": "pistola_slime",
+   "nombre": "Pistola de slime",
+   "proj": "flame",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 6,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "taser",
+   "nombre": "Taser",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 2.5,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "canon_agujero",
+   "nombre": "Cañón de agujero negro",
+   "proj": "rocket",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 1.4,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "onda",
+   "nombre": "Cañón de onda",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 1.2,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "gravedad",
+   "nombre": "Pistola de gravedad",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 2,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "ballesta_serrada",
+   "nombre": "Ballesta serrada",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 1.6,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "escupe_acido",
+   "nombre": "Escupe-ácido",
+   "proj": "flame",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 6,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "rifle_vampirico",
+   "nombre": "Rifle vampírico",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 5,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  },
+  {
+   "id": "baliza_orbital",
+   "nombre": "Baliza orbital",
+   "proj": "hit",
+   "srv": "creado",
+   "reconocida": false,
+   "cadLocal": 0.8,
+   "cadSrv": 4,
+   "dmgSrv": 20
+  }
+ ],
+ "caida": {
+  "correcciones": 2,
+  "yFinal": 16.1
+ },
+ "vehiculo": {
+  "nombre": "Patrulla",
+  "vmaxJuego": null,
+  "correccionesA90": 2,
+  "anaVeABetoComo": {
+   "item": "policia",
+   "netVeh": 1,
+   "dibujaVehiculo": true
+  }
+ },
+ "disparo": {
+  "vidaBetoAntes": 100,
+  "vidaBetoDespues": 100,
+  "eventosQueRecibeAna": [
+   {
+    "bienvenida": 1,
+    "snap": 423,
+    "ev": 2,
+    "ev.entra": 2,
+    "pong": 10
+   },
+   {
+    "bienvenida": 1,
+    "snap": 458,
+    "ev": 3,
+    "ev.entra": 2,
+    "pong": 11,
+    "ev.tiro": 1
+   }
+  ]
+ }
+}

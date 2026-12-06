@@ -2,12 +2,14 @@
 /* Prueba de caja negra contra un servidor ya encendido (Node local, wrangler dev o Cloudflare real):
    node test/remoto.js https://tu-juego.workers.dev   (o http://localhost:8787) */
 const WebSocket = require('ws');
+// detrás de un proxy (contenedores, oficinas): usa HTTPS_PROXY si existe
+let agente; try { const px = process.env.HTTPS_PROXY || process.env.https_proxy; if (px) { const { HttpsProxyAgent } = require(process.env.PROXY_AGENT || 'https-proxy-agent'); agente = new HttpsProxyAgent(px) } } catch (e) { }
 const base = (process.argv[2] || 'http://localhost:8787').replace(/\/$/, '');
 const wsb = base.replace(/^http/, 'ws');
 let fallos = 0; const ok = (c, t) => { console.log((c ? '  OK  ' : ' FALLA ') + t); if (!c) fallos++ };
 function cli(acc, sala, modo = 'coop') {
   return new Promise((res, rej) => {
-    const ws = new WebSocket(wsb + '/ws?accion=' + acc + '&sala=' + (sala || '') + '&modo=' + modo), c = { ws, msgs: [], t0: Date.now() };
+    const ws = new WebSocket(wsb + '/ws?accion=' + acc + '&sala=' + (sala || '') + '&modo=' + modo, agente ? { agent: agente } : undefined), c = { ws, msgs: [], t0: Date.now() };
     ws.on('open', () => ws.send(JSON.stringify({ t: 'hola', v: 1, accion: acc, sala: sala || '', modo, nombre: 'T' + acc })));
     ws.on('message', d => { const m = JSON.parse(d); c.msgs.push(m); if (m.t === 'bienvenida' && !c.bien) { c.bien = m; res(c) } if (m.t === 'error' && !c.bien) res(c) });
     ws.on('error', rej); setTimeout(() => res(c), 8000);
