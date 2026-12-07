@@ -1,0 +1,245 @@
+{
+ "instrumentos": {
+  "update": "ok",
+  "render": "ok",
+  "genChunk": "ok"
+ },
+ "vistas": {
+  "calle": {
+   "frames": 6,
+   "tri": 311331,
+   "calls": 51,
+   "updMs": 0.3,
+   "renMs": 0.2,
+   "ents": 1,
+   "vehs": 0,
+   "chunks": 34,
+   "heapMB": 109
+  },
+  "libertad": {
+   "frames": 6,
+   "tri": 261745,
+   "calls": 47,
+   "updMs": 0.2,
+   "renMs": 0.3,
+   "ents": 1,
+   "vehs": 0,
+   "chunks": 35,
+   "heapMB": 109
+  },
+  "catedral": {
+   "frames": 6,
+   "tri": 333449,
+   "calls": 47,
+   "updMs": 0.3,
+   "renMs": 0.4,
+   "ents": 1,
+   "vehs": 0,
+   "chunks": 35,
+   "heapMB": 109
+  },
+  "rio": {
+   "frames": 6,
+   "tri": 329449,
+   "calls": 49,
+   "updMs": 0.4,
+   "renMs": 0.3,
+   "ents": 1,
+   "vehs": 0,
+   "chunks": 35,
+   "heapMB": 109
+  },
+  "malecon": {
+   "frames": 6,
+   "tri": 151053,
+   "calls": 44,
+   "updMs": 0.3,
+   "renMs": 0.3,
+   "ents": 1,
+   "vehs": 2,
+   "chunks": 31,
+   "heapMB": 109
+  },
+  "vigia": {
+   "frames": 6,
+   "tri": 302901,
+   "calls": 45,
+   "updMs": 0.3,
+   "renMs": 0.3,
+   "ents": 1,
+   "vehs": 2,
+   "chunks": 33,
+   "heapMB": 109
+  },
+  "ipu": {
+   "frames": 6,
+   "tri": 213731,
+   "calls": 41,
+   "updMs": 0.3,
+   "renMs": 0.3,
+   "ents": 1,
+   "vehs": 0,
+   "chunks": 25,
+   "heapMB": 109
+  },
+  "escalinata": {
+   "frames": 6,
+   "tri": 166730,
+   "calls": 50,
+   "updMs": 0.3,
+   "renMs": 0.3,
+   "ents": 3,
+   "vehs": 0,
+   "chunks": 25,
+   "heapMB": 109
+  },
+  "pueblonuevo": {
+   "frames": 6,
+   "tri": 175851,
+   "calls": 36,
+   "updMs": 0.3,
+   "renMs": 0.2,
+   "ents": 1,
+   "vehs": 0,
+   "chunks": 25,
+   "heapMB": 109
+  },
+  "versalles": {
+   "frames": 6,
+   "tri": 149671,
+   "calls": 37,
+   "updMs": 0.2,
+   "renMs": 0.3,
+   "ents": 1,
+   "vehs": 0,
+   "chunks": 25,
+   "heapMB": 109
+  },
+  "lomas": {
+   "frames": 6,
+   "tri": 197929,
+   "calls": 43,
+   "updMs": 0.3,
+   "renMs": 0.2,
+   "ents": 1,
+   "vehs": 0,
+   "chunks": 25,
+   "heapMB": 109
+  },
+  "alto": {
+   "frames": 6,
+   "tri": 254928,
+   "calls": 48,
+   "updMs": 0.6,
+   "renMs": 0.4,
+   "ents": 1,
+   "vehs": 0,
+   "chunks": 25,
+   "heapMB": 109
+  },
+  "mundo1": {
+   "frames": 6,
+   "tri": 19698,
+   "calls": 60,
+   "updMs": 0.3,
+   "renMs": 0.4,
+   "ents": 8,
+   "vehs": 0,
+   "chunks": 25,
+   "heapMB": 109
+  },
+  "mundo2": {
+   "frames": 6,
+   "tri": 23709,
+   "calls": 64,
+   "updMs": 0.3,
+   "renMs": 0.7,
+   "ents": 8,
+   "vehs": 0,
+   "chunks": 25,
+   "heapMB": 109
+  },
+  "mundo3": {
+   "frames": 6,
+   "tri": 23594,
+   "calls": 53,
+   "updMs": 0.4,
+   "renMs": 0.4,
+   "ents": 8,
+   "vehs": 0,
+   "chunks": 25,
+   "heapMB": 109
+  },
+  "mundo4": {
+   "frames": 6,
+   "tri": 24885,
+   "calls": 49,
+   "updMs": 0.4,
+   "renMs": 0.3,
+   "ents": 8,
+   "vehs": 0,
+   "chunks": 25,
+   "heapMB": 109
+  },
+  "mundo5": {
+   "frames": 6,
+   "tri": 28793,
+   "calls": 53,
+   "updMs": 0.3,
+   "renMs": 0.4,
+   "ents": 7,
+   "vehs": 0,
+   "chunks": 25,
+   "heapMB": 109
+  },
+  "mundo6": {
+   "frames": 6,
+   "tri": 192598,
+   "calls": 46,
+   "updMs": 0.4,
+   "renMs": 0.3,
+   "ents": 6,
+   "vehs": 0,
+   "chunks": 25,
+   "heapMB": 109
+  }
+ },
+ "juego": {
+  "gente": [
+   "civv16",
+   "policia",
+   "doctor",
+   "rockero"
+  ],
+  "vehiculo": "sin vehículos",
+  "montar": "error Cannot read properties of undefined (reading 'x')",
+  "disparo": [
+   60,
+   56
+  ],
+  "crear": "pedido",
+  "crearRes": [
+   "Pistola",
+   "Una bicicleta roja"
+  ],
+  "mapa": "ok",
+  "mundo1": 1,
+  "mundo2": 2,
+  "mundo3": 3,
+  "mundo4": 4,
+  "mundo5": 5,
+  "mundo6": 6
+ },
+ "genChunk": {
+  "n": 222,
+  "mediaMs": 9.2,
+  "maxMs": 59.1
+ },
+ "errores": [
+  "Ignored attempt to cancel a touchstart event with cancelable=false, for example because scrolling is in progress and cannot be interrupted."
+ ],
+ "avisos": [
+  "[.WebGL-0x2d0c003b2400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "[.WebGL-0x2d0c003b2400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+ ]
+}
