@@ -56,12 +56,12 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
   else{
    // relleno limpio: suavizado bilateral que respeta bordes de profundidad y color (quita grano y ruido de texturas)
    if(uCal>.5){vec3 sm=col;float w=1.;for(int k=0;k<8;k++){float a=float(k)*.785+.39;vec2 o=vec2(cos(a),sin(a))*uPx*1.7;vec3 c2=texture(uC,uv+o).rgb;float l2=ls(uv+o);
-     float wk=exp(-dot(c2-col,c2-col)*30.)*step(abs(l2-l),l*.015+.02);sm+=c2*wk;w+=wk;}col=sm/w;}
+     float wk=exp(-dot(c2-col,c2-col)*90.)*.5*step(abs(l2-l),l*.015+.02);sm+=c2*wk;w+=wk;}col=sm/w;}
    // color plano: el tono se conserva y la luz se reduce a 4 bandas limpias
    float lu=dot(col,vec3(.299,.587,.114));vec3 tono=col/(lu+.001);
-   float b=.2+.2*smoothstep(.17,.21,lu)+.26*smoothstep(.41,.45,lu)+.22*smoothstep(.7,.74,lu);b=mix(lu,b,.5);
-   col=clamp(tono*b,0.,1.2);col=mix(vec3(dot(col,vec3(.333))),col,1.15);
-   col=mix(col,col*vec3(1.04,.99,.92),.3);
+   float b=.2+.2*smoothstep(.17,.21,lu)+.26*smoothstep(.41,.45,lu)+.22*smoothstep(.7,.74,lu);b=mix(lu,b,.12);
+   col=clamp(tono*b,0.,1.2);col=mix(vec3(dot(col,vec3(.333))),col,.97);
+   col=mix(col,col*vec3(1.03,1.,.95),.25);
    {float ph=(uHora-6.)/24.*6.2832,se=sin(ph),dd=smoothstep(-.1,.28,se),oc=clamp(1.-abs(se)*3.,0.,1.);
     // hora dorada: luz miel en vez de morado
     col=mix(col,col*vec3(1.18,.92,.7),oc*.45);col+=vec3(.22,.13,.06)*oc*(1.-smoothstep(.1,.5,lu))*dd;col=mix(col,vec3(dot(col,vec3(.333)))*vec3(1.25,.92,.72),oc*.4*(1.-smoothstep(.2,.6,lu)));
@@ -83,10 +83,10 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
    e=smoothstep(.03,.07,salto)+smoothstep(.02,.05,pl)*.6;
    if(!cieloP){vec3 a1=texture(uC,uv+vec2(p2.x,0.)).rgb,a0=texture(uC,uv-vec2(p2.x,0.)).rgb,b1=texture(uC,uv+vec2(0.,p2.y)).rgb,b0=texture(uC,uv-vec2(0.,p2.y)).rgb;
     float ce=length(a1-a0)+length(b1-b0);e=max(e,smoothstep(.42,.7,ce)*.45*(1.-smoothstep(12.,45.,l)));}
-   if(cieloP)e=0.;e*=1.-smoothstep(150.,uF*.95,l)*.7;
+   if(cieloP)e=0.;e*=(1.-smoothstep(18.,90.,l)*.85)*.75;
    float m1=texture(uDf,uv+vec2(p2.x,0.)).r,m0=texture(uDf,uv-vec2(p2.x,0.)).r,m2=texture(uDf,uv+vec2(0.,p2.y)).r,m3=texture(uDf,uv-vec2(0.,p2.y)).r;
    float bm=step(m1,.9999)+step(m0,.9999)+step(m2,.9999)+step(m3,.9999);if(!vm&&bm>.5)e=1.;if(vm)e=bm<3.5?1.:0.;}
-  col=mix(col,vec3(.07,.06,.09)+col*.18,clamp(e,0.,1.)*.88);
+  col=mix(col,vec3(.07,.06,.09)+col*.35,clamp(e,0.,1.)*.6);
   // papel: tono crema y grano
   col=col*vec3(1.,.99,.96);
   vec2 v=uv-.5;col*=1.-dot(v,v)*.2;

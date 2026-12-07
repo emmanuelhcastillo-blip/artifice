@@ -43,3 +43,9 @@ No se exige atribución; se acredita igualmente. El texto legal CC0 está en el 
 - Calles, edificios, áreas, ríos, árboles y lugares: **© colaboradores de OpenStreetMap**, licencia **ODbL 1.0** (https://www.openstreetmap.org/copyright). Datos procesados en `www/mundo/` con `tools/osm/procesar.py`.
 - Relieve: **NASA SRTM** (dominio público), teselas N22W082 y N23W082.
 - Las casas marcadas `g=1` en `www/mundo` son generadas por el juego a lo largo de calles reales (no son datos de OSM).
+- Triangulación de polígonos: **earcut 2.2.4** (Mapbox), licencia **ISC** (`fuente/earcut.js`).
+
+## Personas realistas (dic-2026)
+- Cuerpos, ojos, cejas y peinados: **Quaternius — Universal Base Characters** (CC0 1.0), https://quaternius.itch.io/universal-base-characters
+- Animaciones (caminar, trotar, hablar, sentarse, conducir, disparar…): **Quaternius — Universal Animation Library** (CC0 1.0), https://quaternius.itch.io/universal-animation-library
+- Convertidos y simplificados con `tools/biblioteca/personas.js` (meshoptimizer, MIT) a `www/modelos3d/persona_h.m3d` y `persona_m.m3d`. La ropa se pinta por regiones del cuerpo en el juego.

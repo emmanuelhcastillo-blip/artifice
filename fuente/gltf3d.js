@@ -45,7 +45,7 @@ const G3_CLIPS={idle:[/^idle$/,/^flying_idle$/,/idle/,/^static$/],walk:[/^walk$/
 function g3Clip(m,want){if(m.sel[want]!==undefined)return m.sel[want];let r=null;const bad=want==='idle'?/attack|hit|shoot|run|jump/:null;
  for(const rx of G3_CLIPS[want]||[]){r=m.names.find(n=>rx.test(n)&&!(bad&&bad.test(n)));if(r)break}return m.sel[want]=r||(want==='idle'?m.names[0]:null)}
 function g3Pose(e,m,a){const dt=Math.min(.1,Math.max(0,e.t-(a.last===undefined?e.t:a.last)));a.last=e.t;const sp=e.mv||0,vuela=!!(e.fly||e.it.traits&&e.it.traits.includes('volador'));
- let want=e.atkT>0?'attack':sp>(vuela?.4:.3)?(sp>3.6?'run':'walk'):'idle';let cl=g3Clip(m,want)||g3Clip(m,'walk')||g3Clip(m,'idle');
+ let want=e.atkT>0?'attack':sp>(vuela?.4:.3)?(sp>3.6?'run':'walk'):'idle';let cl=g3Clip(m,want)||g3Clip(m,'walk')||g3Clip(m,'idle');if(want==='idle'&&e.g3asp&&e.g3asp.charla&&m.clips.talk)cl='talk';
  if(cl!==a.cur){if(a.cur){a.prev=a.cur;a.pt=a.t;a.fade=.2}a.cur=cl;a.t=a.cur===cl&&want==='attack'?0:a.t||0}
  const rate=want==='walk'?Math.min(1.6,Math.max(.6,sp/1.4)):want==='run'?Math.min(1.5,Math.max(.8,sp/4.5)):1;a.t+=dt*rate;
  G3A.T.set(m.dt);G3A.R.set(m.dr);G3A.S.set(m.ds);if(cl)g3Sample(m,cl,a.t,G3A.T,G3A.R,G3A.S);
@@ -62,7 +62,15 @@ const G3_MAPA=[[/zombi|zombie|momia|ghoul|no.?muert/,['zombie','zombie_grunt']],
  [/hongo|seta|champi/,['mushroom_imp','mushroom_king']],[/slime|baba|gelatina|limo\b/,['slime_green','slime_pink','slime_spiky','slime_horned']],[/ninja/,['blob_ninja']],[/alien|extraterrestre|marciano/,['alien_big','blob_alien']],[/pirata/,['pirate']],
  [/mago|hechicero|brujo|nigromante|bruja/,['blob_wizard']],[/pajaro|\bave\b|aguila|paloma|loro|cuervo|buho|halcon|fenix|roc\b/,['blob_bird','fluffy_flyer']],[/soldado|militar|comando|mercenario/,['soldier']],[/astronauta/,['astronaut']],
  [/cabra|oveja|toro|vaca|caballo|burro|camello/,['stag','deer']],[/oso\b|gorila|mono\b/,['yeti','orc_brute']]];
-const G3_GENTE=['mini_male_a','mini_female_a','mini_male_b','mini_female_b','mini_male_c','mini_female_c','mini_male_d','mini_female_d','mini_male_e','mini_female_e','mini_male_f','mini_female_f','worker','rogue','adventurer'];
+const G3_GENTE=typeof M3D_IDX!=='undefined'&&M3D_IDX.persona_h?['persona_h','persona_m']:['mini_male_a','mini_female_a','mini_male_b','mini_female_b','mini_male_c','mini_female_c','mini_male_d','mini_female_d','mini_male_e','mini_female_e','mini_male_f','mini_female_f','worker','rogue','adventurer'];
+/* aspecto de cada vecino (colores de ropa de diario en Matanzas: camisas claras, guayaberas, pullovers, jeans y caqui) */
+const G3_PIEL=[[1,.97,.93],[.93,.84,.74],[.82,.68,.55],[.7,.54,.42],[.56,.42,.32],[.45,.33,.25],[.36,.26,.2]];
+const G3_CAMISA=[0xf2f0ea,0xe9e1cc,0xbcd3e6,0x6f95c4,0xd8584a,0xe8c547,0x6e8b4e,0x2f3b52,0xf0a3a8,0x8a4f7d,0x3e8f8b,0xf4f4f4,0xd9c7a0,0x222222,0xe07b39];
+const G3_PANT=[0x3b4d6e,0x2e3a52,0x5a6b85,0xb9a57e,0x8a7a5e,0x2a2a2c,0x4a4a4e,0x6b5a46,0xe8e2d4,0x7a2e35];
+const G3_ZAP=[0x1e1e20,0x3d2a1e,0x5c4030,0xe8e8e8,0x2b3550,0x8a6a4a];const G3_PELO=[0x16120f,0x241a13,0x3a2a1c,0x5a4026,0x8a8580,0xcfc9c0,0x6b3a22];
+function g3Aspecto(e,m){if(e.g3asp)return e.g3asp;const rn=mul32(hstr((e.name||'')+(e.it&&e.it.id||'')+((e.x*13)|0)+((e.z*7)|0))),c=h=>rgb(h),pk=a=>a[(rn()*a.length)|0];
+ const viejo=rn()<.18,gs=m.meta.prims.map(p=>p.g).filter(g=>/^pelo/.test(g)),pelo=viejo&&rn()<.5?null:pk(gs.filter(g=>g!=='pelo_rapado').concat(['pelo_rapado']));
+ return e.g3asp={piel:pk(G3_PIEL),camisa:c(pk(G3_CAMISA)),pantalon:c(pk(G3_PANT)),zapatos:c(pk(G3_ZAP)),pelo:pelo,pc:c(viejo?pk([0x8a8580,0xcfc9c0]):pk(G3_PELO)),barba:rn()<.25,cejas:c(0x2a2018),ojos:[1,1,1],charla:rn()<.4}}
 const g3Norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function g3Mapa(e){const it=e.it;if(e.g3m!==undefined)return e.g3m;let r=null;
  if(it&&!it.fused&&!it.recipe&&!it.god&&!(it.parts&&it.parts.some(p=>/wheel/.test(p.role)))){const id=it.id||'',B=typeof BASES!=='undefined'&&BASES[id],txt=g3Norm(id+' '+(it.name||'')+' '+(B&&B.w||'')),h=hstr(id+(e.name||'')+((e.x*7)|0));
@@ -79,12 +87,16 @@ function g3Dibujar(e,M,nc){if(!G3.ok)return false;const id=g3Mapa(e);if(!id)retu
  setU(0,0,1,TN[0],TN[1],TN[2],e.flash>0?.75:0);gl.uniformMatrix4fv(U.uM,false,Mm);
  if(sk){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G3.bt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,4,m.nj,gl.RGBA,gl.FLOAT,a.b,0);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(U.uSkin,2)}
  gl.uniform1i(G3.uBT,7);gl.uniform1i(G3.uGT,6);gl.bindVertexArray(m.vao);
- for(const p of m.meta.prims){if(p.t>=0){gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,m.texs[p.t]);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(G3.uGHas,1)}else gl.uniform1i(G3.uGHas,0);gl.drawElements(gl.TRIANGLES,p.n,m.ibt,p.s*m.ibb)}
+ const asp=m.meta.ropa?g3Aspecto(e,m):null,fl=e.flash>0?.75:0;
+ for(const p of m.meta.prims){let k=null;if(asp&&p.g){if(/^pelo/.test(p.g)){if(p.g!==asp.pelo)continue;k=asp.pc}else if(p.g==='barba'){if(!asp.barba)continue;k=asp.pc}else k=asp[p.g];if(k)setU(0,0,1,TN[0]*k[0],TN[1]*k[1],TN[2]*k[2],fl)}
+  if(p.t>=0){gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,m.texs[p.t]);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(G3.uGHas,1)}else gl.uniform1i(G3.uGHas,0);gl.drawElements(gl.TRIANGLES,p.n,m.ibt,p.s*m.ibb)}
  gl.bindVertexArray(null);gl.uniform1i(U.uSkin,0);gl.uniform1i(G3.uGHas,0);return true}
 {const f=drawObjs;drawObjs=function(nc){if(!nc)G3.frame++;return f(nc)}}
 {const f=dibujarRigUrbano;dibujarRigUrbano=function(e,M,nc){
+ const civ=G3_CIVILES&&e.team==='civil'&&!e.animal&&G3_GENTE[0]==='persona_h';
+ if(civ){try{if(g3Dibujar(e,M,nc))return true}catch(x){LOGE(x);G3.ok=false}}
  if(f(e,M,nc))return true;
- try{return e.netTeam!=='jug'&&g3Dibujar(e,M,nc)}catch(x){LOGE(x);G3.ok=false;return false}
+ try{return !civ&&e.netTeam!=='jug'&&g3Dibujar(e,M,nc)}catch(x){LOGE(x);G3.ok=false;return false}
 }}
 /* ---- vehículos: modelos estáticos (Kenney Car Kit) con el tamaño del vehículo del juego ---- */
 const G3_VEH=[[/patrulla|policia/,['police_car']],[/ambulancia/,['ambulance']],[/bombero/,['firetruck']],[/basura/,['garbage_truck']],[/taxi/,['taxi']],[/tractor/,['tractor']],[/excavadora|pala mecanica/,['digger']],

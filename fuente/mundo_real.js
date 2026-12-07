@@ -67,18 +67,21 @@ const MR_PUERTA=[0x6b3f22,0x7a4a2a,0x5a3420,0x8c3b2a,0x3f6b5a,0x4a5e7a];
 const MR_TIPO_IND=new Set(['industrial','warehouse','storage_tank','roof','boathouse']);
 const MR_CALLE_COCHE=new Set(['motorway','trunk','primary','secondary','tertiary','unclassified','residential','living_street','service','motorway_link','trunk_link','primary_link','secondary_link','tertiary_link','road']);
 const MR_CALLE_ACERA=new Set(['primary','secondary','tertiary','unclassified','residential','living_street','primary_link','secondary_link','tertiary_link','road']);
-const MR_AREA={parque:[MRM.hierba,.35,0xb4c08f,.05,.5],hierba:[MRM.hierba,.25,0xb2b48e,.04,.4],bosque:[MRM.hierba,.25,0x8a9a72,.045,.5],monte:[MRM.hierba,.25,0xa3a37f,.042,.45],
+const MR_AREA={parque:[MRM.hierba,.35,0x8fae64,.05,.5],hierba:[MRM.hierba,.25,0x93a86a,.04,.4],bosque:[MRM.hierba,.25,0x6f8a52,.045,.5],monte:[MRM.hierba,.25,0x8c9a66,.042,.45],
  cultivo:[MRM.tierra,.3,0xb5a17c,.04,.5],residencial:[MRM.tierra,.3,0xa89f8c,.035,.55],industrial:[MRM.hormigon,.35,0xb8b4aa,.05,.3],comercial:[MRM.hormigon,.35,0xc4beb2,.05,.3],
  cementerio:[MRM.losa,.4,0xd8d2c6,.06,.25],playa:[MRM.arena,.35,0xe8d6a8,.05,.2],humedal:[MRM.hierba,.25,0x8e9f86,.045,.5],escuela:[MRM.hormigon,.35,0xd0c8b8,.06,.25],
  hospital:[MRM.hormigon,.35,0xd0ccc4,.06,.25],parqueo:[MRM.asfalto,.3,0x8a8a88,.065,.2],plaza:[MRM.losa,.4,0xe0d6c4,.07,.3],roca:[MRM.hormigon,.3,0xa49e92,.05,.3],
- cancha:[MRM.hierba,.35,0xaebc86,.06,.45],agua:[-1,0,0x3f7f90,.12,0]};
-const MR_SUP=[[MRM.asfalto,.3,0x7f7f7c,.25],[MRM.hormigon,.35,0xc8c2b4,.3],[MRM.adoquin,.45,0xb8b0a0,.2],[MRM.tierra,.35,0xb39a76,.4],[MRM.tierra,.4,0xc0ad8a,.3],[MRM.hierba,.3,0xa8ad86,.3]];
+ cancha:[MRM.hierba,.35,0x86a85c,.06,.45],agua:[-1,0,0x3f7f90,.12,0]};
+const MR_SUP=[[MRM.asfalto,.3,0x7f7f7c,.25],[MRM.hormigon,.35,0xc8c2b4,.3],[MRM.adoquin,.45,0xb8b0a0,.2],[MRM.tierra,.35,0xb39a76,.4],[MRM.tierra,.4,0xc0ad8a,.3],[MRM.hierba,.3,0x90a468,.3]];
 
 /* ---------- construcción de una tesela (generador: cede el control para no congelar el juego) ---------- */
 function mrPropGB(clave,fn){return scu('mr_'+clave,fn)}
 function mrPoste(){return mrPropGB('poste',G=>{latheG(G,[[0,0],[.16,0],[.13,.4],[.11,7.6],[0,7.7]],0x6e5a44,6);box(G,-.9,7.0,-.06,.9,7.14,.06,0x5a4636);
  for(const x of[-.75,.75,0])box(G,x-.04,7.14,-.04,x+.04,7.3,.04,0xd8d8d0)})}
 function mrFarol(){return mrPropGB('farol',G=>{latheG(G,[[0,0],[.14,0],[.1,.3],[.07,5.2],[0,5.25]],0x3a3e44,6);box(G,-.05,5.0,-.05,.05,5.1,1.3,0x3a3e44);box(G,-.22,4.85,1.05,.22,5.02,1.55,0x2c2f33);box(G,-.17,4.82,1.1,.17,4.86,1.5,0xfff1c8)})}
+function mrTanque(v){const k=(v*4)|0;return mrPropGB('tanque'+k,G=>{const col=[0x2b2b2d,0x3f6e9e,0x9a958c,0x2b2b2d][k];
+ if(k===2){box(G,-.8,0,-.6,.8,1.25,.6,col);box(G,-.85,1.25,-.65,.85,1.33,.65,0x8a857c)}else{latheG(G,[[0,0],[.62,0],[.66,.12],[.66,1.25],[.55,1.42],[.18,1.5],[.2,1.6],[0,1.6]],col,10)}
+ box(G,-.05,0,.6,.05,.08,1.6,0x5a5a5a)})}
 function mrCable(G,a,b,col){/* catenaria: prisma triangular fino en 6 tramos (dos caras) */const n=4,cc=mrCol(col),r=.035,dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,hx=-dz/l,hz=dx/l;let prev=null;
  for(let s=0;s<=n;s++){const t=s/n,x=a[0]+dx*t,z=a[2]+dz*t,y=a[1]+(b[1]-a[1])*t-Math.sin(Math.PI*t)*.55,o=G.p.length/3;
   for(let k=0;k<3;k++){const an=k*2.094,sx=Math.sin(an),cy=Math.cos(an);mrV(G,x+hx*sx*r,y+cy*r,z+hz*sx*r,[hx*sx,cy,hz*sx],cc,[0,0])}
@@ -159,6 +162,8 @@ function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),cajas=[],kx=T.kx,kz
   /* azotea */
   const rc=mrCol(ind?0x9aa0a2:[0xbdb6a8,0xa9a397,0xc9c2b4,0x8f8a80][(mrHash(cx,cz,4)*4)|0]);
   {const rr=[];for(let k=0;k<n;k++)rr.push(ring[k*2],ring[k*2+1]);const o=PG.p.length;mrPoligonoPlano(PG,rr,huecos,top,rc,mrUV(ind?MRM.oxido:MRM.hormigon,.35,.5))}
+  /* tanques de agua en la azotea (casi todas las casas de Matanzas tienen uno) */
+  if(!ind&&Math.abs(a2)>60&&mrHash(cx,cz,8)<.62&&mrDentro(ring,cx*10,cz*10)){const ty=mrHash(cx,cz,9);putGB(PG,mrTanque(ty),cx+(mrHash(cx,cz,10)-.5)*2,top,cz+(mrHash(cx,cz,11)-.5)*2,ty*6.28,1)}
   /* puerta y ventanas con persianas en la fachada que mira a la calle más cercana */
   /* fachadas a la calle: todas las paredes que dan a una calle llevan vanos (puertas altas y ventanas con persianas) */
   if(!alto){let alguna=false,mejor=null,dmB=1e9;for(const w of W){if(w[6]<2.4)continue;const mx=(w[0]+w[2])/2+w[4]*5,mz=(w[1]+w[3])/2+w[5]*5,dm=mrMuestraDist(rejM,mx,mz);
@@ -195,6 +200,9 @@ function mrFachada(G,w,base,h,hs,lateral){const[ax,az,bx,bz,nx,nz,l]=w,tx=(bx-ax
  for(let p=0;p<pisos;p++){const y=p*3.7;for(let i=0;i<nb;i++){const c=(i+.5)*bw;const esPuerta=p===0&&(i===puerta||(!lateral&&rn()<.18));
   if(esPuerta){const pw=Math.min(1.7,bw*.62);placa(c-pw/2-.16,c+pw/2+.16,y,y+3.4,cm,[0,0],o);placa(c-pw/2,c+pw/2,y+.04,y+3.05,cp,uvm,o+.02);placa(c-.025,c+.025,y+.04,y+3.05,cp.map(v=>v*.55),[0,0],o+.03)}
   else{const vw=Math.min(1.25,bw*.5),y0=y+(p?.9:1),y1=y0+(p?1.9:1.85);placa(c-vw/2-.14,c+vw/2+.14,y0-.14,y1+.14,cm,[0,0],o);
+   if(p===1&&rn()<.6){/* balcón: losa volada y baranda de hierro */const bw2=vw/2+.35,dl=.75,yb=y0-.02,hi=mrCol(0x2a2c30),ls=mrCol(0xe8e4da),P=(t,d,yy)=>[ax+tx*(c+t)+nx*d,base+yy,az+tz*(c+t)+nz*d];
+    const q=G.p.length/3;for(const v of[P(-bw2,o,yb),P(bw2,o,yb),P(bw2,dl,yb),P(-bw2,dl,yb)])mrV(G,v[0],v[1],v[2],MR_UP,ls,[0,0]);G.i.push(q,q+2,q+1,q,q+3,q+2,q,q+1,q+2,q,q+2,q+3);
+    placa(c-bw2,c+bw2,yb-.16,yb,ls.map(v=>v*.85),[0,0],dl);placa(c-bw2,c+bw2,yb+.95,yb+1.0,hi,[0,0],dl);for(let r=0;r<=8;r++){const xr=c-bw2+bw2*2*r/8;placa(xr-.015,xr+.015,yb,yb+.97,hi,[0,0],dl)}}
    if(rn()<.55)placa(c-vw/2,c+vw/2,y0,y1,cp.map(v=>v*1.1),uvm,o+.02);else{placa(c-vw/2,c+vw/2,y0,y1,mrCol(0x2b2a2c),[0,0],o+.015);for(let r=0;r<5;r++){const xr=c-vw/2+vw*(r+.5)/5;placa(xr-.02,xr+.02,y0,y1,hie,[0,0],o+.04)}}}}
   if(p===1)placa(0,l,y-.12,y+.06,cm.map(v=>v*.94),[0,0],o+.05)}
  placa(0,l,h-.2,h+.45,cm.map(v=>v*.95),[0,0],o+.04);placa(0,l,h+.3,h+.45,cm.map(v=>v*.85),[0,0],o+.12)}
@@ -288,8 +296,8 @@ function mrSiguiente(v,x,z,tx,tz){const cand=[];const ci=Math.floor(x/8),cj=Math
 function mrMuestraCerca(dmin,dmax){const px=P.x,pz=P.z,ops=[];for(const[k,m]of MR.calles){if(!m.length)continue;const[kx,kz]=k.split('_').map(Number),cx=kx*MR.TES+128,cz=kz*MR.TES+128;if(Math.hypot(cx-px,cz-pz)>dmax+190)continue;ops.push(m)}
  for(let t=0;t<12&&ops.length;t++){const m=ops[(rnd()*ops.length)|0],i=((rnd()*m.length/6)|0)*6,x=m[i],z=m[i+1],d=Math.hypot(x-px,z-pz);if(d<dmin||d>dmax)continue;return m.slice(i,i+6)}return null}
 {const f=spawnAround;spawnAround=function(humanos=true,animales=true){if(!mrActivo())return f(humanos,animales);if(!humanos)return false;
- for(let t=0;t<6;t++){const s=mrMuestraCerca(30,110);if(!s)return false;const[x0,z0,tx,tz,w]=s,lado=rnd()<.5?1:-1,o=w/2+.7+rnd()*.7,x=x0-tz*o*lado,z=z0+tx*o*lado;
-  if(!freeSpot(x,z,.6))continue;const id=CIVS[(rnd()*CIVS.length)|0];const e=spawnCiv(id,x,z,{giver:rnd()<.22});if(e)e.y=terrenoY(x,z);return true}return false}}
+ let hechos=0;for(let t=0;t<12&&hechos<3;t++){const s=mrMuestraCerca(18,110);if(!s)return hechos>0;const[x0,z0,tx,tz,w]=s,lado=rnd()<.5?1:-1,o=w/2+.7+rnd()*.7,x=x0-tz*o*lado,z=z0+tx*o*lado;
+  if(!freeSpot(x,z,.6))continue;const id=CIVS[(rnd()*CIVS.length)|0];const e=spawnCiv(id,x,z,{giver:rnd()<.22});if(e)e.y=terrenoY(x,z);hechos++}return hechos>0}}
 {const f=manageVehs;manageVehs=function(){if(!mrActivo())return f();for(let i=vehs.length-1;i>=0;i--)if(vehs[i].trafficExpired&&vehs[i]!==P.veh)vehs.splice(i,1);
  for(const v of vehs.filter(v=>v.ambient))if(v!==P.veh&&Math.hypot(v.x-P.x,v.z-P.z)>230)vehs.splice(vehs.indexOf(v),1);
  const n=vehs.filter(v=>v.ambient).length,quiere=GFX&&GFX.lo?5:8;if(n>=quiere||G.noVeh)return;
@@ -349,3 +357,6 @@ function mrMapa(){if(G.state!=='play'||typing||document.getElementById('mapo'))r
  let arr=null;cv.addEventListener('pointerdown',e=>{arr=[e.clientX,e.clientY,cx,cz]});cv.addEventListener('pointermove',e=>{if(!arr)return;const mpp=nivel==='cen'?2.2:20;cx=arr[2]-(e.clientX-arr[0])*mpp;cz=arr[3]-(e.clientY-arr[1])*mpp;dib()});
  cv.addEventListener('pointerup',()=>{arr=null});addEventListener('keydown',function k(e){if(e.code==='KeyM'||e.code==='Escape'){removeEventListener('keydown',k);if(document.getElementById('mapo'))close()}});dib()}
 {const f=openMapa;openMapa=function(){if(mrActivo()&&MR.ind)return mrMapa();return f()}}
+/* sitio libre a la altura real del terreno (el original mira a y=0,5 absoluto: en Matanzas el suelo está a 10–30 m) */
+{const f=freeSpot;freeSpot=function(x,z,r){if(!mrActivo())return f(x,z,r);const y=terrenoY(x,z),o={x,z,y};if(pushOut(o,r,y))return false;const ci=Math.round(x/BLK),cj=Math.round(z/BLK);
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const c=chunks.get((ci+a)+','+(cj+b));if(c)for(const q of c.boxes)if(x>q.x0-r&&x<q.x1+r&&z>q.z0-r&&z<q.z1+r&&y+.5<q.h&&y+.5>(q.base||0)-1&&(!q.poly||mrDentro(q.poly,x,z)))return false}return true}}
