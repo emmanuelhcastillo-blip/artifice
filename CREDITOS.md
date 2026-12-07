@@ -38,3 +38,8 @@ No se exige atribución; se acredita igualmente. El texto legal CC0 está en el 
 ## Mapa de Matanzas
 - Trazado del mundo basado en datos de OpenStreetMap © colaboradores de OpenStreetMap, licencia ODbL (https://www.openstreetmap.org/copyright). Extracto en `tools/osm/matanzas-centro.osm`; mapa derivado en `fuente/mtz_mapa.js`.
 - Alturas: modelo de elevación SRTM 30 m (NASA/USGS, dominio público), consultado con la API pública de OpenTopoData.
+
+## Mapa real de Matanzas (dic-2026)
+- Calles, edificios, áreas, ríos, árboles y lugares: **© colaboradores de OpenStreetMap**, licencia **ODbL 1.0** (https://www.openstreetmap.org/copyright). Datos procesados en `www/mundo/` con `tools/osm/procesar.py`.
+- Relieve: **NASA SRTM** (dominio público), teselas N22W082 y N23W082.
+- Las casas marcadas `g=1` en `www/mundo` son generadas por el juego a lo largo de calles reales (no son datos de OSM).
