@@ -21,7 +21,12 @@ function mrH(i,j){i=i<0?0:i>=MR.NX?MR.NX-1:i;j=j<0?0:j>=MR.NZ?MR.NZ-1:j;const h=
 function mrAlt(x,z){const u=(x-MR.X0)/MR.REJ,v=(z-MR.Z0)/MR.REJ,i=Math.floor(u),j=Math.floor(v),fx=u-i,fz=v-j,a=mrH(i,j),d=mrH(i+1,j+1);
  if(fx>=fz){const b=mrH(i+1,j);return a+(b-a)*fx+(d-b)*fz}const c=mrH(i,j+1);return a+(d-c)*fx+(c-a)*fz}
 function mrNor(x,z){const dx=mrAlt(x+2,z)-mrAlt(x-2,z),dz=mrAlt(x,z+2)-mrAlt(x,z-2),l=Math.hypot(dx,4,dz);return[-dx/l,4/l,-dz/l]}
-{const f=terrenoY;terrenoY=function(x,z){return mrActivo()?Math.max(mrAlt(x,z),-.15):f(x,z)}}
+/* altura del suelo que se pisa: terreno + calzada (9 cm) o acera (24 cm); así nadie se hunde en la acera */
+function mrSuperficie(x,z){let best=0;const ci=Math.floor(x/8),cj=Math.floor(z/8);
+ for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=MR.red.get((ci+a)+','+(cj+b));if(!L)continue;
+  for(const[v,k]of L){if(v.puente)continue;const p=v.pts[k],q=v.pts[k+1]||v.pts[k-1];if(!q)continue;const dx=q[0]-p[0],dz=q[1]-p[1],l2=dx*dx+dz*dz||1;let t=((x-p[0])*dx+(z-p[1])*dz)/l2;t=t<0?0:t>1?1:t;
+   const d=Math.hypot(x-p[0]-dx*t,z-p[1]-dz*t),hw=v.w/2;if(d<hw){if(best<.09)best=.09}else if(v.acera&&d<hw+1.7){best=.24;}}}return best}
+{const f=terrenoY;terrenoY=function(x,z){if(!mrActivo())return f(x,z);const y=mrAlt(x,z);return Math.max(y+(y>-.1?mrSuperficie(x,z):0),-.15)}}
 
 /* ---------- utilidades de malla ---------- */
 /* material explícito para el shader: uv.x = 100·(capa+1) + escala·50 ; uv.y = cuánto tiñe el color del vértice */
@@ -124,7 +129,7 @@ function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),DG=new GB(),TG=new 
   for(let k=0;k<c[7].length;k+=2)pts.push([c[7][k]*.1,c[7][k+1]*.1]);
   const den=[pts[0]];for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/6));for(let s=1;s<=n;s++)den.push([a[0]+(b[0]-a[0])*s/n,a[1]+(b[1]-a[1])*s/n])}
   pts=den;if(pts.length<2)continue;
-  if(!tren&&MR_CALLE_COCHE.has(tipo)&&w>=4)vias.push({pts,w,o:c[5]===1,puente,tes:T.k});
+  if(!tren&&MR_CALLE_COCHE.has(tipo)&&w>=4)vias.push({pts,w,o:c[5]===1,puente,tes:T.k,acera:urb&&MR_CALLE_ACERA.has(tipo)});
   let sup=c[2]>=0?MR_SUP[c[2]]:(tipo==='track'||tipo==='path'?MR_SUP[3]:tipo==='footway'||tipo==='pedestrian'||tipo==='steps'?[MRM.losa,.4,0xd6cfc0,.25]:MR_SUP[0]);
   if(tren)sup=[MRM.tierra,.5,0x8c8278,.2];
   const uv=mrUV(sup[0],sup[1],sup[3]),col=mrCol(sup[2]),off=tren?.1:tipo==='footway'||tipo==='path'?.07:.09;

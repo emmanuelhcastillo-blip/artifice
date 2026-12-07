@@ -65,7 +65,7 @@ const G3_MAPA=[[/zombi|zombie|momia|ghoul|no.?muert/,['zombie','zombie_grunt']],
 const G3_GENTE=typeof M3D_IDX!=='undefined'&&M3D_IDX.persona_h?['persona_h','persona_m']:['mini_male_a','mini_female_a','mini_male_b','mini_female_b','mini_male_c','mini_female_c','mini_male_d','mini_female_d','mini_male_e','mini_female_e','mini_male_f','mini_female_f','worker','rogue','adventurer'];
 /* aspecto de cada vecino (colores de ropa de diario en Matanzas: camisas claras, guayaberas, pullovers, jeans y caqui) */
 const G3_PIEL=[[1,.97,.93],[.93,.84,.74],[.82,.68,.55],[.7,.54,.42],[.56,.42,.32],[.45,.33,.25],[.36,.26,.2]];
-const G3_CAMISA=[0xf2f0ea,0xe9e1cc,0xbcd3e6,0x6f95c4,0xd8584a,0xe8c547,0x6e8b4e,0x2f3b52,0xf0a3a8,0x8a4f7d,0x3e8f8b,0xf4f4f4,0xd9c7a0,0x222222,0xe07b39];
+const G3_CAMISA=[0xf2f0ea,0x4a7fb5,0xbcd3e6,0x6f95c4,0xd8584a,0x9b2d3a,0x6e8b4e,0x2f3b52,0x2e6b4f,0x8a4f7d,0x3e8f8b,0xf4f4f4,0x5b5f66,0x222222,0x7a3e8c];
 const G3_PANT=[0x3b4d6e,0x2e3a52,0x5a6b85,0xb9a57e,0x8a7a5e,0x2a2a2c,0x4a4a4e,0x6b5a46,0xe8e2d4,0x7a2e35];
 const G3_ZAP=[0x1e1e20,0x3d2a1e,0x5c4030,0xe8e8e8,0x2b3550,0x8a6a4a];const G3_PELO=[0x16120f,0x241a13,0x3a2a1c,0x5a4026,0x8a8580,0xcfc9c0,0x6b3a22];
 function g3Aspecto(e,m){if(e.g3asp)return e.g3asp;const rn=mul32(hstr((e.name||'')+(e.it&&e.it.id||'')+((e.x*13)|0)+((e.z*7)|0))),c=h=>rgb(h),pk=a=>a[(rn()*a.length)|0];
@@ -81,7 +81,10 @@ function g3Mapa(e){const it=e.it;if(e.g3m!==undefined)return e.g3m;let r=null;
 /* ---- dibujo ---- */
 function g3Init(){if(G3.bt)return;G3.bt=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G3.bt);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,4,64,0,gl.RGBA,gl.FLOAT,null);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0)}
-function g3Dibujar(e,M,nc){if(!G3.ok)return false;const id=g3Mapa(e);if(!id)return false;const m=g3Get(id);if(!m)return false;g3Init();
+function g3Dibujar(e,M,nc){if(!G3.ok)return false;let id=g3Mapa(e);if(!id)return false;
+ /* nivel de detalle: modelo fino de cerca, ligero de lejos (mismo esqueleto y regiones) */
+ if(typeof M3D_IDX!=='undefined'&&M3D_IDX[id+'_l']){const d=Math.hypot(e.x-cam.x,e.z-cam.z);if(d>14||nc)id=id+'_l';}
+ let m=g3Get(id);if(!m&&id.endsWith('_l'))m=g3Get(id.slice(0,-2));else if(!m&&M3D_IDX[id+'_l'])m=g3Get(id+'_l');if(!m)return false;g3Init();
  const sk=m.meta.sk;let a=e.g3;if(!a)a=e.g3={b:new Float32Array(64*16),pf:-1,t:Math.random()*3};
  if(sk&&a.pf!==G3.frame){g3Pose(e,m,a);a.pf=G3.frame}
  const s=Math.max(e.h||1.8,.2)/m.h,Mm=G3.M;Mm.set(M);for(let k=0;k<3;k++){Mm[k]*=-s;Mm[4+k]*=s;Mm[8+k]*=-s}Mm[13]-=m.y0*s*(M[5]||1);

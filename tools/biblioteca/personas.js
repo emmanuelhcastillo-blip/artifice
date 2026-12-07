@@ -7,7 +7,7 @@ const fs = require('fs'), path = require('path');
 const UBC = process.argv[2], UALF = process.argv[3], SAL = path.resolve(process.argv[4] || path.join(__dirname, '..', '..', 'www', 'modelos3d'));
 if (!UBC || !UALF) { console.error('uso: node personas.js <carpeta UBC> <UAL1_Standard.glb> [salida]'); process.exit(1) }
 fs.mkdirSync(path.join(SAL, 't'), { recursive: true });
-const { execFileSync } = require('child_process'); const { MeshoptSimplifier } = require('meshoptimizer'); const DEC = +(process.env.DEC || .28);
+const { execFileSync } = require('child_process'); const { MeshoptSimplifier } = require('meshoptimizer'); let DEC = .6;
 
 function leerGLTF(f) { const json = JSON.parse(fs.readFileSync(f)), dir = path.dirname(f); const bin = fs.readFileSync(path.join(dir, json.buffers[0].uri)); return { json, bin, dir } }
 function leerGLB(f) { const b = fs.readFileSync(f); let o = 12, json, bin; while (o < b.length) { const L = b.readUInt32LE(o), t = b.readUInt32LE(o + 4), d = b.subarray(o + 8, o + 8 + L); if (t === 0x4e4f534a) json = JSON.parse(d.toString()); else if (t === 0x004e4942) bin = d; o += 8 + L } return { json, bin } }
@@ -121,10 +121,11 @@ function construir(id, cuerpo, pelos, tex) {
 const BC = path.join(UBC, 'Base Characters', 'Godot - UE'), HS = path.join(UBC, 'Hairstyles', 'Origin at 0', 'glTF (Godot)');
 const ojo = textura(path.join(BC, 'T_Eye_Brown.png'), 64, 'persona_ojo.jpg');
 const r = {};
-r.persona_h = construir('persona_h', path.join(BC, 'Superhero_Male_FullBody.gltf'), [['pelo_corto', path.join(HS, 'Hair_SimpleParted.gltf')], ['pelo_rapado', path.join(HS, 'Hair_Buzzed.gltf')], ['barba', path.join(HS, 'Hair_Beard.gltf')]],
-  { cuerpo: textura(path.join(UBC, 'Base Characters', 'Textures', 'T_Superhero_Male_Ligh.png'), 512, 'persona_h.jpg'), ojo });
-r.persona_m = construir('persona_m', path.join(BC, 'Superhero_Female_FullBody.gltf'), [['pelo_mono', path.join(HS, 'Hair_Buns.gltf')], ['pelo_largo', path.join(HS, 'Hair_Long.gltf')], ['pelo_rapado', path.join(HS, 'Hair_BuzzedFemale.gltf')]],
-  { cuerpo: textura(path.join(UBC, 'Base Characters', 'Textures', 'T_Superhero_Female_Light_BaseColor.png'), 512, 'persona_m.jpg'), ojo });
+for (const [suf, dec, lado] of [['', .62, 1024], ['_l', .16, 256]]) { DEC = dec;
+r['persona_h' + suf] = construir('persona_h' + suf, path.join(BC, 'Superhero_Male_FullBody.gltf'), [['pelo_corto', path.join(HS, 'Hair_SimpleParted.gltf')], ['pelo_rapado', path.join(HS, 'Hair_Buzzed.gltf')], ['barba', path.join(HS, 'Hair_Beard.gltf')]],
+  { cuerpo: textura(path.join(UBC, 'Base Characters', 'Textures', 'T_Superhero_Male_Ligh.png'), lado, 'persona_h' + suf + '.jpg'), ojo });
+r['persona_m' + suf] = construir('persona_m' + suf, path.join(BC, 'Superhero_Female_FullBody.gltf'), [['pelo_mono', path.join(HS, 'Hair_Buns.gltf')], ['pelo_largo', path.join(HS, 'Hair_Long.gltf')], ['pelo_rapado', path.join(HS, 'Hair_BuzzedFemale.gltf')]],
+  { cuerpo: textura(path.join(UBC, 'Base Characters', 'Textures', 'T_Superhero_Female_Light_BaseColor.png'), lado, 'persona_m' + suf + '.jpg'), ojo }) }
 // índice del juego: se añaden a M3D_IDX sin tocar el resto
 const fIdx = path.join(__dirname, '..', '..', 'fuente', 'modelos3d_indice.js'); let s = fs.readFileSync(fIdx, 'utf8'); const m = s.match(/const M3D_IDX=(\{.*\});/s); const IDX = JSON.parse(m[1]);
 for (const [k, v] of Object.entries(r)) IDX[k] = [v.h, v.w, v.d, 1, v.clips];
