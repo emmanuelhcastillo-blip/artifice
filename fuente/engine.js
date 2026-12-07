@@ -36,8 +36,8 @@ float hn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=h3(vec3(i,1.
 float vn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1.,0.,0.)),f.x),mix(h3(i+vec3(0.,1.,0.)),h3(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(h3(i+vec3(0.,0.,1.)),h3(i+vec3(1.,0.,1.)),f.x),mix(h3(i+vec3(0.,1.,1.)),h3(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}
 float shadow(){if(uShOn<.5)return 1.;vec3 s=vS.xyz;if(s.x<0.||s.x>1.||s.y<0.||s.y>1.||s.z>1.)return 1.;
  float e=1.-smoothstep(.8,1.,max(abs(s.x*2.-1.),abs(s.y*2.-1.)));float t=1./uShSize,a=0.;if(uLo>.5)return mix(1.,texture(uSh,vec3(s.xy,s.z-.0012)),e);
- for(int i=-1;i<=1;i+=2)for(int j=-1;j<=1;j+=2)a+=texture(uSh,vec3(s.xy+vec2(float(i),float(j))*t*1.3,s.z-.0009));
- return mix(1.,a*.25,e);}
+ a=texture(uSh,vec3(s.xy,s.z-.0009))*2.;for(int i=-1;i<=1;i+=2)for(int j=-1;j<=1;j+=2)a+=texture(uSh,vec3(s.xy+vec2(float(i)*.8+float(j)*.6,float(j)*.8-float(i)*.6)*t*1.9,s.z-.0011));
+ return mix(1.,a/6.,e);}
 vec3 tpw(vec3 n){vec3 w=pow(abs(n),vec3(6.));return w/(w.x+w.y+w.z+1e-4);}
 void pbm(float L,vec3 p,float sc,vec3 n,out vec3 a,out vec3 nn,out float r){
  p*=sc;vec3 w=tpw(n);vec3 dx=dFdx(p),dy=dFdy(p);a=vec3(0.);r=0.;vec3 tX=vec3(0.,0.,1.),tY=tX,tZ=tX;vec4 q;

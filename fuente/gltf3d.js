@@ -47,12 +47,20 @@ function g3Clip(m,want){if(m.sel[want]!==undefined)return m.sel[want];let r=null
 function g3Pose(e,m,a){const dt=Math.min(.1,Math.max(0,e.t-(a.last===undefined?e.t:a.last)));a.last=e.t;const sp=e.mv||0,vuela=!!(e.fly||e.it.traits&&e.it.traits.includes('volador'));
  let want=e.atkT>0?'attack':sp>(vuela?.4:.3)?(sp>3.6?'run':'walk'):'idle';let cl=g3Clip(m,want)||g3Clip(m,'walk')||g3Clip(m,'idle');if(want==='idle'&&e.g3asp&&e.g3asp.charla&&m.clips.talk)cl='talk';if(e.anim&&m.clips[e.anim]&&!(e.atkT>0&&e.anim!=='attack'))cl=e.anim;
  if(cl!==a.cur){if(a.cur){a.prev=a.cur;a.pt=a.t;a.fade=.2}a.cur=cl;a.t=a.cur===cl&&want==='attack'?0:a.t||0}
- const rate=want==='walk'?Math.min(1.6,Math.max(.6,sp/1.4)):want==='run'?Math.min(1.5,Math.max(.8,sp/4.5)):1;a.t+=dt*rate;
+ const rate=(e.g3asp&&e.g3asp.cuerpo&&e.g3asp.cuerpo.viejo?.8:1)*(want==='walk'?Math.min(1.6,Math.max(.6,sp/1.4)):want==='run'?Math.min(1.5,Math.max(.8,sp/4.5)):1);a.t+=dt*rate;
  G3A.T.set(m.dt);G3A.R.set(m.dr);G3A.S.set(m.ds);if(cl)g3Sample(m,cl,a.t,G3A.T,G3A.R,G3A.S);
  if(a.fade>0&&a.prev){a.fade-=dt;a.pt+=dt;const f=Math.max(0,a.fade/.2),n=m.n;G3A.T2.set(m.dt);G3A.R2.set(m.dr);G3A.S2.set(m.ds);g3Sample(m,a.prev,a.pt,G3A.T2,G3A.R2,G3A.S2);
   for(let i=0;i<n*3;i++){G3A.T[i]+=(G3A.T2[i]-G3A.T[i])*f;G3A.S[i]+=(G3A.S2[i]-G3A.S[i])*f}
   for(let i=0;i<n;i++){const o=i*4;let d=G3A.R[o]*G3A.R2[o]+G3A.R[o+1]*G3A.R2[o+1]+G3A.R[o+2]*G3A.R2[o+2]+G3A.R[o+3]*G3A.R2[o+3];const s=d<0?-1:1;let x=G3A.R[o]+(G3A.R2[o]*s-G3A.R[o])*f,y=G3A.R[o+1]+(G3A.R2[o+1]*s-G3A.R[o+1])*f,z=G3A.R[o+2]+(G3A.R2[o+2]*s-G3A.R[o+2])*f,w=G3A.R[o+3]+(G3A.R2[o+3]*s-G3A.R[o+3])*f;const l=Math.hypot(x,y,z,w)||1;G3A.R[o]=x/l;G3A.R[o+1]=y/l;G3A.R[o+2]=z/l;G3A.R[o+3]=w/l}}
+ if(m.meta.ropa&&e.g3asp)g3Cuerpo(m,e.g3asp.cuerpo);
  g3Huesos(m,a.b)}
+/* gordos, flacos y niños: escala lateral (x,z) de pelvis/columna/muslos compensada en los hijos */
+function g3Cuerpo(m,b){if(!b)return;const S=G3A.S,ix=m.bix||(m.bix=(()=>{const o={};(m.meta.nodes||[]).forEach((n,i)=>o[n.n]=i);return o})()),g=b.g;
+ const sc=(n,x,z)=>{const i=ix[n];if(i===undefined)return;S[i*3]*=x;S[i*3+2]*=z};
+ if(Math.abs(g)>.005){const p=1+g*.45,b1x=1+g*.85,b1z=1+g*1.35,b2x=1+g*.7,b2z=1+g*1.05,b3=1+g*.35,t=1+g*.55,cf=1+g*.25;
+  sc('pelvis',p,p);sc('spine_01',b1x/p,b1z/p);sc('spine_02',b2x/b1x,b2z/b1z);sc('spine_03',b3/b2x,b3/b2z);sc('neck_01',1/b3,1/b3);
+  for(const l of['_l','_r']){sc('thigh'+l,t/p,t/p);sc('calf'+l,cf/t,cf/t);sc('foot'+l,1/cf,1/cf);sc('clavicle'+l,1/b3,1/b3);sc('upperarm'+l,1+g*.3,1+g*.3);sc('lowerarm'+l,1/(1+g*.3),1/(1+g*.3))}}
+ if(b.nino){const i=ix.Head;if(i!==undefined){S[i*3]*=1.2;S[i*3+1]*=1.2;S[i*3+2]*=1.2}}}
 /* ---- qué modelo le toca a cada criatura ---- */
 const G3_MAPA=[[/zombi|zombie|momia|ghoul|no.?muert/,['zombie','zombie_grunt']],[/esquelet|calavera|liche|huesos/,['skeleton','skeleton_grunt','skeleton_crew']],[/robot|androide|cyborg|mecha|automata|centinela|gol.?em.*mec/,['robot_gunner','robot_walker','robot_large','mech']],
  [/tiranosaur|t.?rex/,['trex']],[/triceratops/,['triceratops']],[/raptor/,['raptor']],[/dino|saurio|jurasic/,['dino','raptor','triceratops']],[/dragon|wyrm|hidra|wyvern/,['dragon','dragon_whelp','wyvern']],
@@ -64,14 +72,18 @@ const G3_MAPA=[[/zombi|zombie|momia|ghoul|no.?muert/,['zombie','zombie_grunt']],
  [/cabra|oveja|toro|vaca|caballo|burro|camello/,['stag','deer']],[/oso\b|gorila|mono\b/,['yeti','orc_brute']]];
 const G3_GENTE=typeof M3D_IDX!=='undefined'&&M3D_IDX.persona_h?['persona_h','persona_m']:['mini_male_a','mini_female_a','mini_male_b','mini_female_b','mini_male_c','mini_female_c','mini_male_d','mini_female_d','mini_male_e','mini_female_e','mini_male_f','mini_female_f','worker','rogue','adventurer'];
 /* aspecto de cada vecino (colores de ropa de diario en Matanzas: camisas claras, guayaberas, pullovers, jeans y caqui) */
-const G3_PIEL=[[1,.97,.93],[.93,.84,.74],[.82,.68,.55],[.7,.54,.42],[.56,.42,.32],[.45,.33,.25],[.36,.26,.2]];
+const G3_PIEL=[[1.04,1,.96],[1,.95,.88],[.95,.86,.76],[.88,.76,.63],[.8,.66,.52],[.7,.55,.42],[.58,.44,.33],[.47,.35,.26],[.38,.28,.21]],G3_PIELW=[.13,.14,.13,.13,.12,.1,.1,.08,.07];
 const G3_CAMISA=[0xf2f0ea,0x4a7fb5,0xbcd3e6,0x6f95c4,0xd8584a,0x9b2d3a,0x6e8b4e,0x2f3b52,0x2e6b4f,0x8a4f7d,0x3e8f8b,0xf4f4f4,0x5b5f66,0x222222,0x7a3e8c];
 const G3_PANT=[0x3b4d6e,0x2e3a52,0x5a6b85,0xb9a57e,0x8a7a5e,0x2a2a2c,0x4a4a4e,0x6b5a46,0xe8e2d4,0x7a2e35];
 const G3_ZAP=[0x1e1e20,0x3d2a1e,0x5c4030,0xe8e8e8,0x2b3550,0x8a6a4a];const G3_PELO=[0x16120f,0x241a13,0x3a2a1c,0x5a4026,0x8a8580,0xcfc9c0,0x6b3a22];
 function g3Aspecto(e,m){if(e.g3asp)return e.g3asp;const rn=mul32(hstr((e.name||'')+(e.it&&e.it.id||'')+((e.x*13)|0)+((e.z*7)|0))),c=h=>rgb(h),pk=a=>a[(rn()*a.length)|0];
- const viejo=rn()<.18,gs=m.meta.prims.map(p=>p.g).filter(g=>/^pelo/.test(g)),pelo=viejo&&rn()<.5?null:pk(gs.filter(g=>g!=='pelo_rapado').concat(['pelo_rapado']));
- if(e.poli)return e.g3asp={piel:pk(G3_PIEL),camisa:c(0x8fa8c4),pantalon:c(0x1c2640),zapatos:c(0x111111),pelo:'pelo_rapado',pc:c(0x16120f),barba:false,cejas:c(0x2a2018),ojos:[1,1,1],charla:true};
- return e.g3asp={piel:pk(G3_PIEL),camisa:c(pk(G3_CAMISA)),pantalon:c(pk(G3_PANT)),zapatos:c(pk(G3_ZAP)),pelo:pelo,pc:c(viejo?pk([0x8a8580,0xcfc9c0]):pk(G3_PELO)),barba:rn()<.25,cejas:c(0x2a2018),ojos:[1,1,1],charla:rn()<.4}}
+ const pkPiel=()=>{let r=rn(),i=0;while(i<G3_PIELW.length-1&&(r-=G3_PIELW[i])>0)i++;return G3_PIEL[i]};
+ /* cuerpo: gordura (-.14 flaco … +.4 gordo), estatura, niño, viejo */
+ const nino=!e.poli&&rn()<.13,viejo=!nino&&rn()<.2,gr=rn(),gord=e.poli?rn()*.12:gr<.3?-.14*rn():gr<.62?rn()*.1:gr<.86?.12+rn()*.14:.26+rn()*.16;
+ const cuerpo={g:nino?rn()*.12-.04:gord,alto:nino?.56+rn()*.16:(.9+rn()*.15)*(viejo?.96:1),nino,viejo};const gs=m.meta.prims.map(p=>p.g).filter(g=>/^pelo/.test(g)),pelo=viejo&&rn()<.35?null:nino?pk(gs):pk(gs.filter(g=>g!=='pelo_rapado').concat(['pelo_rapado']));
+ if(e.poli)return e.g3asp={cuerpo,piel:pkPiel(),camisa:c(0x8fa8c4),pantalon:c(0x1c2640),zapatos:c(0x111111),pelo:'pelo_rapado',pc:c(0x16120f),barba:false,cejas:c(0x2a2018),ojos:[1,1,1],charla:true};
+ const uni=nino&&rn()<.6,dia=(G.day===undefined?1:G.day)>.3;
+ return e.g3asp={cuerpo,piel:pkPiel(),camisa:c(uni&&dia?0xf4f2ec:pk(G3_CAMISA)),pantalon:c(uni&&dia?pk([0x6e1d2a,0x6e1d2a,0xb8922e]):pk(G3_PANT)),zapatos:c(pk(G3_ZAP)),pelo:pelo,pc:c(viejo?pk([0x8a8580,0xcfc9c0]):pk(G3_PELO)),barba:!nino&&rn()<.25,cejas:c(0x2a2018),ojos:[1,1,1],charla:rn()<.4}}
 const g3Norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function g3Mapa(e){const it=e.it;if(e.g3m!==undefined)return e.g3m;let r=null;
  if(it&&!it.fused&&!it.recipe&&!it.god&&!(it.parts&&it.parts.some(p=>/wheel/.test(p.role)))){const id=it.id||'',B=typeof BASES!=='undefined'&&BASES[id],txt=g3Norm(id+' '+(it.name||'')+' '+(B&&B.w||'')),h=hstr(id+(e.name||'')+((e.x*7)|0));
@@ -87,7 +99,7 @@ function g3Dibujar(e,M,nc){if(!G3.ok)return false;let id=g3Mapa(e);if(!id)return
  let m=g3Get(id);if(!m&&id.endsWith('_l'))m=g3Get(id.slice(0,-2));else if(!m&&M3D_IDX[id+'_l'])m=g3Get(id+'_l');if(!m)return false;g3Init();
  const sk=m.meta.sk;let a=e.g3;if(!a)a=e.g3={b:new Float32Array(64*16),pf:-1,t:Math.random()*3};
  if(sk&&a.pf!==G3.frame){g3Pose(e,m,a);a.pf=G3.frame}
- const s=Math.max(e.h||1.8,.2)/m.h,Mm=G3.M;Mm.set(M);for(let k=0;k<3;k++){Mm[k]*=-s;Mm[4+k]*=s;Mm[8+k]*=-s}Mm[13]-=m.y0*s*(M[5]||1);
+ const asp0=m.meta.ropa?g3Aspecto(e,m):null,s=Math.max(e.h||1.8,.2)/m.h*(asp0&&asp0.cuerpo?asp0.cuerpo.alto:1),Mm=G3.M;Mm.set(M);for(let k=0;k<3;k++){Mm[k]*=-s;Mm[4+k]*=s;Mm[8+k]*=-s}Mm[13]-=m.y0*s*(M[5]||1);
  setU(0,0,1,TN[0],TN[1],TN[2],e.flash>0?.75:0);gl.uniformMatrix4fv(U.uM,false,Mm);
  if(sk){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G3.bt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,4,m.nj,gl.RGBA,gl.FLOAT,a.b,0);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(U.uSkin,2)}
  gl.uniform1i(G3.uBT,7);gl.uniform1i(G3.uGT,6);gl.bindVertexArray(m.vao);
