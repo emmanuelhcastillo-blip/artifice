@@ -1,12 +1,12 @@
 /* ===== menú de configuración (tuerca) ===== */
 const DEFPR=Math.min(window.devicePixelRatio||1,isTouch?1.1:1.5);
-const PRESETS={bajo:{pr:.65,sh:false,shr:1024,det:.7,auto:false,aa:false,cq:0},medio:{pr:.85,sh:true,shr:1024,det:1,auto:false,aa:true,cq:0},alto:{pr:Math.max(1,DEFPR),sh:true,shr:2048,det:1.35,auto:false,aa:true,cq:1},ultra:{pr:Math.min(2,Math.max(1.25,(window.devicePixelRatio||1)*1.25)),sh:true,shr:3072,det:1.8,auto:false,aa:true,cq:1},auto:{pr:DEFPR,sh:true,shr:isTouch?1024:1536,det:1,auto:true,aa:true,cq:isTouch?0:1}};
+const PRESETS={bajo:{pr:.9,sh:false,shr:1024,det:.7,auto:false,aa:true,cq:0},medio:{pr:1,sh:true,shr:1024,det:1,auto:false,aa:true,cq:0},alto:{pr:Math.max(1,DEFPR),sh:true,shr:2048,det:1.35,auto:false,aa:true,cq:1},ultra:{pr:Math.min(2,Math.max(1.25,(window.devicePixelRatio||1)*1.25)),sh:true,shr:3072,det:1.8,auto:false,aa:true,cq:1},auto:{pr:DEFPR,sh:true,shr:isTouch?1024:1536,det:1,auto:true,aa:true,cq:isTouch?0:1}};
 if(GFX.aa===undefined)GFX.aa=true;if(GFX.cq===undefined)GFX.cq=isTouch?0:1;if(GFX.comic===undefined)GFX.comic=true;
 if(!GFX.pr)GFX.pr=DEFPR;if(!GFX.shr)GFX.shr=SHN;
 function setShadowRes(n){if(n===SHN)return;SHN=n;SHF=0;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,SHN,SHN,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);gl.activeTexture(gl.TEXTURE0);gl.useProgram(PM);gl.uniform1f(U.uShSize,SHN)}
 function rebake(){const seen=new Set(),L=[...ents.map(e=>e.it),...vehs.map(v=>v.it),...slots,...structs.map(s=>s.it),...Object.values(eCache)];for(const it of L)if(it&&!seen.has(it)){seen.add(it);it.meshes=null;try{ensureMeshes(it)}catch(e){LOGE(e)}}}
 function saveG(){try{localStorage.setItem('art_gfx',JSON.stringify(GFX))}catch(e){LOGE(e)}}
-function applyGfx(){try{ESTILO80.activar(GFX.comic!==false)}catch(e){}PR=PRmax=clamp(GFX.pr,.5,2.2);resize(PR);shOK=shSup&&GFX.sh;setShadowRes(GFX.shr);
+function applyGfx(){try{ESTILO80.activar(GFX.comic!==false)}catch(e){}PR=PRmax=clamp(GFX.pr,.9,2.2);resize(PR);shOK=shSup&&GFX.sh;setShadowRes(GFX.shr);
  if(MQ!==GFX.det){MQ=GFX.det;rebake()}
  canvas.style.filter=GFX.br===1?'':'brightness('+GFX.br+')';if(AC&&window.MG)window.MG.gain.value=GFX.vol;if(MUS.master)MUS.master.gain.value=.22*GFX.mus;
  fpsEl.style.display=GFX.fps?'block':'none';saveG()}

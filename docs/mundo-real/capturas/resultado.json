@@ -1,0 +1,105 @@
+{
+ "activo": true,
+ "vistas": {
+  "salida": {
+   "zona": "MATANZAS ESTE",
+   "gente": 1,
+   "coches": 0,
+   "tes": 16,
+   "listas": 16,
+   "triDib": 102931,
+   "msBombeo": 0,
+   "y": 16.5,
+   "suelo": 16.5
+  },
+  "sauto": {
+   "zona": "PUEBLO NUEVO",
+   "gente": 1,
+   "coches": 0,
+   "tes": 23,
+   "listas": 23,
+   "triDib": 94662,
+   "msBombeo": 0,
+   "y": 10.3,
+   "suelo": 10.3
+  },
+  "vigia": {
+   "zona": "SOLDADO DESCONOCIDO",
+   "gente": 1,
+   "coches": 0,
+   "tes": 24,
+   "listas": 24,
+   "triDib": 94662,
+   "msBombeo": 0.1,
+   "y": 10.3,
+   "suelo": 10.3
+  },
+  "catedral": {
+   "zona": "JOSÉ JACINTO MILANÉS",
+   "gente": 1,
+   "coches": 0,
+   "tes": 22,
+   "listas": 22,
+   "triDib": 118362,
+   "msBombeo": 0,
+   "y": 19.7,
+   "suelo": 19.7
+  },
+  "pueblonuevo": {
+   "zona": "PARQUE DE PUEBLO NUEVO",
+   "gente": 1,
+   "coches": 0,
+   "tes": 22,
+   "listas": 22,
+   "triDib": 100677,
+   "msBombeo": 0,
+   "y": 13.3,
+   "suelo": 13.3
+  },
+  "versalles": {
+   "zona": "VERSALLES",
+   "gente": 1,
+   "coches": 0,
+   "tes": 20,
+   "listas": 20,
+   "triDib": 89949,
+   "msBombeo": 0,
+   "y": 21.9,
+   "suelo": 21.9
+  },
+  "monserrate": {
+   "zona": "SIMPSON",
+   "gente": 1,
+   "coches": 0,
+   "tes": 21,
+   "listas": 21,
+   "triDib": 38767,
+   "msBombeo": 0,
+   "y": 92.2,
+   "suelo": 92.2
+  },
+  "aereo-centro": {
+   "zona": "PUEBLO NUEVO",
+   "gente": 1,
+   "coches": 0,
+   "tes": 16,
+   "listas": 16,
+   "triDib": 120276,
+   "msBombeo": 0,
+   "y": 68.8,
+   "suelo": 11.5
+  },
+  "noche": {
+   "zona": "MATANZAS ESTE",
+   "gente": 1,
+   "coches": 0,
+   "tes": 19,
+   "listas": 19,
+   "triDib": 120276,
+   "msBombeo": 0.1,
+   "y": 16.4,
+   "suelo": 16.4
+  }
+ },
+ "errores": []
+}
