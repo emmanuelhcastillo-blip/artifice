@@ -67,7 +67,7 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
     col=mix(col,col*vec3(1.18,.92,.7),oc*.45);col+=vec3(.22,.13,.06)*oc*(1.-smoothstep(.1,.5,lu))*dd;col=mix(col,vec3(dot(col,vec3(.333)))*vec3(1.25,.92,.72),oc*.4*(1.-smoothstep(.2,.6,lu)));
     // noche: azul tinta suave y desaturado; las ventanas y farolas conservan su calor
     float no=1.-dd,lw=smoothstep(.22,.42,lu)*step(col.b*1.15,col.r);vec3 nc=mix(vec3(dot(col,vec3(.333))),col,.3)*vec3(.7,.74,.88);col=mix(col,mix(nc*1.12,col*vec3(1.45,1.05,.5),lw),no);
-    if(!vm){float f=smoothstep(60.,uF*.8,l);col=mix(col,horizonte(se,oc,dd)*(.8+.2*dd),f*.8);}}
+    if(!vm){float f=smoothstep(140.,uF*.95,l);col=mix(col,horizonte(se,oc,dd)*(.8+.2*dd),f*f*.7);}}
   }
   // de noche: halo cálido alrededor de faroles y ventanas encendidas
   {float ph=(uHora-6.)/24.*6.2832,no=1.-smoothstep(-.1,.28,sin(ph));if(no>.05&&!cieloP){vec3 gsum=vec3(0.);for(int k=0;k<12;k++){float a=float(k)*.5236;vec2 o=vec2(cos(a),sin(a))*uPx*(k%2==0?7.:15.);vec3 c2=texture(uC,uv+o).rgb;float w=smoothstep(.35,.7,dot(c2,vec3(.299,.587,.114)))*step(c2.b*1.25,c2.r);gsum+=vec3(1.,.72,.38)*w;}

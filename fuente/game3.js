@@ -96,7 +96,7 @@ function menuCam(dt){const t=TIME*.07,r=70;cam.x=22+Math.cos(t)*r;cam.z=22+Math.
  for(const c of chunks.values()){if(c.delay>0)c.delay-=dt;else c.t=Math.min(1,c.t+dt*1.3)}updParticles(dt)}
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;TIME+=dt;try{musicTick(dt)}catch(e){LOGE(e)}
  fpsA=lerp(fpsA,1/Math.max(dt,.001),.05);if(G.state==='play'&&GFX.auto){if(fpsA<38)lowT+=dt;else lowT=0;if(fpsA>57)hiT+=dt;else hiT=0;
-  /* primero se baja el detalle (sombras, distancia), y la resolución nunca por debajo del 90 %: la imagen pixelada se ve peor que perder sombras */if(lowT>2&&shOK&&fpsA<34){shOK=false;lowT=0;toast('Sombras desactivadas para ir más fluido',2500)}else if(lowT>3&&typeof MR!=='undefined'&&MR.RDIB>230){MR.RDIB-=50;lowT=0}else if(lowT>3&&PR>.9){PR=Math.max(.9,PR-.1);resize(PR);lowT=0}else if(hiT>8&&PR<PRmax){PR=Math.min(PRmax,PR+.1);resize(PR);hiT=0}}
+  /* primero se baja el detalle (sombras, distancia), y la resolución nunca por debajo del 90 %: la imagen pixelada se ve peor que perder sombras */if(lowT>2&&shOK&&fpsA<34){shOK=false;lowT=0;toast('Sombras desactivadas para ir más fluido',2500)}else if(lowT>3&&typeof MR!=='undefined'&&MR.RDIB>230){MR.RDIB-=50;MR.RDET=Math.max(90,MR.RDET-20);MR.RARB=Math.max(180,MR.RARB-40);lowT=0}else if(lowT>3&&PR>.9){PR=Math.max(.9,PR-.1);resize(PR);lowT=0}else if(hiT>8&&PR<PRmax){PR=Math.min(PRmax,PR+.1);resize(PR);hiT=0}}
  if(G.state==='play'&&!G.paused)update(dt);else if(G.state!=='play')menuCam(dt);
  render()}
 function resizeAll(){resize(PR)}addEventListener('resize',resizeAll);

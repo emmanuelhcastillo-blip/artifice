@@ -5,7 +5,7 @@
    Si los datos no cargan (p. ej. HTML abierto como archivo), el juego sigue con la Matanzas anterior. */
 const MR={ok:false,ind:null,alt:null,NX:0,NZ:0,X0:0,Z0:0,REJ:20,TES:256,PQ:4,paqs:new Set(),mar:new Set(),
  paq:new Map(),tes:new Map(),cajas:new Map(),cola:null,suelo:null,sueloC:'',lugares:[],calles:new Map(),ms:0,
- RCONS:420,RDIB:330,RBORRA:700};
+ RCONS:420,RDIB:330,RDET:150,RARB:280,RBORRA:700};
 const MR_BASE='mundo/';
 function mrActivo(){return MR.ok&&G.open&&(G.world||0)===0&&!G.inSpace}
 (async()=>{try{
@@ -25,7 +25,7 @@ function mrNor(x,z){const dx=mrAlt(x+2,z)-mrAlt(x-2,z),dz=mrAlt(x,z+2)-mrAlt(x,z
 
 /* ---------- utilidades de malla ---------- */
 /* material explícito para el shader: uv.x = 100·(capa+1) + escala·50 ; uv.y = cuánto tiñe el color del vértice */
-const MRM={asfalto:0,losa:1,hierba:2,adoquin:3,teja:4,hormigon:5,madera:6,yeso:9,arena:13,oxido:14,tierra:15};
+const MRM={asfalto:0,losa:1,hierba:2,adoquin:3,teja:4,hormigon:5,madera:6,yeso:9,arena:13,oxido:14,tierra:15,hormigon_gastado:11,ladrillo:7,yeso_manchado:8};
 const mrUV=(capa,esc,tinte)=>[100*(capa+1)+Math.min(1.98,esc)*50,tinte];
 function mrV(G,x,y,z,n,c,uv){G.p.push(x,y,z);G.n.push(n[0],n[1],n[2]);G.c.push(c[0],c[1],c[2]);G.u.push(uv[0],uv[1]);return G.p.length/3-1}
 /* triángulo con la cara hacia arriba (corrige el sentido si hace falta) */
@@ -87,12 +87,12 @@ function mrCable(G,a,b,col){/* catenaria: prisma triangular fino en 6 tramos (do
   for(let k=0;k<3;k++){const an=k*2.094,sx=Math.sin(an),cy=Math.cos(an);mrV(G,x+hx*sx*r,y+cy*r,z+hz*sx*r,[hx*sx,cy,hz*sx],cc,[0,0])}
   if(prev!==null)for(let k=0;k<3;k++){const k2=(k+1)%3;G.i.push(prev+k,o+k2,o+k,prev+k,prev+k2,o+k2)}prev=o}}
 
-function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),cajas=[],kx=T.kx,kz=T.kz;let yMin=1e9,yMax=-1e9;
+function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),DG=new GB(),TG=new GB(),cajas=[],kx=T.kx,kz=T.kz;let yMin=1e9,yMax=-1e9;
  const ext=y=>{if(y<yMin)yMin=y;if(y>yMax)yMax=y};
  /* 1. áreas (parques, bosque, agua...) */
- const st={};const marca=n=>{st[n]=(WG.i.length+PG.i.length)/3-Object.values(st).reduce((a,b)=>a+b,0)};
+ const st={};const marca=n=>{st[n]=(WG.i.length+PG.i.length+DG.i.length+TG.i.length)/3-Object.values(st).reduce((a,b)=>a+b,0)};
  for(const a of d.a||[]){const m=MR_AREA[a[0]];if(!m)continue;const uv=m[0]<0?[0,0]:mrUV(m[0],m[1],m[4]),col=mrCol(m[2]);
-  mrPoligono(PG,a[1],a[2],m[3],col,uv,a[0]==='bosque'||a[0]==='monte'||a[0]==='cultivo'||a[0]==='hierba'?20:10)}
+  mrPoligono(PG,a[1],a[2],m[3],col,uv,a[0]==='bosque'||a[0]==='monte'||a[0]==='cultivo'||a[0]==='hierba'?32:20)}
  yield;
  /* 2. calles: cintas sobre el relieve, aceras con bordillo, postes con cables y farolas */
  marca('areas');const tipos=MR.ind.tipos_calle,cruces=new Map(),urb=(d.e||[]).length>=12;
@@ -134,9 +134,9 @@ function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),cajas=[],kx=T.kx,kz
    /* postes de madera con cables (un lado) y farolas (el otro) */
    let acum=0,ultimo=null;const lado=(hstr(c[6]||'x')&1)?1:-1;
    for(let k=1;k<pts.length;k++){acum+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);if(acum<31)continue;acum=0;const n=N[k],e=(w/2+.45)*lado,x=pts[k][0]+n[0]*e,z=pts[k][1]+n[1]*e;
-    if(cercaNudo(x,z,w/2+3))continue;const y=mrAlt(x,z)+off+.15,yaw=Math.atan2(n[0],n[1]);putGB(PG,mrPoste(),x,y,z,yaw,1);cajas.push({x0:x-.2,x1:x+.2,z0:z-.2,z1:z+.2,h:y+7.6,base:y});
-    const tope=[x,y+7.2,z];if(ultimo&&Math.hypot(ultimo[0]-x,ultimo[2]-z)<40){mrCable(PG,ultimo,tope,0x23262a);mrCable(PG,[ultimo[0],ultimo[1]-.45,ultimo[2]],[x,y+6.75,z],0x23262a)}ultimo=tope;
-    if((k&3)===0){const x2=pts[k][0]-n[0]*e,z2=pts[k][1]-n[1]*e;if(!cercaNudo(x2,z2,w/2+3)){const y2=mrAlt(x2,z2)+off+.15;putGB(PG,mrFarol(),x2,y2,z2,Math.atan2(n[0],n[1])+(lado>0?0:Math.PI),1);cajas.push({x0:x2-.15,x1:x2+.15,z0:z2-.15,z1:z2+.15,h:y2+5.2,base:y2})}}}}
+    if(cercaNudo(x,z,w/2+3))continue;const y=mrAlt(x,z)+off+.15,yaw=Math.atan2(n[0],n[1]);putGB(DG,mrPoste(),x,y,z,yaw,1);cajas.push({x0:x-.2,x1:x+.2,z0:z-.2,z1:z+.2,h:y+7.6,base:y});
+    const tope=[x,y+7.2,z];if(ultimo&&Math.hypot(ultimo[0]-x,ultimo[2]-z)<40){mrCable(DG,ultimo,tope,0x23262a);mrCable(DG,[ultimo[0],ultimo[1]-.45,ultimo[2]],[x,y+6.75,z],0x23262a)}ultimo=tope;
+    if((k&3)===0){const x2=pts[k][0]-n[0]*e,z2=pts[k][1]-n[1]*e;if(!cercaNudo(x2,z2,w/2+3)){const y2=mrAlt(x2,z2)+off+.15;putGB(DG,mrFarol(),x2,y2,z2,Math.atan2(n[0],n[1])+(lado>0?0:Math.PI),1);cajas.push({x0:x2-.15,x1:x2+.15,z0:z2-.15,z1:z2+.15,h:y2+5.2,base:y2})}}}}
  }
  /* ríos */
  for(const r of d.r||[]){const w=Math.max(3,r[0]*.1),p=r[2],col=mrCol(0x467f8e);for(let k=0;k+3<p.length;k+=2){const ax=p[k]*.1,az=p[k+1]*.1,bx=p[k+2]*.1,bz=p[k+3]*.1,l=Math.hypot(bx-ax,bz-az)||1,nx=-(bz-az)/l*w/2,nz=(bx-ax)/l*w/2;
@@ -160,30 +160,30 @@ function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),cajas=[],kx=T.kx,kz
     if(l>2){const o2=PG.p.length/3,zc=zocalo,e=.03;mrV(PG,ax+nx*e,y0,az+nz*e,nn,zc,[0,0]);mrV(PG,bx+nx*e,y0,bz+nz*e,nn,zc,[0,0]);mrV(PG,bx+nx*e,base+.85,bz+nz*e,nn,zc,[0,0]);mrV(PG,ax+nx*e,base+.85,az+nz*e,nn,zc,[0,0]);PG.i.push(o2,o2+1,o2+2,o2,o2+2,o2+3)}}u+=du;W.push([ax,az,bx,bz,nx,nz,l])}
   ext(top);ext(y0);
   /* azotea */
-  const rc=mrCol(ind?0x9aa0a2:[0xbdb6a8,0xa9a397,0xc9c2b4,0x8f8a80][(mrHash(cx,cz,4)*4)|0]);
-  {const rr=[];for(let k=0;k<n;k++)rr.push(ring[k*2],ring[k*2+1]);const o=PG.p.length;mrPoligonoPlano(PG,rr,huecos,top,rc,mrUV(ind?MRM.oxido:MRM.hormigon,.35,.5))}
+  const rh=mrHash(cx,cz,4),teja=!ind&&rh>.86,rc=mrCol(ind?0x8e9496:teja?0xa3573a:[0x9c978d,0x86827a,0xb0aa9e,0x777570,0x938676,0xa8a294][(rh/.86*6)|0]);
+  {const rr=[];for(let k=0;k<n;k++)rr.push(ring[k*2],ring[k*2+1]);const o=PG.p.length;mrPoligonoPlano(PG,rr,huecos,top,rc,mrUV(ind?MRM.oxido:teja?MRM.teja:MRM.hormigon_gastado,teja?.5:.3,.7))}
   /* tanques de agua en la azotea (casi todas las casas de Matanzas tienen uno) */
-  if(!ind&&Math.abs(a2)>60&&mrHash(cx,cz,8)<.62&&mrDentro(ring,cx*10,cz*10)){const ty=mrHash(cx,cz,9);putGB(PG,mrTanque(ty),cx+(mrHash(cx,cz,10)-.5)*2,top,cz+(mrHash(cx,cz,11)-.5)*2,ty*6.28,1)}
+  if(!ind&&Math.abs(a2)>60&&mrHash(cx,cz,8)<.62&&mrDentro(ring,cx*10,cz*10)){const ty=mrHash(cx,cz,9);putGB(DG,mrTanque(ty),cx+(mrHash(cx,cz,10)-.5)*2,top,cz+(mrHash(cx,cz,11)-.5)*2,ty*6.28,1)}
   /* puerta y ventanas con persianas en la fachada que mira a la calle más cercana */
   /* fachadas a la calle: todas las paredes que dan a una calle llevan vanos (puertas altas y ventanas con persianas) */
   if(!alto){let alguna=false,mejor=null,dmB=1e9;for(const w of W){if(w[6]<2.4)continue;const mx=(w[0]+w[2])/2+w[4]*5,mz=(w[1]+w[3])/2+w[5]*5,dm=mrMuestraDist(rejM,mx,mz);
-    if(dm<10){mrFachada(PG,w,base,h,hs,alguna);alguna=true}else if(dm<dmB){dmB=dm;mejor=w}}
-   if(!alguna&&mejor&&dmB<22)mrFachada(PG,mejor,base,h,hs,false)}
+    if(dm<10){mrFachada(DG,w,base,h,hs,alguna);alguna=true}else if(dm<dmB){dmB=dm;mejor=w}}
+   if(!alguna&&mejor&&dmB<22)mrFachada(DG,mejor,base,h,hs,false)}
   /* colisión */
   const poly=[];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<n;k++){poly.push(X[k],Z[k]);x0=Math.min(x0,X[k]);x1=Math.max(x1,X[k]);z0=Math.min(z0,Z[k]);z1=Math.max(z1,Z[k])}
   cajas.push({x0,x1,z0,z1,h:top+.45,base:y0,poly,mr:1,nombre:e[2]||null});
   if(++nb%40===0)yield}
  marca('edificios');
  /* 4. árboles reales (almendros/palmas) */
- for(const v of d.v||[]){const x=v[0]*.1,z=v[1]*.1,y=mrAlt(x,z);if(y<.3)continue;if(v[2]){putGB(PG,mtzPalmaReal(),x,y,z,mrHash(x,z,5)*6.28,.8+mrHash(x,z,6)*.4)}else{putGB(PG,mrArbol(mrHash(x,z,7)),x,y,z,mrHash(x,z,5)*6.28,.8+mrHash(x,z,6)*.5)}
+ for(const v of d.v||[]){const x=v[0]*.1,z=v[1]*.1,y=mrAlt(x,z);if(y<.3)continue;if(v[2]){putGB(TG,mtzPalmaReal(),x,y,z,mrHash(x,z,5)*6.28,.8+mrHash(x,z,6)*.4)}else{putGB(TG,mrArbol(mrHash(x,z,7)),x,y,z,mrHash(x,z,5)*6.28,.8+mrHash(x,z,6)*.5)}
   cajas.push({x0:x-.35,x1:x+.35,z0:z-.35,z1:z+.35,h:y+5,base:y})}
  /* árboles sembrados en parques y bosque (los datos de OSM no traen cada árbol) */
  for(const a of d.a||[]){const den=a[0]==='parque'?1/90:a[0]==='bosque'?1/160:a[0]==='monte'?1/400:0;if(!den)continue;const r=a[1];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
   for(let k=0;k<r.length;k+=2){x0=Math.min(x0,r[k]*.1);x1=Math.max(x1,r[k]*.1);z0=Math.min(z0,r[k+1]*.1);z1=Math.max(z1,r[k+1]*.1)}
   const nt=Math.min(a[0]==='parque'?18:30,Math.round((x1-x0)*(z1-z0)*den)),rn=mul32(hstr(T.k+a[0]+r[0]));
   for(let t=0;t<nt;t++){const x=x0+rn()*(x1-x0),z=z0+rn()*(z1-z0);if(!mrDentro(r,x*10,z*10))continue;const y=mrAlt(x,z);if(y<.3)continue;
-   putGB(PG,a[0]==='parque'&&rn()<.35?mtzPalmaReal():mrArbol(rn()),x,y,z,rn()*6.28,.75+rn()*.6);if(a[0]==='parque')cajas.push({x0:x-.35,x1:x+.35,z0:z-.35,z1:z+.35,h:y+5,base:y})}}
- marca('arboles');T.st=st;T.walls=WG.mesh();T.plain=PG.mesh();T.y0=yMin;T.y1=yMax;T.cajas=cajas;T.tri=(WG.i.length+PG.i.length)/3;mrRegistrarCajas(T)}
+   putGB(TG,a[0]==='parque'&&rn()<.35?mtzPalmaReal():mrArbol(rn()),x,y,z,rn()*6.28,.75+rn()*.6);if(a[0]==='parque')cajas.push({x0:x-.35,x1:x+.35,z0:z-.35,z1:z+.35,h:y+5,base:y})}}
+ marca('arboles');T.st=st;T.walls=WG.mesh();T.plain=PG.mesh();T.det=DG.i.length?DG.mesh():null;T.arb=TG.i.length?TG.mesh():null;T.y0=yMin;T.y1=yMax;T.cajas=cajas;T.tri=(WG.i.length+PG.i.length)/3;T.triD=DG.i.length/3;T.triA=TG.i.length/3;mrRegistrarCajas(T)}
 
 function mrPoligonoPlano(G,r,huecos,y,col,uv){const ec=typeof EARCUT==='function'?EARCUT:(typeof earcut==='function'?earcut:null);if(!ec)return;
  const pts=r.map(v=>v*.1),hi=[];if(huecos)for(const h of huecos){hi.push(pts.length/2);for(const v of h)pts.push(v*.1)}let T;try{T=ec(pts,hi.length?hi:null)}catch(e){return}
@@ -207,17 +207,22 @@ function mrFachada(G,w,base,h,hs,lateral){const[ax,az,bx,bz,nx,nz,l]=w,tx=(bx-ax
   if(p===1)placa(0,l,y-.12,y+.06,cm.map(v=>v*.94),[0,0],o+.05)}
  placa(0,l,h-.2,h+.45,cm.map(v=>v*.95),[0,0],o+.04);placa(0,l,h+.3,h+.45,cm.map(v=>v*.85),[0,0],o+.12)}
 /* copa en forma de cojín (42 triángulos, normales suaves) */
-function mrCopa(G,cx,cy,cz,r,h,col,rn){const n=7,c=rgb(col),o=G.p.length/3,an=rn()*6.28,R=[[0,h*.5,0],[.72,h*.3,0],[1,0,0],[.62,-h*.42,0],[0,-h*.5,0]];
- const pv=(x,y,z,nx,ny,nz,k)=>{G.p.push(x,y,z);const l=Math.hypot(nx,ny,nz)||1;G.n.push(nx/l,ny/l,nz/l);G.c.push(c[0]*k,c[1]*k,c[2]*k);G.u.push(0,0)};
- pv(cx,cy+h*.5,cz,0,1,0,1.08);for(let f=1;f<=3;f++)for(let k=0;k<n;k++){const a=an+k/n*6.283,j=.85+rn()*.3,rr=r*R[f][0]*j,x=Math.cos(a)*rr,z=Math.sin(a)*rr,y=R[f][1]*(.9+rn()*.2);pv(cx+x,cy+y,cz+z,x,y*2.2+(f===1?r*.6:0),z,f===3?.72:f===2?.92:1.04)}
- pv(cx,cy-h*.5,cz,0,-1,0,.6);const top=o,bot=o+1+3*n;
+function mrCopa(G,cx,cy,cz,r,h,col,rn,uv){const n=8,c=rgb(col),o=G.p.length/3,an=rn()*6.28,R=[[0,h*.5,0],[.7,h*.34,0],[1,0,0],[.66,-h*.38,0],[0,-h*.5,0]],U=uv||(c[0]>c[1]*1.4?[0,0]:mrUV(MRM.hierba,1.4,.9));
+ const pv=(x,y,z,nx,ny,nz,k)=>{G.p.push(x,y,z);const l=Math.hypot(nx,ny,nz)||1;G.n.push(nx/l,ny/l,nz/l);const t=.9+rn()*.2;G.c.push(c[0]*k*t,c[1]*k*t,c[2]*k*(.95+rn()*.1));G.u.push(U[0],U[1])};
+ pv(cx,cy+h*.5*(.85+rn()*.3),cz,0,1,0,1.1);for(let f=1;f<=3;f++)for(let k=0;k<n;k++){const a=an+k/n*6.283+(rn()-.5)*.3,j=.72+rn()*.5,rr=r*R[f][0]*j,x=Math.cos(a)*rr,z=Math.sin(a)*rr,y=R[f][1]*(.8+rn()*.4);pv(cx+x,cy+y,cz+z,x,y*2.2+(f===1?r*.6:0),z,f===3?.62:f===2?.88:1.06)}
+ pv(cx,cy-h*.5,cz,0,-1,0,.5);const top=o,bot=o+1+3*n;
  for(let k=0;k<n;k++){const k2=(k+1)%n;G.i.push(top,o+1+k2,o+1+k);for(let f=0;f<2;f++){const a0=o+1+f*n+k,a1=o+1+f*n+k2,b0=a0+n,b1=a1+n;G.i.push(a0,a1,b1,a0,b1,b0)}G.i.push(bot,o+1+2*n+k,o+1+2*n+k2)}}
-function mrTronco(G,h,r,col){tubeG(G,[[0,0,0],[.06,h*.55,0],[.12,h,.04]],[r,r*.8,r*.55],col,5)}
-const MR_HOJA=[0x587c3a,0x4f7436,0x648a3e,0x5d7f45];
-function mrArbol(v){const k=(v*5)|0;return mrPropGB('arbol2_'+k,G=>{const rn=mul32(4100+k*77);
- if(k===0||k===1){/* almendro: pisos horizontales */mrTronco(G,4.2,.22,0x6f5a44);for(let f=0;f<3;f++)mrCopa(G,(rn()-.5)*.4,2.6+f*1.05,(rn()-.5)*.4,2.9-f*.75,.75,shade(MR_HOJA[k],.95+f*.06),rn)}
- else if(k===2){/* flamboyán: sombrilla ancha (a veces en flor) */mrTronco(G,3.2,.26,0x7a6450);const flor=rn()<.6;mrCopa(G,0,3.4,0,4.2,1.3,flor?0xc8502c:0x5f8a3a,rn);mrCopa(G,.6,4.1,-.4,2.6,1.1,flor?0xd8653a:0x6a9442,rn)}
- else{/* copa redonda (mango, ficus) */mrTronco(G,3,.25,0x665244);mrCopa(G,0,3.6,0,2.6,2.6,MR_HOJA[k&3],rn);mrCopa(G,.9,4.3,.5,1.7,1.7,shade(MR_HOJA[k&3],1.08),rn)}})}
+/* copa natural: varios bultos irregulares alrededor de un centro */
+function mrNube(G,cx,cy,cz,r,h,col,rn,nb){mrCopa(G,cx,cy,cz,r*.8,h*.8,shade(col,.92),rn);for(let b=0;b<nb;b++){const a=rn()*6.28,d=r*(.35+rn()*.4);mrCopa(G,cx+Math.cos(a)*d,cy+(rn()-.3)*h*.45,cz+Math.sin(a)*d,r*(.45+rn()*.25),h*(.5+rn()*.3),shade(col,.85+rn()*.3),rn)}}
+function mrTronco(G,h,r,col){tubeG(G,[[0,0,0],[.06,h*.55,0],[.12,h,.04]],[r,r*.8,r*.55],col,6)}
+function mrRama(G,x,y,z,a,l,r,col){tubeG(G,[[x,y,z],[x+Math.cos(a)*l*.6,y+l*.45,z+Math.sin(a)*l*.6],[x+Math.cos(a)*l,y+l*.7,z+Math.sin(a)*l]],[r,r*.7,r*.4],col,4)}
+const MR_HOJA=[0x4d7a32,0x46702e,0x5b8636,0x557c3c,0x3f6a2c];
+function mrArbol(v){const k=(v*6)|0;return mrPropGB('arbol3_'+k,G=>{const rn=mul32(4100+k*77);
+ if(k===0||k===1){/* almendro: pisos horizontales de hojas grandes */mrTronco(G,4.4,.22,0x6a5642);for(let f=0;f<3;f++){const yy=2.7+f*1.1;for(let b=0;b<3;b++){const a=rn()*6.28;mrRama(G,0,yy-.4,0,a,1.4-f*.3,.07,0x5e4a38)}mrNube(G,(rn()-.5)*.4,yy,(rn()-.5)*.4,2.8-f*.7,.7,MR_HOJA[k],rn,3)}}
+ else if(k===2){/* flamboyán: copa ancha y baja, en flor solo en verano */mrTronco(G,3,.3,0x6f5d4a);for(let b=0;b<4;b++)mrRama(G,0,2.6,0,b*1.57+rn(),2.6,.12,0x6f5d4a);const flor=rn()<.35;
+  mrNube(G,0,3.9,0,4,1.2,flor?0xb8321f:0x55813a,rn,5);if(flor)mrNube(G,.5,4.5,-.3,2.4,.9,0x4f7a36,rn,2)}
+ else if(k===3){/* ceiba / álamo: copa alta e irregular */mrTronco(G,5.5,.38,0x7d7468);for(let b=0;b<3;b++)mrRama(G,0,4.6,0,b*2.1+rn(),2.2,.14,0x7d7468);mrNube(G,0,7,0,3.6,3,MR_HOJA[4],rn,5)}
+ else{/* mango / ficus: copa redonda y densa */mrTronco(G,2.8,.27,0x5f4c3c);for(let b=0;b<3;b++)mrRama(G,0,2.4,0,b*2.1+rn(),1.6,.1,0x5f4c3c);mrNube(G,0,4,0,2.8,2.5,MR_HOJA[k&3],rn,4)}})}
 
 /* ---------- colisión con polígonos reales ---------- */
 function mrRegistrarCajas(T){for(const b of T.cajas){const i0=Math.round(b.x0/BLK),i1=Math.round(b.x1/BLK),j0=Math.round(b.z0/BLK),j1=Math.round(b.z1/BLK);b.tes=T.k;
@@ -261,9 +266,10 @@ function mrVisible(x0,y0,z0,x1,y1,z1){const m=VP;let o=[0,0,0,0,0];for(let k=0;k
 const MR_ID=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 function mrDibujar(sombra){const S=MR.TES,cx=sombra?(P.veh?P.veh.x:P.x):cam.x,cz=sombra?(P.veh?P.veh.z:P.z):cam.z,lim=sombra?(typeof SHE!=='undefined'?SHE:60)+40:MR.RDIB;
  gl.uniformMatrix4fv(U.uM,false,MR_ID);if(!sombra){gl.uniform1f(U.uBr,1);gl.uniform1f(U.uRoad,3)}let tri=0;
- for(const T of MR.tes.values()){if(!T.listo)continue;const dx=Math.max(0,Math.abs(T.kx*S+S/2-cx)-S/2),dz=Math.max(0,Math.abs(T.kz*S+S/2-cz)-S/2);if(Math.hypot(dx,dz)>lim)continue;
+ for(const T of MR.tes.values()){if(!T.listo)continue;const dx=Math.max(0,Math.abs(T.kx*S+S/2-cx)-S/2),dz=Math.max(0,Math.abs(T.kz*S+S/2-cz)-S/2);const dd=Math.hypot(dx,dz);if(dd>lim)continue;
   if(!sombra&&!mrVisible(T.kx*S,T.y0-1,T.kz*S,T.kx*S+S,T.y1+8,T.kz*S+S))continue;
-  if(T.walls){if(!sombra)setU(0,1,1,1,1,1,0);T.walls.draw()}if(T.plain){if(!sombra)setU(0,0,1,1,1,1,0);T.plain.draw()}tri+=T.tri}
+  if(T.walls){if(!sombra)setU(0,1,1,1,1,1,0);T.walls.draw()}if(T.plain){if(!sombra)setU(0,0,1,1,1,1,0);T.plain.draw()}tri+=T.tri;
+  if(T.det&&dd<MR.RDET){T.det.draw();tri+=T.triD}if(T.arb&&dd<MR.RARB){T.arb.draw();tri+=T.triA}}
  if(!sombra){gl.uniform1f(U.uBr,0);MR.triDib=tri}}
 {const f=drawObjs;drawObjs=function(nc){if(mrActivo())try{mrDibujar(!!nc)}catch(e){LOGE(e)}return f.apply(this,arguments)}}
 
