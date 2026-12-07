@@ -1,7 +1,7 @@
 name: Construir APK
 on:
   push:
-    branches: [html-artifice]
+    branches: [html-artifice, ccr-9cd27183-3xs8m0]
     paths-ignore: ['docs/**', '**.md', 'tools/blender/**', 'servidor/**']
   workflow_dispatch:
 
@@ -42,6 +42,20 @@ jobs:
       - name: Sincronizar el juego
         run: npx cap sync android
 
+      # Firma fija: la clave de depuración se crea una vez y se guarda en la caché privada de Actions (no en el repositorio),
+      # así cada APK nueva se instala encima de la anterior sin "conflicto con un paquete".
+      - name: Recuperar firma fija
+        id: firma
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: firma-debug-artifice-v1
+      - name: Crear firma fija (solo la primera vez)
+        if: steps.firma.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.android
+          keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+
       - name: Compilar APK
         working-directory: android
         run: |
@@ -52,7 +66,7 @@ jobs:
 
       # Copia en una release (no gasta la cuota de artefactos). Solo al lanzarlo a mano.
       - name: Publicar APK en release de prueba
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || github.ref_name == 'ccr-9cd27183-3xs8m0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

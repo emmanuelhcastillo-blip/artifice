@@ -45,7 +45,7 @@ const G3_CLIPS={idle:[/^idle$/,/^flying_idle$/,/idle/,/^static$/],walk:[/^walk$/
 function g3Clip(m,want){if(m.sel[want]!==undefined)return m.sel[want];let r=null;const bad=want==='idle'?/attack|hit|shoot|run|jump/:null;
  for(const rx of G3_CLIPS[want]||[]){r=m.names.find(n=>rx.test(n)&&!(bad&&bad.test(n)));if(r)break}return m.sel[want]=r||(want==='idle'?m.names[0]:null)}
 function g3Pose(e,m,a){const dt=Math.min(.1,Math.max(0,e.t-(a.last===undefined?e.t:a.last)));a.last=e.t;const sp=e.mv||0,vuela=!!(e.fly||e.it.traits&&e.it.traits.includes('volador'));
- let want=e.atkT>0?'attack':sp>(vuela?.4:.3)?(sp>3.6?'run':'walk'):'idle';let cl=g3Clip(m,want)||g3Clip(m,'walk')||g3Clip(m,'idle');if(want==='idle'&&e.g3asp&&e.g3asp.charla&&m.clips.talk)cl='talk';
+ let want=e.atkT>0?'attack':sp>(vuela?.4:.3)?(sp>3.6?'run':'walk'):'idle';let cl=g3Clip(m,want)||g3Clip(m,'walk')||g3Clip(m,'idle');if(want==='idle'&&e.g3asp&&e.g3asp.charla&&m.clips.talk)cl='talk';if(e.anim&&m.clips[e.anim]&&!(e.atkT>0&&e.anim!=='attack'))cl=e.anim;
  if(cl!==a.cur){if(a.cur){a.prev=a.cur;a.pt=a.t;a.fade=.2}a.cur=cl;a.t=a.cur===cl&&want==='attack'?0:a.t||0}
  const rate=want==='walk'?Math.min(1.6,Math.max(.6,sp/1.4)):want==='run'?Math.min(1.5,Math.max(.8,sp/4.5)):1;a.t+=dt*rate;
  G3A.T.set(m.dt);G3A.R.set(m.dr);G3A.S.set(m.ds);if(cl)g3Sample(m,cl,a.t,G3A.T,G3A.R,G3A.S);
@@ -70,6 +70,7 @@ const G3_PANT=[0x3b4d6e,0x2e3a52,0x5a6b85,0xb9a57e,0x8a7a5e,0x2a2a2c,0x4a4a4e,0x
 const G3_ZAP=[0x1e1e20,0x3d2a1e,0x5c4030,0xe8e8e8,0x2b3550,0x8a6a4a];const G3_PELO=[0x16120f,0x241a13,0x3a2a1c,0x5a4026,0x8a8580,0xcfc9c0,0x6b3a22];
 function g3Aspecto(e,m){if(e.g3asp)return e.g3asp;const rn=mul32(hstr((e.name||'')+(e.it&&e.it.id||'')+((e.x*13)|0)+((e.z*7)|0))),c=h=>rgb(h),pk=a=>a[(rn()*a.length)|0];
  const viejo=rn()<.18,gs=m.meta.prims.map(p=>p.g).filter(g=>/^pelo/.test(g)),pelo=viejo&&rn()<.5?null:pk(gs.filter(g=>g!=='pelo_rapado').concat(['pelo_rapado']));
+ if(e.poli)return e.g3asp={piel:pk(G3_PIEL),camisa:c(0x8fa8c4),pantalon:c(0x1c2640),zapatos:c(0x111111),pelo:'pelo_rapado',pc:c(0x16120f),barba:false,cejas:c(0x2a2018),ojos:[1,1,1],charla:true};
  return e.g3asp={piel:pk(G3_PIEL),camisa:c(pk(G3_CAMISA)),pantalon:c(pk(G3_PANT)),zapatos:c(pk(G3_ZAP)),pelo:pelo,pc:c(viejo?pk([0x8a8580,0xcfc9c0]):pk(G3_PELO)),barba:rn()<.25,cejas:c(0x2a2018),ojos:[1,1,1],charla:rn()<.4}}
 const g3Norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function g3Mapa(e){const it=e.it;if(e.g3m!==undefined)return e.g3m;let r=null;
