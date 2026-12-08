@@ -33,7 +33,7 @@ una textura). Datos de los inventarios del Drive; el tamaño de 001–007 aún n
 | MTZ-OBJ-006 | Pizarra de tiza de pie | Narváez. terraza azul | foto 2025 | 2.246 | 3 | cabe |
 | MTZ-OBJ-007 | Mesa alta cuadrada | Narváez. terraza azul | foto 2025 | 1.944 | 4 | cabe |
 | MTZ-OBJ-008 | Puesto de chapa con celosía | Sacristía | foto | 4.744 | 7 | reducir a ≤3000 (63 %); atlas 7→1–2 grupos |
-| MTZ-OBJ-009 | Quiosco azul y blanco. visera verde | Sacristía | foto | 2.200 | 5 | atlas 5→1–2 grupos |
+| MTZ-OBJ-009 | Quiosco azul y blanco, visera verde | Sacristía | foto | 2.200 | 5 | atlas 5→1–2 grupos |
 | MTZ-OBJ-010 | Caja ranurada azul de bicicleta | Sacristía | foto | 6.372 | 1 | reducir a ≤1200 (18 %) |
 | MTZ-OBJ-011 | Bicicleta de mandado | Sacristía | foto | 4.736 | 3 | reducir a ≤3000 (63 %) |
 | MTZ-OBJ-012 | Sombrilla a bandas amarillas y verdes | Narváez | foto 2025 | 860 | 4 | cabe |
@@ -45,7 +45,7 @@ una textura). Datos de los inventarios del Drive; el tamaño de 001–007 aún n
 | MTZ-OBJ-018 | Bolsa de frijoles | Santa Teresa | tipo descrito | 13.000 | 5 | reducir a ≤400 (3 %); atlas 5→1–2 grupos |
 | MTZ-OBJ-019 | Jabón envuelto | Santa Teresa | tipo descrito | 752 | 3 | reducir a ≤400 (53 %) |
 | MTZ-OBJ-020 | Cucurucho de maní | Comida callejera | interpretación | 7.136 | 3 | reducir a ≤400 (5 %) |
-| MTZ-OBJ-021 | Guayabitas. faja rosada | Confituras | interpretación | 5.176 | 5 | reducir a ≤400 (7 %); atlas 5→1–2 grupos |
+| MTZ-OBJ-021 | Guayabitas, faja rosada | Confituras | interpretación | 5.176 | 5 | reducir a ≤400 (7 %); atlas 5→1–2 grupos |
 | MTZ-OBJ-022 | Rositas de maíz | Confituras | interpretación | 8.708 | 5 | reducir a ≤400 (4 %); atlas 5→1–2 grupos |
 | MTZ-OBJ-023 | Galleta rellena | Confituras | interpretación | 2.300 | 4 | reducir a ≤400 (17 %) |
 | MTZ-OBJ-024 | Pan con minuta | Sacristía | tipo descrito | 5.808 | 4 | reducir a ≤400 (6 %) |
