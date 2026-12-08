@@ -4,8 +4,9 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { MeshoptDecoder } = require('meshoptimizer');
 const LIB = path.join(path.dirname(require.resolve('@netforge/asset-library-files/package.json')), 'library');
-const SAL = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'www', 'modelos3d'));
-fs.mkdirSync(path.join(SAL, 't'), { recursive: true });
+let SAL = path.resolve((require.main === module && process.argv[2]) || path.join(__dirname, '..', '..', 'www', 'modelos3d'));
+if (require.main === module) fs.mkdirSync(path.join(SAL, 't'), { recursive: true });
+function fijarSalida(d) { SAL = path.resolve(d); fs.mkdirSync(path.join(SAL, 't'), { recursive: true }) }
 const IDX = JSON.parse(fs.readFileSync(path.join(LIB, 'index.json'))).assets;
 
 function leerGLB(f) { const b = fs.readFileSync(f); let o = 12, json, bin; while (o < b.length) { const L = b.readUInt32LE(o), t = b.readUInt32LE(o + 4), d = b.subarray(o + 8, o + 8 + L); if (t === 0x4e4f534a) json = JSON.parse(d.toString()); else if (t === 0x004e4942) bin = d; o += 8 + L } return { json, bin } }
@@ -116,7 +117,8 @@ function convertir(id, ruta) {
   const out = Buffer.concat([head, js, vb, ibuf, ipad, abuf]); fs.writeFileSync(path.join(SAL, id + '.m3d'), out);
   return { bytes: out.length, h: +(bb[4] - bb[1]).toFixed(3), w: +(bb[3] - bb[0]).toFixed(3), d: +(bb[5] - bb[2]).toFixed(3), sk: meta.sk, joints: juntas.length, clips: Object.keys(clipsOut), nv: V.length, tex: texs.length }
 }
-(async () => { await MeshoptDecoder.ready; const indice = {}; let tot = 0, fallos = [];
+module.exports = { convertir, fijarSalida, listo: MeshoptDecoder.ready };
+if (require.main === module) (async () => { await MeshoptDecoder.ready; const indice = {}; let tot = 0, fallos = [];
   for (const k of Object.keys(IDX).filter(k => k.startsWith('style.lowpoly.'))) { const id = k.slice(14); try { const r = convertir(id, path.join(LIB, IDX[k].path)); indice[id] = { h: r.h, w: r.w, d: r.d, sk: r.sk, nj: r.joints, clips: r.clips, nv: r.nv }; tot += r.bytes } catch (e) { fallos.push(id + ': ' + e.message) } }
   fs.writeFileSync(path.join(SAL, 'indice.json'), JSON.stringify(indice));
   const js = '/* generado por tools/biblioteca/convertir.js — NO editar a mano */\nconst M3D_IDX=' + JSON.stringify(Object.fromEntries(Object.entries(indice).map(([k, v]) => [k, [v.h, v.w, v.d, v.sk, v.clips]]))) + ';\n';
