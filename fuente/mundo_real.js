@@ -53,13 +53,32 @@ function mrPoligono(G,anillo,huecos,off,col,uv,L){if(typeof EARCUT!=='function'&
  for(let k=0;k<T.length;k+=3){const p=q=>[pts[T[k+q]*2],pts[T[k+q]*2+1]];tri(p(0),p(1),p(2),0)}}
 
 /* ---------- suelo: ventana de relieve alrededor del jugador ---------- */
+/* P0-05 (Dot, rama dot/artifice-rendimiento-suelo, 4d6eca3) */
+/* Terreno: la rejilla conserva su topología al desplazarse. Solo cambian sus atributos. */
+let mrSueloDatos=null;
 function mrSuelo(){const N=64,R=MR.REJ,ci=Math.round((P.x-MR.X0)/R/16)*16,cj=Math.round((P.z-MR.Z0)/R/16)*16,key=ci+','+cj;if(MR.sueloC===key&&MR.suelo)return MR.suelo;
- const G=new GB(),i0=ci-N/2,j0=cj-N/2,uv=mrUV(MRM.hierba,.22,.35),pasto=mrCol(0x9c9c86),arena=mrCol(0xd8c9a0),fondo=mrCol(0x7d8f8a);
- for(let b=0;b<=N;b++)for(let a=0;a<=N;a++){const i=i0+a,j=j0+b,x=MR.X0+i*R,z=MR.Z0+j*R,h=mrH(i,j);
+ const W=N+1,V=W*W;
+ if(!mrSueloDatos){
+  const i=new Uint16Array(N*N*6);
+  for(let b=0,o=0;b<N;b++)for(let a=0;a<N;a++){const k=b*W+a;i[o++]=k;i[o++]=k+W;i[o++]=k+W+1;i[o++]=k;i[o++]=k+W+1;i[o++]=k+1}
+  mrSueloDatos={p:new Float32Array(V*3),n:new Float32Array(V*3),c:new Float32Array(V*3),u:new Float32Array(V*2),i};
+ }
+ const G=mrSueloDatos,i0=ci-N/2,j0=cj-N/2,uv=mrUV(MRM.hierba,.22,.35),pasto=mrCol(0x9c9c86),arena=mrCol(0xd8c9a0),fondo=mrCol(0x7d8f8a);
+ for(let b=0,o=0,t=0;b<=N;b++)for(let a=0;a<=N;a++,o+=3,t+=2){const i=i0+a,j=j0+b,x=MR.X0+i*R,z=MR.Z0+j*R,h=mrH(i,j);
   const dx=mrH(i+1,j)-mrH(i-1,j),dz=mrH(i,j+1)-mrH(i,j-1),l=Math.hypot(dx,2*R,dz),v=.88+mrHash(i,j,3)*.2;
-  const c=h<0?fondo:h<2.2?arena:pasto;mrV(G,x,h,z,[-dx/l,2*R/l,-dz/l],[c[0]*v,c[1]*v,c[2]*v],uv)}
- const W=N+1;for(let b=0;b<N;b++)for(let a=0;a<N;a++){const k=b*W+a;G.i.push(k,k+W,k+W+1,k,k+W+1,k+1)}
- try{MR.suelo&&MR.suelo.dispose()}catch(e){}MR.suelo=G.mesh();MR.sueloC=key;return MR.suelo}
+  const c=h<0?fondo:h<2.2?arena:pasto;
+  G.p[o]=x;G.p[o+1]=h;G.p[o+2]=z;G.n[o]=-dx/l;G.n[o+1]=2*R/l;G.n[o+2]=-dz/l;
+  G.c[o]=c[0]*v;G.c[o+1]=c[1]*v;G.c[o+2]=c[2]*v;G.u[t]=uv[0];G.u[t+1]=uv[1];
+ }
+ if(!MR.suelo){/* sin empaquetar (medida 12): se actualiza con bufferSubData en Float32 */const pk=MESH_PACK;MESH_PACK=false;try{MR.suelo=new Mesh(G)}finally{MESH_PACK=pk}}
+ else{
+  const b=MR.suelo.bufs,A=gl.ARRAY_BUFFER;
+  gl.bindBuffer(A,b[0]);gl.bufferSubData(A,0,G.p);
+  gl.bindBuffer(A,b[1]);gl.bufferSubData(A,0,G.n);
+  gl.bindBuffer(A,b[2]);gl.bufferSubData(A,0,G.c);
+  gl.bindBuffer(A,b[3]);gl.bufferSubData(A,0,G.u);
+ }
+ MR.sueloC=key;return MR.suelo}
 
 /* ---------- datos: paquetes de 4×4 teselas ---------- */
 function mrTesela(kx,kz){const px=Math.floor(kx/MR.PQ),pz=Math.floor(kz/MR.PQ),pk=px+'_'+pz;
@@ -313,17 +332,42 @@ function mrBombear(presu){if(!mrActivo())return;const t0=performance.now(),px=P.
    for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const kx=kx0+a,kz=kz0+b,k=kx+'_'+kz;if(MR.tes.has(k))continue;const dx=Math.max(0,Math.abs(kx*S+S/2-px)-S/2),dz=Math.max(0,Math.abs(kz*S+S/2-pz)-S/2);let dd=Math.hypot(dx,dz);
     if(dd>MR.RCONS)continue;{const vx=kx*S+S/2-px,vz=kz*S+S/2-pz,l=Math.hypot(vx,vz)||1,co=(vx*fx+vz*fz)/l;dd=dd*(1-.35*co)}if(dd>=dm)continue;const d=mrTesela(kx,kz);if(d===null)continue;mejor=[kx,kz,k,d];dm=dd}
    if(!mejor)return;const[kx,kz,k,d]=mejor,T={k,kx,kz,d,walls:null,plain:null,y0:0,y1:0};MR.tes.set(k,T);MR.cola={T,g:mrConstruir(T)}}
-  const tp=performance.now();try{const r=MR.cola.g.next();if(r.done){MR.cola.T.listo=true;MR.cola=null}}catch(e){LOGE(e);MR.cola=null}
+  const tp=performance.now();try{const r=MR.cola.g.next();if(r.done){MR.cola.T.listo=true;MR.cola=null}}catch(e){/* P0-06 (Dot, a36d56e): se liberan sus mallas y cajas; la entrada sin «listo» evita reintentos hasta que salga del radio */const T=MR.cola&&MR.cola.T;MR.cola=null;MR._lg=null;if(T){T.listo=false;mrLiberarMallas(T);mrQuitarCajas(T);T.cajas=null;MR.calles.delete(T.k);mrRedQuitar(T.k)}LOGE(e)}
   const dp=performance.now()-tp,PS=MR.pasos||(MR.pasos={n:0,max:0,g16:0,g50:0,g100:0});PS.n++;if(dp>PS.max)PS.max=dp;if(dp>16)PS.g16++;if(dp>50)PS.g50++;if(dp>100)PS.g100++}}
 {const f=streamChunks;streamChunks=function(sync){if(mrActivo()){const t=performance.now();mrBombear(sync?400:(GFX&&GFX.lo?4:6));MR.ms=performance.now()-t}return f(sync)}}
 
-/* visible si alguna esquina de la caja cae dentro del frustum (prueba de planos con VP) */
-function mrVisible(x0,y0,z0,x1,y1,z1){const m=VP;let o=[0,0,0,0,0];for(let k=0;k<8;k++){const x=k&1?x1:x0,y=k&2?y1:y0,z=k&4?z1:z0;
+/* P0-07 (Dot, e00b00c) */
+/* Cinco planos de la prueba original (laterales y w >= .1). Para una caja
+   basta evaluar la esquina más favorable de cada plano. Cerca del borde
+   se conservan las operaciones originales para evitar parpadeos numéricos. */
+const MR_PLANOS=new Float64Array(25);
+function mrPrepararVista(){
+ const m=VP,p=MR_PLANOS;
+ for(let i=0;i<5;i++){
+  const j=i>>1,s=(i&1)?-1:1,k=i*5;
+  if(i===4){p[k]=m[3];p[k+1]=m[7];p[k+2]=m[11];p[k+3]=m[15]-.1;p[k+4]=Math.abs(m[15])+.1;break}
+  p[k]=m[3]+s*m[j];p[k+1]=m[7]+s*m[4+j];p[k+2]=m[11]+s*m[8+j];p[k+3]=m[15]+s*m[12+j];
+  p[k+4]=Math.abs(m[3])+Math.abs(m[j])+Math.abs(m[7])+Math.abs(m[4+j])+Math.abs(m[11])+Math.abs(m[8+j])+Math.abs(m[15])+Math.abs(m[12+j]);
+ }
+ p[24]+=Math.abs(m[3])+Math.abs(m[7])+Math.abs(m[11]);
+}
+function mrVisible(x0,y0,z0,x1,y1,z1){
+ const p=MR_PLANOS,escala=Math.max(1,Math.abs(x0),Math.abs(x1),Math.abs(y0),Math.abs(y1),Math.abs(z0),Math.abs(z1))*1e-12;
+ let limite=false;
+ for(let k=0;k<25;k+=5){
+  const a=p[k],b=p[k+1],c=p[k+2];
+  const margen=a*(a>=0?x1:x0)+b*(b>=0?y1:y0)+c*(c>=0?z1:z0)+p[k+3],tol=escala*p[k+4];
+  if(margen< -tol)return false;
+  if(Math.abs(margen)<=tol)limite=true;
+ }
+ return !limite||mrVisibleBorde(x0,y0,z0,x1,y1,z1);
+}
+function mrVisibleBorde(x0,y0,z0,x1,y1,z1){const m=VP;let o=[0,0,0,0,0];for(let k=0;k<8;k++){const x=k&1?x1:x0,y=k&2?y1:y0,z=k&4?z1:z0;
  const cx=m[0]*x+m[4]*y+m[8]*z+m[12],cy=m[1]*x+m[5]*y+m[9]*z+m[13],w=m[3]*x+m[7]*y+m[11]*z+m[15];if(cx<-w)o[0]++;if(cx>w)o[1]++;if(cy<-w)o[2]++;if(cy>w)o[3]++;if(w<.1)o[4]++}
  return!o.some(v=>v===8)}
 const MR_ID=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 function mrDibujar(sombra){const S=MR.TES,cx=sombra?(P.veh?P.veh.x:P.x):cam.x,cz=sombra?(P.veh?P.veh.z:P.z):cam.z,lim=sombra?(typeof SHE!=='undefined'?SHE:60)+40:MR.RDIB;
- gl.uniformMatrix4fv(U.uM,false,MR_ID);if(!sombra){gl.uniform1f(U.uBr,1);gl.uniform1f(U.uRoad,3)}let tri=0;const noche=mrNoche();
+ gl.uniformMatrix4fv(U.uM,false,MR_ID);if(!sombra){gl.uniform1f(U.uBr,1);gl.uniform1f(U.uRoad,3)}let tri=0;const noche=mrNoche();if(!sombra)mrPrepararVista();
  for(const T of MR.tes.values()){if(!T.listo)continue;const dx=Math.max(0,Math.abs(T.kx*S+S/2-cx)-S/2),dz=Math.max(0,Math.abs(T.kz*S+S/2-cz)-S/2);const dd=Math.hypot(dx,dz);if(dd>lim)continue;
   if(!sombra&&!mrVisible(T.kx*S,T.y0-1,T.kz*S,T.kx*S+S,T.y1+8,T.kz*S+S))continue;
   const osc=!sombra&&noche&&!mrCircuito(T.cx,T.cz),k=osc?.45:1;

@@ -29,10 +29,11 @@ RND.pases=function(){const o={};for(const k in RND.fases){const F=RND.fases[k],n
    Perfil de CPU (tools/qa/recorrido.js con PERFIL=1): 5,7 s por vuelta en manageVehs→makeVeh→ensureMeshes→sdfBake,
    porque cada coche de tráfico es un objeto nuevo y vuelve a hornear su malla SDF aunque sea el mismo modelo.
    Ahora los coches de tráfico sin modificadores comparten las mallas por modelo (RND_TRAF); el barrido no las libera.
-   Además, en el menú se hornean los modelos de CARS de uno en uno cuando el hilo está libre. */
+   Además, en el menú se hornean los modelos de CARS de uno en uno cuando el hilo está libre. En partida no se hornea:
+   si el modelo elegido aún no está, el tráfico usa uno ya horneado (un horneado no se puede partir y daría un tirón). */
 {const mk=makeItem;let traf=false;
  const mv=manageVehs;manageVehs=function(){traf=true;try{return mv.apply(this,arguments)}finally{traf=false}};
- makeItem=function(id,mods,nt){const it=mk.apply(this,arguments);if(traf&&it&&(!mods||!Object.keys(mods).length)&&!nt)it.__clave='traf:'+id;return it};
+ makeItem=function(id,mods,nt){if(traf&&(!mods||!Object.keys(mods).length)&&!nt&&!RND_TRAF.has('traf:'+id)&&RND_TRAF.size){const hechos=[...RND_TRAF.keys()].filter(k=>k.startsWith('traf:'));if(hechos.length){id=hechos[(Math.random()*hechos.length)|0].slice(5);RND.trafSust=(RND.trafSust||0)+1;arguments[0]=id}}const it=mk.apply(this,arguments);if(traf&&it&&(!mods||!Object.keys(mods).length)&&!nt)it.__clave='traf:'+id;return it};
  const em=ensureMeshes;ensureMeshes=function(it){if(it&&it.__clave&&!it.meshes){const c=RND_TRAF.get(it.__clave);if(c){it.meshes=c;RND.trafReuso=(RND.trafReuso||0)+1;return it}const r=em(it);if(it.meshes)RND_TRAF.set(it.__clave,it.meshes);return r}return em(it)};
  if(typeof rebake==='function'){const rb=rebake;rebake=function(){RND_TRAF.clear();return rb.apply(this,arguments)}}
  const pre=()=>{if(typeof G==='undefined'||G.state!=='menu')return;const id=CARS.find(k=>!RND_TRAF.has('traf:'+k));if(!id)return;

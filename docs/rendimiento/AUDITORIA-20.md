@@ -85,6 +85,32 @@ En la vuelta completa (`t6` frente a `t5`): triángulos medios −50 %, fotogram
 draw calls 45–88 → 53–87, buffers GL 1,7 mil → 3,3 mil (más pequeños; MB iguales). Capturas fijas: solo cambian
 palmeras, nubes y gente que se mueven; edificios y detalle iguales.
 
+## Cambios de Dot incorporados (rama `dot/artifice-rendimiento-suelo`, revisados a mano, sin fusionar)
+
+| Cambio de Dot | Qué hace | Cómo entra aquí |
+|---|---|---|
+| P0-05 · `4d6eca3` | El suelo reutiliza sus buffers (`bufferSubData`) en vez de crear una malla nueva al moverse | Igual, pero la malla del suelo se crea **sin empaquetar** (medida 12): si no, las normales Int8 se corromperían al subir Float32 |
+| P0-06 · `a36d56e` | Si la construcción de una tesela falla, se liberan sus mallas y cajas y no se reintenta cada fotograma | Igual, usando `mrLiberarMallas` (que ya libera también las celdas nuevas) |
+| P0-07 · `e00b00c` | Prueba de visibilidad por planos precalculados (`mrPrepararVista`) | Igual; ahora pesa más porque se llama por celda. El tiempo de la fase «ciudad» ya era 0,1–0,8 ms y queda en 0,1–0,2 ms |
+
+Vuelta con los tres (`t8`): sin cambios fuera del ruido en p50/p95, triángulos y colisiones. Apareció un pico de 1,1 s
+en el primer tramo que **no venía de Dot**: un modelo de coche que el menú no había horneado. Ahora, en partida, si
+el modelo elegido no está horneado se usa uno que sí lo esté (en el menú solo da tiempo a 6–7 de 10 en 12 s). `t9`:
+**simulación máx. 41 ms en toda la vuelta, p99 peor 550 ms**.
+
+## Memoria en sesión larga (medida 5, `t7`: dos vueltas seguidas)
+
+| | Fin vuelta 1 | Fin vuelta 2 |
+|---|---|---|
+| Memoria GL | 61,9 MB | 63,5 MB |
+| Heap JS | 70,3 MB (picos de 132 antes del recolector) | 79,6 MB (46–52 durante la vuelta) |
+| Buffers GL | 3268 | 3588 |
+
+La memoria se estabiliza. Los buffers suben ~320 por vuelta con los MB casi planos. `tools/qa/fugas.js` (buffers vivos
+por lugar de creación) lo atribuye a horneados SDF de objetos (`ensureMeshes`/`drawItem`, ~120 por vuelta) que el
+barrido aún no suelta, y a la malla de la gente de calle (`crearMallaUrbana`). Pendiente: comprobar si son objetos
+que siguen vivos (gente nueva) o fuga real con una vuelta de 20 min.
+
 ## Lo que bloquea cerrar la fase
 
 1. **Android real:** no hay teléfono en este entorno. El emulador de GitHub Actions se dispara al subir a la rama
