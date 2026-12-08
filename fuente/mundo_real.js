@@ -296,9 +296,9 @@ function mrLiberarMallas(T){
 function mrBombear(presu){if(!mrActivo())return;const t0=performance.now(),px=P.veh?P.veh.x:P.x,pz=P.veh?P.veh.z:P.z,S=MR.TES;
  for(const[k,T]of MR.tes){const dx=Math.max(0,Math.abs(T.kx*S+S/2-px)-S/2),dz=Math.max(0,Math.abs(T.kz*S+S/2-pz)-S/2);if(Math.hypot(dx,dz)>MR.RBORRA){mrLiberarMallas(T);mrQuitarCajas(T);MR.calles.delete(k);mrRedQuitar(k);MR.tes.delete(k);if(MR.cola&&MR.cola.T===T)MR.cola=null}}
  while(performance.now()-t0<presu){
-  if(!MR.cola){const kx0=Math.floor(px/S),kz0=Math.floor(pz/S),R=Math.ceil(MR.RCONS/S);let mejor=null,dm=1e9;
-   for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const kx=kx0+a,kz=kz0+b,k=kx+'_'+kz;if(MR.tes.has(k))continue;const dx=Math.max(0,Math.abs(kx*S+S/2-px)-S/2),dz=Math.max(0,Math.abs(kz*S+S/2-pz)-S/2),dd=Math.hypot(dx,dz);
-    if(dd>MR.RCONS||dd>=dm)continue;const d=mrTesela(kx,kz);if(d===null)continue;mejor=[kx,kz,k,d];dm=dd}
+  if(!MR.cola){const kx0=Math.floor(px/S),kz0=Math.floor(pz/S),R=Math.ceil(MR.RCONS/S);let mejor=null,dm=1e9;/* Medida 6: delante primero (hasta 35 % más cerca en efecto) */const yw=cam.yaw,fx=-Math.sin(yw),fz=-Math.cos(yw);
+   for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const kx=kx0+a,kz=kz0+b,k=kx+'_'+kz;if(MR.tes.has(k))continue;const dx=Math.max(0,Math.abs(kx*S+S/2-px)-S/2),dz=Math.max(0,Math.abs(kz*S+S/2-pz)-S/2);let dd=Math.hypot(dx,dz);
+    if(dd>MR.RCONS)continue;{const vx=kx*S+S/2-px,vz=kz*S+S/2-pz,l=Math.hypot(vx,vz)||1,co=(vx*fx+vz*fz)/l;dd=dd*(1-.35*co)}if(dd>=dm)continue;const d=mrTesela(kx,kz);if(d===null)continue;mejor=[kx,kz,k,d];dm=dd}
    if(!mejor)return;const[kx,kz,k,d]=mejor,T={k,kx,kz,d,walls:null,plain:null,y0:0,y1:0};MR.tes.set(k,T);MR.cola={T,g:mrConstruir(T)}}
   const tp=performance.now();try{const r=MR.cola.g.next();if(r.done){MR.cola.T.listo=true;MR.cola=null}}catch(e){LOGE(e);MR.cola=null}
   const dp=performance.now()-tp,PS=MR.pasos||(MR.pasos={n:0,max:0,g16:0,g50:0,g100:0});PS.n++;if(dp>PS.max)PS.max=dp;if(dp>16)PS.g16++;if(dp>50)PS.g50++;if(dp>100)PS.g100++}}
@@ -330,7 +330,8 @@ mrEnvolverSuelo();{const f=mkGround;mkGround=function(){f();mrEnvolverSuelo()}}
 /* tamaño del mundo y punto de llegada (Parque de la Libertad) */
 const MR_HALF=()=>Math.ceil(Math.max(...MR.ind.limites.map(Math.abs))/BLK);
 {const f=setMode;setMode=function(mode){let ch=f(mode);if(MR.ok&&G.open){const h=MR_HALF();if(HALF!==h){HALF=h;LIM=h*BLK+30;mkGround();ch=true}}return ch}}
-function mrSalida(){if(!mrActivo())return;let x=0,z=0;P.x=x;P.z=z;MR.sueloC='';const t=performance.now();while(performance.now()-t<1500){mrBombear(50);if(!MR.cola)break}
+function mrSalidaLista(){for(const k of['-1_-1','0_-1','-1_0','0_0']){const T=MR.tes.get(k);if(T&&!T.listo)return false;if(!T&&!MR.sinTesela?.has(k))return false}return true}
+function mrSalida(){if(!mrActivo())return;let x=0,z=0;P.x=x;P.z=z;MR.sueloC='';const t=performance.now();if(!mrSalidaLista())while(performance.now()-t<1500){mrBombear(50);if(!MR.cola)break}
  busca:for(let r=0;r<70;r+=1.5)for(let k=0;k<Math.max(1,r*2);k++){const a=k/Math.max(1,r*2)*6.283,xx=Math.cos(a)*r,zz=Math.sin(a)*r;if(freeSpot(xx,zz,1.2)&&!solidAt(xx,terrenoY(xx,zz)+1,zz)){x=xx;z=zz;break busca}}
  P.x=x;P.z=z;P.y=terrenoY(x,z)+.05;P.vx=P.vz=P.vy=0;let by=0,bl=-1;for(let k=0;k<16;k++){const yw=k/16*6.283,dx=-Math.sin(yw),dz=-Math.cos(yw);let d=0;for(;d<60;d+=2){const xx=x+dx*d,zz=z+dz*d;if(solidAt(xx,terrenoY(xx,zz)+1.6,zz))break}if(d>bl){bl=d;by=yw}}P.yaw=by;P.pitch=0}
 {const f=enterWorld;enterWorld=function(){const r=f.apply(this,arguments);try{if(mrActivo()&&!P.veh)mrSalida()}catch(e){LOGE(e)}return r}}
@@ -384,7 +385,7 @@ function mrZona(x,z){let bn=null,bd=1e9,hn=null,hd=1e9;for(const l of MR.lugares
 /* ---------- menú: vuelo lento sobre el centro real de Matanzas (antes se veía la ciudad vieja de rascacielos) ---------- */
 {const f=menuCam;menuCam=function(dt){if(!MR.ok)return f(dt);
  if(!MR.menuOK){MR.menuOK=1;try{if(!G.open||(G.world||0)!==0){setMode('open');if((G.world||0)!==0)enterWorld(0,true);for(const c of chunks.values())disposeChunk(c);chunks.clear()}}catch(e){LOGE(e)}}
- if(!mrActivo())return f(dt);const t=TIME*.03,cx=190,cz=150,r=240;P.x=cx;P.z=cz;mrBombear(GFX&&GFX.lo?5:8);
+ if(!mrActivo())return f(dt);const t=TIME*.03,cx=190,cz=150,r=240;/* Medida 2: en el menú se construyen primero las 4 teselas que rodean la aparición (0,0), así «Jugar» no espera */if(!mrSalidaLista()){P.x=0;P.z=-.2}else{P.x=cx;P.z=cz}mrBombear(GFX&&GFX.lo?5:8);
  cam.x=cx+Math.cos(t)*r;cam.z=cz+Math.sin(t)*r;cam.y=Math.max(terrenoY(cam.x,cam.z),0)+70;cam.yaw=Math.atan2(-(cx-cam.x),-(cz-cam.z));cam.pitch=-.3;cam.fov=lerp(cam.fov,65*PI/180,.05);try{updParticles(dt)}catch(e){}}}
 /* ---------- mapa: planos reales (municipio a 16 m/px y centro a 2 m/px) con barrios, lugares, misión y jugador ---------- */
 const MR_MAPAS={mun:{src:MR_BASE+'mapa-municipio.webp',x0:null,z0:null,k:16},cen:{src:MR_BASE+'mapa-centro.webp',x0:-1600,z0:-1500,k:2}};

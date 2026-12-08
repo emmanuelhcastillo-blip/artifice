@@ -120,7 +120,7 @@ const ESTILO80=(()=>{const R={on:false,ok:true,w:0,h:0};
  const f=render;
  render=function(){
   if(!R.on||!R.ok||G.inSpace){R.activo=false;gl.useProgram(PM);gl.uniform1f(U.uToon,0);return f()}
-  try{if(!prog)init();tamano()}catch(e){LOGE(e);R.ok=false;return f()}
+  try{if(!prog){const t0=performance.now();init();window.SHADER80_MS=performance.now()-t0}tamano()}catch(e){LOGE(e);R.ok=false;return f()}
   R.activo=true;copiado=false;window.FB_DESTINO=fb;gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.useProgram(PM);gl.uniform1f(U.uToon,1);
   let r;try{r=f()}finally{window.FB_DESTINO=null;R.activo=false}
   if(!copiado){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fb);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,fbS);gl.blitFramebuffer(0,0,R.w,R.h,0,0,R.w,R.h,gl.DEPTH_BUFFER_BIT,gl.NEAREST);}

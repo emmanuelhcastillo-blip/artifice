@@ -2,7 +2,7 @@
 const Mt=mat(),Lm=mat(),Mq=mat(),Mh=mat(),Mb=mat(),Tm=mat();
 const ease=t=>{t=clamp(t,0,1);const c=1.7;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 let LODOFF=false;
-let TN=[1,1,1];function drawItem(it,M,pr,flash){setU(0,0,1,TN[0],TN[1],TN[2],flash||0);let ms=it.meshes;const dx=M[12]-cam.x,dy=M[13]-cam.y,dz=M[14]-cam.z;if(dx*dx+dy*dy+dz*dz>900&&!LODOFF){if(!it.meshesLo)it.meshesLo=it.parts.map(p=>bakePart(p.boxes,p.pv,p.role,1,it.kind==='creature'));ms=it.meshesLo}const far=ms!==it.meshes;for(let i=0;i<it.parts.length;i++){if(far&&FACE.has(it.parts[i].role))continue;partM(Lm,it.parts[i].pv,pr?pr[i]:null);mmul(Mt,M,Lm);gl.uniformMatrix4fv(U.uM,false,Mt);ms[i].draw()}}
+const TN1=[1,1,1];let TN=TN1;function drawItem(it,M,pr,flash){setU(0,0,1,TN[0],TN[1],TN[2],flash||0);let ms=it.meshes;const dx=M[12]-cam.x,dy=M[13]-cam.y,dz=M[14]-cam.z;if(dx*dx+dy*dy+dz*dz>900&&!LODOFF){if(!it.meshesLo)it.meshesLo=it.parts.map(p=>bakePart(p.boxes,p.pv,p.role,1,it.kind==='creature'));ms=it.meshesLo}const far=ms!==it.meshes;for(let i=0;i<it.parts.length;i++){if(far&&FACE.has(it.parts[i].role))continue;partM(Lm,it.parts[i].pv,pr?pr[i]:null);mmul(Mt,M,Lm);gl.uniformMatrix4fv(U.uM,false,Mt);ms[i].draw()}}
 function T4(o,x,y,z){o.fill(0);o[0]=o[5]=o[10]=o[15]=1;o[12]=x;o[13]=y;o[14]=z;return o}
 const gy=(x,z)=>{const rx=((x+22)%BLK+BLK)%BLK-22,rz=((z+22)%BLK+BLK)%BLK-22;return Math.abs(rx)<17&&Math.abs(rz)<17?.18:.014};
 function behind(x,z,m){const f=fwdV();return(x-cam.x)*f[0]+(z-cam.z)*f[2]<-m}
@@ -22,8 +22,8 @@ function drawObjs(nc){
  for(const b of blocks){if(!nc&&!cajaVisible(b.x,b.y,b.z,b.it.ext.max,b.it.ext.max,b.it.ext.max))continue;if(!nc)b.pop=Math.min(1,b.pop+.06);trs(Mq,b.x,b.y,b.z,0,0,1,Math.max(.01,ease(b.pop)),1);drawItem(b.it,Mq,null,0)}
  for(const v of vehs){if(nc?Math.hypot(v.x-P.x,v.z-P.z)>SHE+8:!cajaVisible(v.x,v.y+1,v.z,v.it.ext.max*.65,v.it.ext.max*.65,v.it.ext.max*.65))continue;const k=Math.max(.01,ease(v.pop));trs(Mq,v.x,v.y,v.z,v.yaw,v.bodyPitch||0,k,k,k);
   if(v.bodyRoll){const c=Math.cos(v.bodyRoll),s=Math.sin(v.bodyRoll);for(let i=0;i<3;i++){const x=Mq[i],y=Mq[i+4];Mq[i]=c*x+s*y;Mq[i+4]=c*y-s*x}}
-  TN=v.tint||[1,1,1];drawItem(v.it,Mq,v.pr,0);TN=[1,1,1]}
- for(const e of ents){if(e.dead||e.netVivo===0)continue;if(nc?Math.hypot(e.x-P.x,e.z-P.z)>SHE+4:!cajaVisible(e.x,e.y+e.h*.5,e.z,e.r+1,e.h,e.r+1))continue;if(e.netVeh){netDibujarVehiculo(e);continue}const k=Math.max(.01,ease(e.pop))*(e.sc||1);trs(Mq,e.x,e.y,e.z,e.yaw,0,k,k,k);TN=e.tint||[1,1,1];if(!dibujarRigUrbano(e,Mq,nc))drawItem(e.it,Mq,e.pr,e.flash>0?.75:0);TN=[1,1,1]}netDibujarPropio(nc);drawBH()}
+  TN=v.tint||TN1;drawItem(v.it,Mq,v.pr,0);TN=TN1}
+ for(const e of ents){if(e.dead||e.netVivo===0)continue;if(nc?Math.hypot(e.x-P.x,e.z-P.z)>SHE+4:!cajaVisible(e.x,e.y+e.h*.5,e.z,e.r+1,e.h,e.r+1))continue;if(e.netVeh){netDibujarVehiculo(e);continue}const k=Math.max(.01,ease(e.pop))*(e.sc||1);trs(Mq,e.x,e.y,e.z,e.yaw,0,k,k,k);TN=e.tint||TN1;if(!dibujarRigUrbano(e,Mq,nc))drawItem(e.it,Mq,e.pr,e.flash>0?.75:0);TN=TN1}netDibujarPropio(nc);drawBH()}
 function render(){
  LODOFF=false;atmos();gl.clearColor(FOGC[0],FOGC[1],FOGC[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);updateCam();prepararFrustum();if(G.inSpace){drawSky();renderSpace();return}gl.uniform1f(U.uAmb,1);shadowPass();
  const niebla=clamp(G.wxf||0,0,1),inicioNiebla=70-48*niebla,finNiebla=255-195*niebla;

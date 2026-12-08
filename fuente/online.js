@@ -190,14 +190,14 @@ function netDibujarVehiculo(e){
   else if(v.it.parts[i].role==='rotor')v.pr[i].ry=e.t*23;
  }
  trs(Mq,e.x,e.y,e.z,e.yaw,0,1,1,1);
- TN=e.tint;drawItem(v.it,Mq,v.pr,0);TN=[1,1,1];
+ TN=e.tint;drawItem(v.it,Mq,v.pr,0);TN=TN1;
 }
 function netDibujarPropio(profundidad){
  if(!NET.camaraExterna||!NET.self)return;
  const e=NET.self;
  trs(Mq,e.x,e.y,e.z,e.yaw,0,1,1,1);TN=e.tint;
  if(!dibujarRigUrbano(e,Mq,profundidad))drawItem(e.it,Mq,e.pr,0);
- TN=[1,1,1];
+ TN=TN1;
 }
 function netNombre(e){
  let etiqueta=e.netEtiqueta;

@@ -172,7 +172,7 @@ void main(){vec2 s=v*2.-1.;vec3 d=normalize(uF+uR*s.x*uTan.x+uU*s.y*uTan.y);floa
   vec2 p2=d.xz/(y+.35)*vec2(.25,.9)+vec2(uTime*.006,0.);float ci=smoothstep(.5,.85,fb(p2*2.))*smoothstep(.03,.25,y)*.3*uCl*(1.-cl);c=mix(c,mix(vec3(.2,.22,.3),vec3(1.),uDay),ci);}
  o=vec4(c,1.);}`;
 function prog(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));gl.attachShader(p,sh)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p}
-const PL=[0,0,0,0];const PM=prog(VS,FS),PS=prog(SVS,SFS);
+const PL=[0,0,0,0];const SHADER_T0=performance.now();const PM=prog(VS,FS),PS=prog(SVS,SFS);var SHADER_MS=performance.now()-SHADER_T0;
 const U={};['uVP','uM','uInst','uUseTex','uMode','uSun','uFogC','uMul','uFog','uAlpha','uTime','uFlash','uDay','uCamP','uTex','uLVP','uSh','uShOn','uSP','uShSize','uPL','uLP','uBr','uAmb','uLo','uRoad','uMA','uMN','uMatOn','uRelT','uRelP'].forEach(n=>U[n]=gl.getUniformLocation(PM,n));
 const SU={};['uTop','uHz','uBot','uR','uU','uF','uSunD','uTan','uTime','uDay','uCl'].forEach(n=>SU[n]=gl.getUniformLocation(PS,n));
 U.uSceneMat=gl.getUniformLocation(PM,'uSceneMat');U.uToon=gl.getUniformLocation(PM,'uToon');U.uBones=gl.getUniformLocation(PM,'uBones[0]');U.uSkin=gl.getUniformLocation(PM,'uSkin');
@@ -213,9 +213,15 @@ class GB{constructor(){this.p=[];this.n=[];this.c=[];this.u=[];this.i=[]}
  q(v,n,cols,uv){const o=this.p.length/3;for(let k=0;k<4;k++){this.p.push(v[k][0],v[k][1],v[k][2]);this.n.push(n[0],n[1],n[2]);const c=cols[k];this.c.push(c[0],c[1],c[2]);this.u.push(uv?uv[k*2]:0,uv?uv[k*2+1]:0)}this.i.push(o,o+1,o+2,o,o+2,o+3)}
  get empty(){return !this.p.length}
  mesh(){return this.empty?null:new Mesh(this)}}
+let MESH_PACK=true;
 class Mesh{constructor(g){this.vao=gl.createVertexArray();gl.bindVertexArray(this.vao);this.bufs=[];
  const add=(loc,data,sz)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,sz,gl.FLOAT,false,0,0);this.bufs.push(b)};
- add(0,g.p,3);add(1,g.n,3);add(2,g.c,3);add(3,g.u,2);
+ add(0,g.p,3);
+ /* Medida 12: normales Int8 y color Uint8 normalizados (44 → 28 bytes por vértice). Si algún dato no cabe en [-1,1]/[0,1] se deja en float. */
+ const nOK=MESH_PACK&&g.n.every(x=>x>=-1.0001&&x<=1.0001),cOK=MESH_PACK&&g.c.every(x=>x>=0&&x<=1.0001);
+ const addI=(loc,data,T,norm)=>{const n=data.length/3,a=new T(n*4);for(let k=0;k<n;k++)for(let j=0;j<3;j++){const v=data[k*3+j];a[k*4+j]=T===Int8Array?Math.round(Math.max(-1,Math.min(1,v))*127):Math.round(Math.max(0,Math.min(1,v))*255)}
+  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,T===Int8Array?gl.BYTE:gl.UNSIGNED_BYTE,true,4,0);this.bufs.push(b)};
+ if(nOK)addI(1,g.n,Int8Array);else add(1,g.n,3);if(cOK)addI(2,g.c,Uint8Array);else add(2,g.c,3);add(3,g.u,2);
  if(g.joints){add(6,g.joints,2);add(7,g.weights,2)}
  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);const big=g.p.length/3>65535;gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,big?new Uint32Array(g.i):new Uint16Array(g.i),gl.STATIC_DRAW);this.ib=ib;this.type=big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT;this.count=g.i.length;gl.bindVertexArray(null)}
  draw(){gl.bindVertexArray(this.vao);gl.drawElements(gl.TRIANGLES,this.count,this.type,0)}
@@ -297,7 +303,7 @@ function setFog(a,b){gl.uniform2f(U.uFog,a,b)}
 const NP=1100,pbuf=new Float32Array(NP*7);
 const pVao=gl.createVertexArray();gl.bindVertexArray(pVao);
 const cubeBufs=(()=>{const g=unitBoxG,add=(loc,data,sz)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,sz,gl.FLOAT,false,0,0)};
- add(0,g.p,3);add(1,g.n,3);add(2,g.c,3);add(3,g.u,2);
+add(0,g.p,3);add(1,g.n,3);add(2,g.c,3);add(3,g.u,2);
  if(g.joints){add(6,g.joints,2);add(7,g.weights,2)}const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(g.i),gl.STATIC_DRAW);return g.i.length})();
 const pInst=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,pInst);gl.bufferData(gl.ARRAY_BUFFER,pbuf.byteLength,gl.DYNAMIC_DRAW);
 gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,4,gl.FLOAT,false,28,0);gl.vertexAttribDivisor(4,1);

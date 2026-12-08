@@ -98,7 +98,8 @@ function g3Dibujar(e,M,nc){if(!G3.ok)return false;let id=g3Mapa(e);if(!id)return
  if(typeof M3D_IDX!=='undefined'&&M3D_IDX[id+'_l']){const d=Math.hypot(e.x-cam.x,e.z-cam.z);if(d>14||nc)id=id+'_l';}
  let m=g3Get(id);if(!m&&id.endsWith('_l'))m=g3Get(id.slice(0,-2));else if(!m&&M3D_IDX[id+'_l'])m=g3Get(id+'_l');if(!m)return false;g3Init();
  const sk=m.meta.sk;let a=e.g3;if(!a)a=e.g3={b:new Float32Array(64*16),pf:-1,t:Math.random()*3};
- if(sk&&a.pf!==G3.frame){g3Pose(e,m,a);a.pf=G3.frame}
+ /* Medida 14: LOD de animación. Cerca (<20 m) cada fotograma; 20–40 m cada 2; más lejos cada 4. La sombra reutiliza la pose. */
+ if(sk&&a.pf!==G3.frame){const d=Math.hypot(e.x-cam.x,e.z-cam.z),paso=d<20?1:d<40?2:4;if(a.pf<0||G3.frame-a.pf>=paso||G3.frame<a.pf){g3Pose(e,m,a);a.pf=G3.frame}}
  const asp0=m.meta.ropa?g3Aspecto(e,m):null,s=Math.max(e.h||1.8,.2)/m.h*(asp0&&asp0.cuerpo?asp0.cuerpo.alto:1),Mm=G3.M;Mm.set(M);for(let k=0;k<3;k++){Mm[k]*=-s;Mm[4+k]*=s;Mm[8+k]*=-s}Mm[13]-=m.y0*s*(M[5]||1);
  setU(0,0,1,TN[0],TN[1],TN[2],e.flash>0?.75:0);gl.uniformMatrix4fv(U.uM,false,Mm);
  if(sk){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,G3.bt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,4,m.nj,gl.RGBA,gl.FLOAT,a.b,0);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(U.uSkin,2)}

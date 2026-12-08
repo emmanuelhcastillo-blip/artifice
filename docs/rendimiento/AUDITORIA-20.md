@@ -11,26 +11,26 @@ Estados: **Aplicada+medida** (código y A/B en navegador) · **Parcial** · **Pe
 
 | # | Medida | Estado | Evidencia / qué falta |
 |---|---|---|---|
-| 1 | Instrumentación por fotograma y pase | Parcial | Recorrido mide p50/p95/p99, tareas largas, heap, buffers/VAO/bytes GL, draw calls, triángulos, pasos de tesela. Falta: tiempos GPU (no hay `EXT_disjoint_timer_query` en SwiftShader) y traza en APK. |
-| 2 | Arranque por fases | Parcial | Se mide tiempo hasta control (4,0–5,7 s desde «Jugar»). La aparición sigue en (0,0) «Matanzas Este», no en el parque. Falta medir en APK frío/caliente. |
+| 1 | Instrumentación por fotograma y pase | **Aplicada+medida** (CPU) | Además de p50/p95/p99, tareas largas, heap, GL, draw calls y triángulos: tiempo CPU por fase (`RND.pases()`: simulación, render, sombras, streaming, ciudad, escena) y perfil de CPU opcional (`PERFIL=1`). Con eso se encontró la causa de los picos (ver abajo). Falta: tiempos GPU (SwiftShader no trae `EXT_disjoint_timer_query`) y traza en APK. |
+| 2 | Arranque por fases | **Aplicada+medida** (navegador) | En el menú se construyen primero las 4 teselas que rodean la aparición y se hornean los coches de tráfico; si están listas, «Jugar» no vacía la cola de golpe. Con 12 s de menú (`ESPERA_MENU=12000`): control a **1,1 s** desde «Jugar» (antes 4,0–6,0 s). Si se pulsa Jugar al instante no hay ganancia. Arranque síncrono de `startGame`: 265 ms (antes 60–94 ms: ahora coloca bien al jugador con la tesela completa). Falta APK frío/caliente. |
 | 3 | Presupuesto de trabajo real | **Aplicada+medida** (navegador) | Cada paso de `mrConstruir` se mide (`MR.pasos`); árboles y subida de cada malla van en pasos separados. Dos pasadas (`m3-pasos/`): 279 pasos, máximo 43 y 37 ms, ninguno >50 ms. Barrido de mallas ≤0,5 ms; horneado tardío ≤36 ms. |
-| 4 | Worker y transferibles | Pendiente | No hay ningún Worker en el código. |
+| 4 | Worker y transferibles | Pendiente (evaluada) | No hay Worker. El JSON de tesela pesa ~117 KB y su parseo no aparece en el perfil; el generador depende de globales del juego. El coste real estaba en el horneado SDF, que se resolvió con caché (ver «Hallazgo»). Pasar `sdfBake` a Worker queda como siguiente paso si en teléfono el primer horneado sigue molestando. |
 | 5 | Liberación y cachés | **Aplicada+medida** | Teselas: libera los 5 grupos. Objetos: barrido de mallas SDF sin dueño + horneado perezoso de vecinos M3D. A/B abajo. Falta LRU por bytes y vueltas largas (20 min). |
-| 6 | Precarga direccional | Pendiente | `mrBombear` elige la tesela más cercana, sin mirar dirección. |
+| 6 | Precarga direccional | **Aplicada** (navegador) | `mrBombear` reduce hasta un 35 % la distancia efectiva de las teselas que están delante de la cámara. Sin regresión en el recorrido; el beneficio solo se nota conduciendo rápido en un teléfono. |
 | 7 | Cadencia y simulación | Pendiente | Paso variable con tope 0,05 s (`game3.js:97`), sin paso fijo. |
 | 8 | Frustum por cámara | Ya existía (parcial) | `visibilidad.js` (sectores, coches, gente) y `mrVisible` por tesela. Falta en objetos sueltos y medir ahorro. |
 | 9 | Oclusión conservadora | Pendiente | — |
 | 10 | LOD/HLOD | Parcial | Personas tienen LOD `_l` a >14 m; teselas tienen radios por capa (det 150 m, árboles 280 m). Sin HLOD de edificios. |
 | 11 | Instancias y lotes | Parcial | Instancing existe en `engine.js:303` solo para un sistema. Ciudad: ~50–60 draw calls por fotograma (ya bajo). |
-| 12 | Ancho de banda y geometría | Pendiente | 280–300 mil triángulos en Libertad (presupuesto 250 mil). |
+| 12 | Ancho de banda y geometría | **Aplicada+medida** | Normales en Int8 y color en Uint8 normalizados (de 24 a 8 bytes por vértice en esos atributos), solo si los valores caben. Memoria GL al final de la vuelta: **91,6 → 63,5–65,2 MB (−30 %)**. Poses fijas antes/después iguales (`t5/r1/pose-*.jpg`). Triángulos siguen en 200–300 mil. |
 | 13 | Compresión de texturas | Pendiente | No hay texturas comprimidas (KTX2/ETC2/ASTC). |
-| 14 | LOD de animación | Parcial | Personas lejanas usan modelo `_l`; no hay reducción de frecuencia de animación. |
+| 14 | LOD de animación | **Aplicada** | La pose de esqueleto se recalcula cada fotograma a <20 m, cada 2 a 20–40 m y cada 4 a >40 m. Cerca de la cámara no cambia nada. |
 | 15 | Sombras escalables | Parcial | Sombra limitada a SHE+40 m y proxy de sectores; sin cascadas ni coste por pase medido. |
 | 16 | Overdraw | Pendiente | — |
 | 17 | Composición y estados WebGL | Pendiente | Tinta del cómic retirada (parpadeaba); falta medir blits. |
-| 18 | Precalentamiento de shaders | Pendiente | No usa `KHR_parallel_shader_compile`. |
+| 18 | Precalentamiento de shaders | **Medida** (no hace falta más) | Solo hay 3 programas y se compilan antes de jugar: 20–28 ms el principal+sombra y 10–13 ms el de estilo (en el menú). No justifica `KHR_parallel_shader_compile`. Falta confirmarlo en el teléfono (los drivers Android compilan más lento). |
 | 19 | Perfiles dinámicos y térmica | Parcial | `GFX.auto` baja calidad según FPS (`game3.js:98`). Sin prueba de 20 min ni térmica (requiere teléfono). |
-| 20 | GC, HUD y reanudación | Parcial | Pausa y guardado en `visibilitychange`/`pagehide`. HUD dentro de pantalla en horizontal (verificado). Falta traza de asignaciones y reorientación. |
+| 20 | GC, HUD y reanudación | Parcial | Quitada la creación de un array `[1,1,1]` por objeto y fotograma (tinte por defecto compartido). Pausa y guardado en `visibilitychange`/`pagehide`. HUD dentro de pantalla en horizontal (verificado). Falta traza de asignaciones y reorientación. |
 
 ## A/B de la medida 5 (una vuelta, dos repeticiones alternas, `ab-mallas/`)
 
@@ -46,14 +46,30 @@ Conclusión: la liberación baja ~35 % los buffers GL, ~17 % la memoria GL y ~30
 una causa previa, no del parche. El primer «empeoramiento» de `f1-mallas/` (9 tramos >800 ms, dos vueltas)
 no se reproduce. El tiempo hasta control varía 4,0–5,7 s entre pasadas iguales: hace falta medirlo en APK.
 
-## Hallazgo: los picos de 1,1–1,7 s no vienen del mundo
+## Hallazgo: los picos de 0,4–1,3 s eran el horneado de los coches de tráfico
 
-Con la medida 3 instrumentada, ningún paso de tesela pasa de 43 ms y el barrido de mallas no pasa de 0,5 ms,
-pero siguen apareciendo tareas de 1,2–1,4 s (también en la base). Su origen está fuera del streaming de
-teselas: siguiente paso, perfil de CPU (CDP) de esos fotogramas concretos.
+Los cronómetros por fase (medida 1) mostraron que los picos estaban en **simulación** (400–917 ms), no en
+render (≤44 ms) ni en streaming (≤38 ms). El perfil de CPU de una vuelta (`t2/r1/perfil.cpuprofile.gz`) lo concretó:
+**5,7 s** en `manageVehs → makeVeh → ensureMeshes → sdfBake`. Cada coche de tráfico es un objeto nuevo y volvía a
+hornear su malla SDF aunque fuera el mismo modelo.
+
+Arreglo (`rendimiento.js`): los coches de tráfico sin modificadores comparten las mallas por modelo; el barrido
+no las libera, y se rehacen si el jugador cambia la calidad. En el menú se hornean los modelos de uno en uno cuando
+el hilo está libre.
+
+| Pasada (1 vuelta) | Simulación máx. por tramo | p95 peor | p99 peor | Control desde Jugar | MB GL fin |
+|---|---|---|---|---|---|
+| `m3-pasos` (antes del lote) | — | 550 ms | 1283 ms | 3,9 s | 91,6 |
+| `t1` (M1, M6, M12, M14) | 400–917 ms | 1083 ms | 1283 ms | 6,0 s | 64,6 |
+| `t3` (+ caché de tráfico) | ≤31 ms tras el 1.er tramo | 1150 ms (1.er tramo) | 1150 ms | 4,7 s | 63,5 |
+| `t5` (+ 12 s en menú: prehorneo y 4 teselas) | **≤20 ms en toda la vuelta** | **433 ms** | **533 ms** | **1,1 s** | 65,2 |
+
+Lo que queda: cada fotograma tarda 250–450 ms en este entorno porque SwiftShader dibuja por CPU (el JS de render
+es 1–8 ms). Eso no dice nada del teléfono: hay que medirlo en el APK.
 
 ## Lo que bloquea cerrar la fase
 
 1. **Android real:** no hay teléfono en este entorno. El emulador de GitHub Actions se dispara al subir a la rama
-   del APK, y eso publica una versión: no se hace sin permiso del dueño.
-2. Medidas 4, 6, 7, 9, 12, 13, 16, 18 sin empezar.
+   del APK, y eso publica una versión: no se hace sin permiso del dueño. **Ninguna medida está aprobada en Android.**
+2. Medidas sin empezar: 7 (paso fijo), 9 (oclusión), 13 (texturas comprimidas), 16 (overdraw), 17 (blits).
+   Parciales: 5 (LRU y vueltas de 20 min), 8, 10, 11, 15, 19, 20.

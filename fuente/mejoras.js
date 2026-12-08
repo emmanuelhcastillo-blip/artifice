@@ -145,7 +145,7 @@ function bhInit(){if(bhSph)return;const mk=(boxes,k)=>({kind:'creature',parts:[{
  bhRing=mk(rb);ensureMeshes(bhSph);ensureMeshes(bhRing)}
 function spawnBH(x,y,z){bhInit();if(BHs.length>=2)BHs.shift();BHs.push({x,y:Math.max(2.5,y),z,t:0,life:6.5,R:17,bt:0,rot:0});burst(x,y,z,24,8,.6,.3,[0xb04aff,0xffd070,0x000000],0);try{sfx('boom');tone(60,25,1.2,'sawtooth',.07)}catch(e){LOGE(e)}G.shake=Math.max(G.shake||0,.5)}
 function drawBH(){if(!BHs.length)return;for(const b of BHs){if(behind(b.x,b.z,8))continue;const f=b.t<.5?b.t/.5:b.t>b.life-.7?Math.max(.01,(b.life-b.t)/.7):1,k=(1+.06*Math.sin(b.t*14))*f*1.1;
-  trs(Mq,b.x,b.y,b.z,b.rot,0,k,k,k);drawItem(bhSph,Mq,null,0);TN=[1.7,1.4,1.9];trs(Mq,b.x,b.y,b.z,b.rot*2.2,.38,k*1.15,k*.8,k*1.15);drawItem(bhRing,Mq,null,0);TN=[1,1,1]}}
+  trs(Mq,b.x,b.y,b.z,b.rot,0,k,k,k);drawItem(bhSph,Mq,null,0);TN=[1.7,1.4,1.9];trs(Mq,b.x,b.y,b.z,b.rot*2.2,.38,k*1.15,k*.8,k*1.15);drawItem(bhRing,Mq,null,0);TN=TN1}}
 function bhTick(dt){bhProps(dt);for(let i=BHs.length-1;i>=0;i--){const b=BHs[i];b.t+=dt;b.rot+=dt*2.4;const f=b.t<.6?b.t/.6:b.t>b.life-.7?Math.max(0,(b.life-b.t)/.7):1,R=b.R*f;
   if(b.t>=b.life){burst(b.x,b.y,b.z,40,12,.9,.4,[0xb04aff,0xffd070,0xffffff],0);G.shake=Math.max(G.shake||0,.7);try{noise(.8,.25,900)}catch(e){LOGE(e)}BHs.splice(i,1);continue}
   for(let n=0;n<7;n++){const a=Math.random()*6.283,r=3+Math.random()*(R-3),sp=7+(1-r/R)*10,tx=-Math.sin(a),tz=Math.cos(a);emit(b.x+Math.cos(a)*r,b.y+(Math.random()-.5)*r*.4,b.z+Math.sin(a)*r,tx*sp-Math.cos(a)*sp*.7,-(Math.random()-.3)*1,tz*sp-Math.sin(a)*sp*.7,.55,.18+Math.random()*.2,[0xb04aff,0xffa040,0x6a3aff,0xffe9a0][(Math.random()*4)|0],0)}
