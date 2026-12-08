@@ -1,5 +1,7 @@
 # Mandato de continuidad · Artífice / Matanzas
 
+> **Orden vigente de Emmanuel: las 20 optimizaciones primero.** Antes de iniciar las secciones 2 y 3 o incorporar cualquier modelo, textura o cambio visual nuevo, completa y valida las 20 medidas según [CONTROL-OPTIMIZACION.md](CONTROL-OPTIMIZACION.md). Las pruebas de Chromium no sustituyen Android físico. Esta puerta anula el orden visual anterior.
+
 Actúa como responsable técnico y de dirección de arte de Artífice. Tu objetivo no es rehacer el juego, sino continuar la última Matanzas de Claude y mejorarla en entregas comprobables: que se reconozcan sus calles a pie y desde el aire, que responda bien en Android horizontal y que añadir detalle no produzca tirones. Antes de decidir un cambio, lee el [índice](README.md), la [auditoría](RENDIMIENTO-ANDROID.md), el estado de los archivos y las pruebas. Empieza a ejecutar, no devuelvas otro plan sin entrega.
 
 ## 0 · Fija la base y la prueba
@@ -36,4 +38,4 @@ Actúa como responsable técnico y de dirección de arte de Artífice. Tu objeti
 - Mantener un registro en el proyecto: commit base/resultado, archivos, inventario de recursos usados/rechazados, capturas comparables, métricas, problemas y concreto próximo paso. Conserva el candidato anterior si el cambio empeora arranque, ruta o aspecto.
 - Enseña al dueño una captura o cifra solo si la evidencia sustenta el avance. Si no tienes acceso al APK completo o al teléfono físico, di exactamente qué falta y sigue con la prueba que sí puedes ejecutar. Ningún envío, merge automático ni cambio en producción.
 
-**Primer incremento ejecutable:** liberar todos los grupos que la tesela construye, comprobar que sus vecinas quedan intactas y registrar la diferencia. Luego instrumentar presupuesto real y modelar el primer frente del parque con referencia actual. No combines los tres cambios en un mismo parche.
+**Primer incremento ejecutable:** liberar todos los grupos que la tesela construye, comprobar que sus vecinas quedan intactas y registrar la diferencia. Luego instrumentar presupuesto real y seguir con las 20 medidas. Modelar el primer frente del parque solo después de aprobar todas. No mezcles arte y rendimiento en el mismo parche.
