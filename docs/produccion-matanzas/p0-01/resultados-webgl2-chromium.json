@@ -1,0 +1,49 @@
+{
+  "alcance": "WebGL2 en Chromium con SwiftShader, mallas y expulsión del juego en arnés; no prueba física APK ni FPS",
+  "base": [
+    {
+      "vao_liberados": 2,
+      "buffers_liberados": 10,
+      "vecina_intacta": true,
+      "expulsada": true,
+      "error_gl": 0
+    },
+    {
+      "vao_liberados": 2,
+      "buffers_liberados": 10,
+      "vecina_intacta": true,
+      "expulsada": true,
+      "error_gl": 0
+    },
+    {
+      "vao_liberados": 2,
+      "buffers_liberados": 10,
+      "vecina_intacta": true,
+      "expulsada": true,
+      "error_gl": 0
+    }
+  ],
+  "candidato": [
+    {
+      "vao_liberados": 5,
+      "buffers_liberados": 25,
+      "vecina_intacta": true,
+      "expulsada": true,
+      "error_gl": 0
+    },
+    {
+      "vao_liberados": 5,
+      "buffers_liberados": 25,
+      "vecina_intacta": true,
+      "expulsada": true,
+      "error_gl": 0
+    },
+    {
+      "vao_liberados": 5,
+      "buffers_liberados": 25,
+      "vecina_intacta": true,
+      "expulsada": true,
+      "error_gl": 0
+    }
+  ]
+}
