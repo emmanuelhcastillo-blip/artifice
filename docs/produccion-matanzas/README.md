@@ -1,5 +1,7 @@
 # Artífice · Archivo de producción de Matanzas
 
+**Para retomar en Claude:** [guía de entrega con nombres exactos de Drive](../../ARTIFICE-PARA-CLAUDE.md) · [inventario enlazado](ARTIFICE-DRIVE-INVENTARIO.json). **Rendimiento antes de arte:** [control de las 20 medidas](CONTROL-OPTIMIZACION.md).
+
 **Base auditada:** rama de Claude `ccr-9cd27183-3xs8m0`, commit `4561622423885dc67a8098b90191f83bf5e5d4ac`. Esta es la versión JavaScript/WebGL2 con Matanzas a partir de OpenStreetMap. La rama principal conserva otra línea de trabajo. Ningún ZIP de producción pertenece al paquete de la APK.
 
 - **Continuar el juego:** [PROMPT-CONTINUIDAD.md](PROMPT-CONTINUIDAD.md).
