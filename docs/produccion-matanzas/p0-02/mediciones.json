@@ -1,0 +1,268 @@
+{
+  "base": {
+    "tiles": [
+      {
+        "k": "-1_0",
+        "stepCount": 5,
+        "stepMax": 129.9,
+        "uploadBurst": 5,
+        "hash": 2523996703,
+        "vertices": 106552,
+        "tri": [
+          10167,
+          49718,
+          18140
+        ],
+        "colision_sha256": "34c8a4ba2ce1ba7dc66b5d6df0d0b99abbc1f6c4601a72191cd05a4dc44ceb87"
+      },
+      {
+        "k": "1_0",
+        "stepCount": 4,
+        "stepMax": 955.2,
+        "uploadBurst": 5,
+        "hash": 2145579125,
+        "vertices": 83312,
+        "tri": [
+          8397,
+          36174,
+          22856
+        ],
+        "colision_sha256": "add1df289298f0091f1b819b77f0c1b6a7f8c384d1484338fd11df3eff9cca9d"
+      },
+      {
+        "k": "0_0",
+        "stepCount": 5,
+        "stepMax": 359.2,
+        "uploadBurst": 5,
+        "hash": 1246883846,
+        "vertices": 101167,
+        "tri": [
+          9018,
+          50388,
+          13128
+        ],
+        "colision_sha256": "a2fe2b3b8630d807295491586b807a97dd430368ccf8c5b57a3e33ee710f48fc"
+      },
+      {
+        "k": "1_1",
+        "stepCount": 5,
+        "stepMax": 49.8,
+        "uploadBurst": 5,
+        "hash": 3784670455,
+        "vertices": 73313,
+        "tri": [
+          7737,
+          40512,
+          8220
+        ],
+        "colision_sha256": "7a16d4c354e782cd50ccf814b932a2e7c286e2225aea9caa0a636c0ebe111f1f"
+      },
+      {
+        "k": "1_-1",
+        "stepCount": 5,
+        "stepMax": 54.2,
+        "uploadBurst": 5,
+        "hash": 3960655565,
+        "vertices": 104399,
+        "tri": [
+          10414,
+          55676,
+          13240
+        ],
+        "colision_sha256": "102d04139c4ddf20512d228f426966bf39a18a0fc0ef640cd573df63b46e1764"
+      },
+      {
+        "k": "-1_-1",
+        "stepCount": 6,
+        "stepMax": 66.2,
+        "uploadBurst": 5,
+        "hash": 2850200498,
+        "vertices": 117617,
+        "tri": [
+          10007,
+          69336,
+          1176
+        ],
+        "colision_sha256": "b4a0877495eee0db16e609f55793638d883ceae26d00d7f6069f6c9d4541b730"
+      },
+      {
+        "k": "-2_0",
+        "stepCount": 6,
+        "stepMax": 41.6,
+        "uploadBurst": 4,
+        "hash": 4028500037,
+        "vertices": 100247,
+        "tri": [
+          8893,
+          59442,
+          0
+        ],
+        "colision_sha256": "bc62cba5189100094e3979586b219923b65d632a604e49be57f6e1d53a0ca3a5"
+      },
+      {
+        "k": "-2_-1",
+        "stepCount": 7,
+        "stepMax": 39.8,
+        "uploadBurst": 4,
+        "hash": 1870234738,
+        "vertices": 108002,
+        "tri": [
+          10096,
+          64984,
+          0
+        ],
+        "colision_sha256": "5b49aaee96c50f4ff30f138849408de4da20e37e593f22a951d30a7d2f916d79"
+      }
+    ],
+    "stage": {
+      "waiting": false,
+      "ready": 10,
+      "spawn": [
+        -0.7501604750014927,
+        -1.2989454421743565
+      ]
+    },
+    "startupSync": 739.3,
+    "spawn": {
+      "free": true,
+      "x": -0.7501604750014927,
+      "z": -1.2989454421743565,
+      "totalObservadoMs": 827,
+      "colaLocalMs": null
+    },
+    "errores": []
+  },
+  "candidato": {
+    "tiles": [
+      {
+        "k": "-1_0",
+        "stepCount": 69,
+        "stepMax": 21.8,
+        "uploadBurst": 1,
+        "hash": 2523996703,
+        "vertices": 106552,
+        "tri": [
+          10167,
+          49718,
+          18140
+        ],
+        "colision_sha256": "34c8a4ba2ce1ba7dc66b5d6df0d0b99abbc1f6c4601a72191cd05a4dc44ceb87"
+      },
+      {
+        "k": "1_0",
+        "stepCount": 76,
+        "stepMax": 20,
+        "uploadBurst": 1,
+        "hash": 2145579125,
+        "vertices": 83312,
+        "tri": [
+          8397,
+          36174,
+          22856
+        ],
+        "colision_sha256": "add1df289298f0091f1b819b77f0c1b6a7f8c384d1484338fd11df3eff9cca9d"
+      },
+      {
+        "k": "0_0",
+        "stepCount": 54,
+        "stepMax": 36.2,
+        "uploadBurst": 1,
+        "hash": 1246883846,
+        "vertices": 101167,
+        "tri": [
+          9018,
+          50388,
+          13128
+        ],
+        "colision_sha256": "a2fe2b3b8630d807295491586b807a97dd430368ccf8c5b57a3e33ee710f48fc"
+      },
+      {
+        "k": "1_1",
+        "stepCount": 55,
+        "stepMax": 132.8,
+        "uploadBurst": 1,
+        "hash": 3784670455,
+        "vertices": 73313,
+        "tri": [
+          7737,
+          40512,
+          8220
+        ],
+        "colision_sha256": "7a16d4c354e782cd50ccf814b932a2e7c286e2225aea9caa0a636c0ebe111f1f"
+      },
+      {
+        "k": "1_-1",
+        "stepCount": 69,
+        "stepMax": 449.8,
+        "uploadBurst": 1,
+        "hash": 3960655565,
+        "vertices": 104399,
+        "tri": [
+          10414,
+          55676,
+          13240
+        ],
+        "colision_sha256": "102d04139c4ddf20512d228f426966bf39a18a0fc0ef640cd573df63b46e1764"
+      },
+      {
+        "k": "-1_-1",
+        "stepCount": 52,
+        "stepMax": 55.1,
+        "uploadBurst": 1,
+        "hash": 2850200498,
+        "vertices": 117617,
+        "tri": [
+          10007,
+          69336,
+          1176
+        ],
+        "colision_sha256": "b4a0877495eee0db16e609f55793638d883ceae26d00d7f6069f6c9d4541b730"
+      },
+      {
+        "k": "-2_0",
+        "stepCount": 49,
+        "stepMax": 41.4,
+        "uploadBurst": 1,
+        "hash": 4028500037,
+        "vertices": 100247,
+        "tri": [
+          8893,
+          59442,
+          0
+        ],
+        "colision_sha256": "bc62cba5189100094e3979586b219923b65d632a604e49be57f6e1d53a0ca3a5"
+      },
+      {
+        "k": "-2_-1",
+        "stepCount": 60,
+        "stepMax": 26.4,
+        "uploadBurst": 1,
+        "hash": 1870234738,
+        "vertices": 108002,
+        "tri": [
+          10096,
+          64984,
+          0
+        ],
+        "colision_sha256": "5b49aaee96c50f4ff30f138849408de4da20e37e593f22a951d30a7d2f916d79"
+      }
+    ],
+    "stage": {
+      "waiting": true,
+      "ready": 0,
+      "spawn": [
+        0,
+        0
+      ]
+    },
+    "startupSync": 94.1,
+    "spawn": {
+      "free": true,
+      "x": -0.7501604750014927,
+      "z": -1.2989454421743565,
+      "totalObservadoMs": 6683,
+      "colaLocalMs": 6586
+    },
+    "errores": []
+  }
+}
