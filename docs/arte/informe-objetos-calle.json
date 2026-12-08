@@ -1,0 +1,1039 @@
+[
+ {
+  "id": "mtz_obj_001_banco_catedral",
+  "ref": "MTZ-OBJ-001",
+  "nombre": "Banco de bastidor de hierro y tablillas metálicas; respaldo dañado.",
+  "sector": "Parque de la Catedral",
+  "tri_original": 15042,
+  "presupuesto": 3000,
+  "tri_cerca": 3974,
+  "tri_lejos": 2290,
+  "grupos": 3,
+  "texturas": 0,
+  "tex_px_max": 0,
+  "bytes_m3d": 444204,
+  "bytes_m3d_lejos": 367688,
+  "medida_m": [
+   1.73,
+   0.59,
+   0.818
+  ],
+  "medida_inventario_m": null,
+  "escala": null,
+  "avisos": [
+   "cerca 3974 tri > 3000 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_002_reja_catedral",
+  "ref": "MTZ-OBJ-002",
+  "nombre": "Módulo de reja oscura, con remates de lanza y roleos en la franja inferior.",
+  "sector": "Parque de la Catedral",
+  "tri_original": 35272,
+  "presupuesto": 3000,
+  "tri_cerca": 2998,
+  "tri_lejos": 2444,
+  "grupos": 1,
+  "texturas": 0,
+  "tex_px_max": 0,
+  "bytes_m3d": 929140,
+  "bytes_m3d_lejos": 732168,
+  "medida_m": [
+   1.52,
+   0.043,
+   1.261
+  ],
+  "medida_inventario_m": null,
+  "escala": null,
+  "avisos": []
+ },
+ {
+  "id": "mtz_obj_003_timbiriche_sacristia",
+  "ref": "MTZ-OBJ-003",
+  "nombre": "Timbiriche del primer plano: estructura metálica, patas, faldón claro, ventanilla y techo de chapa.",
+  "sector": "Callejón de la Sacristía, detrás de la Catedral",
+  "tri_original": 6096,
+  "presupuesto": 3000,
+  "tri_cerca": 4670,
+  "tri_lejos": 4319,
+  "grupos": 9,
+  "texturas": 0,
+  "tex_px_max": 0,
+  "bytes_m3d": 311416,
+  "bytes_m3d_lejos": 300756,
+  "medida_m": [
+   2.181,
+   1.13,
+   2.052
+  ],
+  "medida_inventario_m": null,
+  "escala": null,
+  "avisos": [
+   "cerca 4670 tri > 3000 sin deformar: retocar en Blender",
+   "9 grupos de dibujo > 4: atlas de texturas"
+  ]
+ },
+ {
+  "id": "mtz_obj_004_papelera_narvaez",
+  "ref": "MTZ-OBJ-004",
+  "nombre": "Papelera cónica de malla romboidal junto a los bancos de ribera; boca más ancha que el fondo.",
+  "sector": "Paseo Narváez / Calle 97, ribera norte del San Juan",
+  "tri_original": 14256,
+  "presupuesto": 1200,
+  "tri_cerca": 11976,
+  "tri_lejos": 11916,
+  "grupos": 2,
+  "texturas": 0,
+  "tex_px_max": 0,
+  "bytes_m3d": 889528,
+  "bytes_m3d_lejos": 875488,
+  "medida_m": [
+   0.42,
+   0.42,
+   0.873
+  ],
+  "medida_inventario_m": null,
+  "escala": null,
+  "avisos": [
+   "cerca 11976 tri > 1200 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_005_taburete_narvaez",
+  "ref": "MTZ-OBJ-005",
+  "nombre": "Taburete alto de madera entre la pizarra y la fachada; patas gruesas y huecos rectos.",
+  "sector": "Paseo Narváez / Calle 97, ribera norte del San Juan / terraza de fachada azul",
+  "tri_original": 2184,
+  "presupuesto": 1200,
+  "tri_cerca": 1764,
+  "tri_lejos": 1684,
+  "grupos": 4,
+  "texturas": 0,
+  "tex_px_max": 0,
+  "bytes_m3d": 98920,
+  "bytes_m3d_lejos": 95920,
+  "medida_m": [
+   0.405,
+   0.394,
+   0.727
+  ],
+  "medida_inventario_m": null,
+  "escala": null,
+  "avisos": [
+   "cerca 1764 tri > 1200 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_006_pizarra_narvaez",
+  "ref": "MTZ-OBJ-006",
+  "nombre": "Pizarra negra de pie con dos columnas densas de tiza.",
+  "sector": "Paseo Narváez / Calle 97, ribera norte del San Juan / terraza de fachada azul",
+  "tri_original": 2246,
+  "presupuesto": 3000,
+  "tri_cerca": 2246,
+  "tri_lejos": 941,
+  "grupos": 3,
+  "texturas": 0,
+  "tex_px_max": 0,
+  "bytes_m3d": 134624,
+  "bytes_m3d_lejos": 126796,
+  "medida_m": [
+   0.522,
+   0.404,
+   1.152
+  ],
+  "medida_inventario_m": null,
+  "escala": null,
+  "avisos": []
+ },
+ {
+  "id": "mtz_obj_007_mesa_alta_narvaez",
+  "ref": "MTZ-OBJ-007",
+  "nombre": "Mesa alta cuadrada de madera, tablero grueso y patas rectas.",
+  "sector": "Paseo Narváez / Calle 97, ribera norte del San Juan / terraza de fachada azul",
+  "tri_original": 1944,
+  "presupuesto": 3000,
+  "tri_cerca": 1944,
+  "tri_lejos": 1514,
+  "grupos": 4,
+  "texturas": 0,
+  "tex_px_max": 0,
+  "bytes_m3d": 91228,
+  "bytes_m3d_lejos": 88648,
+  "medida_m": [
+   0.759,
+   0.747,
+   1.123
+  ],
+  "medida_inventario_m": null,
+  "escala": null,
+  "avisos": []
+ },
+ {
+  "id": "mtz_obj_008",
+  "ref": "MTZ-OBJ-008",
+  "nombre": "Puesto intermedio de chapa con celosía",
+  "sector": "Sacristía",
+  "tri_original": 4744,
+  "presupuesto": 3000,
+  "tri_cerca": 3116,
+  "tri_lejos": 1714,
+  "grupos": 7,
+  "texturas": 6,
+  "tex_px_max": 192,
+  "bytes_m3d": 156300,
+  "bytes_m3d_lejos": 138112,
+  "medida_m": [
+   1.47,
+   1.06,
+   1.765
+  ],
+  "medida_inventario_m": [
+   1.47,
+   1.06,
+   1.765
+  ],
+  "escala": 1,
+  "avisos": [
+   "7 grupos de dibujo > 4: atlas de texturas"
+  ]
+ },
+ {
+  "id": "mtz_obj_009",
+  "ref": "MTZ-OBJ-009",
+  "nombre": "Quiosco azul y blanco con visera verde",
+  "sector": "Sacristía",
+  "tri_original": 2200,
+  "presupuesto": 3000,
+  "tri_cerca": 2200,
+  "tri_lejos": 1098,
+  "grupos": 5,
+  "texturas": 5,
+  "tex_px_max": 192,
+  "bytes_m3d": 81712,
+  "bytes_m3d_lejos": 75096,
+  "medida_m": [
+   1.32,
+   0.84,
+   1.854
+  ],
+  "medida_inventario_m": [
+   1.32,
+   0.84,
+   1.854
+  ],
+  "escala": 1,
+  "avisos": [
+   "5 grupos de dibujo > 4: atlas de texturas"
+  ]
+ },
+ {
+  "id": "mtz_obj_010",
+  "ref": "MTZ-OBJ-010",
+  "nombre": "Caja ranurada azul de bicicleta",
+  "sector": "Sacristía",
+  "tri_original": 6372,
+  "presupuesto": 1200,
+  "tri_cerca": 5086,
+  "tri_lejos": 4784,
+  "grupos": 1,
+  "texturas": 1,
+  "tex_px_max": 192,
+  "bytes_m3d": 292416,
+  "bytes_m3d_lejos": 282888,
+  "medida_m": [
+   0.387,
+   0.303,
+   0.228
+  ],
+  "medida_inventario_m": [
+   0.387,
+   0.303,
+   0.229
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 5086 tri > 1200 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_011",
+  "ref": "MTZ-OBJ-011",
+  "nombre": "Bicicleta de mandado sin cesta",
+  "sector": "Sacristía",
+  "tri_original": 4736,
+  "presupuesto": 3000,
+  "tri_cerca": 2998,
+  "tri_lejos": 792,
+  "grupos": 3,
+  "texturas": 3,
+  "tex_px_max": 192,
+  "bytes_m3d": 149912,
+  "bytes_m3d_lejos": 126240,
+  "medida_m": [
+   1.65,
+   0.578,
+   0.999
+  ],
+  "medida_inventario_m": [
+   1.65,
+   0.578,
+   0.999
+  ],
+  "escala": 1,
+  "avisos": []
+ },
+ {
+  "id": "mtz_obj_012",
+  "ref": "MTZ-OBJ-012",
+  "nombre": "Sombrilla tejida a bandas amarillas y verdes",
+  "sector": "Narváez",
+  "tri_original": 860,
+  "presupuesto": 3000,
+  "tri_cerca": 860,
+  "tri_lejos": 322,
+  "grupos": 4,
+  "texturas": 4,
+  "tex_px_max": 192,
+  "bytes_m3d": 33252,
+  "bytes_m3d_lejos": 30020,
+  "medida_m": [
+   1.702,
+   1.702,
+   1.8
+  ],
+  "medida_inventario_m": [
+   1.702,
+   1.702,
+   1.8
+  ],
+  "escala": 1,
+  "avisos": []
+ },
+ {
+  "id": "mtz_obj_013",
+  "ref": "MTZ-OBJ-013",
+  "nombre": "Macetón alto gris con palmera joven",
+  "sector": "Narváez",
+  "tri_original": 12960,
+  "presupuesto": 3000,
+  "tri_cerca": 3094,
+  "tri_lejos": 894,
+  "grupos": 4,
+  "texturas": 4,
+  "tex_px_max": 192,
+  "bytes_m3d": 341212,
+  "bytes_m3d_lejos": 268808,
+  "medida_m": [
+   1.292,
+   1.171,
+   1.912
+  ],
+  "medida_inventario_m": [
+   1.292,
+   1.171,
+   1.912
+  ],
+  "escala": 1,
+  "avisos": []
+ },
+ {
+  "id": "mtz_obj_014",
+  "ref": "MTZ-OBJ-014",
+  "nombre": "Punto de cobro con QR de muestra",
+  "sector": "Mercado El Rincón",
+  "tri_original": 1016,
+  "presupuesto": 400,
+  "tri_cerca": 746,
+  "tri_lejos": 696,
+  "grupos": 4,
+  "texturas": 3,
+  "tex_px_max": 192,
+  "bytes_m3d": 52472,
+  "bytes_m3d_lejos": 50548,
+  "medida_m": [
+   0.149,
+   0.09,
+   0.181
+  ],
+  "medida_inventario_m": [
+   0.149,
+   0.09,
+   0.183
+  ],
+  "escala": 0.99,
+  "avisos": [
+   "cerca 746 tri > 400 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_015",
+  "ref": "MTZ-OBJ-015",
+  "nombre": "Mostrador con frente de azulejo marmoleado",
+  "sector": "Mercado El Rincón",
+  "tri_original": 1944,
+  "presupuesto": 3000,
+  "tri_cerca": 1944,
+  "tri_lejos": 1444,
+  "grupos": 4,
+  "texturas": 4,
+  "tex_px_max": 192,
+  "bytes_m3d": 89672,
+  "bytes_m3d_lejos": 86672,
+  "medida_m": [
+   1.64,
+   0.638,
+   0.946
+  ],
+  "medida_inventario_m": [
+   1.64,
+   0.638,
+   0.946
+  ],
+  "escala": 1,
+  "avisos": []
+ },
+ {
+  "id": "mtz_obj_016",
+  "ref": "MTZ-OBJ-016",
+  "nombre": "Báscula de mostrador con bandeja",
+  "sector": "Mercado El Rincón",
+  "tri_original": 1636,
+  "presupuesto": 1200,
+  "tri_cerca": 1282,
+  "tri_lejos": 944,
+  "grupos": 5,
+  "texturas": 5,
+  "tex_px_max": 192,
+  "bytes_m3d": 70324,
+  "bytes_m3d_lejos": 66168,
+  "medida_m": [
+   0.3,
+   0.261,
+   0.108
+  ],
+  "medida_inventario_m": [
+   0.3,
+   0.261,
+   0.108
+  ],
+  "escala": 1,
+  "avisos": [
+   "5 grupos de dibujo > 4: atlas de texturas"
+  ]
+ },
+ {
+  "id": "mtz_obj_017",
+  "ref": "MTZ-OBJ-017",
+  "nombre": "Paquete de espaguetis",
+  "sector": "Santa Teresa",
+  "tri_original": 2848,
+  "presupuesto": 400,
+  "tri_cerca": 952,
+  "tri_lejos": 665,
+  "grupos": 4,
+  "texturas": 4,
+  "tex_px_max": 192,
+  "bytes_m3d": 112892,
+  "bytes_m3d_lejos": 99788,
+  "medida_m": [
+   0.086,
+   0.032,
+   0.284
+  ],
+  "medida_inventario_m": [
+   0.086,
+   0.032,
+   0.284
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 952 tri > 400 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_018",
+  "ref": "MTZ-OBJ-018",
+  "nombre": "Bolsa de frijoles secos",
+  "sector": "Santa Teresa",
+  "tri_original": 13000,
+  "presupuesto": 400,
+  "tri_cerca": 3284,
+  "tri_lejos": 2472,
+  "grupos": 5,
+  "texturas": 4,
+  "tex_px_max": 192,
+  "bytes_m3d": 420456,
+  "bytes_m3d_lejos": 357284,
+  "medida_m": [
+   0.139,
+   0.059,
+   0.201
+  ],
+  "medida_inventario_m": [
+   0.139,
+   0.059,
+   0.201
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 3284 tri > 400 sin deformar: retocar en Blender",
+   "5 grupos de dibujo > 4: atlas de texturas"
+  ]
+ },
+ {
+  "id": "mtz_obj_019",
+  "ref": "MTZ-OBJ-019",
+  "nombre": "Jabón envuelto en papel plegado",
+  "sector": "Santa Teresa",
+  "tri_original": 752,
+  "presupuesto": 400,
+  "tri_cerca": 476,
+  "tri_lejos": 392,
+  "grupos": 3,
+  "texturas": 3,
+  "tex_px_max": 192,
+  "bytes_m3d": 32168,
+  "bytes_m3d_lejos": 30008,
+  "medida_m": [
+   0.111,
+   0.042,
+   0.112
+  ],
+  "medida_inventario_m": [
+   0.111,
+   0.042,
+   0.112
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 476 tri > 400 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_020",
+  "ref": "MTZ-OBJ-020",
+  "nombre": "Cucurucho trenzado con maní",
+  "sector": "Comida callejera",
+  "tri_original": 7136,
+  "presupuesto": 400,
+  "tri_cerca": 1553,
+  "tri_lejos": 601,
+  "grupos": 3,
+  "texturas": 3,
+  "tex_px_max": 192,
+  "bytes_m3d": 188608,
+  "bytes_m3d_lejos": 149392,
+  "medida_m": [
+   0.107,
+   0.105,
+   0.16
+  ],
+  "medida_inventario_m": [
+   0.114,
+   0.112,
+   0.16
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 1553 tri > 400 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_021",
+  "ref": "MTZ-OBJ-021",
+  "nombre": "Paquete de guayabitas con faja rosada",
+  "sector": "Confituras",
+  "tri_original": 5176,
+  "presupuesto": 400,
+  "tri_cerca": 2325,
+  "tri_lejos": 1945,
+  "grupos": 5,
+  "texturas": 4,
+  "tex_px_max": 192,
+  "bytes_m3d": 194692,
+  "bytes_m3d_lejos": 175304,
+  "medida_m": [
+   0.147,
+   0.064,
+   0.207
+  ],
+  "medida_inventario_m": [
+   0.147,
+   0.064,
+   0.207
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 2325 tri > 400 sin deformar: retocar en Blender",
+   "5 grupos de dibujo > 4: atlas de texturas"
+  ]
+ },
+ {
+  "id": "mtz_obj_022",
+  "ref": "MTZ-OBJ-022",
+  "nombre": "Rositas de maíz en bolsa con sello",
+  "sector": "Confituras",
+  "tri_original": 8708,
+  "presupuesto": 400,
+  "tri_cerca": 3087,
+  "tri_lejos": 2285,
+  "grupos": 5,
+  "texturas": 5,
+  "tex_px_max": 192,
+  "bytes_m3d": 287536,
+  "bytes_m3d_lejos": 248992,
+  "medida_m": [
+   0.161,
+   0.081,
+   0.253
+  ],
+  "medida_inventario_m": [
+   0.161,
+   0.081,
+   0.253
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 3087 tri > 400 sin deformar: retocar en Blender",
+   "5 grupos de dibujo > 4: atlas de texturas"
+  ]
+ },
+ {
+  "id": "mtz_obj_023",
+  "ref": "MTZ-OBJ-023",
+  "nombre": "Galleta rellena con envoltura rasgada",
+  "sector": "Confituras",
+  "tri_original": 2300,
+  "presupuesto": 400,
+  "tri_cerca": 1498,
+  "tri_lejos": 922,
+  "grupos": 4,
+  "texturas": 4,
+  "tex_px_max": 192,
+  "bytes_m3d": 70108,
+  "bytes_m3d_lejos": 61840,
+  "medida_m": [
+   0.183,
+   0.075,
+   0.087
+  ],
+  "medida_inventario_m": [
+   0.183,
+   0.075,
+   0.087
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 1498 tri > 400 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_024",
+  "ref": "MTZ-OBJ-024",
+  "nombre": "Pan con minuta en papel doblado",
+  "sector": "Sacristía",
+  "tri_original": 5808,
+  "presupuesto": 400,
+  "tri_cerca": 2160,
+  "tri_lejos": 988,
+  "grupos": 4,
+  "texturas": 4,
+  "tex_px_max": 192,
+  "bytes_m3d": 151232,
+  "bytes_m3d_lejos": 122304,
+  "medida_m": [
+   0.241,
+   0.184,
+   0.118
+  ],
+  "medida_inventario_m": [
+   0.241,
+   0.184,
+   0.118
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 2160 tri > 400 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_025",
+  "ref": "MTZ-OBJ-025",
+  "nombre": "Hamburguesa de timbiriche, envuelta a medias",
+  "sector": "Sacristía",
+  "tri_original": 17656,
+  "presupuesto": 400,
+  "tri_cerca": 2184,
+  "tri_lejos": 1208,
+  "grupos": 6,
+  "texturas": 6,
+  "tex_px_max": 192,
+  "bytes_m3d": 462660,
+  "bytes_m3d_lejos": 363960,
+  "medida_m": [
+   0.207,
+   0.18,
+   0.12
+  ],
+  "medida_inventario_m": [
+   0.207,
+   0.18,
+   0.12
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 2184 tri > 400 sin deformar: retocar en Blender",
+   "6 grupos de dibujo > 4: atlas de texturas"
+  ]
+ },
+ {
+  "id": "mtz_obj_026",
+  "ref": "MTZ-OBJ-026",
+  "nombre": "Helado de chocolate con bizcocho",
+  "sector": "Coppelia de Matanzas",
+  "tri_original": 13616,
+  "presupuesto": 400,
+  "tri_cerca": 1910,
+  "tri_lejos": 920,
+  "grupos": 7,
+  "texturas": 7,
+  "tex_px_max": 192,
+  "bytes_m3d": 367584,
+  "bytes_m3d_lejos": 291392,
+  "medida_m": [
+   0.238,
+   0.238,
+   0.092
+  ],
+  "medida_inventario_m": [
+   0.238,
+   0.238,
+   0.1
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 1910 tri > 400 sin deformar: retocar en Blender",
+   "7 grupos de dibujo > 4: atlas de texturas"
+  ]
+ },
+ {
+  "id": "mtz_obj_027",
+  "ref": "MTZ-OBJ-027",
+  "nombre": "Botellín de refresco con corona",
+  "sector": "Bares y timbiriches",
+  "tri_original": 2060,
+  "presupuesto": 400,
+  "tri_cerca": 726,
+  "tri_lejos": 489,
+  "grupos": 4,
+  "texturas": 3,
+  "tex_px_max": 192,
+  "bytes_m3d": 67272,
+  "bytes_m3d_lejos": 57844,
+  "medida_m": [
+   0.068,
+   0.069,
+   0.25
+  ],
+  "medida_inventario_m": [
+   0.068,
+   0.069,
+   0.25
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 726 tri > 400 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_028",
+  "ref": "MTZ-OBJ-028",
+  "nombre": "Vaso alto con hielo y hierbabuena",
+  "sector": "Bares de Narváez",
+  "tri_original": 1532,
+  "presupuesto": 400,
+  "tri_cerca": 888,
+  "tri_lejos": 788,
+  "grupos": 5,
+  "texturas": 3,
+  "tex_px_max": 192,
+  "bytes_m3d": 55892,
+  "bytes_m3d_lejos": 51424,
+  "medida_m": [
+   0.088,
+   0.084,
+   0.181
+  ],
+  "medida_inventario_m": [
+   0.088,
+   0.084,
+   0.181
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 888 tri > 400 sin deformar: retocar en Blender",
+   "5 grupos de dibujo > 4: atlas de texturas"
+  ]
+ },
+ {
+  "id": "mtz_obj_029",
+  "ref": "MTZ-OBJ-029",
+  "nombre": "Aceitera y tapa de pico",
+  "sector": "Mesas y bares",
+  "tri_original": 2036,
+  "presupuesto": 400,
+  "tri_cerca": 530,
+  "tri_lejos": 304,
+  "grupos": 2,
+  "texturas": 2,
+  "tex_px_max": 192,
+  "bytes_m3d": 51584,
+  "bytes_m3d_lejos": 41188,
+  "medida_m": [
+   0.078,
+   0.077,
+   0.197
+  ],
+  "medida_inventario_m": [
+   0.078,
+   0.077,
+   0.197
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 530 tri > 400 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_030",
+  "ref": "MTZ-OBJ-030",
+  "nombre": "Servilletero triangular de aluminio",
+  "sector": "Mesas y bares",
+  "tri_original": 1171,
+  "presupuesto": 400,
+  "tri_cerca": 463,
+  "tri_lejos": 193,
+  "grupos": 3,
+  "texturas": 3,
+  "tex_px_max": 192,
+  "bytes_m3d": 33408,
+  "bytes_m3d_lejos": 27536,
+  "medida_m": [
+   0.128,
+   0.071,
+   0.129
+  ],
+  "medida_inventario_m": [
+   0.128,
+   0.071,
+   0.129
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 463 tri > 400 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_031",
+  "ref": "MTZ-OBJ-031",
+  "nombre": "Menú de mesa grapado",
+  "sector": "Mesas y bares",
+  "tri_original": 9470,
+  "presupuesto": 400,
+  "tri_cerca": 1402,
+  "tri_lejos": 936,
+  "grupos": 3,
+  "texturas": 2,
+  "tex_px_max": 192,
+  "bytes_m3d": 374948,
+  "bytes_m3d_lejos": 323744,
+  "medida_m": [
+   0.164,
+   0.266,
+   0.215
+  ],
+  "medida_inventario_m": [
+   0.164,
+   0.33,
+   0.339
+  ],
+  "escala": 0.78,
+  "avisos": [
+   "cerca 1402 tri > 400 sin deformar: retocar en Blender",
+   "escala 0.78× frente al inventario: revisar unidades/ejes"
+  ]
+ },
+ {
+  "id": "mtz_obj_032",
+  "ref": "MTZ-OBJ-032",
+  "nombre": "Bombillo y pantalla metálica esmaltada",
+  "sector": "Puesto de comida",
+  "tri_original": 1668,
+  "presupuesto": 400,
+  "tri_cerca": 598,
+  "tri_lejos": 378,
+  "grupos": 3,
+  "texturas": 3,
+  "tex_px_max": 192,
+  "bytes_m3d": 41184,
+  "bytes_m3d_lejos": 33440,
+  "medida_m": [
+   0.222,
+   0.222,
+   0.259
+  ],
+  "medida_inventario_m": [
+   0.222,
+   0.222,
+   0.259
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 598 tri > 400 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_033",
+  "ref": "MTZ-OBJ-033",
+  "nombre": "Saco húmedo y atado de ribera",
+  "sector": "Ribera urbana",
+  "tri_original": 4868,
+  "presupuesto": 1200,
+  "tri_cerca": 1387,
+  "tri_lejos": 491,
+  "grupos": 2,
+  "texturas": 2,
+  "tex_px_max": 192,
+  "bytes_m3d": 126332,
+  "bytes_m3d_lejos": 100068,
+  "medida_m": [
+   0.371,
+   0.341,
+   0.28
+  ],
+  "medida_inventario_m": [
+   0.371,
+   0.341,
+   0.28
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 1387 tri > 1200 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_034",
+  "ref": "MTZ-OBJ-034",
+  "nombre": "Botella PET aplastada con etiqueta arrancada",
+  "sector": "Ribera urbana",
+  "tri_original": 1682,
+  "presupuesto": 400,
+  "tri_cerca": 1202,
+  "tri_lejos": 916,
+  "grupos": 3,
+  "texturas": 3,
+  "tex_px_max": 192,
+  "bytes_m3d": 39972,
+  "bytes_m3d_lejos": 35376,
+  "medida_m": [
+   0.113,
+   0.111,
+   0.208
+  ],
+  "medida_inventario_m": [
+   0.113,
+   0.112,
+   0.208
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 1202 tri > 400 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_035",
+  "ref": "MTZ-OBJ-035",
+  "nombre": "Caja de cartón vencida con aletas abiertas",
+  "sector": "Ribera urbana",
+  "tri_original": 1080,
+  "presupuesto": 1200,
+  "tri_cerca": 1080,
+  "tri_lejos": 910,
+  "grupos": 2,
+  "texturas": 2,
+  "tex_px_max": 192,
+  "bytes_m3d": 50188,
+  "bytes_m3d_lejos": 49168,
+  "medida_m": [
+   0.469,
+   0.391,
+   0.188
+  ],
+  "medida_inventario_m": [
+   0.469,
+   0.391,
+   0.188
+  ],
+  "escala": 1,
+  "avisos": []
+ },
+ {
+  "id": "mtz_obj_036",
+  "ref": "MTZ-OBJ-036",
+  "nombre": "Lata de bebida abollada",
+  "sector": "Ribera urbana",
+  "tri_original": 2960,
+  "presupuesto": 400,
+  "tri_cerca": 1042,
+  "tri_lejos": 672,
+  "grupos": 3,
+  "texturas": 3,
+  "tex_px_max": 192,
+  "bytes_m3d": 80800,
+  "bytes_m3d_lejos": 67068,
+  "medida_m": [
+   0.078,
+   0.073,
+   0.119
+  ],
+  "medida_inventario_m": [
+   0.078,
+   0.073,
+   0.119
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 1042 tri > 400 sin deformar: retocar en Blender"
+  ]
+ },
+ {
+  "id": "mtz_obj_037",
+  "ref": "MTZ-OBJ-037",
+  "nombre": "Botella de vinagre de mostrador",
+  "sector": "Mercado de barrio",
+  "tri_original": 1496,
+  "presupuesto": 400,
+  "tri_cerca": 623,
+  "tri_lejos": 382,
+  "grupos": 4,
+  "texturas": 3,
+  "tex_px_max": 192,
+  "bytes_m3d": 46668,
+  "bytes_m3d_lejos": 39980,
+  "medida_m": [
+   0.074,
+   0.074,
+   0.22
+  ],
+  "medida_inventario_m": [
+   0.074,
+   0.074,
+   0.22
+  ],
+  "escala": 1,
+  "avisos": [
+   "cerca 623 tri > 400 sin deformar: retocar en Blender"
+  ]
+ }
+]

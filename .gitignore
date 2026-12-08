@@ -5,3 +5,6 @@ fuente/ARTIFICE.html
 servidor-cf/node_modules
 servidor-cf/.wrangler
 entregas/
+
+# binarios convertidos de los lotes de Drive: se regeneran con tools/biblioteca/convertir-lote.js
+arte/lotes/m3d/

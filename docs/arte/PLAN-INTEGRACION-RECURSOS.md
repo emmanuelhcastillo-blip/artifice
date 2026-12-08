@@ -94,10 +94,19 @@ mercancía como una sola malla instanciable).
 5. Captura antes/después desde las mismas poses del recorrido (Libertad, Vigía, Narváez, Calixto) y recorrido completo
    de rendimiento; si empeora p95 o memoria, se revierte.
 
-## 5 · Bloqueo
+## 5 · Resultado real de la conversión (8-dic-2026)
 
-Los ZIP están en el Drive privado y el conector de Drive de esta sesión solo los entrega como texto base64 dentro de
-la conversación (3–20 MB por ZIP), lo que no es viable. Hace falta traerlos al repositorio:
-descargar `ARTIFICE-OBJETOS-CALLE-01.zip` y `ARTIFICE-OBJETOS-02-A/B/C.zip` y subirlos en GitHub a una rama aparte
-(por ejemplo `assets/lotes-objetos`, «Add file → Upload files», cada ZIP pesa menos de 25 MB). En cuanto estén,
-se ejecuta `node tools/biblioteca/convertir-lote.js` sobre cada lote y se publica el informe real por pieza.
+Los 4 ZIP se descargaron completos (tamaños idénticos a Drive) y las 37 piezas se convirtieron sin errores:
+[informe por pieza](INFORME-OBJETOS-CALLE.md) · [lámina original / cerca / lejos](lamina-objetos-calle.jpg).
+
+- Triángulos de las 37 piezas: **220,531 originales → 80,268 de cerca → 56,653 de lejos** (con error máximo del 1 % de la pieza en la versión de cerca).
+- Lote 01 (7 piezas) usa colores de material sin textura; lote 02 (30 piezas) trae texturas de 192 px.
+- **Para rehacer en Blender** (no bajan sin deformarse): 004 papelera de malla (11.976 tri, mejor como tarjeta con transparencia),
+  010 caja ranurada (5.086), 003 timbiriche (4.670 y 9 grupos de dibujo).
+- **Atlas de texturas** pendiente en 003, 008, 009, 016, 018, 021, 022, 025, 026, 028 (5–9 grupos).
+- 008 puesto de chapa: el nivel lejano deforma el techo; usar como lejano la versión de cerca o un proxy de caja.
+- 031 menú grapado mide 0,27 m de alto frente a 0,34 m del inventario: probablemente el inventario mide la hoja abierta; revisar.
+- Los binarios M3D salen en `arte/lotes/m3d/` (ignorado en git, 16 MB) y se regeneran con el conversor desde los ZIP.
+
+## 6 · Acceso
+Los ZIP se bajaron con la carpeta compartida por enlace. Conviene volver a dejar la carpeta en «Restringido».
