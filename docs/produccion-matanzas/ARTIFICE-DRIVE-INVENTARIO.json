@@ -1,0 +1,561 @@
+{
+  "root": {
+    "url": "https://drive.google.com/drive/folders/13w-GqubNZebTmQsAqIVa85yiP4EjR2oY",
+    "entries": [
+      {
+        "name": "05 · Atlas ampliado, modelos 3D y rendimiento Android",
+        "id": "1mOgVTLLYDj5JJCxLTtVbHkH4RIadC-BQ",
+        "url": "https://drive.google.com/drive/folders/1mOgVTLLYDj5JJCxLTtVbHkH4RIadC-BQ",
+        "kind": "folder"
+      },
+      {
+        "name": "04 · Materiales y modelos para producción",
+        "id": "189D-ZxxqJyq-SKf1A48j3zUso_ByIH_d",
+        "url": "https://drive.google.com/drive/folders/189D-ZxxqJyq-SKf1A48j3zUso_ByIH_d",
+        "kind": "folder"
+      },
+      {
+        "name": "01 · Referencias 2025–2026",
+        "id": "17ViFqP_3vI-4bESLSHFSwCjAcpsjn6m0",
+        "url": "https://drive.google.com/drive/folders/17ViFqP_3vI-4bESLSHFSwCjAcpsjn6m0",
+        "kind": "folder"
+      },
+      {
+        "name": "02 · Fotografías con licencia abierta",
+        "id": "1X4_jZfs-YJC888OFor0ShBCfv3u3C9ZA",
+        "url": "https://drive.google.com/drive/folders/1X4_jZfs-YJC888OFor0ShBCfv3u3C9ZA",
+        "kind": "folder"
+      },
+      {
+        "name": "03 · Cobertura y uso en el juego",
+        "id": "1HGAJQb_97qYXLgR4THQUS8vTacxdm387",
+        "url": "https://drive.google.com/drive/folders/1HGAJQb_97qYXLgR4THQUS8vTacxdm387",
+        "kind": "folder"
+      }
+    ]
+  },
+  "ref": {
+    "url": "https://drive.google.com/drive/folders/17ViFqP_3vI-4bESLSHFSwCjAcpsjn6m0",
+    "entries": [
+      {
+        "name": "Lote ampliado · Índice visual 2025–2026",
+        "id": "1QQALUQp-e5l2K7ZL272pbmkMLuk3Qpy0",
+        "url": "https://drive.google.com/drive/folders/1QQALUQp-e5l2K7ZL272pbmkMLuk3Qpy0",
+        "kind": "folder"
+      },
+      {
+        "name": "Fototeca Matanzas 2025-2026.html",
+        "id": "1QM8f45ITiPTe35j5eXqOqo-WuqUk8ans",
+        "url": "https://drive.google.com/file/d/1QM8f45ITiPTe35j5eXqOqo-WuqUk8ans/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Fototeca Matanzas 2025-2026.pdf",
+        "id": "1pODnh8URswzGn0OWw0pjcffVuKCxqiW1",
+        "url": "https://drive.google.com/file/d/1pODnh8URswzGn0OWw0pjcffVuKCxqiW1/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Indice de referencias 2025-2026.csv",
+        "id": "138wLB_CeKuAcOLAivZzKHfL3GJzfFTAE",
+        "url": "https://drive.google.com/file/d/138wLB_CeKuAcOLAivZzKHfL3GJzfFTAE/view?usp=drivesdk",
+        "kind": "file"
+      }
+    ]
+  },
+  "foto": {
+    "url": "https://drive.google.com/drive/folders/1X4_jZfs-YJC888OFor0ShBCfv3u3C9ZA",
+    "entries": [
+      {
+        "name": "Matanzas - statue Piet Heyn (front).jpg",
+        "id": "1xmgv5Ur_o6bSx5Q62qM2vVoRcabov1Pl",
+        "url": "https://drive.google.com/file/d/1xmgv5Ur_o6bSx5Q62qM2vVoRcabov1Pl/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Licencias - fotos nuevas con fecha de toma.csv",
+        "id": "1dPF6wrjjSknOQv5RimYs9DCijuQwgKFK",
+        "url": "https://drive.google.com/file/d/1dPF6wrjjSknOQv5RimYs9DCijuQwgKFK/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Matanzas - statue Piet Heyn (back).jpg",
+        "id": "1rtHrIGJukwxjzNZgS_nOvoDZ_wwxiqLP",
+        "url": "https://drive.google.com/file/d/1rtHrIGJukwxjzNZgS_nOvoDZ_wwxiqLP/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Fuentes y licencias fotos abiertas.tsv",
+        "id": "1fu2-dQp6bG4ROm4r5fOJWqwu4QBOHpsf",
+        "url": "https://drive.google.com/file/d/1fu2-dQp6bG4ROm4r5fOJWqwu4QBOHpsf/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Lamina - fotos de referencia abiertas.jpg",
+        "id": "19P5j9jDo9OAH4vA-PKogO7PUjcqdKzYR",
+        "url": "https://drive.google.com/file/d/19P5j9jDo9OAH4vA-PKogO7PUjcqdKzYR/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "OES-12-Puente-de-Bacunayagua,-2023.jpg",
+        "id": "1t2x2pI3GgB1nDJl42ma4B7FfNjXhi0qp",
+        "url": "https://drive.google.com/file/d/1t2x2pI3GgB1nDJl42ma4B7FfNjXhi0qp/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "CEN-15-Buildings-in-Matanzas.jpg",
+        "id": "1LWfj1Hdp0BoQWkBAAAVZLI8dKp4XY5BD",
+        "url": "https://drive.google.com/file/d/1LWfj1Hdp0BoQWkBAAAVZLI8dKp4XY5BD/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "VIA-16-Matanzas-municipal-sign.jpg",
+        "id": "13_DWyNATgO78HIdgkUZHxu9YKIyU5dOj",
+        "url": "https://drive.google.com/file/d/13_DWyNATgO78HIdgkUZHxu9YKIyU5dOj/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "CEN-17-Matanzas,-Cuba.jpg",
+        "id": "1F8OO5fUj93DI24r0StGPcy8GmKkZXBOE",
+        "url": "https://drive.google.com/file/d/1F8OO5fUj93DI24r0StGPcy8GmKkZXBOE/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "OES-13-Puente-de-Bacunayagua.jpg",
+        "id": "1BPImaqGyFgvB6p_ZYR0gU4MQ-PlF-aGI",
+        "url": "https://drive.google.com/file/d/1BPImaqGyFgvB6p_ZYR0gU4MQ-PlF-aGI/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "SAN-07-Calixto-García-Bridge-entrance-2019.jpg",
+        "id": "1dex7lP33GShnEhZt7hvPXFghFytC17MT",
+        "url": "https://drive.google.com/file/d/1dex7lP33GShnEhZt7hvPXFghFytC17MT/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "YUM-10-Puente-de-la-Concordia,-Matanzas-2019.jpg",
+        "id": "1C6ML4qOdVKZJCPatHh7GaH4bpSZ5VEDu",
+        "url": "https://drive.google.com/file/d/1C6ML4qOdVKZJCPatHh7GaH4bpSZ5VEDu/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "SAN-08-Calixto-García-Bridge-inside-2019.jpg",
+        "id": "1MIaFj-Ds9Q_LfzIKABoBaNV5dxoKTCA1",
+        "url": "https://drive.google.com/file/d/1MIaFj-Ds9Q_LfzIKABoBaNV5dxoKTCA1/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "VIG-06-Workers-on-the-Teatro-Sauto-(5978499946).jpg",
+        "id": "1X_lOOOe3tPQVyAYDtbam8AIcOTKasZIR",
+        "url": "https://drive.google.com/file/d/1X_lOOOe3tPQVyAYDtbam8AIcOTKasZIR/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "CEN-11-A-Bell-and-the-South-Tower-of-the-Matanzas-Cathedral.jpg",
+        "id": "1hOSexYuh7tHQr-w73i9uEKzbDz_rN0Rb",
+        "url": "https://drive.google.com/file/d/1hOSexYuh7tHQr-w73i9uEKzbDz_rN0Rb/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "LIB-02-Parque-Libertad-(5978575312).jpg",
+        "id": "1B__4AWl4Y3lmqd3zSlMUwTJQ6HMgklPn",
+        "url": "https://drive.google.com/file/d/1B__4AWl4Y3lmqd3zSlMUwTJQ6HMgklPn/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "LIB-01-Plaza-de-la-Libertad-Matanzas.jpg",
+        "id": "1wfZ7C1SXM8aPK64yGpazsLFEAcZb8-mE",
+        "url": "https://drive.google.com/file/d/1wfZ7C1SXM8aPK64yGpazsLFEAcZb8-mE/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "PNU-03-Streets-of-Pueblo-Nuevo,-Matanzas.jpg",
+        "id": "1iBLhTiTbbmTW34GYpJrbX6-Z0c3WNSEA",
+        "url": "https://drive.google.com/file/d/1iBLhTiTbbmTW34GYpJrbX6-Z0c3WNSEA/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "PNU-04-Palmar-de-Junco---Entrance.jpg",
+        "id": "1DcIovFo8G8fpywtcRftJL5E5wDObD6fX",
+        "url": "https://drive.google.com/file/d/1DcIovFo8G8fpywtcRftJL5E5wDObD6fX/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "VIG-05-Sauto-Theater-in-the-Matanzas-City.jpg",
+        "id": "1YA4CyGjdLkmyJ1CYsoD1-Yr9DPu60CCT",
+        "url": "https://drive.google.com/file/d/1YA4CyGjdLkmyJ1CYsoD1-Yr9DPu60CCT/view?usp=drivesdk",
+        "kind": "file"
+      }
+    ]
+  },
+  "map": {
+    "url": "https://drive.google.com/drive/folders/1HGAJQb_97qYXLgR4THQUS8vTacxdm387",
+    "entries": [
+      {
+        "name": "Parque de la Libertad - cuatro alrededores.md",
+        "id": "14h-q8kc4SoOI9PJKOknZqkHNuvq77bzD",
+        "url": "https://docs.google.com/document/d/14h-q8kc4SoOI9PJKOknZqkHNuvq77bzD/edit?usp=drivesdk&ouid=101930709564226069871&rtpof=true&sd=true",
+        "kind": "file"
+      }
+    ]
+  },
+  "material": {
+    "url": "https://drive.google.com/drive/folders/189D-ZxxqJyq-SKf1A48j3zUso_ByIH_d",
+    "entries": [
+      {
+        "name": "Lote ampliado · Recursos organizados",
+        "id": "15b2pvRc_suFoKbDognc4Z2s5UwKnsOEw",
+        "url": "https://drive.google.com/drive/folders/15b2pvRc_suFoKbDognc4Z2s5UwKnsOEw",
+        "kind": "folder"
+      },
+      {
+        "name": "Artifice - materiales y modelos CC0.zip",
+        "id": "1flBFl3pXjTA3u_uYqGdV6Q2oGmgsxwge",
+        "url": "https://drive.google.com/file/d/1flBFl3pXjTA3u_uYqGdV6Q2oGmgsxwge/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Lamina - modelos Blender.jpg",
+        "id": "1F-5ASvoMMCrdqD3YyEt0f0_UdqDvhimL",
+        "url": "https://drive.google.com/file/d/1F-5ASvoMMCrdqD3YyEt0f0_UdqDvhimL/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Lamina - materiales descargados.jpg",
+        "id": "1awRzdKGGOFKbQKLJLeUVjd2G_xKZ3QMi",
+        "url": "https://drive.google.com/file/d/1awRzdKGGOFKbQKLJLeUVjd2G_xKZ3QMi/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Materiales - licencias y pendientes.md",
+        "id": "1z-HR8T9V8CMbKpogaSJshiLC8rE4X1Tg",
+        "url": "https://docs.google.com/document/d/1z-HR8T9V8CMbKpogaSJshiLC8rE4X1Tg/edit?usp=drivesdk&ouid=101930709564226069871&rtpof=true&sd=true",
+        "kind": "file"
+      }
+    ]
+  },
+  "prod": {
+    "url": "https://drive.google.com/drive/folders/1mOgVTLLYDj5JJCxLTtVbHkH4RIadC-BQ",
+    "entries": [
+      {
+        "name": "Artifice - P0-02 carga escalonada.zip",
+        "id": "1wZXQtttA6v4bfvX1DlDcpmqwBwECWNn3",
+        "url": "https://drive.google.com/file/d/1wZXQtttA6v4bfvX1DlDcpmqwBwECWNn3/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "CONTROL-OPTIMIZACION.md",
+        "id": "1VJz2-hBId6xbKizkaddw1SWVMdklpSBn",
+        "url": "https://docs.google.com/document/d/1VJz2-hBId6xbKizkaddw1SWVMdklpSBn/edit?usp=drivesdk&ouid=101930709564226069871&rtpof=true&sd=true",
+        "kind": "file"
+      },
+      {
+        "name": "Artifice - pruebas WebGL2 P0-01.zip",
+        "id": "1ncm2r8iI-q0cyZ8du56uQyY4tMAnupUF",
+        "url": "https://drive.google.com/file/d/1ncm2r8iI-q0cyZ8du56uQyY4tMAnupUF/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Estado P0-01.md",
+        "id": "1CH9k4rn4m_trG4Qv73Ba60XP7Hefyjv_",
+        "url": "https://docs.google.com/document/d/1CH9k4rn4m_trG4Qv73Ba60XP7Hefyjv_/edit?usp=drivesdk&ouid=101930709564226069871&rtpof=true&sd=true",
+        "kind": "file"
+      },
+      {
+        "name": "Artifice - P0-01 candidato.zip",
+        "id": "1Zvu-TGcj8L7qgWbOvjgNfYJa5ayL6IFr",
+        "url": "https://drive.google.com/file/d/1Zvu-TGcj8L7qgWbOvjgNfYJa5ayL6IFr/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "EMPEZAR AQUI - Artifice.md",
+        "id": "1lzpw5q209tTNWsc4ww_lIdQIOKaK0uNA",
+        "url": "https://docs.google.com/document/d/1lzpw5q209tTNWsc4ww_lIdQIOKaK0uNA/edit?usp=drivesdk&ouid=101930709564226069871&rtpof=true&sd=true",
+        "kind": "file"
+      },
+      {
+        "name": "PROMPT-CONTINUIDAD.md",
+        "id": "1MGHM_XRnsyNGhn0vjEhWWVf_q5Ij20Es",
+        "url": "https://docs.google.com/document/d/1MGHM_XRnsyNGhn0vjEhWWVf_q5Ij20Es/edit?usp=drivesdk&ouid=101930709564226069871&rtpof=true&sd=true",
+        "kind": "file"
+      },
+      {
+        "name": "RENDIMIENTO-ANDROID.md",
+        "id": "1fAS3zog7P5-03BxN8FHRSLrl8r80qZqc",
+        "url": "https://docs.google.com/document/d/1fAS3zog7P5-03BxN8FHRSLrl8r80qZqc/edit?usp=drivesdk&ouid=101930709564226069871&rtpof=true&sd=true",
+        "kind": "file"
+      },
+      {
+        "name": "INVENTARIO-RESUMEN.json",
+        "id": "1gRMbeZjgW9f8gBTB2nayNlDG7e7CwVgw",
+        "url": "https://drive.google.com/file/d/1gRMbeZjgW9f8gBTB2nayNlDG7e7CwVgw/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Matanzas - 71 referencias nuevas.zip",
+        "id": "18IneeurMw6DR3kwdF2Jv3pG9aloUqFgr",
+        "url": "https://drive.google.com/file/d/18IneeurMw6DR3kwdF2Jv3pG9aloUqFgr/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Artifice - catalogo maestro.csv",
+        "id": "1e3V6dCMmWRcorXq0A0W-f9R1Ykb7ASdJ",
+        "url": "https://drive.google.com/file/d/1e3V6dCMmWRcorXq0A0W-f9R1Ykb7ASdJ/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Inventario - totales.json",
+        "id": "17f0P-umPC4-R56pSXzo4Vy3mVir3o7BM",
+        "url": "https://drive.google.com/file/d/17f0P-umPC4-R56pSXzo4Vy3mVir3o7BM/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Artifice - biblioteca para elegir.html",
+        "id": "1oJqiT6s5BLpHZ1CbFoBRjhKk21NAG_Wv",
+        "url": "https://drive.google.com/file/d/1oJqiT6s5BLpHZ1CbFoBRjhKk21NAG_Wv/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Artifice - 20 optimizaciones Android.pdf",
+        "id": "1izWHr7-WolDBPz2cM6AUmgY6wpvcNMnW",
+        "url": "https://drive.google.com/file/d/1izWHr7-WolDBPz2cM6AUmgY6wpvcNMnW/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Materiales urbanos - 256px.zip",
+        "id": "1D_cthUTJe_ZndEVBERcJ3w3P8tXbw-iK",
+        "url": "https://drive.google.com/file/d/1D_cthUTJe_ZndEVBERcJ3w3P8tXbw-iK/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Materiales nuevos - 512px.zip",
+        "id": "1cMsACmmbiOBk-seyQ7kpS8SLGMW-q0lK",
+        "url": "https://drive.google.com/file/d/1cMsACmmbiOBk-seyQ7kpS8SLGMW-q0lK/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Mapa - vista de conjunto.png",
+        "id": "1rJhBh8xkrLisRpw_EyBsaO4mvHoYlTsX",
+        "url": "https://drive.google.com/file/d/1rJhBh8xkrLisRpw_EyBsaO4mvHoYlTsX/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Modelos GLB · calidad completa y malla ligera",
+        "id": "1xeHV9w-n6YOpKWU0K5yp4uUbr7XY59l-",
+        "url": "https://drive.google.com/drive/folders/1xeHV9w-n6YOpKWU0K5yp4uUbr7XY59l-",
+        "kind": "folder"
+      },
+      {
+        "name": "Matanzas - puntos de referencia.csv",
+        "id": "11UJamUjK3tfFbe-ph56tku3pgLnb6aEn",
+        "url": "https://drive.google.com/file/d/11UJamUjK3tfFbe-ph56tku3pgLnb6aEn/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Matanzas - mapa de anclas.geojson",
+        "id": "1lWmE-6XTzd2CgFRlYqNIcDdHjQXpBKnb",
+        "url": "https://drive.google.com/file/d/1lWmE-6XTzd2CgFRlYqNIcDdHjQXpBKnb/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Artifice - Mapa visual de Matanzas.html",
+        "id": "14BB9B8zdd1WGCDq4xzXCVifovHEVSiZL",
+        "url": "https://drive.google.com/file/d/14BB9B8zdd1WGCDq4xzXCVifovHEVSiZL/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "kind": "file",
+        "id": "1L7PW5IBSSTBX6Qq-ZrhcvEweTvcMqJtC",
+        "name": "Artifice - P0-03 entrada por fases.zip",
+        "url": "https://drive.google.com/file/d/1L7PW5IBSSTBX6Qq-ZrhcvEweTvcMqJtC/view"
+      }
+    ]
+  },
+  "glb": {
+    "url": "https://drive.google.com/drive/folders/1xeHV9w-n6YOpKWU0K5yp4uUbr7XY59l-",
+    "entries": [
+      {
+        "name": "MANIFIESTO-GLB-ARTIFICE.json",
+        "id": "1Z8JzqpOXdD0nZx6phDoLBpowQ5HLygKv",
+        "url": "https://drive.google.com/file/d/1Z8JzqpOXdD0nZx6phDoLBpowQ5HLygKv/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "id": "1vZVNCSZCXrBTZu7gMsTOM_wBk1OwC-vv",
+        "url": "https://drive.google.com/file/d/1vZVNCSZCXrBTZu7gMsTOM_wBk1OwC-vv/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-GLB-mallas-ligeras.jpg",
+        "id": "1UkpDlrNDfKlOaIHLAPCJP2yFZQXIfXGG",
+        "url": "https://drive.google.com/file/d/1UkpDlrNDfKlOaIHLAPCJP2yFZQXIfXGG/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "LEEME-MODELOS.md",
+        "id": "1E50F2u3f7-vgbZ52HosT1NDCgbp3BB5-",
+        "url": "https://docs.google.com/document/d/1E50F2u3f7-vgbZ52HosT1NDCgbp3BB5-/edit?usp=drivesdk&ouid=101930709564226069871&rtpof=true&sd=true",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-GLB-nuevos-07.zip",
+        "id": "1gVK4ajHzk6WknYz06PkwyX7iIGkkKRIs",
+        "url": "https://drive.google.com/file/d/1gVK4ajHzk6WknYz06PkwyX7iIGkkKRIs/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-GLB-nuevos-08.zip",
+        "id": "1I_HlQfsX8LeYlFI-H1ZqqLoT1I-PTrQ9",
+        "url": "https://drive.google.com/file/d/1I_HlQfsX8LeYlFI-H1ZqqLoT1I-PTrQ9/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-GLB-revisados-01.zip",
+        "id": "1_BnHAHLkIPNSMPVbTiotbHbRZuFAMbzo",
+        "url": "https://drive.google.com/file/d/1_BnHAHLkIPNSMPVbTiotbHbRZuFAMbzo/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "MODELOS-GLB-ARTIFICE.csv",
+        "id": "1QGv0jca96m8hdgcIjKNFZZbzsBNel0op",
+        "url": "https://drive.google.com/file/d/1QGv0jca96m8hdgcIjKNFZZbzsBNel0op/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-GLB-nuevos-06.zip",
+        "id": "1AUiRmk7VovS6GugshGL0Wg-XtMGnWQPN",
+        "url": "https://drive.google.com/file/d/1AUiRmk7VovS6GugshGL0Wg-XtMGnWQPN/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-GLB-nuevos-02.zip",
+        "id": "168YeIYJR47WZ6Yx7o2_rz-tn42VrMKPh",
+        "url": "https://drive.google.com/file/d/168YeIYJR47WZ6Yx7o2_rz-tn42VrMKPh/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-GLB-nuevos-03.zip",
+        "id": "1gh-ydnlM42ZG4w_ErD1BiEBhDUMuSKdK",
+        "url": "https://drive.google.com/file/d/1gh-ydnlM42ZG4w_ErD1BiEBhDUMuSKdK/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-GLB-nuevos-04.zip",
+        "id": "1cwwV9CF8siPtBf2p58Ma-YOfVqSb5upg",
+        "url": "https://drive.google.com/file/d/1cwwV9CF8siPtBf2p58Ma-YOfVqSb5upg/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-GLB-nuevos-05.zip",
+        "id": "1WN-PJ-Fko3wgXw6bW7u7pgDFtbjqUNGO",
+        "url": "https://drive.google.com/file/d/1WN-PJ-Fko3wgXw6bW7u7pgDFtbjqUNGO/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-GLB-nuevos-01.zip",
+        "id": "1jwqL4Hf22xAU7mluHDvaJHzn5b-h38hl",
+        "url": "https://drive.google.com/file/d/1jwqL4Hf22xAU7mluHDvaJHzn5b-h38hl/view?usp=drivesdk",
+        "kind": "file"
+      }
+    ]
+  },
+  "lote": {
+    "url": "https://drive.google.com/drive/folders/15b2pvRc_suFoKbDognc4Z2s5UwKnsOEw",
+    "entries": [
+      {
+        "name": "Manifiesto-recursos.json",
+        "id": "1oAwyljJhYaLHX_lF7_Ec2wAiEu7Ac6Av",
+        "url": "https://drive.google.com/file/d/1oAwyljJhYaLHX_lF7_Ec2wAiEu7Ac6Av/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-CC0-lote200-02.zip",
+        "id": "1j4ACh_CKoh0ohM9IsLTLQcYAPjp8c7qb",
+        "url": "https://drive.google.com/file/d/1j4ACh_CKoh0ohM9IsLTLQcYAPjp8c7qb/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-CC0-lote200-04.zip",
+        "id": "10C-s10wYPHd6nhOz8eoQ5Kv5s1BIIAUa",
+        "url": "https://drive.google.com/file/d/10C-s10wYPHd6nhOz8eoQ5Kv5s1BIIAUa/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Manifiesto-recursos.csv",
+        "id": "1Id4LAME-iqLYp7ZrCaIaifQPkSA0OEOo",
+        "url": "https://drive.google.com/file/d/1Id4LAME-iqLYp7ZrCaIaifQPkSA0OEOo/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Indice de los 166 recursos.csv",
+        "id": "1I8_M7WFLFAVzf-CzP53vfP5Qj5rs5kIu",
+        "url": "https://drive.google.com/file/d/1I8_M7WFLFAVzf-CzP53vfP5Qj5rs5kIu/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-CC0-lote200-03.zip",
+        "id": "1j8MdOizpol4Zj0qFgc2ZZ6EGmgc4Yzoo",
+        "url": "https://drive.google.com/file/d/1j8MdOizpol4Zj0qFgc2ZZ6EGmgc4Yzoo/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-CC0-lote200-05.zip",
+        "id": "1yI570dwv9iOO6KltflAdw41dlSu1B2T1",
+        "url": "https://drive.google.com/file/d/1yI570dwv9iOO6KltflAdw41dlSu1B2T1/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Artifice-CC0-lote200-muestras.jpg",
+        "id": "1tdmZseXG9xrJK5OhUU0YNsji4xkAL-PV",
+        "url": "https://drive.google.com/file/d/1tdmZseXG9xrJK5OhUU0YNsji4xkAL-PV/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "ARTIFICE-CC0-lote200-01.zip",
+        "id": "1mOwDxbe2CfbKJH9fgSKpoArM7I-lYstP",
+        "url": "https://drive.google.com/file/d/1mOwDxbe2CfbKJH9fgSKpoArM7I-lYstP/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Artifice - ambientCG complementos CC0.zip",
+        "id": "1TFBORTis8HpqLN-NWmrbkT0Sewrd8gEb",
+        "url": "https://drive.google.com/file/d/1TFBORTis8HpqLN-NWmrbkT0Sewrd8gEb/view?usp=drivesdk",
+        "kind": "file"
+      }
+    ]
+  },
+  "refplus": {
+    "url": "https://drive.google.com/drive/folders/1QQALUQp-e5l2K7ZL272pbmkMLuk3Qpy0",
+    "entries": [
+      {
+        "name": "LEEME - usar las referencias.txt",
+        "id": "1viMZz-NY-bkyFXQPyPbtTL-H0opA2J3Y",
+        "url": "https://drive.google.com/file/d/1viMZz-NY-bkyFXQPyPbtTL-H0opA2J3Y/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Matanzas - anclas de modelado.geojson",
+        "id": "1bMBD4a_-PG4EF9TIEwOGHJa7FhrfR5Mt",
+        "url": "https://drive.google.com/file/d/1bMBD4a_-PG4EF9TIEwOGHJa7FhrfR5Mt/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Matanzas - fichas visuales 2025-2026.csv",
+        "id": "1QlNk1qDDypqL2fKNIbz83FFi_7liyk4B",
+        "url": "https://drive.google.com/file/d/1QlNk1qDDypqL2fKNIbz83FFi_7liyk4B/view?usp=drivesdk",
+        "kind": "file"
+      },
+      {
+        "name": "Matanzas - indice de imagenes 2025-2026.html",
+        "id": "14W3ybFD82sicQiW7q5hiQxDJXL_uKaZO",
+        "url": "https://drive.google.com/file/d/14W3ybFD82sicQiW7q5hiQxDJXL_uKaZO/view?usp=drivesdk",
+        "kind": "file"
+      }
+    ]
+  },
+  "handoff": {
+    "url": "https://drive.google.com/drive/folders/1EMyM2Il-0r06vD7mPphRezkDlH_3HcXJ",
+    "title": "00 · ENTREGA A CLAUDE - índice y láminas"
+  }
+}
