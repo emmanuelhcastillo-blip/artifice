@@ -1,0 +1,11 @@
+{
+  "total": 669,
+  "distribucion": {
+    "Foto de referencia": 367,
+    "Mapa de referencia": 1,
+    "Modelo 3D": 124,
+    "Material PBR": 174,
+    "Iluminación HDRI": 3
+  },
+  "elementos_nuevos": 206
+}
