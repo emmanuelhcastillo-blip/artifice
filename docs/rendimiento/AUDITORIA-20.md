@@ -13,7 +13,7 @@ Estados: **Aplicada+medida** (código y A/B en navegador) · **Parcial** · **Pe
 |---|---|---|---|
 | 1 | Instrumentación por fotograma y pase | Parcial | Recorrido mide p50/p95/p99, tareas largas, heap, buffers/VAO/bytes GL, draw calls, triángulos, pasos de tesela. Falta: tiempos GPU (no hay `EXT_disjoint_timer_query` en SwiftShader) y traza en APK. |
 | 2 | Arranque por fases | Parcial | Se mide tiempo hasta control (4,0–5,7 s desde «Jugar»). La aparición sigue en (0,0) «Matanzas Este», no en el parque. Falta medir en APK frío/caliente. |
-| 3 | Presupuesto de trabajo real | Aplicada, en medición | Cada paso de `mrConstruir` se mide (`MR.pasos`); se partieron árboles y la subida de cada malla en pasos separados. Resultado en `m3-pasos/`. |
+| 3 | Presupuesto de trabajo real | **Aplicada+medida** (navegador) | Cada paso de `mrConstruir` se mide (`MR.pasos`); árboles y subida de cada malla van en pasos separados. Dos pasadas (`m3-pasos/`): 279 pasos, máximo 43 y 37 ms, ninguno >50 ms. Barrido de mallas ≤0,5 ms; horneado tardío ≤36 ms. |
 | 4 | Worker y transferibles | Pendiente | No hay ningún Worker en el código. |
 | 5 | Liberación y cachés | **Aplicada+medida** | Teselas: libera los 5 grupos. Objetos: barrido de mallas SDF sin dueño + horneado perezoso de vecinos M3D. A/B abajo. Falta LRU por bytes y vueltas largas (20 min). |
 | 6 | Precarga direccional | Pendiente | `mrBombear` elige la tesela más cercana, sin mirar dirección. |
@@ -45,6 +45,12 @@ Conclusión: la liberación baja ~35 % los buffers GL, ~17 % la memoria GL y ~30
 (menos tareas >800 ms). El máximo aislado (1,1–1,7 s) aparece en ambas versiones: es ruido de SwiftShader o
 una causa previa, no del parche. El primer «empeoramiento» de `f1-mallas/` (9 tramos >800 ms, dos vueltas)
 no se reproduce. El tiempo hasta control varía 4,0–5,7 s entre pasadas iguales: hace falta medirlo en APK.
+
+## Hallazgo: los picos de 1,1–1,7 s no vienen del mundo
+
+Con la medida 3 instrumentada, ningún paso de tesela pasa de 43 ms y el barrido de mallas no pasa de 0,5 ms,
+pero siguen apareciendo tareas de 1,2–1,4 s (también en la base). Su origen está fuera del streaming de
+teselas: siguiente paso, perfil de CPU (CDP) de esos fotogramas concretos.
 
 ## Lo que bloquea cerrar la fase
 
