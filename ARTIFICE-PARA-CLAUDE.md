@@ -1,5 +1,7 @@
 # ARTÍFICE / MATANZAS: lee esto antes de continuar
 
+**Modelado original de la ciudad:** [07 · Matanzas real, 120 fichas y tres estudios](docs/produccion-matanzas/MATANZAS-ORIGINAL.md). Son sujetos de lugar real, no la biblioteca genérica. Sigue bloqueada toda integración de arte hasta probar las 20 optimizaciones.
+
 **Actualización 8 dic. 2026 (prioritaria):** [06 · Libertad 2026 y ampliación de modelos 3D](https://drive.google.com/drive/folders/1DDhyH6jaAISbEAUC7XUtv6WERaM3uR4i). Usa [guía de los cuatro frentes y el interior](docs/produccion-matanzas/LIBERTAD-2026.md), [32 fichas de referencia](docs/produccion-matanzas/LIBERTAD-EVIDENCIA.tsv) e [índice de 135 GLB adicionales](docs/produccion-matanzas/INDICE-135-MODELOS.csv): 65 candidatos Poly Haven con LOD, 70 maquetas Kenney. No se solapan por SKU con los 124 previos. Para estado de la plaza, la foto de 2011 es archivo histórico; lo desconocido no se inventa. No uses ningún recurso nuevo en juego hasta aprobar las 20 optimizaciones. No se actualiza retroactivamente el catálogo histórico de 669 entradas; este lote 06 lo amplía por separado.
 
 Guía de entrega para Claude y cualquier colaborador de Emmanuel. Los binarios, fuentes, licencias, fotografías y variantes se guardan en el Drive privado del proyecto. GitHub conserva el inventario, las instrucciones y los parches. No dupliques los paquetes pesados dentro del juego, ni cambies permisos para hacerlos públicos.
