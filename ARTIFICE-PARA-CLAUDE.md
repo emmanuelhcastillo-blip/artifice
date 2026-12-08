@@ -1,5 +1,7 @@
 # ARTÍFICE / MATANZAS: lee esto antes de continuar
 
+**Lote nuevo 09:** [Objetos de calle 02 · Puestos, comida y mercado](https://drive.google.com/drive/folders/1A6r4IFpJlctXQSmcsQRZfX5FlhlTBUFS). 30 modelos distintos (008–037) en GLB con texturas embebidas, Blender, renders e [inventario por pieza](https://drive.google.com/file/d/1F5XdSkBaitz1SrpPzC-uvZOBtpC-Z4j9/view). 13 basados en fotos locales de objetos o tipos visibles, 6 basados en bienes descritos con aspecto recreado y 11 interpretaciones. No cuentes interpretaciones como copias comprobadas. Revisar requisitos de LOD, instancias y adaptación al motor sin integrar hasta cerrar las 20 optimizaciones.
+
 **Meta vigente: 120 modelos originales de objetos pequeños (no arquitectura).** [08 · Objetos de calle 01 · Narváez y Catedral](https://drive.google.com/drive/folders/1FneM7xH4Qzwcimdao279C37PtuqfcM3E): siete estudios con GLB, Blender, renders, script y ficha por pieza. El lote 07 es referencia y no cuenta. El timbiriche PAN CON MINUTA corresponde al callejón de la Sacristía; los muebles de la terraza de fachada azul de Narváez están documentados en 2025, verificar estado y local antes de colocarlos. No situar «Vice» sin identificarlo. No importar estos recursos hasta validar las 20 optimizaciones.
 
 **Modelado original de la ciudad (histórico, criterio anterior):** [07 · Matanzas real, 120 fichas y tres estudios](docs/produccion-matanzas/MATANZAS-ORIGINAL.md). Son sujetos de lugar real, no la biblioteca genérica. Sigue bloqueada toda integración de arte hasta probar las 20 optimizaciones.
