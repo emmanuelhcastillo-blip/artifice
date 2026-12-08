@@ -106,8 +106,10 @@ void main(){vec3 vWr=vec3(vW.x,vW.y-relT(vW.xz),vW.z);
     else if(mL==1.||mL==3.||mL==5.||mL==11.){c*=.78+.32*g1;c=mix(c,c*.6,(1.-smoothstep(0.,.03,abs(g2-.5)))*.5);c=mix(c,vec3(.42,.38,.3),smoothstep(.6,.8,g3)*.18);}
     else if(mL==8.||mL==9.){float h=vWr.y;float hum=(1.-smoothstep(.2,1.6,h))*(.55+.45*vn3(vec3(vW.x*2.,0.,vW.z*2.)));
      float chorro=smoothstep(.55,.8,vn3(vec3(vW.x*2.3+vW.z*2.3,vW.y*.08,4.)))*.5;
-     float pela=smoothstep(.74,.77,vn3(vec3(vW.x*1.9+vW.z*1.9,vW.y*2.2,5.))*.75+g3*.25);
-     c=mix(c,c*vec3(.62,.6,.55),clamp(hum+chorro*.6,0.,1.)*.7);c=mix(c,vec3(.55,.36,.27)*(.8+.4*g3),pela*.85);c*=.9+.15*g1;}}
+     /* desgaste por edificio (g1, escala de 20 m): unas fachadas limpias, otras gastadas; el repello caído se concentra abajo y es raro */
+     float gasto=smoothstep(.38,.72,g1),pn=vn3(vec3(vW.x*1.1+vW.z*1.1,vW.y*1.3,5.))*.8+g3*.2,zona=gasto*(.3+.7*(1.-smoothstep(.6,3.2,h)));
+     float pela=smoothstep(.72,.8,pn)*zona,ladrillo=smoothstep(.85,.9,pn)*zona;
+     c=mix(c,c*vec3(.7,.68,.63),clamp(hum*(.7+.3*gasto)+chorro*(.25+.45*gasto),0.,1.)*.72);c=mix(c,c*vec3(.84,.82,.78),pela*.7);c=mix(c,vec3(.56,.4,.32)*(.85+.3*g3),ladrillo*.5);c*=.93+.1*g1+.04*(g2-.5);}}
    }}
  if(uMode==0&&uUseTex==0&&uLo<.5&&mw<.5&&uSkin==0&&uGHas!=1&&uBr<2.5&&vD<52.){vec3 q=uBr>.5?vW:vO;float bs=.006;
   if(uBr<.5){float mx=max(vC.r,max(vC.g,vC.b)),mn=min(vC.r,min(vC.g,vC.b)),sat=mx-mn;float fine=vn3(q*90.)*.6+vn3(q*230.)*.4,pat;

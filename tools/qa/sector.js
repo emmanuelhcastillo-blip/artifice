@@ -19,6 +19,15 @@ const SECTORES = {
   ['museo_c51', -121, 66, 3.1416, .12, 0],        // Museo Farmacéutico desde el parque
   ['palacio_E02', -42, 30, -1.5708, .12, 0],      // Palacio de Gobierno desde el borde este del parque
   ['velazco', -66, 0, 0, .12, 0],                 // Hotel Velazco
+ ],
+ /* calles genéricas del centro (sin ficha): para medir mejoras que tocan toda la ciudad */
+ ciudad: [
+  ['medio', 100, 161, -1.5708, .04, 0],          // bulevar de Medio hacia el este
+  ['milanes', 150, 88, -1.5708, .04, 0],         // Milanés hacia el este
+  ['contreras', -300, -27, 1.5708, .04, 0],      // Contreras hacia el oeste
+  ['narvaez', 150, 286, 1.5708, .04, 0],         // bulevar de Narváez hacia el oeste
+  ['santa_teresa', -147, 120, 3.1416, .04, 0],   // Santa Teresa hacia el sur
+  ['aereo_centro', 100, 330, 0, -.45, 60],       // centro desde el sur, en altura
  ] };
 (async () => {
  const poses = SECTORES[process.env.SECTOR || 'libertad'], out = path.resolve(process.argv[2] || 'docs/sectores/capturas'); fs.mkdirSync(out, { recursive: true });
@@ -31,7 +40,7 @@ const SECTORES = {
  const fija = ([x, z, yaw, pitch, y]) => { try { GFX.auto = false } catch (e) { } P.x = x; P.z = z; P.y = y ? y : terrenoY(x, z) + .05; P.vy = 0; P.yaw = yaw; P.pitch = pitch; if (y) P.fly = true; else P.fly = false; G.paused = false; G.time = ((((10 - 6) / 24 - .28) % 1 + 1) % 1) * DAYLEN };
  for (const [n, ...pose] of poses) {
   await p.evaluate(fija, pose); await p.waitForFunction(() => { for (const T of MR.tes.values()) if (!T.listo && T.cola) return false; return true }, null, { timeout: 30000 }).catch(() => { });
-  await p.waitForTimeout(5000); await p.evaluate(fija, pose); await p.waitForTimeout(700);
+  await p.waitForTimeout(+process.env.ESPERA || 5000); await p.evaluate(fija, pose); await p.waitForTimeout(700);
   await p.screenshot({ path: path.join(out, n + '.jpg'), type: 'jpeg', quality: 85 });
   info[n] = await p.evaluate(() => ({ x: +P.x.toFixed(2), z: +P.z.toFixed(2), y: +P.y.toFixed(2), tri: window.RND && RND.tri || null }));
  }
