@@ -1,0 +1,13 @@
+# P0-05 · Reutilización de la malla de terreno
+
+Base: rama de Claude, snapshot de GitHub `4561622423885dc67a8098b90191f83bf5e5d4ac`. El parche cambia únicamente `mrSuelo` en `fuente/mundo_real.js`: la cuadrícula de 65 × 65 vértices usa un índice fijo y cuatro arrays tipados. Al recentrar se actualizan cuatro búferes ya existentes en vez de borrar y crear cinco y su VAO. Sólo la primera generación reserva los búferes. No interviene en fachadas, sombras, altura física, colisiones, HUD ni guardados. Preserva fórmula de alturas, normales, color y UV sin rebajar geometría. Coste adicional persistente de preparación en CPU: 235.052 bytes; carga GPU idéntica en tamaño (235.052 bytes de índices y atributos) y sin crear mallas extra.
+
+## Evidencia y límites
+
+- Dos ejecuciones con Chromium 131 / WebGL2 / SwiftShader en un arnés aislado, no el juego entero. Se usó el fixture de relieve de Matanzas de la fototeca local (SHA256 `e9c489ddb309a926bb2d13c28f68eb33fe1eb6b572af7ffb8cf098646a04d80c`). Las 12 posiciones de costa, ciudad, retorno y límite produjeron exactamente los mismos bytes de los cinco búferes y los mismos píxeles en el shader del arnés, sin error GL. También se verificó la ruta caliente sin asignaciones al repetir la misma posición, y la regeneración al invalidar la clave.
+- Por versión y ejecución: 540 recentrados medidos en cinco pares alternados, después de calentar. Mediana por cambio, dibujo y finalización de lote: **0,96 → 0,38 ms** y **1,08 → 0,41 ms**. En 540 cambios, **2.700 creaciones/borrados de búferes y 540 de VAO → 0**; se hacen 2.160 actualizaciones `bufferSubData`. Miden sólo la cuadrícula; no implican ese ahorro en el frame entero ni FPS de Android.
+- Candidato aprobado para revisión de código, **no aprobado para integración a producción**: probar con ruta real horizontal y en un Android físico, volver a verificar si Claude cambia la clase Mesh o el formato de terreno. Probar context loss/restore si el motor lo incorpora. No integrar arte ni fusionar hasta seguir las condiciones del control de 20 medidas.
+
+## Repetir
+
+En una copia del snapshot, aplica `ARTIFICE-P0-05-suelo.patch`. En la carpeta del arnés conserva `base-mundo_real.js` (versión original de ese snapshot), `fuente/mundo_real.js` (candidato), `qa-engine-mallas.js`, `preparar-qa.py` y `qa-webgl.js`. Ejecuta `python preparar-qa.py /ruta/a/www/mundo` con `indice.json` y `relieve.bin`. Abre `qa-terreno.html` en Chromium con WebGL2 o ejecútalo en Chrome headless con `--dump-dom --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`. El JSON de resumen aparece en `#out`. Los datos de relieve y el HTML generado no se empaquetan.
