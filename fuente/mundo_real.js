@@ -207,7 +207,7 @@ function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),DG=new GB(),TG=new 
   const poly=[];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<n;k++){poly.push(X[k],Z[k]);x0=Math.min(x0,X[k]);x1=Math.max(x1,X[k]);z0=Math.min(z0,Z[k]);z1=Math.max(z1,Z[k])}
   cajas.push({x0,x1,z0,z1,h:top+.45,base:y0,poly,mr:1,nombre:e[2]||null});
   if(++nb%40===0)yield}
- marca('edificios');
+ marca('edificios');yield;
  /* 4. árboles reales (almendros/palmas) */
  for(const v of d.v||[]){const x=v[0]*.1,z=v[1]*.1,y=mrAlt(x,z);if(y<.3)continue;if(v[2]){putGB(TG,mtzPalmaReal(),x,y,z,mrHash(x,z,5)*6.28,.8+mrHash(x,z,6)*.4)}else{putGB(TG,mrArbol(mrHash(x,z,7)),x,y,z,mrHash(x,z,5)*6.28,.8+mrHash(x,z,6)*.5)}
   cajas.push({x0:x-.35,x1:x+.35,z0:z-.35,z1:z+.35,h:y+5,base:y})}
@@ -217,7 +217,7 @@ function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),DG=new GB(),TG=new 
   const nt=Math.min(a[0]==='parque'?18:30,Math.round((x1-x0)*(z1-z0)*den)),rn=mul32(hstr(T.k+a[0]+r[0]));
   for(let t=0;t<nt;t++){const x=x0+rn()*(x1-x0),z=z0+rn()*(z1-z0);if(!mrDentro(r,x*10,z*10))continue;const y=mrAlt(x,z);if(y<.3)continue;
    putGB(TG,a[0]==='parque'&&rn()<.35?mtzPalmaReal():mrArbol(rn()),x,y,z,rn()*6.28,.75+rn()*.6);if(a[0]==='parque')cajas.push({x0:x-.35,x1:x+.35,z0:z-.35,z1:z+.35,h:y+5,base:y})}}
- marca('arboles');T.st=st;T.walls=WG.mesh();T.plain=PG.mesh();T.det=DG.i.length?DG.mesh():null;T.luz=LG.i.length?LG.mesh():null;MR._lg=null;T.cx=kx*MR.TES+128;T.cz=kz*MR.TES+128;T.arb=TG.i.length?TG.mesh():null;T.y0=yMin;T.y1=yMax;T.cajas=cajas;T.tri=(WG.i.length+PG.i.length)/3;T.triD=DG.i.length/3;T.triA=TG.i.length/3;mrRegistrarCajas(T)}
+ marca('arboles');T.st=st;yield;T.walls=WG.mesh();yield;T.plain=PG.mesh();yield;T.det=DG.i.length?DG.mesh():null;T.luz=LG.i.length?LG.mesh():null;yield;MR._lg=null;T.cx=kx*MR.TES+128;T.cz=kz*MR.TES+128;T.arb=TG.i.length?TG.mesh():null;T.y0=yMin;T.y1=yMax;T.cajas=cajas;T.tri=(WG.i.length+PG.i.length)/3;T.triD=DG.i.length/3;T.triA=TG.i.length/3;mrRegistrarCajas(T)}
 
 function mrPoligonoPlano(G,r,huecos,y,col,uv){const ec=typeof EARCUT==='function'?EARCUT:(typeof earcut==='function'?earcut:null);if(!ec)return;
  const pts=r.map(v=>v*.1),hi=[];if(huecos)for(const h of huecos){hi.push(pts.length/2);for(const v of h)pts.push(v*.1)}let T;try{T=ec(pts,hi.length?hi:null)}catch(e){return}
@@ -284,14 +284,24 @@ function mrEmpuja(o,r,P){const n=P.length/2;let dentro=false,bd=1e9,bx=0,bz=0;
 {const f=disposeChunk;disposeChunk=function(c){if(c&&c.mr)return;return f(c)}}
 
 /* ---------- gestión de teselas: construir cerca, borrar lejos, con presupuesto de tiempo ---------- */
+/* Cada malla se crea para una sola tesela en mrConstruir; no liberar las plantillas compartidas. */
+const MR_MALLAS_TESELA=['walls','plain','det','arb','luz'];
+function mrLiberarMallas(T){
+ for(const clave of MR_MALLAS_TESELA){
+  const m=T[clave];if(!m)continue;
+  T[clave]=null;
+  m.dispose();
+ }
+}
 function mrBombear(presu){if(!mrActivo())return;const t0=performance.now(),px=P.veh?P.veh.x:P.x,pz=P.veh?P.veh.z:P.z,S=MR.TES;
- for(const[k,T]of MR.tes){const dx=Math.max(0,Math.abs(T.kx*S+S/2-px)-S/2),dz=Math.max(0,Math.abs(T.kz*S+S/2-pz)-S/2);if(Math.hypot(dx,dz)>MR.RBORRA){T.walls&&T.walls.dispose();T.plain&&T.plain.dispose();mrQuitarCajas(T);MR.calles.delete(k);mrRedQuitar(k);MR.tes.delete(k);if(MR.cola&&MR.cola.T===T)MR.cola=null}}
+ for(const[k,T]of MR.tes){const dx=Math.max(0,Math.abs(T.kx*S+S/2-px)-S/2),dz=Math.max(0,Math.abs(T.kz*S+S/2-pz)-S/2);if(Math.hypot(dx,dz)>MR.RBORRA){mrLiberarMallas(T);mrQuitarCajas(T);MR.calles.delete(k);mrRedQuitar(k);MR.tes.delete(k);if(MR.cola&&MR.cola.T===T)MR.cola=null}}
  while(performance.now()-t0<presu){
   if(!MR.cola){const kx0=Math.floor(px/S),kz0=Math.floor(pz/S),R=Math.ceil(MR.RCONS/S);let mejor=null,dm=1e9;
    for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const kx=kx0+a,kz=kz0+b,k=kx+'_'+kz;if(MR.tes.has(k))continue;const dx=Math.max(0,Math.abs(kx*S+S/2-px)-S/2),dz=Math.max(0,Math.abs(kz*S+S/2-pz)-S/2),dd=Math.hypot(dx,dz);
     if(dd>MR.RCONS||dd>=dm)continue;const d=mrTesela(kx,kz);if(d===null)continue;mejor=[kx,kz,k,d];dm=dd}
    if(!mejor)return;const[kx,kz,k,d]=mejor,T={k,kx,kz,d,walls:null,plain:null,y0:0,y1:0};MR.tes.set(k,T);MR.cola={T,g:mrConstruir(T)}}
-  try{const r=MR.cola.g.next();if(r.done){MR.cola.T.listo=true;MR.cola=null}}catch(e){LOGE(e);MR.cola=null}}}
+  const tp=performance.now();try{const r=MR.cola.g.next();if(r.done){MR.cola.T.listo=true;MR.cola=null}}catch(e){LOGE(e);MR.cola=null}
+  const dp=performance.now()-tp,PS=MR.pasos||(MR.pasos={n:0,max:0,g16:0,g50:0,g100:0});PS.n++;if(dp>PS.max)PS.max=dp;if(dp>16)PS.g16++;if(dp>50)PS.g50++;if(dp>100)PS.g100++}}
 {const f=streamChunks;streamChunks=function(sync){if(mrActivo()){const t=performance.now();mrBombear(sync?400:(GFX&&GFX.lo?4:6));MR.ms=performance.now()-t}return f(sync)}}
 
 /* visible si alguna esquina de la caja cae dentro del frustum (prueba de planos con VP) */
