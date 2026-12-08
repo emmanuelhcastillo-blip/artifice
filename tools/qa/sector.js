@@ -28,6 +28,11 @@ const SECTORES = {
   ['narvaez', 150, 286, 1.5708, .04, 0],         // bulevar de Narváez hacia el oeste
   ['santa_teresa', -147, 120, 3.1416, .04, 0],   // Santa Teresa hacia el sur
   ['aereo_centro', 100, 330, 0, -.45, 60],       // centro desde el sur, en altura
+ ],
+ /* objetos de calle propios (lotes 08 y 09) */
+ objetos: [
+  ['catedral_bancos', 49, 100, 0, .1, 0],         // parque de la Catedral desde el sur
+  ['narvaez_macetones', 268, 263, 1.5708, .06, 0], // bulevar de Narváez hacia el oeste
  ] };
 (async () => {
  const poses = SECTORES[process.env.SECTOR || 'libertad'], out = path.resolve(process.argv[2] || 'docs/sectores/capturas'); fs.mkdirSync(out, { recursive: true });

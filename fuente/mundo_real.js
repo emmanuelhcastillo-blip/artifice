@@ -13,7 +13,7 @@ function mrActivo(){return MR.ok&&G.open&&(G.world||0)===0&&!G.inSpace}
  MR.ind=ind;MR.alt=new Int16Array(buf);[MR.X0,MR.Z0,MR.NX,MR.NZ]=ind.relieve;MR.REJ=ind.rej;MR.TES=ind.tes;MR.PQ=ind.paquete;
  MR.paqs=new Set(ind.paquetes);MR.mar=new Set(ind.mar);
  /* sectores reconstruidos a mano sobre OSM (se cargan antes de construir la primera tesela) */
- MR.sectores={};try{MR.sectores.libertad=await(await fetch(MR_BASE+'sectores/libertad.json')).json()}catch(e){console.warn('sector libertad',e)}
+ MR.sectores={};try{MR.sectores.libertad=await(await fetch(MR_BASE+'sectores/libertad.json')).json()}catch(e){console.warn('sector libertad',e)};if(typeof ocCargar==='function')await ocCargar();
  MR.ok=true;
  try{MR.lugares=await(await fetch(MR_BASE+'lugares.json')).json()}catch(e){}
  if(G.open&&(G.world||0)===0&&G.state==='play'){for(const c of chunks.values())disposeChunk(c);chunks.clear();setMode('open');mrSalida()}
@@ -246,7 +246,7 @@ function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),DG=new GB(),TG=new 
   for(let t=0;t<nt;t++){const x=x0+rn()*(x1-x0),z=z0+rn()*(z1-z0);if(!mrDentro(r,x*10,z*10))continue;const y=mrAlt(x,z);if(y<.3)continue;
    putGB(TG,a[0]==='parque'&&rn()<.35?mtzPalmaReal():mrArbol(rn()),x,y,z,rn()*6.28,.75+rn()*.6);if(a[0]==='parque')cajas.push({x0:x-.35,x1:x+.35,z0:z-.35,z1:z+.35,h:y+5,base:y})}}
  /* sectores reconstruidos (Parque de la Libertad...) */
- if(typeof slConstruir==='function')slConstruir(T,WG,DG,LG,cajas);
+ if(typeof slConstruir==='function')slConstruir(T,WG,DG,LG,cajas);if(typeof ocConstruir==='function')ocConstruir(T,cajas);
  marca('arboles');T.st=st;yield;T.walls=WG.mesh();yield;T.plain=PG.mesh();yield;T.detC=mrPartir(DG,kx,kz);T.luz=LG.i.length?LG.mesh():null;yield;MR._lg=null;T.cx=kx*MR.TES+128;T.cz=kz*MR.TES+128;T.arbC=mrPartir(TG,kx,kz);T.y0=yMin;T.y1=yMax;T.cajas=cajas;T.tri=(WG.i.length+PG.i.length)/3;T.triD=DG.i.length/3;T.triA=TG.i.length/3;mrRegistrarCajas(T)}
 
 function mrPoligonoPlano(G,r,huecos,y,col,uv){const ec=typeof EARCUT==='function'?EARCUT:(typeof earcut==='function'?earcut:null);if(!ec)return;
@@ -413,7 +413,7 @@ function mrDibujar(sombra){const S=MR.TES,cx=sombra?(P.veh?P.veh.x:P.x):cam.x,cz
   if(T.walls){if(!sombra)setU(0,1,1,k,k,k*1.05,0);T.walls.draw()}if(T.plain){if(!sombra)setU(0,0,1,k,k,k*1.05,0);T.plain.draw()}tri+=T.tri;
   if(!sombra&&noche&&!osc&&T.luz&&dd<MR.RARB){setU(0,0,1,5,4.2,3.2,0);T.luz.draw();setU(0,0,1,1,1,1,0)}
   if(T.detC&&dd<MR.RDET)tri+=mrCeldas(T.detC,MR.RDET,cx,cz,sombra);if(T.arbC&&dd<MR.RARB)tri+=mrCeldas(T.arbC,MR.RARB,cx,cz,sombra)}
- if(!sombra){gl.uniform1f(U.uBr,0);MR.triDib=tri}}
+ if(!sombra){gl.uniform1f(U.uBr,0);if(typeof ocDibujar==='function'){try{ocDibujar(cx,cz)}catch(e){console.warn(e)}}MR.triDib=tri}}
 {const f=drawObjs;drawObjs=function(nc){if(mrActivo())try{mrDibujar(!!nc)}catch(e){LOGE(e)}return f.apply(this,arguments)}}
 
 /* suelo, arena y mar */
