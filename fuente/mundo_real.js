@@ -53,13 +53,31 @@ function mrPoligono(G,anillo,huecos,off,col,uv,L){if(typeof EARCUT!=='function'&
  for(let k=0;k<T.length;k+=3){const p=q=>[pts[T[k+q]*2],pts[T[k+q]*2+1]];tri(p(0),p(1),p(2),0)}}
 
 /* ---------- suelo: ventana de relieve alrededor del jugador ---------- */
+/* Terreno: la rejilla conserva su topología al desplazarse. Solo cambian sus atributos. */
+let mrSueloDatos=null;
 function mrSuelo(){const N=64,R=MR.REJ,ci=Math.round((P.x-MR.X0)/R/16)*16,cj=Math.round((P.z-MR.Z0)/R/16)*16,key=ci+','+cj;if(MR.sueloC===key&&MR.suelo)return MR.suelo;
- const G=new GB(),i0=ci-N/2,j0=cj-N/2,uv=mrUV(MRM.hierba,.22,.35),pasto=mrCol(0x9c9c86),arena=mrCol(0xd8c9a0),fondo=mrCol(0x7d8f8a);
- for(let b=0;b<=N;b++)for(let a=0;a<=N;a++){const i=i0+a,j=j0+b,x=MR.X0+i*R,z=MR.Z0+j*R,h=mrH(i,j);
+ const W=N+1,V=W*W;
+ if(!mrSueloDatos){
+  const i=new Uint16Array(N*N*6);
+  for(let b=0,o=0;b<N;b++)for(let a=0;a<N;a++){const k=b*W+a;i[o++]=k;i[o++]=k+W;i[o++]=k+W+1;i[o++]=k;i[o++]=k+W+1;i[o++]=k+1}
+  mrSueloDatos={p:new Float32Array(V*3),n:new Float32Array(V*3),c:new Float32Array(V*3),u:new Float32Array(V*2),i};
+ }
+ const G=mrSueloDatos,i0=ci-N/2,j0=cj-N/2,uv=mrUV(MRM.hierba,.22,.35),pasto=mrCol(0x9c9c86),arena=mrCol(0xd8c9a0),fondo=mrCol(0x7d8f8a);
+ for(let b=0,o=0,t=0;b<=N;b++)for(let a=0;a<=N;a++,o+=3,t+=2){const i=i0+a,j=j0+b,x=MR.X0+i*R,z=MR.Z0+j*R,h=mrH(i,j);
   const dx=mrH(i+1,j)-mrH(i-1,j),dz=mrH(i,j+1)-mrH(i,j-1),l=Math.hypot(dx,2*R,dz),v=.88+mrHash(i,j,3)*.2;
-  const c=h<0?fondo:h<2.2?arena:pasto;mrV(G,x,h,z,[-dx/l,2*R/l,-dz/l],[c[0]*v,c[1]*v,c[2]*v],uv)}
- const W=N+1;for(let b=0;b<N;b++)for(let a=0;a<N;a++){const k=b*W+a;G.i.push(k,k+W,k+W+1,k,k+W+1,k+1)}
- try{MR.suelo&&MR.suelo.dispose()}catch(e){}MR.suelo=G.mesh();MR.sueloC=key;return MR.suelo}
+  const c=h<0?fondo:h<2.2?arena:pasto;
+  G.p[o]=x;G.p[o+1]=h;G.p[o+2]=z;G.n[o]=-dx/l;G.n[o+1]=2*R/l;G.n[o+2]=-dz/l;
+  G.c[o]=c[0]*v;G.c[o+1]=c[1]*v;G.c[o+2]=c[2]*v;G.u[t]=uv[0];G.u[t+1]=uv[1];
+ }
+ if(!MR.suelo)MR.suelo=new Mesh(G);
+ else{
+  const b=MR.suelo.bufs,A=gl.ARRAY_BUFFER;
+  gl.bindBuffer(A,b[0]);gl.bufferSubData(A,0,G.p);
+  gl.bindBuffer(A,b[1]);gl.bufferSubData(A,0,G.n);
+  gl.bindBuffer(A,b[2]);gl.bufferSubData(A,0,G.c);
+  gl.bindBuffer(A,b[3]);gl.bufferSubData(A,0,G.u);
+ }
+ MR.sueloC=key;return MR.suelo}
 
 /* ---------- datos: paquetes de 4×4 teselas ---------- */
 function mrTesela(kx,kz){const px=Math.floor(kx/MR.PQ),pz=Math.floor(kz/MR.PQ),pk=px+'_'+pz;
