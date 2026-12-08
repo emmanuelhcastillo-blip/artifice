@@ -330,13 +330,38 @@ function mrBombear(presu){if(!mrActivo())return;const t0=performance.now(),px=P.
    mrDescartarTesela(activa.T,false);LOGE(e)}}}
 {const f=streamChunks;streamChunks=function(sync){if(mrActivo()){const t=performance.now();mrBombear(sync?400:(GFX&&GFX.lo?4:6));MR.ms=performance.now()-t}return f(sync)}}
 
-/* visible si alguna esquina de la caja cae dentro del frustum (prueba de planos con VP) */
-function mrVisible(x0,y0,z0,x1,y1,z1){const m=VP;let o=[0,0,0,0,0];for(let k=0;k<8;k++){const x=k&1?x1:x0,y=k&2?y1:y0,z=k&4?z1:z0;
+
+/* Cinco planos de la prueba original (laterales y w >= .1). Para una caja
+   basta evaluar la esquina más favorable de cada plano. Cerca del borde
+   se conservan las operaciones originales para evitar parpadeos numéricos. */
+const MR_PLANOS=new Float64Array(25);
+function mrPrepararVista(){
+ const m=VP,p=MR_PLANOS;
+ for(let i=0;i<5;i++){
+  const j=i>>1,s=(i&1)?-1:1,k=i*5;
+  if(i===4){p[k]=m[3];p[k+1]=m[7];p[k+2]=m[11];p[k+3]=m[15]-.1;p[k+4]=Math.abs(m[15])+.1;break}
+  p[k]=m[3]+s*m[j];p[k+1]=m[7]+s*m[4+j];p[k+2]=m[11]+s*m[8+j];p[k+3]=m[15]+s*m[12+j];
+  p[k+4]=Math.abs(m[3])+Math.abs(m[j])+Math.abs(m[7])+Math.abs(m[4+j])+Math.abs(m[11])+Math.abs(m[8+j])+Math.abs(m[15])+Math.abs(m[12+j]);
+ }
+ p[24]+=Math.abs(m[3])+Math.abs(m[7])+Math.abs(m[11]);
+}
+function mrVisible(x0,y0,z0,x1,y1,z1){
+ const p=MR_PLANOS,escala=Math.max(1,Math.abs(x0),Math.abs(x1),Math.abs(y0),Math.abs(y1),Math.abs(z0),Math.abs(z1))*1e-12;
+ let limite=false;
+ for(let k=0;k<25;k+=5){
+  const a=p[k],b=p[k+1],c=p[k+2];
+  const margen=a*(a>=0?x1:x0)+b*(b>=0?y1:y0)+c*(c>=0?z1:z0)+p[k+3],tol=escala*p[k+4];
+  if(margen< -tol)return false;
+  if(Math.abs(margen)<=tol)limite=true;
+ }
+ return !limite||mrVisibleBorde(x0,y0,z0,x1,y1,z1);
+}
+function mrVisibleBorde(x0,y0,z0,x1,y1,z1){const m=VP;let o=[0,0,0,0,0];for(let k=0;k<8;k++){const x=k&1?x1:x0,y=k&2?y1:y0,z=k&4?z1:z0;
  const cx=m[0]*x+m[4]*y+m[8]*z+m[12],cy=m[1]*x+m[5]*y+m[9]*z+m[13],w=m[3]*x+m[7]*y+m[11]*z+m[15];if(cx<-w)o[0]++;if(cx>w)o[1]++;if(cy<-w)o[2]++;if(cy>w)o[3]++;if(w<.1)o[4]++}
  return!o.some(v=>v===8)}
 const MR_ID=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);
 function mrDibujar(sombra){const S=MR.TES,cx=sombra?(P.veh?P.veh.x:P.x):cam.x,cz=sombra?(P.veh?P.veh.z:P.z):cam.z,lim=sombra?(typeof SHE!=='undefined'?SHE:60)+40:MR.RDIB;
- gl.uniformMatrix4fv(U.uM,false,MR_ID);if(!sombra){gl.uniform1f(U.uBr,1);gl.uniform1f(U.uRoad,3)}let tri=0;const noche=mrNoche();
+ gl.uniformMatrix4fv(U.uM,false,MR_ID);if(!sombra){gl.uniform1f(U.uBr,1);gl.uniform1f(U.uRoad,3)}let tri=0;const noche=mrNoche();if(!sombra)mrPrepararVista();
  for(const T of MR.tes.values()){if(!T.listo)continue;const dx=Math.max(0,Math.abs(T.kx*S+S/2-cx)-S/2),dz=Math.max(0,Math.abs(T.kz*S+S/2-cz)-S/2);const dd=Math.hypot(dx,dz);if(dd>lim)continue;
   if(!sombra&&!mrVisible(T.kx*S,T.y0-1,T.kz*S,T.kx*S+S,T.y1+8,T.kz*S+S))continue;
   const osc=!sombra&&noche&&!mrCircuito(T.cx,T.cz),k=osc?.45:1;
