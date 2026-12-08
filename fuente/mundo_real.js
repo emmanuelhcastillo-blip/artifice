@@ -5,7 +5,7 @@
    Si los datos no cargan (p. ej. HTML abierto como archivo), el juego sigue con la Matanzas anterior. */
 const MR={ok:false,ind:null,alt:null,NX:0,NZ:0,X0:0,Z0:0,REJ:20,TES:256,PQ:4,paqs:new Set(),mar:new Set(),
  paq:new Map(),tes:new Map(),cajas:new Map(),cola:null,suelo:null,sueloC:'',lugares:[],calles:new Map(),ms:0,
- RCONS:420,RDIB:330,RDET:150,RARB:280,RBORRA:700};
+ RCONS:420,RDIB:330,RDET:150,RREL:70,RARB:280,RBORRA:700};
 const MR_BASE='mundo/';
 function mrActivo(){return MR.ok&&G.open&&(G.world||0)===0&&!G.inSpace}
 (async()=>{try{
@@ -135,7 +135,7 @@ function mrCable(G,a,b,col){/* catenaria: prisma triangular fino en 6 tramos (do
   for(let k=0;k<3;k++){const an=k*2.094,sx=Math.sin(an),cy=Math.cos(an);mrV(G,x+hx*sx*r,y+cy*r,z+hz*sx*r,[hx*sx,cy,hz*sx],cc,[0,0])}
   if(prev!==null)for(let k=0;k<3;k++){const k2=(k+1)%3;G.i.push(prev+k,o+k2,o+k,prev+k,prev+k2,o+k2)}prev=o}}
 
-function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),DG=new GB(),TG=new GB(),LG=new GB(),cajas=[],kx=T.kx,kz=T.kz;let yMin=1e9,yMax=-1e9;
+function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),DG=new GB(),RG=new GB(),TG=new GB(),LG=new GB(),cajas=[],kx=T.kx,kz=T.kz;let yMin=1e9,yMax=-1e9;
  const ext=y=>{if(y<yMin)yMin=y;if(y>yMax)yMax=y};
  /* 1. áreas (parques, bosque, agua...) */
  const st={};const marca=n=>{st[n]=(WG.i.length+PG.i.length+DG.i.length+TG.i.length)/3-Object.values(st).reduce((a,b)=>a+b,0)};
@@ -147,7 +147,7 @@ function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),DG=new GB(),TG=new 
  for(const c of d.c||[]){const p=c[7];for(let k=0;k<p.length;k+=2){const key=p[k]+','+p[k+1];cruces.set(key,(cruces.get(key)||0)+(k===0||k===p.length-2?1:2))}}
  const nudos=[];for(const[key,n]of cruces)if(n>=3){const[x,z]=key.split(',');nudos.push(+x*.1,+z*.1)}
  const cercaNudo=(x,z,r)=>{for(let k=0;k<nudos.length;k+=2){const dx=nudos[k]-x,dz=nudos[k+1]-z;if(dx*dx+dz*dz<r*r)return true}return false};
- MR._lg=LG;const muestras=[],vias=[],rnT=mul32(hstr('det'+T.k));
+ MR._lg=LG;MR._rg=RG;const muestras=[],vias=[],rnT=mul32(hstr('det'+T.k));
  for(const c of d.c||[]){const tren=c[0]===99,tipo=tren?'tren':tipos[c[0]],w=c[1]*.1,puente=c[3]===1;let pts=[];
   for(let k=0;k<c[7].length;k+=2)pts.push([c[7][k]*.1,c[7][k+1]*.1]);
   const den=[pts[0]];for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/6));for(let s=1;s<=n;s++)den.push([a[0]+(b[0]-a[0])*s/n,a[1]+(b[1]-a[1])*s/n])}
@@ -247,7 +247,7 @@ function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),DG=new GB(),TG=new 
    putGB(TG,a[0]==='parque'&&rn()<.35?mtzPalmaReal():mrArbol(rn()),x,y,z,rn()*6.28,.75+rn()*.6);if(a[0]==='parque')cajas.push({x0:x-.35,x1:x+.35,z0:z-.35,z1:z+.35,h:y+5,base:y})}}
  /* sectores reconstruidos (Parque de la Libertad...) */
  if(typeof slConstruir==='function')slConstruir(T,WG,DG,LG,cajas);if(typeof ocConstruir==='function')ocConstruir(T,cajas);
- marca('arboles');T.st=st;yield;T.walls=WG.mesh();yield;T.plain=PG.mesh();yield;T.detC=mrPartir(DG,kx,kz);T.luz=LG.i.length?LG.mesh():null;yield;MR._lg=null;T.cx=kx*MR.TES+128;T.cz=kz*MR.TES+128;T.arbC=mrPartir(TG,kx,kz);T.y0=yMin;T.y1=yMax;T.cajas=cajas;T.tri=(WG.i.length+PG.i.length)/3;T.triD=DG.i.length/3;T.triA=TG.i.length/3;mrRegistrarCajas(T)}
+ marca('arboles');T.st=st;yield;T.walls=WG.mesh();yield;T.plain=PG.mesh();yield;T.detC=mrPartir(DG,kx,kz);T.relC=RG.i.length?mrPartir(RG,kx,kz):null;T.luz=LG.i.length?LG.mesh():null;yield;MR._lg=null;MR._rg=null;T.cx=kx*MR.TES+128;T.cz=kz*MR.TES+128;T.arbC=mrPartir(TG,kx,kz);T.y0=yMin;T.y1=yMax;T.cajas=cajas;T.tri=(WG.i.length+PG.i.length)/3;T.triD=DG.i.length/3;T.triA=TG.i.length/3;mrRegistrarCajas(T)}
 
 function mrPoligonoPlano(G,r,huecos,y,col,uv){const ec=typeof EARCUT==='function'?EARCUT:(typeof earcut==='function'?earcut:null);if(!ec)return;
  const pts=r.map(v=>v*.1),hi=[];if(huecos)for(const h of huecos){hi.push(pts.length/2);for(const v of h)pts.push(v*.1)}let T;try{T=ec(pts,hi.length?hi:null)}catch(e){return}
@@ -261,42 +261,42 @@ function mrMuestraDist(rej,x,z){let d=1e9;const i=Math.floor(x/12),j=Math.floor(
    0 colonial: puertas-ventana altas con reja saliente y montante; 1 neoclásico: pilastras entre vanos, guardapolvos y pretil con balaustres;
    2 modesto: ventanas con persianas, alféizar y cornisa simple. Todos: pilastras de esquina, alféizar y dintel con volumen, cornisa volada. */
 function mrFachada(G,w,base,h,hs,lateral){const[ax,az,bx,bz,nx,nz,l]=w,tx=(bx-ax)/l,tz=(bz-az)/l,o=.06,cp=mrCol(MR_PUERTA[(hs*7*MR_PUERTA.length|0)%MR_PUERTA.length]),cm=mrCol(0xf4f1ea),uvm=mrUV(MRM.madera,.9,.75),hie=mrCol(0x2a2c30);
- const est=(hs*977|0)%3,P=(t,d,y)=>[ax+tx*t+nx*d,base+y,az+tz*t+nz*d],NF=[nx,0,nz],NT=[tx,0,tz],NTm=[-tx,0,-tz],ND=[0,-1,0];
+ const GR=MR._rg||G,est=(hs*977|0)%3,P=(t,d,y)=>[ax+tx*t+nx*d,base+y,az+tz*t+nz*d],NF=[nx,0,nz],NT=[tx,0,tz],NTm=[-tx,0,-tz],ND=[0,-1,0];
  const placa=(t0,t1,y0,y1,col,uv,d,GG)=>{const G2=GG||G,p=[P(t0,d,y0),P(t1,d,y0),P(t1,d,y1),P(t0,d,y1)];
   const k=G2.p.length/3;for(const v of p)mrV(G2,v[0],v[1],v[2],NF,col,uv);G2.i.push(k,k+1,k+2,k,k+2,k+3)};
  /* moldura con volumen: frente, techo y suelo (lados solo si lados=true) */
- const caja=(t0,t1,y0,y1,d0,d1,col,lados)=>{placa(t0,t1,y0,y1,col,[0,0],d1);mrQuad(G,[P(t0,d0,y1),P(t1,d0,y1),P(t1,d1,y1),P(t0,d1,y1)],MR_UP,col.map(v=>v*1.04),[0,0]);
-  mrQuad(G,[P(t0,d0,y0),P(t1,d0,y0),P(t1,d1,y0),P(t0,d1,y0)],ND,col.map(v=>v*.62),[0,0]);
-  if(lados){mrQuad(G,[P(t0,d0,y0),P(t0,d1,y0),P(t0,d1,y1),P(t0,d0,y1)],NTm,col.map(v=>v*.82),[0,0]);mrQuad(G,[P(t1,d0,y0),P(t1,d1,y0),P(t1,d1,y1),P(t1,d0,y1)],NT,col.map(v=>v*.82),[0,0])}};
+ const caja=(t0,t1,y0,y1,d0,d1,col,lados)=>{placa(t0,t1,y0,y1,col,[0,0],d1,GR);if(y1<1.7)mrQuad(GR,[P(t0,d0,y1),P(t1,d0,y1),P(t1,d1,y1),P(t0,d1,y1)],MR_UP,col.map(v=>v*1.04),[0,0]);
+  else mrQuad(GR,[P(t0,d0,y0),P(t1,d0,y0),P(t1,d1,y0),P(t0,d1,y0)],ND,col.map(v=>v*.62),[0,0]);
+  if(lados){mrQuad(GR,[P(t0,d0,y0),P(t0,d1,y0),P(t0,d1,y1),P(t0,d0,y1)],NTm,col.map(v=>v*.82),[0,0]);mrQuad(GR,[P(t1,d0,y0),P(t1,d1,y0),P(t1,d1,y1),P(t1,d0,y1)],NT,col.map(v=>v*.82),[0,0])}};
  const nb=Math.max(1,Math.floor(l/(est===0?3.8:3.4))),bw=l/nb,rn=mul32(hstr(ax.toFixed(1)+','+az.toFixed(1))),puerta=lateral?-1:(nb>>1),pisos=h>=7.5?2:1,alto1=pisos===2?3.7:h;
  const moldura=cm.map(v=>v*.97),sombra=cm.map(v=>v*.8);
  /* pilastras de esquina (y entre vanos en el neoclásico) */
- const pil=(t,y0,y1)=>{caja(t-.2,t+.2,y0,y1,o,o+.13,moldura,true);caja(t-.27,t+.27,y1-.28,y1,o,o+.2,moldura,true)};
+ const pil=(t,y0,y1)=>{caja(t-.2,t+.2,y0,y1,o,o+.13,moldura,true);caja(t-.27,t+.27,y1-.28,y1,o,o+.2,moldura)};
  if(l>4){pil(.2,0,h-.3);pil(l-.2,0,h-.3)}
  if(est===1&&nb>1)for(let i=1;i<nb;i++)pil(i*bw,.85,h-.3);
  for(let p=0;p<pisos;p++){const y=p*3.7;for(let i=0;i<nb;i++){const c=(i+.5)*bw;const esPuerta=p===0&&(i===puerta||(!lateral&&rn()<.18));
   if(esPuerta){const pw=Math.min(1.7,bw*.62),yt=est===0?3.0:3.05;placa(c-pw/2-.16,c+pw/2+.16,y,y+3.4,cm,[0,0],o);placa(c-pw/2,c+pw/2,y+.04,yt,cp,uvm,o+.02);placa(c-.025,c+.025,y+.04,yt,cp.map(v=>v*.55),[0,0],o+.03);
-   if(est===0){/* montante de hierro sobre la puerta */placa(c-pw/2,c+pw/2,yt+.04,y+3.32,mrCol(0x2b2a2c),[0,0],o+.015);for(let r=1;r<6;r++){const xr=c-pw/2+pw*r/6;placa(xr-.018,xr+.018,yt+.04,y+3.32,hie,[0,0],o+.04)}}
+   if(est===0){/* montante de hierro sobre la puerta */placa(c-pw/2,c+pw/2,yt+.04,y+3.32,mrCol(0x2b2a2c),[0,0],o+.015);for(let r=1;r<6;r++){const xr=c-pw/2+pw*r/6;placa(xr-.018,xr+.018,yt+.04,y+3.32,hie,[0,0],o+.04,GR)}}
    caja(c-pw/2-.3,c+pw/2+.3,y+3.4,y+3.58,o,o+.16,moldura)}
   else{const vw=Math.min(est===0?1.35:1.25,bw*.5),y0=y+(p?.9:(est===0?.35:1)),y1=p?y0+1.9:(est===0?y+3.05:y0+1.85);placa(c-vw/2-.14,c+vw/2+.14,y0-.14,y1+.14,cm,[0,0],o);
    /* alféizar y dintel con volumen */caja(c-vw/2-.24,c+vw/2+.24,y0-.24,y0-.12,o,o+.15,moldura);
-   if(est===1){caja(c-vw/2-.3,c+vw/2+.3,y1+.14,y1+.32,o,o+.2,moldura);caja(c-vw/2-.18,c+vw/2+.18,y1+.32,y1+.4,o,o+.1,moldura)}else caja(c-vw/2-.2,c+vw/2+.2,y1+.14,y1+.26,o,o+.1,moldura);
+   if(est===1){caja(c-vw/2-.3,c+vw/2+.3,y1+.14,y1+.34,o,o+.2,moldura)}else caja(c-vw/2-.2,c+vw/2+.2,y1+.14,y1+.26,o,o+.1,moldura);
    if(p===1&&rn()<(est===2?.35:.6)){/* balcón: losa volada y baranda de hierro */const bw2=vw/2+.35,dl=.75,yb=y0-.02,hi=mrCol(0x2a2c30),ls=mrCol(0xe8e4da);
     const q=G.p.length/3;for(const v of[P(c-bw2,o,yb),P(c+bw2,o,yb),P(c+bw2,dl,yb),P(c-bw2,dl,yb)])mrV(G,v[0],v[1],v[2],MR_UP,ls,[0,0]);G.i.push(q,q+2,q+1,q,q+3,q+2,q,q+1,q+2,q,q+2,q+3);
     placa(c-bw2,c+bw2,yb-.16,yb,ls.map(v=>v*.85),[0,0],dl);placa(c-bw2,c+bw2,yb+.95,yb+1.0,hi,[0,0],dl);for(let r=0;r<=8;r++){const xr=c-bw2+bw2*2*r/8;placa(xr-.015,xr+.015,yb,yb+.97,hi,[0,0],dl)}
-    const vida=rn();if(vida<.3){/* ropa tendida en la baranda */let t=c-bw2+.1;while(t<c+bw2-.4){const an=.3+rn()*.35,al=.35+rn()*.4;placa(t,t+an,yb+.98-al,yb+.98,mrCol(MR_ROPA[(rn()*MR_ROPA.length)|0]),[0,0],dl+.03);t+=an+.08+rn()*.2}}
-    else if(vida<.55){/* macetas en el balcón */for(const t of[c-bw2+.35,c+bw2-.35]){caja(t-.16,t+.16,yb,yb+.3,dl-.45,dl-.13,mrCol(0x9a4e32),true);caja(t-.24,t+.24,yb+.3,yb+.72,dl-.5,dl-.08,mrCol(0x3f7a2e),true)}}}
-   else if(rn()<.1){/* aire acondicionado de ventana, muy común en Matanzas */caja(c-.34,c+.34,y0+.1,y0+.55,o,o+.55,mrCol(0xd9dbd6),true);placa(c-.3,c+.3,y0+.15,y0+.5,mrCol(0x8d918e),[0,0],o+.56)}
+    const vida=rn();if(vida<.3){/* ropa tendida en la baranda */let t=c-bw2+.1;while(t<c+bw2-.4){const an=.3+rn()*.35,al=.35+rn()*.4;placa(t,t+an,yb+.98-al,yb+.98,mrCol(MR_ROPA[(rn()*MR_ROPA.length)|0]),[0,0],dl+.03,GR);t+=an+.08+rn()*.2}}
+    else if(vida<.55){/* macetas en el balcón */{const t=c+bw2-.35;placa(t-.16,t+.16,yb,yb+.3,mrCol(0x9a4e32),[0,0],dl-.1,GR);placa(t-.26,t+.26,yb+.3,yb+.75,mrCol(0x3f7a2e),[0,0],dl-.12,GR)}}}
+   else if(rn()<.1){/* aire acondicionado de ventana, muy común en Matanzas */caja(c-.34,c+.34,y0+.1,y0+.55,o,o+.55,mrCol(0xd9dbd6),true);placa(c-.3,c+.3,y0+.15,y0+.5,mrCol(0x8d918e),[0,0],o+.56,GR)}
    if(MR._lg&&rn()<.45)placa(c-vw/2+.08,c+vw/2-.08,y0+.1,y1-.1,mrCol(rn()<.7?0xffc878:0xdfe8ff),[0,0],o+.045,MR._lg);
    const abierta=rn();
    if(est===0&&p===0){/* reja saliente de ventana colonial: barrotes delante, hoja de madera detrás */placa(c-vw/2,c+vw/2,y0,y1,abierta<.5?mrCol(0x2b2a2c):cp.map(v=>v*1.1),abierta<.5?[0,0]:uvm,o+.02);
-    const dr=.26;for(let r=0;r<7;r++){const xr=c-vw/2+vw*(r+.5)/7;placa(xr-.02,xr+.02,y0,y1,hie,[0,0],o+dr)}placa(c-vw/2-.05,c+vw/2+.05,y0-.06,y0,hie,[0,0],o+dr);placa(c-vw/2-.05,c+vw/2+.05,y1,y1+.06,hie,[0,0],o+dr)}
-   else if(abierta<.55){/* persianas: hoja de madera con lamas marcadas */placa(c-vw/2,c+vw/2,y0,y1,cp.map(v=>v*1.1),uvm,o+.02);if(est===2)for(let r=1;r<9;r++){const yy=y0+(y1-y0)*r/9;placa(c-vw/2,c+vw/2,yy-.012,yy+.012,cp.map(v=>v*.7),[0,0],o+.03)}placa(c-.02,c+.02,y0,y1,cp.map(v=>v*.6),[0,0],o+.035)}
+    const dr=.26;for(let r=0;r<5;r++){const xr=c-vw/2+vw*(r+.5)/5;placa(xr-.022,xr+.022,y0,y1,hie,[0,0],o+dr,GR)}placa(c-vw/2-.05,c+vw/2+.05,y0-.06,y0,hie,[0,0],o+dr,GR);placa(c-vw/2-.05,c+vw/2+.05,y1,y1+.06,hie,[0,0],o+dr,GR)}
+   else if(abierta<.55){/* persianas: hoja de madera con lamas marcadas */placa(c-vw/2,c+vw/2,y0,y1,cp.map(v=>v*1.1),uvm,o+.02);placa(c-.02,c+.02,y0,y1,cp.map(v=>v*.6),[0,0],o+.035)}
    else{placa(c-vw/2,c+vw/2,y0,y1,mrCol(0x2b2a2c),[0,0],o+.015);for(let r=0;r<5;r++){const xr=c-vw/2+vw*(r+.5)/5;placa(xr-.02,xr+.02,y0,y1,hie,[0,0],o+.04)}}}}
   if(p===1)caja(0,l,y-.14,y+.08,o,o+.16,moldura)}
  /* cornisa volada y remate */
- caja(0,l,h-.3,h-.12,o,o+.22,moldura);caja(0,l,h-.12,h+.02,o,o+.34,moldura);placa(0,l,h-.42,h-.3,sombra,[0,0],o+.03);
- if(est===1&&l>4){/* pretil con balaustres sobre cada vano */for(let i=0;i<nb;i++){const c=(i+.5)*bw,a=Math.min(1.6,bw*.55);placa(c-a/2,c+a/2,h+.08,h+.4,sombra.map(v=>v*.7),[0,0],o+.02);for(let r=0;r<6;r++){const xr=c-a/2+a*(r+.5)/6;placa(xr-.05,xr+.05,h+.08,h+.4,moldura,[0,0],o+.05)}}
+ caja(0,l,h-.3,h-.12,o,o+.22,moldura);caja(0,l,h-.12,h+.02,o,o+.34,moldura);placa(0,l,h-.42,h-.3,sombra,[0,0],o+.03);placa(0,l,h-.3,h+.02,moldura,[0,0],o+.02);/* banda plana de cornisa para la vista lejana (el volumen va en el grupo cercano) */
+ if(est===1&&l>4){/* pretil con balaustres sobre cada vano */for(let i=0;i<nb;i++){const c=(i+.5)*bw,a=Math.min(1.6,bw*.55);placa(c-a/2,c+a/2,h+.08,h+.4,sombra.map(v=>v*.7),[0,0],o+.02);for(let r=0;r<4;r++){const xr=c-a/2+a*(r+.5)/4;placa(xr-.06,xr+.06,h+.08,h+.4,moldura,[0,0],o+.05,GR)}}
   caja(0,l,h+.4,h+.52,o,o+.14,moldura)}
  else placa(0,l,h+.3,h+.45,cm.map(v=>v*.85),[0,0],o+.12)}
 /* copa en forma de cojín (42 triángulos, normales suaves) */
@@ -343,7 +343,7 @@ function mrEmpuja(o,r,P){const n=P.length/2;let dentro=false,bd=1e9,bx=0,bz=0;
 
 /* ---------- gestión de teselas: construir cerca, borrar lejos, con presupuesto de tiempo ---------- */
 /* Cada malla se crea para una sola tesela en mrConstruir; no liberar las plantillas compartidas. */
-const MR_MALLAS_TESELA=['walls','plain','detC','arbC','luz'];
+const MR_MALLAS_TESELA=['walls','plain','detC','relC','arbC','luz'];
 /* Medidas 8 y 10: las capas de detalle (fachadas, postes, bancos) y árboles se parten en celdas de 64 m.
    Antes se dibujaba la capa entera de la tesela (35–70 mil triángulos) si cualquier punto estaba a <150 m;
    ahora cada celda se dibuja solo si está a menos del radio y dentro del campo de visión. Cerca no cambia nada. */
@@ -412,7 +412,7 @@ function mrDibujar(sombra){const S=MR.TES,cx=sombra?(P.veh?P.veh.x:P.x):cam.x,cz
   const osc=!sombra&&noche&&!mrCircuito(T.cx,T.cz),k=osc?.45:1;
   if(T.walls){if(!sombra)setU(0,1,1,k,k,k*1.05,0);T.walls.draw()}if(T.plain){if(!sombra)setU(0,0,1,k,k,k*1.05,0);T.plain.draw()}tri+=T.tri;
   if(!sombra&&noche&&!osc&&T.luz&&dd<MR.RARB){setU(0,0,1,5,4.2,3.2,0);T.luz.draw();setU(0,0,1,1,1,1,0)}
-  if(T.detC&&dd<MR.RDET)tri+=mrCeldas(T.detC,MR.RDET,cx,cz,sombra);if(T.arbC&&dd<MR.RARB)tri+=mrCeldas(T.arbC,MR.RARB,cx,cz,sombra)}
+  if(T.detC&&dd<MR.RDET)tri+=mrCeldas(T.detC,MR.RDET,cx,cz,sombra);if(T.relC&&dd<MR.RREL)tri+=mrCeldas(T.relC,MR.RREL,cx,cz,sombra);if(T.arbC&&dd<MR.RARB)tri+=mrCeldas(T.arbC,MR.RARB,cx,cz,sombra)}
  if(!sombra){gl.uniform1f(U.uBr,0);if(typeof ocDibujar==='function'){try{ocDibujar(cx,cz)}catch(e){console.warn(e)}}MR.triDib=tri}}
 {const f=drawObjs;drawObjs=function(nc){if(mrActivo())try{mrDibujar(!!nc)}catch(e){LOGE(e)}return f.apply(this,arguments)}}
 
@@ -450,7 +450,7 @@ function mrMuestraCerca(dmin,dmax){const px=P.x,pz=P.z,ops=[];for(const[k,m]of M
   if(!freeSpot(x,z,.6))continue;const id=CIVS[(rnd()*CIVS.length)|0];const e=spawnCiv(id,x,z,{giver:rnd()<.22});if(e)e.y=terrenoY(x,z);hechos++}return hechos>0}}
 {const f=manageVehs;manageVehs=function(){if(!mrActivo())return f();for(let i=vehs.length-1;i>=0;i--)if(vehs[i].trafficExpired&&vehs[i]!==P.veh)vehs.splice(i,1);
  for(const v of vehs.filter(v=>v.ambient))if(v!==P.veh&&Math.hypot(v.x-P.x,v.z-P.z)>230)vehs.splice(vehs.indexOf(v),1);
- const n=vehs.filter(v=>v.ambient).length,quiere=GFX&&GFX.lo?7:11;if(n>=quiere||G.noVeh)return;
+ const n=vehs.filter(v=>v.ambient).length,quiere=GFX&&GFX.lo?5:9;if(n>=quiere||G.noVeh)return;
  for(let t=0;t<14;t++){const an=rnd()*6.283,dd=45+rnd()*110,L=MR.red.get(mrCelda(P.x+Math.cos(an)*dd,P.z+Math.sin(an)*dd));if(!L||!L.length)continue;const[w,k]=L[(rnd()*L.length)|0];if(w.muerta||w.puente)continue;const p=w.pts[k],d=Math.hypot(p[0]-P.x,p[1]-P.z);if(d<35||d>160)continue;
   const dir=w.o?1:(rnd()<.5?1:-1),q=w.pts[k+dir];if(!q)continue;const tx=q[0]-p[0],tz=q[1]-p[1],l=Math.hypot(tx,tz)||1,off=w.o?0:w.w/4,x=p[0]-tz/l*off,z=p[1]+tx/l*off;
   if(!freeSpot(x,z,2.2))continue;const v=makeVeh(makeItem(MR_COCHES[(rnd()*MR_COCHES.length)|0],{}),x,z,Math.atan2(-tx,-tz));if(v){v.ambient=true;v.trafico=true;v.mrv={w,k,dir,vel:6+rnd()*4.5}}break}}}

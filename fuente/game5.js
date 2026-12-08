@@ -182,7 +182,7 @@ function manageVehs(){if(G.world>0)return;for(let i=vehs.length-1;i>=0;i--)if(ve
  if(vehs.filter(v=>v.ambient).length<6&&!G.noVeh){for(let t=0;t<8;t++){const a=rnd()*6.283,d=40+rnd()*110;let x=P.x+Math.cos(a)*d,z=P.z+Math.sin(a)*d;if(Math.abs(x)>LIM-20||Math.abs(z)>LIM-20)continue;const alongZ=rnd()<.5;
    if(alongZ)x=laneOf(x)+(rnd()<.5?-1:1)*2.4;else z=laneOf(z)+(rnd()<.5?-1:1)*2.4;const b=bioAt(x,z);if(b==='bosque'||b==='campo')continue;if(!freeSpot(x,z,2.4))continue;
    const v=makeVeh(makeItem(CARS[(rnd()*CARS.length)|0],{}),x,z,alongZ?(rnd()<.5?0:Math.PI):(rnd()<.5?1.5708:-1.5708));if(v){v.ambient=true;v.trafico=true}break}}}
-function managePop(){if(G.world>0){wildlife();return}const night=(G.day===undefined?1:G.day)<.25,mr=typeof mrActivo==='function'&&mrActivo(),want=night?(mr?12:5):(mr?(GFX&&GFX.lo?26:32):11),civs=ents.filter(e=>e.team==='civil'&&!e.net&&!e.dead);
+function managePop(){if(G.world>0){wildlife();return}const night=(G.day===undefined?1:G.day)<.25,mr=typeof mrActivo==='function'&&mrActivo(),want=night?(mr?12:5):(mr?(GFX&&GFX.lo?16:24):11),civs=ents.filter(e=>e.team==='civil'&&!e.net&&!e.dead);
  for(const e of civs)if(!e.keep&&!e.recv&&d2(e,P)>(mr?140:175))removeEnt(e);
  const actuales=civs.filter(e=>ents.includes(e));
  const gente=actuales.filter(e=>!e.animal);

@@ -1,0 +1,2846 @@
+{
+ "etiqueta": "despues",
+ "fecha": "2026-12-08T17:15:47.308Z",
+ "entorno": "Chromium headless + SwiftShader (CPU), 915x412 móvil horizontal. NO es Android ni GPU real.",
+ "velocidad_m_s": 12,
+ "hitos": {
+  "listo_menu_ms": 5095,
+  "prehorneo_menu": {
+   "ms": 1592,
+   "modelos": 7
+  },
+  "startGame_sincrono_ms": 575,
+  "tiempo_hasta_control_ms": 18994,
+  "tiempo_hasta_control_desde_jugar_ms": 1501,
+  "shaders_ms": {
+   "principal_y_sombra": 31,
+   "estilo80": 24.5
+  },
+  "aparicion": {
+   "x": -0.8,
+   "z": -1.3,
+   "zona": "MATANZAS ESTE",
+   "dentro_de_solido": false
+  }
+ },
+ "tramos": [
+  {
+   "vuelta": 1,
+   "de": "libertad",
+   "a": "-40,75",
+   "s": 5.2,
+   "cpu_hilo_principal": 1.05,
+   "script_s": 0.05,
+   "fotogramas": 17,
+   "ms_p50": 300,
+   "ms_p95": 683.3,
+   "ms_p99": 683.3,
+   "ms_max": 683.3,
+   "tirones_50ms": 17,
+   "tirones_100ms": 17,
+   "tareas_largas": 17,
+   "tarea_larga_max_ms": 687,
+   "dc_med": 83,
+   "tri_med": 173103,
+   "heap_mb": 53.3,
+   "gl_buffers_vivos": 3771,
+   "gl_vao_vivos": 748,
+   "gl_mb_vivos": 71.5,
+   "teselas": 16,
+   "teselas_listas": 16,
+   "rnd": {
+    "horneados": 22,
+    "liberados": 7,
+    "saltados": 14,
+    "vivos": 18,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 5,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 63,
+     "p50": 1.1,
+     "p95": 8.9,
+     "max": 31.8
+    },
+    "render_total": {
+     "n": 131,
+     "p50": 0.6,
+     "p95": 4.5,
+     "max": 87.7
+    },
+    "sombras": {
+     "n": 131,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.4
+    },
+    "streaming": {
+     "n": 64,
+     "p50": 0.1,
+     "p95": 7.1,
+     "max": 431.3
+    },
+    "ciudad": {
+     "n": 116,
+     "p50": 0.1,
+     "p95": 0.3,
+     "max": 1.8
+    },
+    "escena_sin_sombra": {
+     "n": 131,
+     "p50": 0.3,
+     "p95": 2.4,
+     "max": 84.9
+    }
+   },
+   "pasos_tesela": {
+    "n": 170,
+    "max_ms": 68.8,
+    "mas16": 21,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "-40,75",
+   "a": "60,70",
+   "s": 9.1,
+   "cpu_hilo_principal": 1.04,
+   "script_s": 0.07,
+   "fotogramas": 28,
+   "ms_p50": 333.3,
+   "ms_p95": 400,
+   "ms_p99": 450,
+   "ms_max": 450,
+   "tirones_50ms": 28,
+   "tirones_100ms": 28,
+   "tareas_largas": 28,
+   "tarea_larga_max_ms": 454,
+   "dc_med": 80,
+   "tri_med": 167599,
+   "heap_mb": 65.3,
+   "gl_buffers_vivos": 3777,
+   "gl_vao_vivos": 750,
+   "gl_mb_vivos": 72.4,
+   "teselas": 16,
+   "teselas_listas": 16,
+   "rnd": {
+    "horneados": 22,
+    "liberados": 7,
+    "saltados": 14,
+    "vivos": 19,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 6,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 30,
+     "p50": 1.2,
+     "p95": 1.9,
+     "max": 2.1
+    },
+    "render_total": {
+     "n": 30,
+     "p50": 0.6,
+     "p95": 2,
+     "max": 5.1
+    },
+    "sombras": {
+     "n": 30,
+     "p50": 0,
+     "p95": 0,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 30,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.3
+    },
+    "ciudad": {
+     "n": 30,
+     "p50": 0.2,
+     "p95": 0.3,
+     "max": 1.3
+    },
+    "escena_sin_sombra": {
+     "n": 30,
+     "p50": 0.2,
+     "p95": 0.5,
+     "max": 1.4
+    }
+   },
+   "pasos_tesela": {
+    "n": 170,
+    "max_ms": 68.8,
+    "mas16": 21,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "60,70",
+   "a": "180,80",
+   "s": 10.9,
+   "cpu_hilo_principal": 1.04,
+   "script_s": 0.17,
+   "fotogramas": 31,
+   "ms_p50": 366.7,
+   "ms_p95": 416.7,
+   "ms_p99": 433.4,
+   "ms_max": 433.4,
+   "tirones_50ms": 31,
+   "tirones_100ms": 31,
+   "tareas_largas": 32,
+   "tarea_larga_max_ms": 440,
+   "dc_med": 66,
+   "tri_med": 144213,
+   "heap_mb": 89.4,
+   "gl_buffers_vivos": 4179,
+   "gl_vao_vivos": 830,
+   "gl_mb_vivos": 75.8,
+   "teselas": 19,
+   "teselas_listas": 19,
+   "rnd": {
+    "horneados": 26,
+    "liberados": 7,
+    "saltados": 20,
+    "vivos": 23,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 6,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 33,
+     "p50": 1.3,
+     "p95": 15.3,
+     "max": 39.2
+    },
+    "render_total": {
+     "n": 33,
+     "p50": 0.5,
+     "p95": 2.1,
+     "max": 6.5
+    },
+    "sombras": {
+     "n": 33,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 1.1
+    },
+    "streaming": {
+     "n": 33,
+     "p50": 0.1,
+     "p95": 7.1,
+     "max": 14.4
+    },
+    "ciudad": {
+     "n": 33,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.3
+    },
+    "escena_sin_sombra": {
+     "n": 33,
+     "p50": 0.2,
+     "p95": 1.2,
+     "max": 1.9
+    }
+   },
+   "pasos_tesela": {
+    "n": 195,
+    "max_ms": 68.8,
+    "mas16": 21,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "180,80",
+   "a": "300,120",
+   "s": 11.1,
+   "cpu_hilo_principal": 1.03,
+   "script_s": 0.23,
+   "fotogramas": 41,
+   "ms_p50": 283.4,
+   "ms_p95": 333.3,
+   "ms_p99": 333.3,
+   "ms_max": 333.3,
+   "tirones_50ms": 41,
+   "tirones_100ms": 41,
+   "tareas_largas": 41,
+   "tarea_larga_max_ms": 334,
+   "dc_med": 81,
+   "tri_med": 144883,
+   "heap_mb": 78.4,
+   "gl_buffers_vivos": 4625,
+   "gl_vao_vivos": 918,
+   "gl_mb_vivos": 83,
+   "teselas": 21,
+   "teselas_listas": 21,
+   "rnd": {
+    "horneados": 27,
+    "liberados": 7,
+    "saltados": 28,
+    "vivos": 24,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 8,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 43,
+     "p50": 0.9,
+     "p95": 26.5,
+     "max": 29.9
+    },
+    "render_total": {
+     "n": 43,
+     "p50": 0.5,
+     "p95": 1.7,
+     "max": 4.1
+    },
+    "sombras": {
+     "n": 43,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 43,
+     "p50": 0,
+     "p95": 15.3,
+     "max": 29.6
+    },
+    "ciudad": {
+     "n": 43,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.2
+    },
+    "escena_sin_sombra": {
+     "n": 43,
+     "p50": 0.2,
+     "p95": 1.3,
+     "max": 3.9
+    }
+   },
+   "pasos_tesela": {
+    "n": 218,
+    "max_ms": 68.8,
+    "mas16": 23,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "300,120",
+   "a": "vigia",
+   "s": 5.5,
+   "cpu_hilo_principal": 1.05,
+   "script_s": 0.09,
+   "fotogramas": 25,
+   "ms_p50": 233.3,
+   "ms_p95": 266.7,
+   "ms_p99": 283.4,
+   "ms_max": 283.4,
+   "tirones_50ms": 25,
+   "tirones_100ms": 25,
+   "tareas_largas": 25,
+   "tarea_larga_max_ms": 283,
+   "dc_med": 90,
+   "tri_med": 116268,
+   "heap_mb": 101.3,
+   "gl_buffers_vivos": 4672,
+   "gl_vao_vivos": 927,
+   "gl_mb_vivos": 80.5,
+   "teselas": 21,
+   "teselas_listas": 21,
+   "rnd": {
+    "horneados": 29,
+    "liberados": 7,
+    "saltados": 34,
+    "vivos": 26,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 9,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 26,
+     "p50": 0.7,
+     "p95": 9.8,
+     "max": 15.5
+    },
+    "render_total": {
+     "n": 26,
+     "p50": 0.5,
+     "p95": 0.9,
+     "max": 2.6
+    },
+    "sombras": {
+     "n": 26,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 26,
+     "p50": 0,
+     "p95": 6.5,
+     "max": 8.6
+    },
+    "ciudad": {
+     "n": 26,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.2
+    },
+    "escena_sin_sombra": {
+     "n": 26,
+     "p50": 0.3,
+     "p95": 0.7,
+     "max": 2.1
+    }
+   },
+   "pasos_tesela": {
+    "n": 227,
+    "max_ms": 68.8,
+    "mas16": 23,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "vigia",
+   "a": "300,225",
+   "s": 5.9,
+   "cpu_hilo_principal": 1.04,
+   "script_s": 0.07,
+   "fotogramas": 23,
+   "ms_p50": 266.7,
+   "ms_p95": 316.7,
+   "ms_p99": 350,
+   "ms_max": 350,
+   "tirones_50ms": 23,
+   "tirones_100ms": 23,
+   "tareas_largas": 24,
+   "tarea_larga_max_ms": 352,
+   "dc_med": 78,
+   "tri_med": 136228,
+   "heap_mb": 72.9,
+   "gl_buffers_vivos": 4678,
+   "gl_vao_vivos": 929,
+   "gl_mb_vivos": 81.2,
+   "teselas": 22,
+   "teselas_listas": 21,
+   "rnd": {
+    "horneados": 29,
+    "liberados": 7,
+    "saltados": 34,
+    "vivos": 26,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 11,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 33,
+     "p50": 0.8,
+     "p95": 8.7,
+     "max": 14
+    },
+    "render_total": {
+     "n": 33,
+     "p50": 0.6,
+     "p95": 1.5,
+     "max": 8.2
+    },
+    "sombras": {
+     "n": 33,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 33,
+     "p50": 0,
+     "p95": 8,
+     "max": 13.3
+    },
+    "ciudad": {
+     "n": 33,
+     "p50": 0.1,
+     "p95": 0.8,
+     "max": 7.7
+    },
+    "escena_sin_sombra": {
+     "n": 33,
+     "p50": 0.3,
+     "p95": 1.2,
+     "max": 7.9
+    }
+   },
+   "pasos_tesela": {
+    "n": 230,
+    "max_ms": 68.8,
+    "mas16": 23,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "300,225",
+   "a": "200,232",
+   "s": 9.1,
+   "cpu_hilo_principal": 1.04,
+   "script_s": 0.11,
+   "fotogramas": 34,
+   "ms_p50": 266.7,
+   "ms_p95": 350.1,
+   "ms_p99": 366.7,
+   "ms_max": 366.7,
+   "tirones_50ms": 34,
+   "tirones_100ms": 34,
+   "tareas_largas": 34,
+   "tarea_larga_max_ms": 368,
+   "dc_med": 71,
+   "tri_med": 146581,
+   "heap_mb": 75.2,
+   "gl_buffers_vivos": 4886,
+   "gl_vao_vivos": 971,
+   "gl_mb_vivos": 84.5,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 30,
+    "liberados": 7,
+    "saltados": 43,
+    "vivos": 27,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 12,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 35,
+     "p50": 0.9,
+     "p95": 15.5,
+     "max": 25.5
+    },
+    "render_total": {
+     "n": 35,
+     "p50": 0.5,
+     "p95": 1.7,
+     "max": 2.5
+    },
+    "sombras": {
+     "n": 35,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 35,
+     "p50": 0,
+     "p95": 5.5,
+     "max": 24.9
+    },
+    "ciudad": {
+     "n": 35,
+     "p50": 0.1,
+     "p95": 0.3,
+     "max": 0.4
+    },
+    "escena_sin_sombra": {
+     "n": 35,
+     "p50": 0.2,
+     "p95": 1.4,
+     "max": 2.3
+    }
+   },
+   "pasos_tesela": {
+    "n": 238,
+    "max_ms": 68.8,
+    "mas16": 24,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "200,232",
+   "a": "narvaez",
+   "s": 7.5,
+   "cpu_hilo_principal": 1.04,
+   "script_s": 0.08,
+   "fotogramas": 26,
+   "ms_p50": 300,
+   "ms_p95": 366.6,
+   "ms_p99": 366.7,
+   "ms_max": 366.7,
+   "tirones_50ms": 26,
+   "tirones_100ms": 26,
+   "tareas_largas": 26,
+   "tarea_larga_max_ms": 367,
+   "dc_med": 69,
+   "tri_med": 145232,
+   "heap_mb": 45.5,
+   "gl_buffers_vivos": 4946,
+   "gl_vao_vivos": 983,
+   "gl_mb_vivos": 84.8,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 31,
+    "liberados": 7,
+    "saltados": 51,
+    "vivos": 28,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 14,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 28,
+     "p50": 0.8,
+     "p95": 13.4,
+     "max": 23.6
+    },
+    "render_total": {
+     "n": 28,
+     "p50": 0.5,
+     "p95": 1.6,
+     "max": 5.2
+    },
+    "sombras": {
+     "n": 28,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 28,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.2
+    },
+    "ciudad": {
+     "n": 28,
+     "p50": 0.1,
+     "p95": 0.5,
+     "max": 0.7
+    },
+    "escena_sin_sombra": {
+     "n": 28,
+     "p50": 0.2,
+     "p95": 1,
+     "max": 5
+    }
+   },
+   "pasos_tesela": {
+    "n": 238,
+    "max_ms": 68.8,
+    "mas16": 24,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "narvaez",
+   "a": "250,240",
+   "s": 11.8,
+   "cpu_hilo_principal": 1.03,
+   "script_s": 0.09,
+   "fotogramas": 38,
+   "ms_p50": 316.7,
+   "ms_p95": 416.7,
+   "ms_p99": 433.3,
+   "ms_max": 433.3,
+   "tirones_50ms": 38,
+   "tirones_100ms": 38,
+   "tareas_largas": 39,
+   "tarea_larga_max_ms": 426,
+   "dc_med": 101,
+   "tri_med": 149982,
+   "heap_mb": 45.1,
+   "gl_buffers_vivos": 4960,
+   "gl_vao_vivos": 985,
+   "gl_mb_vivos": 84.9,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 31,
+    "liberados": 7,
+    "saltados": 51,
+    "vivos": 28,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 14,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 47,
+     "p50": 0.9,
+     "p95": 2.4,
+     "max": 8.6
+    },
+    "render_total": {
+     "n": 47,
+     "p50": 0.7,
+     "p95": 4.3,
+     "max": 4.9
+    },
+    "sombras": {
+     "n": 47,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 47,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.5
+    },
+    "ciudad": {
+     "n": 47,
+     "p50": 0.1,
+     "p95": 0.6,
+     "max": 4.4
+    },
+    "escena_sin_sombra": {
+     "n": 47,
+     "p50": 0.4,
+     "p95": 4.1,
+     "max": 4.6
+    }
+   },
+   "pasos_tesela": {
+    "n": 238,
+    "max_ms": 68.8,
+    "mas16": 24,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "250,240",
+   "a": "353,246",
+   "s": 9.4,
+   "cpu_hilo_principal": 1.04,
+   "script_s": 0.09,
+   "fotogramas": 37,
+   "ms_p50": 233.3,
+   "ms_p95": 350.1,
+   "ms_p99": 383.4,
+   "ms_max": 383.4,
+   "tirones_50ms": 37,
+   "tirones_100ms": 37,
+   "tareas_largas": 37,
+   "tarea_larga_max_ms": 383,
+   "dc_med": 101,
+   "tri_med": 141329,
+   "heap_mb": 47.4,
+   "gl_buffers_vivos": 5106,
+   "gl_vao_vivos": 1011,
+   "gl_mb_vivos": 85.7,
+   "teselas": 24,
+   "teselas_listas": 24,
+   "rnd": {
+    "horneados": 32,
+    "liberados": 8,
+    "saltados": 56,
+    "vivos": 28,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 15,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 38,
+     "p50": 0.9,
+     "p95": 1.8,
+     "max": 10.8
+    },
+    "render_total": {
+     "n": 38,
+     "p50": 0.6,
+     "p95": 2.8,
+     "max": 2.9
+    },
+    "sombras": {
+     "n": 38,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 38,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.5
+    },
+    "ciudad": {
+     "n": 38,
+     "p50": 0.1,
+     "p95": 0.3,
+     "max": 0.4
+    },
+    "escena_sin_sombra": {
+     "n": 38,
+     "p50": 0.3,
+     "p95": 2.4,
+     "max": 2.5
+    }
+   },
+   "pasos_tesela": {
+    "n": 254,
+    "max_ms": 68.8,
+    "mas16": 24,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "353,246",
+   "a": "calixto-sur",
+   "s": 7.5,
+   "cpu_hilo_principal": 1.03,
+   "script_s": 0.06,
+   "fotogramas": 32,
+   "ms_p50": 233.4,
+   "ms_p95": 266.7,
+   "ms_p99": 266.8,
+   "ms_max": 266.8,
+   "tirones_50ms": 32,
+   "tirones_100ms": 32,
+   "tareas_largas": 32,
+   "tarea_larga_max_ms": 268,
+   "dc_med": 67,
+   "tri_med": 102865,
+   "heap_mb": 47.3,
+   "gl_buffers_vivos": 4950,
+   "gl_vao_vivos": 979,
+   "gl_mb_vivos": 80.9,
+   "teselas": 23,
+   "teselas_listas": 23,
+   "rnd": {
+    "horneados": 32,
+    "liberados": 8,
+    "saltados": 58,
+    "vivos": 28,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 16,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 34,
+     "p50": 0.9,
+     "p95": 1.4,
+     "max": 2.3
+    },
+    "render_total": {
+     "n": 34,
+     "p50": 0.4,
+     "p95": 2.4,
+     "max": 3.6
+    },
+    "sombras": {
+     "n": 34,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 34,
+     "p50": 0,
+     "p95": 0.3,
+     "max": 0.8
+    },
+    "ciudad": {
+     "n": 34,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.3
+    },
+    "escena_sin_sombra": {
+     "n": 34,
+     "p50": 0.2,
+     "p95": 1.6,
+     "max": 3.2
+    }
+   },
+   "pasos_tesela": {
+    "n": 254,
+    "max_ms": 68.8,
+    "mas16": 24,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "calixto-sur",
+   "a": "353,246",
+   "s": 7.8,
+   "cpu_hilo_principal": 1.03,
+   "script_s": 0.07,
+   "fotogramas": 29,
+   "ms_p50": 283.3,
+   "ms_p95": 333.4,
+   "ms_p99": 349.9,
+   "ms_max": 349.9,
+   "tirones_50ms": 29,
+   "tirones_100ms": 29,
+   "tareas_largas": 29,
+   "tarea_larga_max_ms": 347,
+   "dc_med": 120,
+   "tri_med": 154765,
+   "heap_mb": 47.9,
+   "gl_buffers_vivos": 4882,
+   "gl_vao_vivos": 965,
+   "gl_mb_vivos": 80.6,
+   "teselas": 23,
+   "teselas_listas": 23,
+   "rnd": {
+    "horneados": 32,
+    "liberados": 11,
+    "saltados": 58,
+    "vivos": 25,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 16,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 39,
+     "p50": 0.9,
+     "p95": 2,
+     "max": 2.6
+    },
+    "render_total": {
+     "n": 39,
+     "p50": 0.8,
+     "p95": 3.3,
+     "max": 3.6
+    },
+    "sombras": {
+     "n": 39,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 39,
+     "p50": 0.1,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "ciudad": {
+     "n": 39,
+     "p50": 0.1,
+     "p95": 0.5,
+     "max": 0.5
+    },
+    "escena_sin_sombra": {
+     "n": 39,
+     "p50": 0.5,
+     "p95": 2.6,
+     "max": 2.9
+    }
+   },
+   "pasos_tesela": {
+    "n": 254,
+    "max_ms": 68.8,
+    "mas16": 24,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "353,246",
+   "a": "300,225",
+   "s": 5.8,
+   "cpu_hilo_principal": 1.05,
+   "script_s": 0.05,
+   "fotogramas": 20,
+   "ms_p50": 283.3,
+   "ms_p95": 416.7,
+   "ms_p99": 416.7,
+   "ms_max": 416.7,
+   "tirones_50ms": 20,
+   "tirones_100ms": 20,
+   "tareas_largas": 21,
+   "tarea_larga_max_ms": 434,
+   "dc_med": 104,
+   "tri_med": 151833,
+   "heap_mb": 47.7,
+   "gl_buffers_vivos": 4882,
+   "gl_vao_vivos": 965,
+   "gl_mb_vivos": 80.6,
+   "teselas": 23,
+   "teselas_listas": 23,
+   "rnd": {
+    "horneados": 32,
+    "liberados": 11,
+    "saltados": 58,
+    "vivos": 25,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 16,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 21,
+     "p50": 1,
+     "p95": 1.9,
+     "max": 2.8
+    },
+    "render_total": {
+     "n": 21,
+     "p50": 0.9,
+     "p95": 1.3,
+     "max": 2.8
+    },
+    "sombras": {
+     "n": 21,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 21,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.2
+    },
+    "ciudad": {
+     "n": 21,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.4
+    },
+    "escena_sin_sombra": {
+     "n": 21,
+     "p50": 0.5,
+     "p95": 0.8,
+     "max": 0.8
+    }
+   },
+   "pasos_tesela": {
+    "n": 254,
+    "max_ms": 68.8,
+    "mas16": 24,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "300,225",
+   "a": "330,170",
+   "s": 5.9,
+   "cpu_hilo_principal": 1.07,
+   "script_s": 0.04,
+   "fotogramas": 21,
+   "ms_p50": 300,
+   "ms_p95": 400,
+   "ms_p99": 416.7,
+   "ms_max": 416.7,
+   "tirones_50ms": 21,
+   "tirones_100ms": 21,
+   "tareas_largas": 21,
+   "tarea_larga_max_ms": 422,
+   "dc_med": 81,
+   "tri_med": 141364,
+   "heap_mb": 47.9,
+   "gl_buffers_vivos": 4882,
+   "gl_vao_vivos": 965,
+   "gl_mb_vivos": 80.6,
+   "teselas": 23,
+   "teselas_listas": 23,
+   "rnd": {
+    "horneados": 32,
+    "liberados": 11,
+    "saltados": 58,
+    "vivos": 25,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 16,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 23,
+     "p50": 1,
+     "p95": 1.7,
+     "max": 3.2
+    },
+    "render_total": {
+     "n": 23,
+     "p50": 0.5,
+     "p95": 1.1,
+     "max": 1.1
+    },
+    "sombras": {
+     "n": 23,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 23,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.2
+    },
+    "ciudad": {
+     "n": 23,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.8
+    },
+    "escena_sin_sombra": {
+     "n": 23,
+     "p50": 0.2,
+     "p95": 0.8,
+     "max": 0.9
+    }
+   },
+   "pasos_tesela": {
+    "n": 254,
+    "max_ms": 68.8,
+    "mas16": 24,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "330,170",
+   "a": "180,80",
+   "s": 15.6,
+   "cpu_hilo_principal": 1.02,
+   "script_s": 0.1,
+   "fotogramas": 51,
+   "ms_p50": 300,
+   "ms_p95": 400,
+   "ms_p99": 450,
+   "ms_max": 450,
+   "tirones_50ms": 51,
+   "tirones_100ms": 51,
+   "tareas_largas": 52,
+   "tarea_larga_max_ms": 437,
+   "dc_med": 71,
+   "tri_med": 147328,
+   "heap_mb": 47.8,
+   "gl_buffers_vivos": 4882,
+   "gl_vao_vivos": 965,
+   "gl_mb_vivos": 80.6,
+   "teselas": 23,
+   "teselas_listas": 23,
+   "rnd": {
+    "horneados": 32,
+    "liberados": 11,
+    "saltados": 65,
+    "vivos": 25,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 16,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 53,
+     "p50": 1,
+     "p95": 2.2,
+     "max": 3
+    },
+    "render_total": {
+     "n": 53,
+     "p50": 0.5,
+     "p95": 1.1,
+     "max": 3.2
+    },
+    "sombras": {
+     "n": 53,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 53,
+     "p50": 0.1,
+     "p95": 0.1,
+     "max": 0.4
+    },
+    "ciudad": {
+     "n": 53,
+     "p50": 0.1,
+     "p95": 0.6,
+     "max": 1.6
+    },
+    "escena_sin_sombra": {
+     "n": 53,
+     "p50": 0.2,
+     "p95": 0.8,
+     "max": 1.8
+    }
+   },
+   "pasos_tesela": {
+    "n": 254,
+    "max_ms": 68.8,
+    "mas16": 24,
+    "mas50": 3,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "180,80",
+   "a": "-40,75",
+   "s": 19.1,
+   "cpu_hilo_principal": 1.02,
+   "script_s": 0.37,
+   "fotogramas": 54,
+   "ms_p50": 366.6,
+   "ms_p95": 400.1,
+   "ms_p99": 416.7,
+   "ms_max": 416.7,
+   "tirones_50ms": 54,
+   "tirones_100ms": 54,
+   "tareas_largas": 54,
+   "tarea_larga_max_ms": 416,
+   "dc_med": 77,
+   "tri_med": 171533,
+   "heap_mb": 102.3,
+   "gl_buffers_vivos": 5222,
+   "gl_vao_vivos": 1031,
+   "gl_mb_vivos": 89.3,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 34,
+    "liberados": 11,
+    "saltados": 78,
+    "vivos": 27,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 18,
+    "trafico_sustituidos": 0,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 55,
+     "p50": 0.9,
+     "p95": 26.3,
+     "max": 54.1
+    },
+    "render_total": {
+     "n": 55,
+     "p50": 0.5,
+     "p95": 2.7,
+     "max": 4.4
+    },
+    "sombras": {
+     "n": 55,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 55,
+     "p50": 0.1,
+     "p95": 25.8,
+     "max": 52.5
+    },
+    "ciudad": {
+     "n": 55,
+     "p50": 0.1,
+     "p95": 0.3,
+     "max": 0.6
+    },
+    "escena_sin_sombra": {
+     "n": 55,
+     "p50": 0.2,
+     "p95": 2.5,
+     "max": 4.1
+    }
+   },
+   "pasos_tesela": {
+    "n": 279,
+    "max_ms": 68.8,
+    "mas16": 28,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 1,
+   "de": "-40,75",
+   "a": "libertad-regreso",
+   "s": 5.1,
+   "cpu_hilo_principal": 1.06,
+   "script_s": 0.03,
+   "fotogramas": 19,
+   "ms_p50": 283.3,
+   "ms_p95": 333.4,
+   "ms_p99": 333.4,
+   "ms_max": 333.4,
+   "tirones_50ms": 19,
+   "tirones_100ms": 19,
+   "tareas_largas": 18,
+   "tarea_larga_max_ms": 319,
+   "dc_med": 62,
+   "tri_med": 168359,
+   "heap_mb": 72.5,
+   "gl_buffers_vivos": 5222,
+   "gl_vao_vivos": 1031,
+   "gl_mb_vivos": 89.3,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 34,
+    "liberados": 11,
+    "saltados": 85,
+    "vivos": 27,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 19,
+    "trafico_sustituidos": 1,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 21,
+     "p50": 0.8,
+     "p95": 1.7,
+     "max": 2.1
+    },
+    "render_total": {
+     "n": 21,
+     "p50": 0.4,
+     "p95": 0.6,
+     "max": 0.8
+    },
+    "sombras": {
+     "n": 21,
+     "p50": 0,
+     "p95": 0,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 21,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "ciudad": {
+     "n": 21,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.2
+    },
+    "escena_sin_sombra": {
+     "n": 21,
+     "p50": 0.1,
+     "p95": 0.3,
+     "max": 0.4
+    }
+   },
+   "pasos_tesela": {
+    "n": 279,
+    "max_ms": 68.8,
+    "mas16": 28,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "libertad",
+   "a": "-40,75",
+   "s": 5.2,
+   "cpu_hilo_principal": 1.06,
+   "script_s": 0.04,
+   "fotogramas": 18,
+   "ms_p50": 300,
+   "ms_p95": 333.3,
+   "ms_p99": 333.3,
+   "ms_max": 333.3,
+   "tirones_50ms": 18,
+   "tirones_100ms": 18,
+   "tareas_largas": 18,
+   "tarea_larga_max_ms": 335,
+   "dc_med": 107,
+   "tri_med": 187867,
+   "heap_mb": 85.1,
+   "gl_buffers_vivos": 5250,
+   "gl_vao_vivos": 1035,
+   "gl_mb_vivos": 89.5,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 34,
+    "liberados": 11,
+    "saltados": 88,
+    "vivos": 27,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 21,
+    "trafico_sustituidos": 1,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 28,
+     "p50": 0.8,
+     "p95": 1.1,
+     "max": 1.4
+    },
+    "render_total": {
+     "n": 28,
+     "p50": 0.7,
+     "p95": 3.3,
+     "max": 5.9
+    },
+    "sombras": {
+     "n": 28,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 28,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.2
+    },
+    "ciudad": {
+     "n": 28,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.3
+    },
+    "escena_sin_sombra": {
+     "n": 28,
+     "p50": 0.5,
+     "p95": 2.9,
+     "max": 5.5
+    }
+   },
+   "pasos_tesela": {
+    "n": 279,
+    "max_ms": 68.8,
+    "mas16": 28,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "-40,75",
+   "a": "60,70",
+   "s": 9.3,
+   "cpu_hilo_principal": 1.04,
+   "script_s": 0.06,
+   "fotogramas": 30,
+   "ms_p50": 316.7,
+   "ms_p95": 350.1,
+   "ms_p99": 350.1,
+   "ms_max": 350.1,
+   "tirones_50ms": 30,
+   "tirones_100ms": 30,
+   "tareas_largas": 31,
+   "tarea_larga_max_ms": 350,
+   "dc_med": 84,
+   "tri_med": 171134,
+   "heap_mb": 91.9,
+   "gl_buffers_vivos": 5250,
+   "gl_vao_vivos": 1035,
+   "gl_mb_vivos": 89.5,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 34,
+    "liberados": 11,
+    "saltados": 88,
+    "vivos": 27,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 23,
+    "trafico_sustituidos": 2,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 32,
+     "p50": 0.9,
+     "p95": 1.7,
+     "max": 2.3
+    },
+    "render_total": {
+     "n": 32,
+     "p50": 0.6,
+     "p95": 1.9,
+     "max": 1.9
+    },
+    "sombras": {
+     "n": 32,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 32,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.2
+    },
+    "ciudad": {
+     "n": 32,
+     "p50": 0.1,
+     "p95": 0.3,
+     "max": 0.3
+    },
+    "escena_sin_sombra": {
+     "n": 32,
+     "p50": 0.3,
+     "p95": 1.4,
+     "max": 1.5
+    }
+   },
+   "pasos_tesela": {
+    "n": 279,
+    "max_ms": 68.8,
+    "mas16": 28,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "60,70",
+   "a": "180,80",
+   "s": 11,
+   "cpu_hilo_principal": 1.03,
+   "script_s": 0.1,
+   "fotogramas": 29,
+   "ms_p50": 366.7,
+   "ms_p95": 483.3,
+   "ms_p99": 516.6,
+   "ms_max": 516.6,
+   "tirones_50ms": 29,
+   "tirones_100ms": 29,
+   "tareas_largas": 29,
+   "tarea_larga_max_ms": 518,
+   "dc_med": 61,
+   "tri_med": 142911,
+   "heap_mb": 45.6,
+   "gl_buffers_vivos": 5250,
+   "gl_vao_vivos": 1035,
+   "gl_mb_vivos": 89.5,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 34,
+    "liberados": 11,
+    "saltados": 93,
+    "vivos": 27,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 25,
+    "trafico_sustituidos": 2,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 31,
+     "p50": 1.1,
+     "p95": 10.1,
+     "max": 20.1
+    },
+    "render_total": {
+     "n": 31,
+     "p50": 0.5,
+     "p95": 2.1,
+     "max": 14.5
+    },
+    "sombras": {
+     "n": 31,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 31,
+     "p50": 0,
+     "p95": 0.6,
+     "max": 0.6
+    },
+    "ciudad": {
+     "n": 31,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.3
+    },
+    "escena_sin_sombra": {
+     "n": 31,
+     "p50": 0.2,
+     "p95": 0.3,
+     "max": 0.3
+    }
+   },
+   "pasos_tesela": {
+    "n": 279,
+    "max_ms": 68.8,
+    "mas16": 28,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "180,80",
+   "a": "300,120",
+   "s": 11.1,
+   "cpu_hilo_principal": 1.03,
+   "script_s": 0.07,
+   "fotogramas": 39,
+   "ms_p50": 299.9,
+   "ms_p95": 366.6,
+   "ms_p99": 383.3,
+   "ms_max": 383.3,
+   "tirones_50ms": 39,
+   "tirones_100ms": 39,
+   "tareas_largas": 38,
+   "tarea_larga_max_ms": 373,
+   "dc_med": 73,
+   "tri_med": 142201,
+   "heap_mb": 47.3,
+   "gl_buffers_vivos": 5287,
+   "gl_vao_vivos": 1042,
+   "gl_mb_vivos": 89.6,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 34,
+    "liberados": 11,
+    "saltados": 98,
+    "vivos": 27,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 27,
+    "trafico_sustituidos": 2,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 41,
+     "p50": 0.6,
+     "p95": 1.8,
+     "max": 3.2
+    },
+    "render_total": {
+     "n": 41,
+     "p50": 0.5,
+     "p95": 1,
+     "max": 12.9
+    },
+    "sombras": {
+     "n": 41,
+     "p50": 0,
+     "p95": 0,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 41,
+     "p50": 0.1,
+     "p95": 0.1,
+     "max": 0.3
+    },
+    "ciudad": {
+     "n": 41,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.6
+    },
+    "escena_sin_sombra": {
+     "n": 41,
+     "p50": 0.2,
+     "p95": 0.7,
+     "max": 12.7
+    }
+   },
+   "pasos_tesela": {
+    "n": 279,
+    "max_ms": 68.8,
+    "mas16": 28,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "300,120",
+   "a": "vigia",
+   "s": 5.5,
+   "cpu_hilo_principal": 1.05,
+   "script_s": 0.13,
+   "fotogramas": 21,
+   "ms_p50": 283.4,
+   "ms_p95": 333.2,
+   "ms_p99": 333.3,
+   "ms_max": 333.3,
+   "tirones_50ms": 21,
+   "tirones_100ms": 21,
+   "tareas_largas": 21,
+   "tarea_larga_max_ms": 331,
+   "dc_med": 95,
+   "tri_med": 116936,
+   "heap_mb": 55.4,
+   "gl_buffers_vivos": 5311,
+   "gl_vao_vivos": 1046,
+   "gl_mb_vivos": 87,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 34,
+    "liberados": 11,
+    "saltados": 105,
+    "vivos": 27,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 29,
+    "trafico_sustituidos": 2,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 22,
+     "p50": 1.2,
+     "p95": 15.7,
+     "max": 35.7
+    },
+    "render_total": {
+     "n": 22,
+     "p50": 0.7,
+     "p95": 4.2,
+     "max": 8.9
+    },
+    "sombras": {
+     "n": 22,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 22,
+     "p50": 0.1,
+     "p95": 14.3,
+     "max": 34.6
+    },
+    "ciudad": {
+     "n": 22,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.6
+    },
+    "escena_sin_sombra": {
+     "n": 22,
+     "p50": 0.4,
+     "p95": 3.8,
+     "max": 8.6
+    }
+   },
+   "pasos_tesela": {
+    "n": 288,
+    "max_ms": 68.8,
+    "mas16": 29,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "vigia",
+   "a": "300,225",
+   "s": 5.9,
+   "cpu_hilo_principal": 1.04,
+   "script_s": 0.03,
+   "fotogramas": 20,
+   "ms_p50": 300,
+   "ms_p95": 383.3,
+   "ms_p99": 383.3,
+   "ms_max": 383.3,
+   "tirones_50ms": 20,
+   "tirones_100ms": 20,
+   "tareas_largas": 21,
+   "tarea_larga_max_ms": 503,
+   "dc_med": 77,
+   "tri_med": 131686,
+   "heap_mb": 58.6,
+   "gl_buffers_vivos": 5311,
+   "gl_vao_vivos": 1046,
+   "gl_mb_vivos": 87,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 34,
+    "liberados": 11,
+    "saltados": 109,
+    "vivos": 27,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 30,
+    "trafico_sustituidos": 2,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 22,
+     "p50": 0.9,
+     "p95": 1.4,
+     "max": 2
+    },
+    "render_total": {
+     "n": 22,
+     "p50": 0.5,
+     "p95": 0.9,
+     "max": 1.7
+    },
+    "sombras": {
+     "n": 22,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 22,
+     "p50": 0,
+     "p95": 0.2,
+     "max": 0.4
+    },
+    "ciudad": {
+     "n": 22,
+     "p50": 0.1,
+     "p95": 0.3,
+     "max": 0.5
+    },
+    "escena_sin_sombra": {
+     "n": 22,
+     "p50": 0.2,
+     "p95": 0.5,
+     "max": 0.5
+    }
+   },
+   "pasos_tesela": {
+    "n": 288,
+    "max_ms": 68.8,
+    "mas16": 29,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "300,225",
+   "a": "200,232",
+   "s": 9.3,
+   "cpu_hilo_principal": 1.04,
+   "script_s": 0.05,
+   "fotogramas": 31,
+   "ms_p50": 300.1,
+   "ms_p95": 416.6,
+   "ms_p99": 450,
+   "ms_max": 450,
+   "tirones_50ms": 31,
+   "tirones_100ms": 31,
+   "tareas_largas": 30,
+   "tarea_larga_max_ms": 446,
+   "dc_med": 74,
+   "tri_med": 146730,
+   "heap_mb": 54,
+   "gl_buffers_vivos": 5311,
+   "gl_vao_vivos": 1046,
+   "gl_mb_vivos": 87,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 34,
+    "liberados": 11,
+    "saltados": 113,
+    "vivos": 27,
+    "ms_barrido_max": 0.4,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 30,
+    "trafico_sustituidos": 2,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 33,
+     "p50": 0.8,
+     "p95": 1.4,
+     "max": 1.7
+    },
+    "render_total": {
+     "n": 33,
+     "p50": 0.5,
+     "p95": 0.9,
+     "max": 1.1
+    },
+    "sombras": {
+     "n": 33,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.4
+    },
+    "streaming": {
+     "n": 33,
+     "p50": 0,
+     "p95": 0.2,
+     "max": 0.2
+    },
+    "ciudad": {
+     "n": 33,
+     "p50": 0.1,
+     "p95": 0.3,
+     "max": 0.3
+    },
+    "escena_sin_sombra": {
+     "n": 33,
+     "p50": 0.2,
+     "p95": 0.5,
+     "max": 0.9
+    }
+   },
+   "pasos_tesela": {
+    "n": 288,
+    "max_ms": 68.8,
+    "mas16": 29,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "200,232",
+   "a": "narvaez",
+   "s": 7.7,
+   "cpu_hilo_principal": 1.04,
+   "script_s": 0.05,
+   "fotogramas": 24,
+   "ms_p50": 333.3,
+   "ms_p95": 416.7,
+   "ms_p99": 433.3,
+   "ms_max": 433.3,
+   "tirones_50ms": 24,
+   "tirones_100ms": 24,
+   "tareas_largas": 25,
+   "tarea_larga_max_ms": 432,
+   "dc_med": 61,
+   "tri_med": 142490,
+   "heap_mb": 53.6,
+   "gl_buffers_vivos": 5311,
+   "gl_vao_vivos": 1046,
+   "gl_mb_vivos": 87,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 34,
+    "liberados": 11,
+    "saltados": 119,
+    "vivos": 27,
+    "ms_barrido_max": 0.6,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 30,
+    "trafico_sustituidos": 2,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 26,
+     "p50": 0.8,
+     "p95": 4.1,
+     "max": 6.2
+    },
+    "render_total": {
+     "n": 26,
+     "p50": 0.5,
+     "p95": 1.1,
+     "max": 1.4
+    },
+    "sombras": {
+     "n": 26,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 26,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.2
+    },
+    "ciudad": {
+     "n": 26,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.3
+    },
+    "escena_sin_sombra": {
+     "n": 26,
+     "p50": 0.2,
+     "p95": 0.3,
+     "max": 0.8
+    }
+   },
+   "pasos_tesela": {
+    "n": 288,
+    "max_ms": 68.8,
+    "mas16": 29,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "narvaez",
+   "a": "250,240",
+   "s": 11.9,
+   "cpu_hilo_principal": 1.03,
+   "script_s": 0.07,
+   "fotogramas": 31,
+   "ms_p50": 383.3,
+   "ms_p95": 650,
+   "ms_p99": 683.2,
+   "ms_max": 683.2,
+   "tirones_50ms": 31,
+   "tirones_100ms": 31,
+   "tareas_largas": 31,
+   "tarea_larga_max_ms": 679,
+   "dc_med": 115,
+   "tri_med": 154058,
+   "heap_mb": 54,
+   "gl_buffers_vivos": 5325,
+   "gl_vao_vivos": 1048,
+   "gl_mb_vivos": 87.1,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 34,
+    "liberados": 11,
+    "saltados": 126,
+    "vivos": 27,
+    "ms_barrido_max": 0.6,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 32,
+    "trafico_sustituidos": 3,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 33,
+     "p50": 0.9,
+     "p95": 1.7,
+     "max": 2.3
+    },
+    "render_total": {
+     "n": 33,
+     "p50": 0.8,
+     "p95": 3.1,
+     "max": 3.4
+    },
+    "sombras": {
+     "n": 33,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 33,
+     "p50": 0,
+     "p95": 0.2,
+     "max": 0.6
+    },
+    "ciudad": {
+     "n": 33,
+     "p50": 0.1,
+     "p95": 0.4,
+     "max": 0.5
+    },
+    "escena_sin_sombra": {
+     "n": 33,
+     "p50": 0.5,
+     "p95": 2.8,
+     "max": 3.1
+    }
+   },
+   "pasos_tesela": {
+    "n": 288,
+    "max_ms": 68.8,
+    "mas16": 29,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "250,240",
+   "a": "353,246",
+   "s": 9.5,
+   "cpu_hilo_principal": 1.04,
+   "script_s": 0.13,
+   "fotogramas": 33,
+   "ms_p50": 283.4,
+   "ms_p95": 399.9,
+   "ms_p99": 416.6,
+   "ms_max": 416.6,
+   "tirones_50ms": 33,
+   "tirones_100ms": 33,
+   "tareas_largas": 32,
+   "tarea_larga_max_ms": 416,
+   "dc_med": 86,
+   "tri_med": 131963,
+   "heap_mb": 55.8,
+   "gl_buffers_vivos": 5360,
+   "gl_vao_vivos": 1055,
+   "gl_mb_vivos": 87.3,
+   "teselas": 24,
+   "teselas_listas": 24,
+   "rnd": {
+    "horneados": 35,
+    "liberados": 11,
+    "saltados": 131,
+    "vivos": 28,
+    "ms_barrido_max": 0.6,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 33,
+    "trafico_sustituidos": 4,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 35,
+     "p50": 0.9,
+     "p95": 2.3,
+     "max": 74.8
+    },
+    "render_total": {
+     "n": 35,
+     "p50": 0.5,
+     "p95": 1.3,
+     "max": 1.3
+    },
+    "sombras": {
+     "n": 35,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 35,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 1
+    },
+    "ciudad": {
+     "n": 35,
+     "p50": 0.2,
+     "p95": 0.4,
+     "max": 0.6
+    },
+    "escena_sin_sombra": {
+     "n": 35,
+     "p50": 0.2,
+     "p95": 0.6,
+     "max": 0.9
+    }
+   },
+   "pasos_tesela": {
+    "n": 304,
+    "max_ms": 68.8,
+    "mas16": 29,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "353,246",
+   "a": "calixto-sur",
+   "s": 7.6,
+   "cpu_hilo_principal": 1.04,
+   "script_s": 0.06,
+   "fotogramas": 27,
+   "ms_p50": 283.4,
+   "ms_p95": 350,
+   "ms_p99": 350,
+   "ms_max": 350,
+   "tirones_50ms": 27,
+   "tirones_100ms": 27,
+   "tareas_largas": 27,
+   "tarea_larga_max_ms": 351,
+   "dc_med": 69,
+   "tri_med": 104540,
+   "heap_mb": 58,
+   "gl_buffers_vivos": 5227,
+   "gl_vao_vivos": 1028,
+   "gl_mb_vivos": 82.5,
+   "teselas": 23,
+   "teselas_listas": 23,
+   "rnd": {
+    "horneados": 35,
+    "liberados": 11,
+    "saltados": 136,
+    "vivos": 28,
+    "ms_barrido_max": 0.6,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 35,
+    "trafico_sustituidos": 4,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 29,
+     "p50": 0.8,
+     "p95": 1.9,
+     "max": 2.2
+    },
+    "render_total": {
+     "n": 29,
+     "p50": 0.4,
+     "p95": 2.2,
+     "max": 4.6
+    },
+    "sombras": {
+     "n": 29,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 1.7
+    },
+    "streaming": {
+     "n": 29,
+     "p50": 0,
+     "p95": 0.3,
+     "max": 0.8
+    },
+    "ciudad": {
+     "n": 29,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.3
+    },
+    "escena_sin_sombra": {
+     "n": 29,
+     "p50": 0.2,
+     "p95": 1.1,
+     "max": 4.2
+    }
+   },
+   "pasos_tesela": {
+    "n": 304,
+    "max_ms": 68.8,
+    "mas16": 29,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "calixto-sur",
+   "a": "353,246",
+   "s": 7.7,
+   "cpu_hilo_principal": 1.03,
+   "script_s": 0.07,
+   "fotogramas": 25,
+   "ms_p50": 316.7,
+   "ms_p95": 366.7,
+   "ms_p99": 366.7,
+   "ms_max": 366.7,
+   "tirones_50ms": 25,
+   "tirones_100ms": 25,
+   "tareas_largas": 26,
+   "tarea_larga_max_ms": 373,
+   "dc_med": 127,
+   "tri_med": 152822,
+   "heap_mb": 58,
+   "gl_buffers_vivos": 5283,
+   "gl_vao_vivos": 1038,
+   "gl_mb_vivos": 83,
+   "teselas": 23,
+   "teselas_listas": 23,
+   "rnd": {
+    "horneados": 35,
+    "liberados": 11,
+    "saltados": 136,
+    "vivos": 29,
+    "ms_barrido_max": 1.2,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 35,
+    "trafico_sustituidos": 4,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 26,
+     "p50": 0.9,
+     "p95": 1.8,
+     "max": 2.4
+    },
+    "render_total": {
+     "n": 26,
+     "p50": 0.8,
+     "p95": 3.3,
+     "max": 8.5
+    },
+    "sombras": {
+     "n": 26,
+     "p50": 0,
+     "p95": 0.2,
+     "max": 0.8
+    },
+    "streaming": {
+     "n": 26,
+     "p50": 0.1,
+     "p95": 0.1,
+     "max": 0.2
+    },
+    "ciudad": {
+     "n": 26,
+     "p50": 0.1,
+     "p95": 0.4,
+     "max": 0.7
+    },
+    "escena_sin_sombra": {
+     "n": 26,
+     "p50": 0.5,
+     "p95": 2,
+     "max": 7.2
+    }
+   },
+   "pasos_tesela": {
+    "n": 304,
+    "max_ms": 68.8,
+    "mas16": 29,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "353,246",
+   "a": "300,225",
+   "s": 5.5,
+   "cpu_hilo_principal": 1.05,
+   "script_s": 0.04,
+   "fotogramas": 18,
+   "ms_p50": 300,
+   "ms_p95": 433.3,
+   "ms_p99": 433.3,
+   "ms_max": 433.3,
+   "tirones_50ms": 18,
+   "tirones_100ms": 18,
+   "tareas_largas": 17,
+   "tarea_larga_max_ms": 423,
+   "dc_med": 104,
+   "tri_med": 151318,
+   "heap_mb": 57.6,
+   "gl_buffers_vivos": 5283,
+   "gl_vao_vivos": 1038,
+   "gl_mb_vivos": 83,
+   "teselas": 23,
+   "teselas_listas": 23,
+   "rnd": {
+    "horneados": 35,
+    "liberados": 11,
+    "saltados": 136,
+    "vivos": 29,
+    "ms_barrido_max": 1.2,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 35,
+    "trafico_sustituidos": 4,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 20,
+     "p50": 0.9,
+     "p95": 2.2,
+     "max": 2.2
+    },
+    "render_total": {
+     "n": 20,
+     "p50": 0.7,
+     "p95": 1.3,
+     "max": 1.3
+    },
+    "sombras": {
+     "n": 20,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 20,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "ciudad": {
+     "n": 20,
+     "p50": 0.1,
+     "p95": 0.3,
+     "max": 0.3
+    },
+    "escena_sin_sombra": {
+     "n": 20,
+     "p50": 0.4,
+     "p95": 1,
+     "max": 1
+    }
+   },
+   "pasos_tesela": {
+    "n": 304,
+    "max_ms": 68.8,
+    "mas16": 29,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "300,225",
+   "a": "330,170",
+   "s": 6,
+   "cpu_hilo_principal": 1.08,
+   "script_s": 0.04,
+   "fotogramas": 20,
+   "ms_p50": 316.7,
+   "ms_p95": 466.6,
+   "ms_p99": 466.6,
+   "ms_max": 466.6,
+   "tirones_50ms": 20,
+   "tirones_100ms": 20,
+   "tareas_largas": 21,
+   "tarea_larga_max_ms": 466,
+   "dc_med": 83,
+   "tri_med": 138752,
+   "heap_mb": 57.6,
+   "gl_buffers_vivos": 5283,
+   "gl_vao_vivos": 1038,
+   "gl_mb_vivos": 83,
+   "teselas": 23,
+   "teselas_listas": 23,
+   "rnd": {
+    "horneados": 35,
+    "liberados": 11,
+    "saltados": 139,
+    "vivos": 29,
+    "ms_barrido_max": 1.2,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 35,
+    "trafico_sustituidos": 4,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 22,
+     "p50": 1.1,
+     "p95": 1.6,
+     "max": 1.8
+    },
+    "render_total": {
+     "n": 22,
+     "p50": 0.5,
+     "p95": 1.3,
+     "max": 1.7
+    },
+    "sombras": {
+     "n": 22,
+     "p50": 0,
+     "p95": 0,
+     "max": 0.2
+    },
+    "streaming": {
+     "n": 22,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "ciudad": {
+     "n": 22,
+     "p50": 0.1,
+     "p95": 0.4,
+     "max": 0.5
+    },
+    "escena_sin_sombra": {
+     "n": 22,
+     "p50": 0.2,
+     "p95": 0.6,
+     "max": 0.7
+    }
+   },
+   "pasos_tesela": {
+    "n": 304,
+    "max_ms": 68.8,
+    "mas16": 29,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "330,170",
+   "a": "180,80",
+   "s": 15.6,
+   "cpu_hilo_principal": 1.03,
+   "script_s": 0.08,
+   "fotogramas": 45,
+   "ms_p50": 366.6,
+   "ms_p95": 450,
+   "ms_p99": 483.4,
+   "ms_max": 483.4,
+   "tirones_50ms": 45,
+   "tirones_100ms": 45,
+   "tareas_largas": 45,
+   "tarea_larga_max_ms": 476,
+   "dc_med": 66,
+   "tri_med": 144224,
+   "heap_mb": 57.9,
+   "gl_buffers_vivos": 5283,
+   "gl_vao_vivos": 1038,
+   "gl_mb_vivos": 83,
+   "teselas": 23,
+   "teselas_listas": 23,
+   "rnd": {
+    "horneados": 35,
+    "liberados": 11,
+    "saltados": 140,
+    "vivos": 29,
+    "ms_barrido_max": 1.2,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 37,
+    "trafico_sustituidos": 4,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 47,
+     "p50": 0.9,
+     "p95": 2.1,
+     "max": 2.4
+    },
+    "render_total": {
+     "n": 47,
+     "p50": 0.4,
+     "p95": 1.3,
+     "max": 2.5
+    },
+    "sombras": {
+     "n": 47,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 47,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.2
+    },
+    "ciudad": {
+     "n": 47,
+     "p50": 0.1,
+     "p95": 0.4,
+     "max": 0.7
+    },
+    "escena_sin_sombra": {
+     "n": 47,
+     "p50": 0.2,
+     "p95": 0.5,
+     "max": 0.7
+    }
+   },
+   "pasos_tesela": {
+    "n": 304,
+    "max_ms": 68.8,
+    "mas16": 29,
+    "mas50": 4,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "180,80",
+   "a": "-40,75",
+   "s": 19.4,
+   "cpu_hilo_principal": 1.02,
+   "script_s": 0.4,
+   "fotogramas": 43,
+   "ms_p50": 450,
+   "ms_p95": 550,
+   "ms_p99": 600,
+   "ms_max": 600,
+   "tirones_50ms": 43,
+   "tirones_100ms": 43,
+   "tareas_largas": 42,
+   "tarea_larga_max_ms": 609,
+   "dc_med": 77,
+   "tri_med": 172234,
+   "heap_mb": 70.9,
+   "gl_buffers_vivos": 5542,
+   "gl_vao_vivos": 1089,
+   "gl_mb_vivos": 91.1,
+   "teselas": 22,
+   "teselas_listas": 21,
+   "rnd": {
+    "horneados": 35,
+    "liberados": 11,
+    "saltados": 154,
+    "vivos": 29,
+    "ms_barrido_max": 1.2,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 40,
+    "trafico_sustituidos": 4,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 45,
+     "p50": 1.3,
+     "p95": 43.3,
+     "max": 77.9
+    },
+    "render_total": {
+     "n": 45,
+     "p50": 0.6,
+     "p95": 2.3,
+     "max": 8.9
+    },
+    "sombras": {
+     "n": 45,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 45,
+     "p50": 0.1,
+     "p95": 37.7,
+     "max": 76.9
+    },
+    "ciudad": {
+     "n": 45,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.2
+    },
+    "escena_sin_sombra": {
+     "n": 45,
+     "p50": 0.3,
+     "p95": 1.9,
+     "max": 8.5
+    }
+   },
+   "pasos_tesela": {
+    "n": 328,
+    "max_ms": 76.9,
+    "mas16": 35,
+    "mas50": 5,
+    "mas100": 0
+   }
+  },
+  {
+   "vuelta": 2,
+   "de": "-40,75",
+   "a": "libertad-regreso",
+   "s": 5.3,
+   "cpu_hilo_principal": 1.08,
+   "script_s": 0.04,
+   "fotogramas": 16,
+   "ms_p50": 350,
+   "ms_p95": 416.7,
+   "ms_p99": 416.7,
+   "ms_max": 416.7,
+   "tirones_50ms": 16,
+   "tirones_100ms": 16,
+   "tareas_largas": 17,
+   "tarea_larga_max_ms": 410,
+   "dc_med": 65,
+   "tri_med": 170354,
+   "heap_mb": 71.4,
+   "gl_buffers_vivos": 5556,
+   "gl_vao_vivos": 1091,
+   "gl_mb_vivos": 91.2,
+   "teselas": 22,
+   "teselas_listas": 22,
+   "rnd": {
+    "horneados": 35,
+    "liberados": 11,
+    "saltados": 158,
+    "vivos": 29,
+    "ms_barrido_max": 1.2,
+    "ms_horneo_tardio_max": 0,
+    "trafico_reusos": 42,
+    "trafico_sustituidos": 5,
+    "trafico_cache": 7,
+    "ms_prehorneo_menu": 1592
+   },
+   "fases_cpu_ms": {
+    "simulacion": {
+     "n": 18,
+     "p50": 1.1,
+     "p95": 3.8,
+     "max": 3.8
+    },
+    "render_total": {
+     "n": 18,
+     "p50": 0.6,
+     "p95": 6.5,
+     "max": 6.5
+    },
+    "sombras": {
+     "n": 18,
+     "p50": 0,
+     "p95": 0.1,
+     "max": 0.1
+    },
+    "streaming": {
+     "n": 18,
+     "p50": 0.1,
+     "p95": 0.2,
+     "max": 0.2
+    },
+    "ciudad": {
+     "n": 18,
+     "p50": 0.1,
+     "p95": 0.3,
+     "max": 0.3
+    },
+    "escena_sin_sombra": {
+     "n": 18,
+     "p50": 0.2,
+     "p95": 6.1,
+     "max": 6.1
+    }
+   },
+   "pasos_tesela": {
+    "n": 329,
+    "max_ms": 76.9,
+    "mas16": 35,
+    "mas50": 5,
+    "mas100": 0
+   }
+  }
+ ],
+ "controles": {
+  "avance_W_m": 1.53,
+  "colision": {
+   "pared_a_m": 2,
+   "dentro_de_solido_tras_empujar": false,
+   "y": 16.69,
+   "suelo": 16.7
+  },
+  "hud_horizontal": {
+   "viewport": [
+    915,
+    412
+   ],
+   "apaisado": true,
+   "elementos_fuera": []
+  }
+ },
+ "errores": [],
+ "resumen": {
+  "ms_p95_peor": 683.3,
+  "ms_p99_peor": 683.3,
+  "tirones_100ms_total": 996,
+  "heap_mb_fin_v1": 72.5,
+  "heap_mb_fin_v2": 71.4,
+  "gl_mb_fin_v1": 89.3,
+  "gl_mb_fin_v2": 91.2,
+  "gl_buffers_fin_v1": 5222,
+  "gl_buffers_fin_v2": 5556,
+  "total_s": 409
+ }
+}
