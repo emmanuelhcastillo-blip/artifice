@@ -8,7 +8,7 @@ const VEL = +(process.env.VEL || 12); // m/s (vehículo urbano); 1,5 a pie
 const RUTA = [[-88, 52, 'libertad'], [-40, 75], [60, 70], [180, 80], [300, 120], [330, 170, 'vigia'], [300, 225], [200, 232], [120, 232, 'narvaez'], [250, 240], [353, 246], [362, 330, 'calixto-sur'], [353, 246], [300, 225], [330, 170], [180, 80], [-40, 75], [-88, 52, 'libertad-regreso']];
 const POSES = [['libertad', -88, 52, 0], ['vigia', 330, 185, 0], ['narvaez', 120, 228, -1.57], ['calixto', 355, 240, 3.14]];
 (async () => {
- const srv = await servir(path.resolve('www')); const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info'] });
+ const srv = await servir(path.resolve(process.env.WWW || 'www')); const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--enable-precise-memory-info'] });
  const ctx = await b.newContext({ viewport: { width: 915, height: 412 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message.slice(0, 300))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 300)) });
  const cdp = await ctx.newCDPSession(p); await cdp.send('Performance.enable'); const met = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));
