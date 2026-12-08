@@ -1,0 +1,7 @@
+# Matanzas real · 120 sujetos de producción
+
+[Carpeta privada 07 con los tres estudios, editable y GLB](https://drive.google.com/drive/folders/1GC8KNFHrTOcAc1KYX7KUkLppoHysarYa) · [CSV con 120 fichas](https://drive.google.com/file/d/1Z2RQOihRiFWIJiNTjQMJ6OnNcwdm3J82/view) · [verificación GLB](https://drive.google.com/file/d/1k1HqIq44GZewwZtTmlUzwJkTRdppKvDc/view).
+
+**Estado: 3 modelos 3D de estudio producidos, 117 sujetos catalogados pendientes de modelar.** Palacio de Gobierno (LIB10), fachada sur de Sala José White (LIB05) y Puente de la Concordia (N01). Las variantes de distancia no cuentan como modelos extra. Esta producción no usa ni cuenta las 135 piezas genéricas de lote 06. No es un levantamiento; cotas estimadas o estados no verificados constan en las fichas. La Concordia representa la baranda completa como base de estudio, no confirma que el daño visto en 2026 se haya reparado.
+
+Continuar por piezas de Matanzas con fotos correspondientes, fuente y ancla verificables. Si la foto no acredita el exterior o no se han verificado derechos, marcar pendiente. Mantener originales Blender, GLB, fuentes, renders y QA en Drive; no incrustar fotos de terceros. No modificar main, rama de Claude ni APK. Queda cerrada la integración de arte hasta aplicar y aprobar las 20 medidas de rendimiento.
