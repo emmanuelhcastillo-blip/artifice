@@ -1,0 +1,715 @@
+{
+  "mediciones-3-versiones.json": {
+    "base": {
+      "tiles": [
+        {
+          "k": "-1_0",
+          "stepCount": 5,
+          "stepMax": 221,
+          "uploadBurst": 5,
+          "hash": 2523996703,
+          "vertices": 106552,
+          "tri": [
+            10167,
+            49718,
+            18140
+          ],
+          "colisiones_sha256": "34c8a4ba2ce1ba7dc66b5d6df0d0b99abbc1f6c4601a72191cd05a4dc44ceb87"
+        },
+        {
+          "k": "1_0",
+          "stepCount": 4,
+          "stepMax": 40.7,
+          "uploadBurst": 5,
+          "hash": 2145579125,
+          "vertices": 83312,
+          "tri": [
+            8397,
+            36174,
+            22856
+          ],
+          "colisiones_sha256": "add1df289298f0091f1b819b77f0c1b6a7f8c384d1484338fd11df3eff9cca9d"
+        },
+        {
+          "k": "0_0",
+          "stepCount": 5,
+          "stepMax": 55.2,
+          "uploadBurst": 5,
+          "hash": 1246883846,
+          "vertices": 101167,
+          "tri": [
+            9018,
+            50388,
+            13128
+          ],
+          "colisiones_sha256": "a2fe2b3b8630d807295491586b807a97dd430368ccf8c5b57a3e33ee710f48fc"
+        },
+        {
+          "k": "1_1",
+          "stepCount": 5,
+          "stepMax": 319.4,
+          "uploadBurst": 5,
+          "hash": 3784670455,
+          "vertices": 73313,
+          "tri": [
+            7737,
+            40512,
+            8220
+          ],
+          "colisiones_sha256": "7a16d4c354e782cd50ccf814b932a2e7c286e2225aea9caa0a636c0ebe111f1f"
+        },
+        {
+          "k": "1_-1",
+          "stepCount": 5,
+          "stepMax": 117.1,
+          "uploadBurst": 5,
+          "hash": 3960655565,
+          "vertices": 104399,
+          "tri": [
+            10414,
+            55676,
+            13240
+          ],
+          "colisiones_sha256": "102d04139c4ddf20512d228f426966bf39a18a0fc0ef640cd573df63b46e1764"
+        },
+        {
+          "k": "-1_-1",
+          "stepCount": 6,
+          "stepMax": 60,
+          "uploadBurst": 5,
+          "hash": 2850200498,
+          "vertices": 117617,
+          "tri": [
+            10007,
+            69336,
+            1176
+          ],
+          "colisiones_sha256": "b4a0877495eee0db16e609f55793638d883ceae26d00d7f6069f6c9d4541b730"
+        },
+        {
+          "k": "-2_0",
+          "stepCount": 6,
+          "stepMax": 71.4,
+          "uploadBurst": 4,
+          "hash": 4028500037,
+          "vertices": 100247,
+          "tri": [
+            8893,
+            59442,
+            0
+          ],
+          "colisiones_sha256": "bc62cba5189100094e3979586b219923b65d632a604e49be57f6e1d53a0ca3a5"
+        },
+        {
+          "k": "-2_-1",
+          "stepCount": 7,
+          "stepMax": 95.3,
+          "uploadBurst": 4,
+          "hash": 1870234738,
+          "vertices": 108002,
+          "tri": [
+            10096,
+            64984,
+            0
+          ],
+          "colisiones_sha256": "5b49aaee96c50f4ff30f138849408de4da20e37e593f22a951d30a7d2f916d79"
+        }
+      ],
+      "stage": {
+        "waiting": false,
+        "ready": 15,
+        "spawn": [
+          -0.7501604750014927,
+          -1.2989454421743565
+        ]
+      },
+      "startupSync": 1356.6,
+      "spawn": {
+        "arranque": null,
+        "free": true,
+        "x": -0.7501604750014927,
+        "z": -1.2989454421743565,
+        "totalObservadoMs": 2129,
+        "colaLocalMs": null
+      },
+      "errores": []
+    },
+    "p02": {
+      "tiles": [
+        {
+          "k": "-1_0",
+          "stepCount": 69,
+          "stepMax": 22.4,
+          "uploadBurst": 1,
+          "hash": 2523996703,
+          "vertices": 106552,
+          "tri": [
+            10167,
+            49718,
+            18140
+          ],
+          "colisiones_sha256": "34c8a4ba2ce1ba7dc66b5d6df0d0b99abbc1f6c4601a72191cd05a4dc44ceb87"
+        },
+        {
+          "k": "1_0",
+          "stepCount": 76,
+          "stepMax": 16,
+          "uploadBurst": 1,
+          "hash": 2145579125,
+          "vertices": 83312,
+          "tri": [
+            8397,
+            36174,
+            22856
+          ],
+          "colisiones_sha256": "add1df289298f0091f1b819b77f0c1b6a7f8c384d1484338fd11df3eff9cca9d"
+        },
+        {
+          "k": "0_0",
+          "stepCount": 54,
+          "stepMax": 22.8,
+          "uploadBurst": 1,
+          "hash": 1246883846,
+          "vertices": 101167,
+          "tri": [
+            9018,
+            50388,
+            13128
+          ],
+          "colisiones_sha256": "a2fe2b3b8630d807295491586b807a97dd430368ccf8c5b57a3e33ee710f48fc"
+        },
+        {
+          "k": "1_1",
+          "stepCount": 55,
+          "stepMax": 650.6,
+          "uploadBurst": 1,
+          "hash": 3784670455,
+          "vertices": 73313,
+          "tri": [
+            7737,
+            40512,
+            8220
+          ],
+          "colisiones_sha256": "7a16d4c354e782cd50ccf814b932a2e7c286e2225aea9caa0a636c0ebe111f1f"
+        },
+        {
+          "k": "1_-1",
+          "stepCount": 69,
+          "stepMax": 35.6,
+          "uploadBurst": 1,
+          "hash": 3960655565,
+          "vertices": 104399,
+          "tri": [
+            10414,
+            55676,
+            13240
+          ],
+          "colisiones_sha256": "102d04139c4ddf20512d228f426966bf39a18a0fc0ef640cd573df63b46e1764"
+        },
+        {
+          "k": "-1_-1",
+          "stepCount": 52,
+          "stepMax": 50.4,
+          "uploadBurst": 1,
+          "hash": 2850200498,
+          "vertices": 117617,
+          "tri": [
+            10007,
+            69336,
+            1176
+          ],
+          "colisiones_sha256": "b4a0877495eee0db16e609f55793638d883ceae26d00d7f6069f6c9d4541b730"
+        },
+        {
+          "k": "-2_0",
+          "stepCount": 49,
+          "stepMax": 25.7,
+          "uploadBurst": 1,
+          "hash": 4028500037,
+          "vertices": 100247,
+          "tri": [
+            8893,
+            59442,
+            0
+          ],
+          "colisiones_sha256": "bc62cba5189100094e3979586b219923b65d632a604e49be57f6e1d53a0ca3a5"
+        },
+        {
+          "k": "-2_-1",
+          "stepCount": 60,
+          "stepMax": 26.7,
+          "uploadBurst": 1,
+          "hash": 1870234738,
+          "vertices": 108002,
+          "tri": [
+            10096,
+            64984,
+            0
+          ],
+          "colisiones_sha256": "5b49aaee96c50f4ff30f138849408de4da20e37e593f22a951d30a7d2f916d79"
+        }
+      ],
+      "stage": {
+        "waiting": true,
+        "ready": 0,
+        "spawn": [
+          0,
+          0
+        ]
+      },
+      "startupSync": 28.9,
+      "spawn": {
+        "arranque": null,
+        "free": true,
+        "x": -0.7501604750014927,
+        "z": -1.2989454421743565,
+        "totalObservadoMs": 10232,
+        "colaLocalMs": 10198.600000000035
+      },
+      "errores": []
+    },
+    "candidato": {
+      "tiles": [
+        {
+          "k": "-1_0",
+          "stepCount": 70,
+          "stepMax": 22.3,
+          "uploadBurst": 1,
+          "hash": 2523996703,
+          "vertices": 106552,
+          "tri": [
+            10167,
+            49718,
+            18140
+          ],
+          "colisiones_sha256": "34c8a4ba2ce1ba7dc66b5d6df0d0b99abbc1f6c4601a72191cd05a4dc44ceb87"
+        },
+        {
+          "k": "1_0",
+          "stepCount": 77,
+          "stepMax": 57.6,
+          "uploadBurst": 1,
+          "hash": 2145579125,
+          "vertices": 83312,
+          "tri": [
+            8397,
+            36174,
+            22856
+          ],
+          "colisiones_sha256": "add1df289298f0091f1b819b77f0c1b6a7f8c384d1484338fd11df3eff9cca9d"
+        },
+        {
+          "k": "0_0",
+          "stepCount": 55,
+          "stepMax": 33.1,
+          "uploadBurst": 1,
+          "hash": 1246883846,
+          "vertices": 101167,
+          "tri": [
+            9018,
+            50388,
+            13128
+          ],
+          "colisiones_sha256": "a2fe2b3b8630d807295491586b807a97dd430368ccf8c5b57a3e33ee710f48fc"
+        },
+        {
+          "k": "1_1",
+          "stepCount": 56,
+          "stepMax": 597.7,
+          "uploadBurst": 1,
+          "hash": 3784670455,
+          "vertices": 73313,
+          "tri": [
+            7737,
+            40512,
+            8220
+          ],
+          "colisiones_sha256": "7a16d4c354e782cd50ccf814b932a2e7c286e2225aea9caa0a636c0ebe111f1f"
+        },
+        {
+          "k": "1_-1",
+          "stepCount": 70,
+          "stepMax": 51.7,
+          "uploadBurst": 1,
+          "hash": 3960655565,
+          "vertices": 104399,
+          "tri": [
+            10414,
+            55676,
+            13240
+          ],
+          "colisiones_sha256": "102d04139c4ddf20512d228f426966bf39a18a0fc0ef640cd573df63b46e1764"
+        },
+        {
+          "k": "-1_-1",
+          "stepCount": 53,
+          "stepMax": 51.5,
+          "uploadBurst": 1,
+          "hash": 2850200498,
+          "vertices": 117617,
+          "tri": [
+            10007,
+            69336,
+            1176
+          ],
+          "colisiones_sha256": "b4a0877495eee0db16e609f55793638d883ceae26d00d7f6069f6c9d4541b730"
+        },
+        {
+          "k": "-2_0",
+          "stepCount": 50,
+          "stepMax": 28.7,
+          "uploadBurst": 1,
+          "hash": 4028500037,
+          "vertices": 100247,
+          "tri": [
+            8893,
+            59442,
+            0
+          ],
+          "colisiones_sha256": "bc62cba5189100094e3979586b219923b65d632a604e49be57f6e1d53a0ca3a5"
+        },
+        {
+          "k": "-2_-1",
+          "stepCount": 61,
+          "stepMax": 25.9,
+          "uploadBurst": 1,
+          "hash": 1870234738,
+          "vertices": 108002,
+          "tri": [
+            10096,
+            64984,
+            0
+          ],
+          "colisiones_sha256": "5b49aaee96c50f4ff30f138849408de4da20e37e593f22a951d30a7d2f916d79"
+        }
+      ],
+      "stage": {
+        "waiting": true,
+        "ready": 0,
+        "spawn": [
+          -90.3,
+          32.8
+        ]
+      },
+      "startupSync": 25.4,
+      "spawn": {
+        "arranque": {
+          "tesela": "-1_0",
+          "listos": 0,
+          "restaban": 3
+        },
+        "free": true,
+        "x": -90.3,
+        "z": 32.8,
+        "totalObservadoMs": 2246,
+        "colaLocalMs": 1323.8000000000466
+      },
+      "errores": []
+    }
+  },
+  "mediciones.json": {
+    "base": {
+      "tiles": [
+        {
+          "k": "-1_0",
+          "stepCount": 5,
+          "stepMax": 61.1,
+          "uploadBurst": 5,
+          "hash": 2523996703,
+          "vertices": 106552,
+          "tri": [
+            10167,
+            49718,
+            18140
+          ],
+          "colisiones_sha256": "34c8a4ba2ce1ba7dc66b5d6df0d0b99abbc1f6c4601a72191cd05a4dc44ceb87"
+        },
+        {
+          "k": "1_0",
+          "stepCount": 4,
+          "stepMax": 60.9,
+          "uploadBurst": 5,
+          "hash": 2145579125,
+          "vertices": 83312,
+          "tri": [
+            8397,
+            36174,
+            22856
+          ],
+          "colisiones_sha256": "add1df289298f0091f1b819b77f0c1b6a7f8c384d1484338fd11df3eff9cca9d"
+        },
+        {
+          "k": "0_0",
+          "stepCount": 5,
+          "stepMax": 429.7,
+          "uploadBurst": 5,
+          "hash": 1246883846,
+          "vertices": 101167,
+          "tri": [
+            9018,
+            50388,
+            13128
+          ],
+          "colisiones_sha256": "a2fe2b3b8630d807295491586b807a97dd430368ccf8c5b57a3e33ee710f48fc"
+        },
+        {
+          "k": "1_1",
+          "stepCount": 5,
+          "stepMax": 334.1,
+          "uploadBurst": 5,
+          "hash": 3784670455,
+          "vertices": 73313,
+          "tri": [
+            7737,
+            40512,
+            8220
+          ],
+          "colisiones_sha256": "7a16d4c354e782cd50ccf814b932a2e7c286e2225aea9caa0a636c0ebe111f1f"
+        },
+        {
+          "k": "1_-1",
+          "stepCount": 5,
+          "stepMax": 93.3,
+          "uploadBurst": 5,
+          "hash": 3960655565,
+          "vertices": 104399,
+          "tri": [
+            10414,
+            55676,
+            13240
+          ],
+          "colisiones_sha256": "102d04139c4ddf20512d228f426966bf39a18a0fc0ef640cd573df63b46e1764"
+        },
+        {
+          "k": "-1_-1",
+          "stepCount": 6,
+          "stepMax": 88.1,
+          "uploadBurst": 5,
+          "hash": 2850200498,
+          "vertices": 117617,
+          "tri": [
+            10007,
+            69336,
+            1176
+          ],
+          "colisiones_sha256": "b4a0877495eee0db16e609f55793638d883ceae26d00d7f6069f6c9d4541b730"
+        },
+        {
+          "k": "-2_0",
+          "stepCount": 6,
+          "stepMax": 40.5,
+          "uploadBurst": 4,
+          "hash": 4028500037,
+          "vertices": 100247,
+          "tri": [
+            8893,
+            59442,
+            0
+          ],
+          "colisiones_sha256": "bc62cba5189100094e3979586b219923b65d632a604e49be57f6e1d53a0ca3a5"
+        },
+        {
+          "k": "-2_-1",
+          "stepCount": 7,
+          "stepMax": 39.8,
+          "uploadBurst": 4,
+          "hash": 1870234738,
+          "vertices": 108002,
+          "tri": [
+            10096,
+            64984,
+            0
+          ],
+          "colisiones_sha256": "5b49aaee96c50f4ff30f138849408de4da20e37e593f22a951d30a7d2f916d79"
+        }
+      ],
+      "stage": {
+        "waiting": false,
+        "ready": 13,
+        "spawn": [
+          -0.7501604750014927,
+          -1.2989454421743565
+        ]
+      },
+      "startupSync": 688.6,
+      "spawn": {
+        "arranque": null,
+        "free": true,
+        "x": -0.7501604750014927,
+        "z": -1.2989454421743565,
+        "totalObservadoMs": 817,
+        "colaLocalMs": null
+      },
+      "errores": []
+    },
+    "candidato": {
+      "tiles": [
+        {
+          "k": "-1_0",
+          "stepCount": 70,
+          "stepMax": 24,
+          "uploadBurst": 1,
+          "hash": 2523996703,
+          "vertices": 106552,
+          "tri": [
+            10167,
+            49718,
+            18140
+          ],
+          "colisiones_sha256": "34c8a4ba2ce1ba7dc66b5d6df0d0b99abbc1f6c4601a72191cd05a4dc44ceb87"
+        },
+        {
+          "k": "1_0",
+          "stepCount": 77,
+          "stepMax": 971.6,
+          "uploadBurst": 1,
+          "hash": 2145579125,
+          "vertices": 83312,
+          "tri": [
+            8397,
+            36174,
+            22856
+          ],
+          "colisiones_sha256": "add1df289298f0091f1b819b77f0c1b6a7f8c384d1484338fd11df3eff9cca9d"
+        },
+        {
+          "k": "0_0",
+          "stepCount": 55,
+          "stepMax": 54.8,
+          "uploadBurst": 1,
+          "hash": 1246883846,
+          "vertices": 101167,
+          "tri": [
+            9018,
+            50388,
+            13128
+          ],
+          "colisiones_sha256": "a2fe2b3b8630d807295491586b807a97dd430368ccf8c5b57a3e33ee710f48fc"
+        },
+        {
+          "k": "1_1",
+          "stepCount": 56,
+          "stepMax": 213.5,
+          "uploadBurst": 1,
+          "hash": 3784670455,
+          "vertices": 73313,
+          "tri": [
+            7737,
+            40512,
+            8220
+          ],
+          "colisiones_sha256": "7a16d4c354e782cd50ccf814b932a2e7c286e2225aea9caa0a636c0ebe111f1f"
+        },
+        {
+          "k": "1_-1",
+          "stepCount": 70,
+          "stepMax": 67.6,
+          "uploadBurst": 1,
+          "hash": 3960655565,
+          "vertices": 104399,
+          "tri": [
+            10414,
+            55676,
+            13240
+          ],
+          "colisiones_sha256": "102d04139c4ddf20512d228f426966bf39a18a0fc0ef640cd573df63b46e1764"
+        },
+        {
+          "k": "-1_-1",
+          "stepCount": 53,
+          "stepMax": 55.3,
+          "uploadBurst": 1,
+          "hash": 2850200498,
+          "vertices": 117617,
+          "tri": [
+            10007,
+            69336,
+            1176
+          ],
+          "colisiones_sha256": "b4a0877495eee0db16e609f55793638d883ceae26d00d7f6069f6c9d4541b730"
+        },
+        {
+          "k": "-2_0",
+          "stepCount": 50,
+          "stepMax": 72.4,
+          "uploadBurst": 1,
+          "hash": 4028500037,
+          "vertices": 100247,
+          "tri": [
+            8893,
+            59442,
+            0
+          ],
+          "colisiones_sha256": "bc62cba5189100094e3979586b219923b65d632a604e49be57f6e1d53a0ca3a5"
+        },
+        {
+          "k": "-2_-1",
+          "stepCount": 61,
+          "stepMax": 46.7,
+          "uploadBurst": 1,
+          "hash": 1870234738,
+          "vertices": 108002,
+          "tri": [
+            10096,
+            64984,
+            0
+          ],
+          "colisiones_sha256": "5b49aaee96c50f4ff30f138849408de4da20e37e593f22a951d30a7d2f916d79"
+        }
+      ],
+      "stage": {
+        "waiting": true,
+        "ready": 0,
+        "spawn": [
+          -90.3,
+          32.8
+        ]
+      },
+      "startupSync": 81.1,
+      "spawn": {
+        "arranque": {
+          "tesela": "-1_0",
+          "listos": 0,
+          "restaban": 3
+        },
+        "free": true,
+        "x": -90.3,
+        "z": 32.8,
+        "totalObservadoMs": 3407,
+        "colaLocalMs": 1601.4000000000233
+      },
+      "errores": []
+    }
+  },
+  "mediciones-frias.json": {
+    "candidato": {
+      "tiles": [],
+      "stage": {
+        "waiting": true,
+        "ready": 0,
+        "spawn": [
+          -90.3,
+          32.8
+        ]
+      },
+      "startupSync": 46.2,
+      "spawn": {
+        "arranque": {
+          "tesela": "-1_0",
+          "listos": 0,
+          "restaban": 3
+        },
+        "free": true,
+        "x": -90.3,
+        "z": 32.8,
+        "totalObservadoMs": 6340,
+        "colaLocalMs": 4325.599999999977
+      },
+      "teclado": {
+        "avance_m": 2.04,
+        "solido": false
+      },
+      "errores": []
+    }
+  }
+}
