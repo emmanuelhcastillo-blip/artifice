@@ -302,14 +302,32 @@ function mrEmpuja(o,r,P){const n=P.length/2;let dentro=false,bd=1e9,bx=0,bz=0;
 {const f=disposeChunk;disposeChunk=function(c){if(c&&c.mr)return;return f(c)}}
 
 /* ---------- gestión de teselas: construir cerca, borrar lejos, con presupuesto de tiempo ---------- */
+/* Solo son propiedad de la tesela estas cinco mallas; no tocar las plantillas compartidas. */
+const MR_MALLAS_TESELA=['walls','plain','det','arb','luz'];
+function mrDescartarTesela(T,retirar){
+ const k=T.k;
+ if(MR.tes.get(k)!==T)return;
+ if(MR.cola&&MR.cola.T===T){MR.cola=null;MR._lg=null}
+ T.listo=false;
+ for(const campo of MR_MALLAS_TESELA){
+  const m=T[campo];T[campo]=null;
+  if(m)try{m.dispose()}catch(e){LOGE(e)}
+ }
+ mrQuitarCajas(T);T.cajas=null;
+ MR.calles.delete(k);mrRedQuitar(k);
+ if(retirar)MR.tes.delete(k);
+}
 function mrBombear(presu){if(!mrActivo())return;const t0=performance.now(),px=P.veh?P.veh.x:P.x,pz=P.veh?P.veh.z:P.z,S=MR.TES;
- for(const[k,T]of MR.tes){const dx=Math.max(0,Math.abs(T.kx*S+S/2-px)-S/2),dz=Math.max(0,Math.abs(T.kz*S+S/2-pz)-S/2);if(Math.hypot(dx,dz)>MR.RBORRA){T.walls&&T.walls.dispose();T.plain&&T.plain.dispose();mrQuitarCajas(T);MR.calles.delete(k);mrRedQuitar(k);MR.tes.delete(k);if(MR.cola&&MR.cola.T===T)MR.cola=null}}
+ for(const[k,T]of MR.tes){const dx=Math.max(0,Math.abs(T.kx*S+S/2-px)-S/2),dz=Math.max(0,Math.abs(T.kz*S+S/2-pz)-S/2);if(Math.hypot(dx,dz)>MR.RBORRA){mrDescartarTesela(T,true)}}
  while(performance.now()-t0<presu){
   if(!MR.cola){const kx0=Math.floor(px/S),kz0=Math.floor(pz/S),R=Math.ceil(MR.RCONS/S);let mejor=null,dm=1e9;
    for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const kx=kx0+a,kz=kz0+b,k=kx+'_'+kz;if(MR.tes.has(k))continue;const dx=Math.max(0,Math.abs(kx*S+S/2-px)-S/2),dz=Math.max(0,Math.abs(kz*S+S/2-pz)-S/2),dd=Math.hypot(dx,dz);
     if(dd>MR.RCONS||dd>=dm)continue;const d=mrTesela(kx,kz);if(d===null)continue;mejor=[kx,kz,k,d];dm=dd}
    if(!mejor)return;const[kx,kz,k,d]=mejor,T={k,kx,kz,d,walls:null,plain:null,y0:0,y1:0};MR.tes.set(k,T);MR.cola={T,g:mrConstruir(T)}}
-  try{const r=MR.cola.g.next();if(r.done){MR.cola.T.listo=true;MR.cola=null}}catch(e){LOGE(e);MR.cola=null}}}
+  const activa=MR.cola;
+  try{const r=activa.g.next();if(r.done){activa.T.listo=true;MR.cola=null}}
+  catch(e){/* La entrada sin lista evita reintentos cada frame hasta que salga del radio. */
+   mrDescartarTesela(activa.T,false);LOGE(e)}}}
 {const f=streamChunks;streamChunks=function(sync){if(mrActivo()){const t=performance.now();mrBombear(sync?400:(GFX&&GFX.lo?4:6));MR.ms=performance.now()-t}return f(sync)}}
 
 /* visible si alguna esquina de la caja cae dentro del frustum (prueba de planos con VP) */
