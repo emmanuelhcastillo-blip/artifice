@@ -1,0 +1,15 @@
+{
+  "tipo": "Prueba de regresión del módulo real, WebGL simulado; no medición de Android ni FPS",
+  "base": {
+    "ciclos": 3,
+    "vao": 6,
+    "buffers": 30,
+    "vecinas_intactas": true
+  },
+  "candidato": {
+    "ciclos": 3,
+    "vao": 15,
+    "buffers": 75,
+    "vecinas_intactas": true
+  }
+}
