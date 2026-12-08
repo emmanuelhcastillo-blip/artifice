@@ -1,0 +1,514 @@
+{
+ "entorno": "Chromium + SwiftShader, 915x412. NO es Android.",
+ "poses": {
+  "libertad": {
+   "_teselas": [
+    {
+     "k": "-1_-1",
+     "d": 52,
+     "vis": true,
+     "muros_y_suelo": 10007,
+     "detalle": 69336,
+     "arboles": 1176
+    },
+    {
+     "k": "-1_0",
+     "d": 0,
+     "vis": true,
+     "muros_y_suelo": 10167,
+     "detalle": 49718,
+     "arboles": 18140
+    },
+    {
+     "k": "0_-1",
+     "d": 102,
+     "vis": true,
+     "muros_y_suelo": 9798,
+     "detalle": 62154,
+     "arboles": 1176
+    },
+    {
+     "k": "0_0",
+     "d": 88,
+     "vis": true,
+     "muros_y_suelo": 9018,
+     "detalle": 50388,
+     "arboles": 13128
+    },
+    {
+     "k": "-1_-2",
+     "d": 308,
+     "vis": true,
+     "muros_y_suelo": 9109,
+     "detalle": 0,
+     "arboles": 0
+    },
+    {
+     "k": "0_-2",
+     "d": 320,
+     "vis": true,
+     "muros_y_suelo": 8763,
+     "detalle": 0,
+     "arboles": 0
+    },
+    {
+     "k": "-2_-1",
+     "d": 176,
+     "vis": true,
+     "muros_y_suelo": 10096,
+     "detalle": 0,
+     "arboles": 0
+    },
+    {
+     "k": "-2_0",
+     "d": 168,
+     "vis": false,
+     "muros_y_suelo": 8893,
+     "detalle": 0,
+     "arboles": 0
+    },
+    {
+     "k": "-1_1",
+     "d": 204,
+     "vis": false,
+     "muros_y_suelo": 4789,
+     "detalle": 0,
+     "arboles": 0
+    },
+    {
+     "k": "0_1",
+     "d": 222,
+     "vis": false,
+     "muros_y_suelo": 5853,
+     "detalle": 0,
+     "arboles": 8232
+    }
+   ],
+   "suelo_sectores_otros": {
+    "tri": 8387,
+    "dc": 19
+   },
+   "ciudad_teselas": {
+    "tri": 332174,
+    "dc": 17
+   },
+   "objeto:vehicle": {
+    "tri": 2512,
+    "dc": 5
+   },
+   "coches_m3d": {
+    "tri": 6462,
+    "dc": 3
+   },
+   "gente_m3d": {
+    "tri": 12796,
+    "dc": 29
+   },
+   "rig_urbano": {
+    "tri": 1000,
+    "dc": 1
+   },
+   "cielo": {
+    "tri": 1,
+    "dc": 1
+   },
+   "particulas": {
+    "tri": 186,
+    "dc": 1
+   },
+   "objeto:weapon": {
+    "tri": 1491,
+    "dc": 1
+   },
+   "TOTAL": 365009
+  },
+  "vigia": {
+   "_teselas": [
+    {
+     "k": "-1_0",
+     "d": 330,
+     "vis": false,
+     "muros_y_suelo": 10167,
+     "detalle": 0,
+     "arboles": 0
+    },
+    {
+     "k": "0_-1",
+     "d": 199,
+     "vis": true,
+     "muros_y_suelo": 9798,
+     "detalle": 0,
+     "arboles": 1176
+    },
+    {
+     "k": "0_0",
+     "d": 74,
+     "vis": true,
+     "muros_y_suelo": 9018,
+     "detalle": 50388,
+     "arboles": 13128
+    },
+    {
+     "k": "0_1",
+     "d": 103,
+     "vis": false,
+     "muros_y_suelo": 5853,
+     "detalle": 34086,
+     "arboles": 8232
+    },
+    {
+     "k": "1_-1",
+     "d": 185,
+     "vis": true,
+     "muros_y_suelo": 10414,
+     "detalle": 0,
+     "arboles": 13240
+    },
+    {
+     "k": "1_0",
+     "d": 0,
+     "vis": true,
+     "muros_y_suelo": 8397,
+     "detalle": 36174,
+     "arboles": 22856
+    },
+    {
+     "k": "1_1",
+     "d": 71,
+     "vis": false,
+     "muros_y_suelo": 7737,
+     "detalle": 40512,
+     "arboles": 8220
+    },
+    {
+     "k": "2_0",
+     "d": 182,
+     "vis": true,
+     "muros_y_suelo": 2554,
+     "detalle": 0,
+     "arboles": 9076
+    },
+    {
+     "k": "2_-1",
+     "d": 260,
+     "vis": true,
+     "muros_y_suelo": 3714,
+     "detalle": 0,
+     "arboles": 6316
+    },
+    {
+     "k": "2_1",
+     "d": 195,
+     "vis": false,
+     "muros_y_suelo": 3781,
+     "detalle": 0,
+     "arboles": 3480
+    },
+    {
+     "k": "1_2",
+     "d": 327,
+     "vis": false,
+     "muros_y_suelo": 6597,
+     "detalle": 0,
+     "arboles": 0
+    }
+   ],
+   "suelo_sectores_otros": {
+    "tri": 8541,
+    "dc": 32
+   },
+   "ciudad_teselas": {
+    "tri": 196249,
+    "dc": 18
+   },
+   "coches_m3d": {
+    "tri": 3751,
+    "dc": 2
+   },
+   "cielo": {
+    "tri": 1,
+    "dc": 1
+   },
+   "particulas": {
+    "tri": 288,
+    "dc": 1
+   },
+   "objeto:weapon": {
+    "tri": 1491,
+    "dc": 1
+   },
+   "gente_m3d": {
+    "tri": 2530,
+    "dc": 6
+   },
+   "TOTAL": 212850
+  },
+  "narvaez": {
+   "_teselas": [
+    {
+     "k": "-1_-1",
+     "d": 258,
+     "vis": false,
+     "muros_y_suelo": 10007,
+     "detalle": 0,
+     "arboles": 1176
+    },
+    {
+     "k": "-1_0",
+     "d": 121,
+     "vis": false,
+     "muros_y_suelo": 10167,
+     "detalle": 49718,
+     "arboles": 18140
+    },
+    {
+     "k": "0_-1",
+     "d": 228,
+     "vis": true,
+     "muros_y_suelo": 9798,
+     "detalle": 0,
+     "arboles": 1176
+    },
+    {
+     "k": "0_0",
+     "d": 0,
+     "vis": true,
+     "muros_y_suelo": 9018,
+     "detalle": 50388,
+     "arboles": 13128
+    },
+    {
+     "k": "-1_1",
+     "d": 124,
+     "vis": false,
+     "muros_y_suelo": 4789,
+     "detalle": 28074,
+     "arboles": 0
+    },
+    {
+     "k": "0_1",
+     "d": 28,
+     "vis": true,
+     "muros_y_suelo": 5853,
+     "detalle": 34086,
+     "arboles": 8232
+    },
+    {
+     "k": "1_-1",
+     "d": 265,
+     "vis": true,
+     "muros_y_suelo": 10414,
+     "detalle": 0,
+     "arboles": 13240
+    },
+    {
+     "k": "1_0",
+     "d": 135,
+     "vis": true,
+     "muros_y_suelo": 8397,
+     "detalle": 36174,
+     "arboles": 22856
+    },
+    {
+     "k": "1_1",
+     "d": 138,
+     "vis": true,
+     "muros_y_suelo": 7737,
+     "detalle": 40512,
+     "arboles": 8220
+    },
+    {
+     "k": "1_2",
+     "d": 315,
+     "vis": true,
+     "muros_y_suelo": 6597,
+     "detalle": 0,
+     "arboles": 0
+    },
+    {
+     "k": "0_2",
+     "d": 284,
+     "vis": false,
+     "muros_y_suelo": 7776,
+     "detalle": 0,
+     "arboles": 0
+    },
+    {
+     "k": "-1_2",
+     "d": 309,
+     "vis": false,
+     "muros_y_suelo": 6079,
+     "detalle": 0,
+     "arboles": 0
+    }
+   ],
+   "suelo_sectores_otros": {
+    "tri": 8459,
+    "dc": 25
+   },
+   "ciudad_teselas": {
+    "tri": 285826,
+    "dc": 20
+   },
+   "coches_m3d": {
+    "tri": 6240,
+    "dc": 3
+   },
+   "rig_urbano": {
+    "tri": 952,
+    "dc": 1
+   },
+   "cielo": {
+    "tri": 1,
+    "dc": 1
+   },
+   "particulas": {
+    "tri": 390,
+    "dc": 1
+   },
+   "objeto:weapon": {
+    "tri": 1491,
+    "dc": 1
+   },
+   "gente_m3d": {
+    "tri": 962,
+    "dc": 2
+   },
+   "TOTAL": 304321
+  },
+  "calixto": {
+   "_teselas": [
+    {
+     "k": "0_-1",
+     "d": 260,
+     "vis": false,
+     "muros_y_suelo": 9798,
+     "detalle": 0,
+     "arboles": 1176
+    },
+    {
+     "k": "0_0",
+     "d": 99,
+     "vis": false,
+     "muros_y_suelo": 9018,
+     "detalle": 50388,
+     "arboles": 13128
+    },
+    {
+     "k": "0_1",
+     "d": 100,
+     "vis": true,
+     "muros_y_suelo": 5853,
+     "detalle": 34086,
+     "arboles": 8232
+    },
+    {
+     "k": "1_-1",
+     "d": 240,
+     "vis": false,
+     "muros_y_suelo": 10414,
+     "detalle": 0,
+     "arboles": 13240
+    },
+    {
+     "k": "1_0",
+     "d": 0,
+     "vis": true,
+     "muros_y_suelo": 8397,
+     "detalle": 36174,
+     "arboles": 22856
+    },
+    {
+     "k": "1_1",
+     "d": 16,
+     "vis": true,
+     "muros_y_suelo": 7737,
+     "detalle": 40512,
+     "arboles": 8220
+    },
+    {
+     "k": "2_0",
+     "d": 157,
+     "vis": false,
+     "muros_y_suelo": 2554,
+     "detalle": 0,
+     "arboles": 9076
+    },
+    {
+     "k": "2_-1",
+     "d": 287,
+     "vis": false,
+     "muros_y_suelo": 3714,
+     "detalle": 0,
+     "arboles": 0
+    },
+    {
+     "k": "2_1",
+     "d": 158,
+     "vis": true,
+     "muros_y_suelo": 3781,
+     "detalle": 0,
+     "arboles": 3480
+    },
+    {
+     "k": "1_2",
+     "d": 272,
+     "vis": true,
+     "muros_y_suelo": 6597,
+     "detalle": 0,
+     "arboles": 0
+    },
+    {
+     "k": "0_2",
+     "d": 289,
+     "vis": true,
+     "muros_y_suelo": 7776,
+     "detalle": 0,
+     "arboles": 0
+    },
+    {
+     "k": "2_2",
+     "d": 314,
+     "vis": true,
+     "muros_y_suelo": 6524,
+     "detalle": 0,
+     "arboles": 0
+    }
+   ],
+   "suelo_sectores_otros": {
+    "tri": 8555,
+    "dc": 33
+   },
+   "ciudad_teselas": {
+    "tri": 200225,
+    "dc": 16
+   },
+   "objeto:vehicle": {
+    "tri": 2512,
+    "dc": 5
+   },
+   "rig_urbano": {
+    "tri": 880,
+    "dc": 1
+   },
+   "cielo": {
+    "tri": 1,
+    "dc": 1
+   },
+   "sombra_contacto": {
+    "tri": 2,
+    "dc": 1
+   },
+   "particulas": {
+    "tri": 449,
+    "dc": 1
+   },
+   "objeto:weapon": {
+    "tri": 1491,
+    "dc": 1
+   },
+   "TOTAL": 214115
+  }
+ },
+ "errores": []
+}

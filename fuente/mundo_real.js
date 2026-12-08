@@ -217,7 +217,7 @@ function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),DG=new GB(),TG=new 
   const nt=Math.min(a[0]==='parque'?18:30,Math.round((x1-x0)*(z1-z0)*den)),rn=mul32(hstr(T.k+a[0]+r[0]));
   for(let t=0;t<nt;t++){const x=x0+rn()*(x1-x0),z=z0+rn()*(z1-z0);if(!mrDentro(r,x*10,z*10))continue;const y=mrAlt(x,z);if(y<.3)continue;
    putGB(TG,a[0]==='parque'&&rn()<.35?mtzPalmaReal():mrArbol(rn()),x,y,z,rn()*6.28,.75+rn()*.6);if(a[0]==='parque')cajas.push({x0:x-.35,x1:x+.35,z0:z-.35,z1:z+.35,h:y+5,base:y})}}
- marca('arboles');T.st=st;yield;T.walls=WG.mesh();yield;T.plain=PG.mesh();yield;T.det=DG.i.length?DG.mesh():null;T.luz=LG.i.length?LG.mesh():null;yield;MR._lg=null;T.cx=kx*MR.TES+128;T.cz=kz*MR.TES+128;T.arb=TG.i.length?TG.mesh():null;T.y0=yMin;T.y1=yMax;T.cajas=cajas;T.tri=(WG.i.length+PG.i.length)/3;T.triD=DG.i.length/3;T.triA=TG.i.length/3;mrRegistrarCajas(T)}
+ marca('arboles');T.st=st;yield;T.walls=WG.mesh();yield;T.plain=PG.mesh();yield;T.detC=mrPartir(DG,kx,kz);T.luz=LG.i.length?LG.mesh():null;yield;MR._lg=null;T.cx=kx*MR.TES+128;T.cz=kz*MR.TES+128;T.arbC=mrPartir(TG,kx,kz);T.y0=yMin;T.y1=yMax;T.cajas=cajas;T.tri=(WG.i.length+PG.i.length)/3;T.triD=DG.i.length/3;T.triA=TG.i.length/3;mrRegistrarCajas(T)}
 
 function mrPoligonoPlano(G,r,huecos,y,col,uv){const ec=typeof EARCUT==='function'?EARCUT:(typeof earcut==='function'?earcut:null);if(!ec)return;
  const pts=r.map(v=>v*.1),hi=[];if(huecos)for(const h of huecos){hi.push(pts.length/2);for(const v of h)pts.push(v*.1)}let T;try{T=ec(pts,hi.length?hi:null)}catch(e){return}
@@ -285,12 +285,25 @@ function mrEmpuja(o,r,P){const n=P.length/2;let dentro=false,bd=1e9,bx=0,bz=0;
 
 /* ---------- gestión de teselas: construir cerca, borrar lejos, con presupuesto de tiempo ---------- */
 /* Cada malla se crea para una sola tesela en mrConstruir; no liberar las plantillas compartidas. */
-const MR_MALLAS_TESELA=['walls','plain','det','arb','luz'];
+const MR_MALLAS_TESELA=['walls','plain','detC','arbC','luz'];
+/* Medidas 8 y 10: las capas de detalle (fachadas, postes, bancos) y árboles se parten en celdas de 64 m.
+   Antes se dibujaba la capa entera de la tesela (35–70 mil triángulos) si cualquier punto estaba a <150 m;
+   ahora cada celda se dibuja solo si está a menos del radio y dentro del campo de visión. Cerca no cambia nada. */
+function mrPartir(G,kx,kz){if(!G.i.length)return null;const S=MR.TES,n=4,cs=S/n,x0=kx*S,z0=kz*S,Pp=G.p,I=G.i,cel=new Array(n*n);
+ for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,cx=(Pp[a]+Pp[b]+Pp[c])/3,cz=(Pp[a+2]+Pp[b+2]+Pp[c+2])/3;let i=Math.floor((cx-x0)/cs),j=Math.floor((cz-z0)/cs);i=i<0?0:i>=n?n-1:i;j=j<0?0:j>=n?n-1:j;(cel[j*n+i]||(cel[j*n+i]=[])).push(t)}
+ const out=[],map=new Int32Array(Pp.length/3);
+ for(const L of cel){if(!L)continue;map.fill(-1);const g=new GB();let ax=1e9,ay=1e9,az=1e9,bx=-1e9,by=-1e9,bz=-1e9;
+  for(const t of L)for(let q=0;q<3;q++){const v=I[t+q];let w=map[v];if(w<0){w=map[v]=g.p.length/3;const x=Pp[v*3],y=Pp[v*3+1],z=Pp[v*3+2];g.p.push(x,y,z);g.n.push(G.n[v*3],G.n[v*3+1],G.n[v*3+2]);g.c.push(G.c[v*3],G.c[v*3+1],G.c[v*3+2]);g.u.push(G.u[v*2],G.u[v*2+1]);
+   if(x<ax)ax=x;if(x>bx)bx=x;if(y<ay)ay=y;if(y>by)by=y;if(z<az)az=z;if(z>bz)bz=z}g.i.push(w)}
+  out.push({m:g.mesh(),x0:ax,y0:ay,z0:az,x1:bx,y1:by,z1:bz,tri:L.length})}
+ return out}
+function mrCeldas(C,rad,cx,cz,sombra){let tri=0;for(const c of C){const dx=Math.max(0,c.x0-cx,cx-c.x1),dz=Math.max(0,c.z0-cz,cz-c.z1);if(dx*dx+dz*dz>rad*rad)continue;
+  if(!sombra&&!mrVisible(c.x0,c.y0,c.z0,c.x1,c.y1,c.z1))continue;c.m.draw();tri+=c.tri}MR.celdas=(MR.celdas||0)+1;return tri}
 function mrLiberarMallas(T){
  for(const clave of MR_MALLAS_TESELA){
   const m=T[clave];if(!m)continue;
   T[clave]=null;
-  m.dispose();
+  if(Array.isArray(m)){for(const c of m)c.m&&c.m.dispose()}else m.dispose();
  }
 }
 function mrBombear(presu){if(!mrActivo())return;const t0=performance.now(),px=P.veh?P.veh.x:P.x,pz=P.veh?P.veh.z:P.z,S=MR.TES;
@@ -316,7 +329,7 @@ function mrDibujar(sombra){const S=MR.TES,cx=sombra?(P.veh?P.veh.x:P.x):cam.x,cz
   const osc=!sombra&&noche&&!mrCircuito(T.cx,T.cz),k=osc?.45:1;
   if(T.walls){if(!sombra)setU(0,1,1,k,k,k*1.05,0);T.walls.draw()}if(T.plain){if(!sombra)setU(0,0,1,k,k,k*1.05,0);T.plain.draw()}tri+=T.tri;
   if(!sombra&&noche&&!osc&&T.luz&&dd<MR.RARB){setU(0,0,1,5,4.2,3.2,0);T.luz.draw();setU(0,0,1,1,1,1,0)}
-  if(T.det&&dd<MR.RDET){T.det.draw();tri+=T.triD}if(T.arb&&dd<MR.RARB){T.arb.draw();tri+=T.triA}}
+  if(T.detC&&dd<MR.RDET)tri+=mrCeldas(T.detC,MR.RDET,cx,cz,sombra);if(T.arbC&&dd<MR.RARB)tri+=mrCeldas(T.arbC,MR.RARB,cx,cz,sombra)}
  if(!sombra){gl.uniform1f(U.uBr,0);MR.triDib=tri}}
 {const f=drawObjs;drawObjs=function(nc){if(mrActivo())try{mrDibujar(!!nc)}catch(e){LOGE(e)}return f.apply(this,arguments)}}
 

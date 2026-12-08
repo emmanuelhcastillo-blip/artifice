@@ -18,11 +18,11 @@ Estados: **Aplicada+medida** (código y A/B en navegador) · **Parcial** · **Pe
 | 5 | Liberación y cachés | **Aplicada+medida** | Teselas: libera los 5 grupos. Objetos: barrido de mallas SDF sin dueño + horneado perezoso de vecinos M3D. A/B abajo. Falta LRU por bytes y vueltas largas (20 min). |
 | 6 | Precarga direccional | **Aplicada** (navegador) | `mrBombear` reduce hasta un 35 % la distancia efectiva de las teselas que están delante de la cámara. Sin regresión en el recorrido; el beneficio solo se nota conduciendo rápido en un teléfono. |
 | 7 | Cadencia y simulación | Pendiente | Paso variable con tope 0,05 s (`game3.js:97`), sin paso fijo. |
-| 8 | Frustum por cámara | Ya existía (parcial) | `visibilidad.js` (sectores, coches, gente) y `mrVisible` por tesela. Falta en objetos sueltos y medir ahorro. |
+| 8 | Frustum por cámara | **Aplicada+medida** | Además de `visibilidad.js` y `mrVisible` por tesela, ahora las capas de detalle y árboles se descartan por celda de 64 m (ver «Triángulos»). |
 | 9 | Oclusión conservadora | Pendiente | — |
-| 10 | LOD/HLOD | Parcial | Personas tienen LOD `_l` a >14 m; teselas tienen radios por capa (det 150 m, árboles 280 m). Sin HLOD de edificios. |
+| 10 | LOD/HLOD | Parcial | Los radios por capa (detalle 150 m, árboles 280 m) se aplican ahora por celda y no por tesela entera. Personas con LOD `_l` a >14 m. Sin HLOD de edificios. |
 | 11 | Instancias y lotes | Parcial | Instancing existe en `engine.js:303` solo para un sistema. Ciudad: ~50–60 draw calls por fotograma (ya bajo). |
-| 12 | Ancho de banda y geometría | **Aplicada+medida** | Normales en Int8 y color en Uint8 normalizados (de 24 a 8 bytes por vértice en esos atributos), solo si los valores caben. Memoria GL al final de la vuelta: **91,6 → 63,5–65,2 MB (−30 %)**. Poses fijas antes/después iguales (`t5/r1/pose-*.jpg`). Triángulos siguen en 200–300 mil. |
+| 12 | Ancho de banda y geometría | **Aplicada+medida** | Normales en Int8 y color en Uint8 normalizados (de 24 a 8 bytes por vértice en esos atributos), solo si los valores caben. Memoria GL al final de la vuelta: **91,6 → 62–65 MB (−30 %)**. Triángulos medios por tramo: **200–300 mil → 98–148 mil** (celdas). Poses fijas antes/después iguales. |
 | 13 | Compresión de texturas | Pendiente | No hay texturas comprimidas (KTX2/ETC2/ASTC). |
 | 14 | LOD de animación | **Aplicada** | La pose de esqueleto se recalcula cada fotograma a <20 m, cada 2 a 20–40 m y cada 4 a >40 m. Cerca de la cámara no cambia nada. |
 | 15 | Sombras escalables | Parcial | Sombra limitada a SHE+40 m y proxy de sectores; sin cascadas ni coste por pase medido. |
@@ -66,6 +66,24 @@ el hilo está libre.
 
 Lo que queda: cada fotograma tarda 250–450 ms en este entorno porque SwiftShader dibuja por CPU (el JS de render
 es 1–8 ms). Eso no dice nada del teléfono: hay que medirlo en el APK.
+
+## Triángulos: la capa de detalle se dibujaba entera (`desglose/`, `t6/`)
+
+`tools/qa/desglose.js` cuenta triángulos y draw calls por capa en las 4 poses. La ciudad era el 90–94 % y, dentro,
+la capa de detalle (puertas, ventanas, persianas, postes): 35–70 mil triángulos por tesela, dibujada completa si
+cualquier punto de la tesela de 256 m estaba a <150 m, aunque quedara detrás de la cámara. Ahora se parte en
+16 celdas de 64 m y cada celda pasa por distancia y campo de visión (igual con los árboles).
+
+| Pose | Triángulos antes | Después |
+|---|---|---|
+| Libertad | 365 mil | **173 mil** |
+| Vigía | 213 mil | **111 mil** |
+| Narváez | 304 mil | **136 mil** |
+| Calixto García | 214 mil | **111 mil** |
+
+En la vuelta completa (`t6` frente a `t5`): triángulos medios −50 %, fotograma p50 entre 0 y −17 % según tramo,
+draw calls 45–88 → 53–87, buffers GL 1,7 mil → 3,3 mil (más pequeños; MB iguales). Capturas fijas: solo cambian
+palmeras, nubes y gente que se mueven; edificios y detalle iguales.
 
 ## Lo que bloquea cerrar la fase
 
