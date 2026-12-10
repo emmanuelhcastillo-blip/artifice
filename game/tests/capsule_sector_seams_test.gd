@@ -1,13 +1,14 @@
 extends SceneTree
 
 const Traveler = preload("res://game/scripts/player/traveler.gd")
+const REPETITIONS := 100
 var routes := [
-	{"name": "seam_z_forward", "start": Vector3(0, 0.04, -3), "input": Vector2(0, 1), "axis": 2, "target": 2.5},
-	{"name": "seam_z_reverse", "start": Vector3(0, 0.04, 3), "input": Vector2(0, -1), "axis": 2, "target": -2.5},
-	{"name": "seam_x_forward", "start": Vector3(-3, 0.04, 0), "input": Vector2(1, 0), "axis": 0, "target": 2.5},
-	{"name": "seam_x_reverse", "start": Vector3(3, 0.04, 0), "input": Vector2(-1, 0), "axis": 0, "target": -2.5},
-	{"name": "corner_ne", "start": Vector3(-3, 0.04, -3), "input": Vector2(1, 1).normalized(), "axis": 0, "target": 2.5},
-	{"name": "corner_sw", "start": Vector3(3, 0.04, 3), "input": Vector2(-1, -1).normalized(), "axis": 0, "target": -2.5},
+	{"name": "seam_z_forward", "start": Vector3(0, 0.04, -1.2), "input": Vector2(0, 1), "axis": 2, "target": 1.0},
+	{"name": "seam_z_reverse", "start": Vector3(0, 0.04, 1.2), "input": Vector2(0, -1), "axis": 2, "target": -1.0},
+	{"name": "seam_x_forward", "start": Vector3(-1.2, 0.04, 0), "input": Vector2(1, 0), "axis": 0, "target": 1.0},
+	{"name": "seam_x_reverse", "start": Vector3(1.2, 0.04, 0), "input": Vector2(-1, 0), "axis": 0, "target": -1.0},
+	{"name": "corner_ne", "start": Vector3(-1.2, 0.04, -1.2), "input": Vector2(1, 1).normalized(), "axis": 0, "target": 1.0},
+	{"name": "corner_sw", "start": Vector3(1.2, 0.04, 1.2), "input": Vector2(-1, -1).normalized(), "axis": 0, "target": -1.0},
 ]
 
 var failures: Array[String] = []
@@ -24,11 +25,12 @@ func _run() -> void:
 	for x in [-2.0, 2.0]:
 		for z in [-2.0, 2.0]:
 			world.add_child(_sector(Vector3(x, -0.5, z)))
-	for route in routes:
-		await _exercise(world, route)
+	for repetition in REPETITIONS:
+		for route in routes:
+			await _exercise(world, route)
 	if failures.is_empty():
-		print("ARTIFICE_CAPSULE_SEAMS_OK: routes=%d crossings=%d min_y=%.5f max_frames=%d" %
-			[routes.size(), crossings, minimum_y, maximum_frames])
+		print("ARTIFICE_CAPSULE_SEAMS_OK: routes=%d repetitions=%d crossings=%d min_y=%.5f max_frames=%d" %
+			[routes.size(), REPETITIONS, crossings, minimum_y, maximum_frames])
 	else:
 		for failure in failures:
 			push_error(failure)
@@ -58,7 +60,7 @@ func _exercise(world: Node3D, route: Dictionary) -> void:
 	traveler.controls = route.input
 	var frames := 0
 	var crossed := false
-	while frames < 120:
+	while frames < 60:
 		await physics_frame
 		frames += 1
 		minimum_y = minf(minimum_y, traveler.position.y)
