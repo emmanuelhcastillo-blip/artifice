@@ -20,3 +20,5 @@ jobs:
         run: godot --headless --path . --script game/tests/creation_recipe_test.gd
       - name: Main scene and gameplay interaction
         run: godot --headless --fixed-fps 60 --path . --script game/tests/halito_boot_test.gd
+      - name: Capsule sector seams and corner
+        run: godot --headless --fixed-fps 60 --path . --script game/tests/capsule_sector_seams_test.gd
