@@ -139,12 +139,14 @@
         {
           "id": "T02-01",
           "title": "Automatizar 100 ciclos de agarre y suelta en Titan con masas distintas.",
-          "status": "pending"
+          "status": "blocked",
+          "blocker": "Las 24 ramas y los PR abiertos de Artífice no contienen Titan, una mecánica de agarre ni objetos con masas elegibles."
         },
         {
           "id": "T02-02",
           "title": "Probar colisión de cápsula en esquinas y juntas entre sectores cargados.",
-          "status": "pending"
+          "status": "verified",
+          "evidence": "docs/evidence/T02-02.md"
         },
         {
           "id": "T02-03",

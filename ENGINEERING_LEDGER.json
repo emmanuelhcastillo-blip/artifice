@@ -149,6 +149,27 @@
         },
         "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/13"
       }
+    },
+    {
+      "id": "artifice-capsule-sector-seams",
+      "category": "verified_subsystem",
+      "summary": "Cruzar juntas y una esquina de cuatro sectores con la cápsula vigente sin caída ni bloqueo.",
+      "commits": {
+        "artifice": "7efd311632c867b48bfd0719b25fd15bc9ed7111"
+      },
+      "evidence": {
+        "procedure": "godot --headless --path . --fixed-fps 60 --script game/tests/capsule_sector_seams_test.gd",
+        "environment": "Godot 4.7.2 headless en Linux x86-64",
+        "outcome": "passed",
+        "metrics": {
+          "rutas_probadas": 6,
+          "repeticiones_por_ruta": 100,
+          "cruces_aprobados": 600,
+          "origen_y_minimo_m": -0.01918,
+          "fotogramas_maximos_por_cruce": 36
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/14"
+      }
     }
   ]
 }
