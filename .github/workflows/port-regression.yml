@@ -22,3 +22,5 @@ jobs:
         run: godot --headless --fixed-fps 60 --path . --script game/tests/halito_boot_test.gd
       - name: Capsule sector seams and corner
         run: godot --headless --fixed-fps 60 --path . --script game/tests/capsule_sector_seams_test.gd
+      - name: Fast body tunneling matrix
+        run: godot --headless --fixed-fps 60 --path . --script game/tests/fast_body_tunneling_test.gd
