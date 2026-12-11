@@ -170,6 +170,28 @@
         },
         "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/14"
       }
+    },
+    {
+      "id": "artifice-fast-body-tunneling-matrix",
+      "category": "verified_subsystem",
+      "summary": "Medir penetración de cuerpos rápidos contra suelo fino con frecuencia discreta, cuatro pasos físicos y CCD.",
+      "commits": {
+        "artifice": "c23dffd1f8a59231d1b4f17663f95d0cea4653a4"
+      },
+      "evidence": {
+        "procedure": "godot --headless --path . --fixed-fps 60 --script game/tests/fast_body_tunneling_test.gd",
+        "environment": "Godot 4.7.2 headless en Linux x86-64",
+        "outcome": "passed",
+        "metrics": {
+          "velocidades_probadas": 4,
+          "repeticiones_por_configuracion": 100,
+          "penetraciones_80ms_60hz": 100,
+          "penetraciones_80ms_240hz": 0,
+          "penetraciones_80ms_ccd_60hz": 0,
+          "matrices_repetidas": 3
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/15"
+      }
     }
   ]
 }

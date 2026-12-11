@@ -151,7 +151,8 @@
         {
           "id": "T02-03",
           "title": "Medir tunneling de objetos rápidos contra suelos finos con y sin substeps.",
-          "status": "pending"
+          "status": "verified",
+          "evidence": "docs/evidence/T02-03.md"
         },
         {
           "id": "T02-04",
