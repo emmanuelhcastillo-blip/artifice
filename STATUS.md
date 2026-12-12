@@ -2,6 +2,8 @@
 
 T02-04 verificada en [Artífice #16](https://github.com/emmanuelhcastillo-blip/artifice/pull/16), commit `88d3a4cc51b3b987f4df673472d5463e2952c9bb`. La línea base no superó el escalón transitable de 0,18 m en ninguna de 100 repeticiones. El parche limitó la subida a 0,28 m y aprobó dos matrices consecutivas: 400 de 400 resultados esperados y 400 de 400 recuperaciones, conservando bloqueados el escalón de 0,50 m y la rampa de 55°. [Evidencia](docs/evidence/T02-04.md).
 
+El check externo [Workers Builds: artifice](https://github.com/emmanuelhcastillo-blip/artifice/runs/150632928758) terminó en fallo inmediato para el SHA de T02-04, sin despliegue ni anotaciones. GitHub Actions no inició runs para el commit porque el workflow de regresión filtra ramas de integración. El fallo de Cloudflare no se contó como prueba del motor ni se reintentó.
+
 T02-03 verificada en [Artífice #15](https://github.com/emmanuelhcastillo-blip/artifice/pull/15), commit `c23dffd1f8a59231d1b4f17663f95d0cea4653a4`. La matriz reprodujo 100 de 100 penetraciones a 80 m/s con física discreta a 60 Hz sobre un suelo de 0,05 m. A 240 Hz y con CCD a 60 Hz hubo 0 de 100 penetraciones en todas las velocidades. Las matrices repetidas coincidieron. [Evidencia](docs/evidence/T02-03.md).
 
 T02-02 verificada en [Artífice #14](https://github.com/emmanuelhcastillo-blip/artifice/pull/14), commit `7efd311632c867b48bfd0719b25fd15bc9ed7111`. La cápsula vigente completó 600 de 600 cruces sobre juntas y una esquina de cuatro sectores. No hubo caída ni bloqueo. La prueba se ejecutó en Godot 4.7.2 headless y quedó añadida a la regresión futura del port. [Evidencia](docs/evidence/T02-02.md).
