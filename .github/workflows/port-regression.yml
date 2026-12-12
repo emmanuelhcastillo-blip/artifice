@@ -24,3 +24,6 @@ jobs:
         run: godot --headless --fixed-fps 60 --path . --script game/tests/capsule_sector_seams_test.gd
       - name: Fast body tunneling matrix
         run: godot --headless --fixed-fps 60 --path . --script game/tests/fast_body_tunneling_test.gd
+      - name: Traveler slopes and steps matrix
+        run: godot --headless --fixed-fps 60 --path . --script game/tests/traveler_slopes_steps_test.gd
+
