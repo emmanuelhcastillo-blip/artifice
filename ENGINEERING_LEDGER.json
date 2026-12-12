@@ -192,6 +192,31 @@
         },
         "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/15"
       }
+    },
+    {
+      "id": "artifice-traveler-step-up-regression",
+      "category": "bug_regression",
+      "summary": "Superar escalones transitables sin aceptar alturas ni pendientes fuera del límite y recuperar suelo estable.",
+      "commits": {
+        "artifice": "88d3a4cc51b3b987f4df673472d5463e2952c9bb"
+      },
+      "evidence": {
+        "procedure": "godot --headless --fixed-fps 60 --path . --script res://game/tests/traveler_slopes_steps_test.gd",
+        "environment": "Godot 4.7.2 headless en Linux x86-64",
+        "outcome": "passed",
+        "baseline_outcome": "failed",
+        "metrics": {
+          "casos_probados": 4,
+          "repeticiones_por_caso": 100,
+          "subidas_escalon_018m_base": 0,
+          "resultados_esperados_parche": 400,
+          "recuperaciones_parche": 400,
+          "residuo_vertical_maximo_m": 0.0253,
+          "matrices_consecutivas": 2
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/16"
+      }
     }
   ]
 }
+

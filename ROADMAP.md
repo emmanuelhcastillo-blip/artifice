@@ -4,7 +4,7 @@ El [plan técnico](docs/TRIADA-INFINITY.md) define las autoridades entre motores
 
 | Orden actual | Tarea | Criterio de cierre |
 | --- | --- | --- |
-| 1 | T02-04, rampas y escaleras | Repetir contacto, subida, bajada y recuperación sin pérdida de suelo ni estado residual. |
+| 1 | T02-05, pérdida de suelo | Reproducir caída, salto, empuje y cambio de escena con fotograma y estado esperados. |
 | 2 | T02-01, regresión de interacción en Titan | Bloqueada hasta localizar una revisión real de Titan con agarre y objetos de varias masas. |
 | 3 | T00-09, presupuesto de CI | Obtener minutos facturables y gasto, después verificar carga condicional y retención cuando la cuota deje de bloquear. |
 | 4 | T03-03, perfil Android | Requiere dispositivo físico, APK identificado y trazas de presentación, PSS y temperatura. |
@@ -18,3 +18,6 @@ T01-09 quedó verificada con [Artífice #13](https://github.com/emmanuelhcastill
 T02-02 quedó verificada con [Artífice #14](https://github.com/emmanuelhcastillo-blip/artifice/pull/14). Seis rutas repetidas cien veces cruzaron juntas y esquina sin caída o bloqueo.
 
 T02-03 quedó verificada con [Artífice #15](https://github.com/emmanuelhcastillo-blip/artifice/pull/15). La matriz fijó el umbral observado y comprobó 60 Hz discreto, 240 Hz y CCD sin convertir la prueba headless en una recomendación Android.
+
+T02-04 quedó verificada con [Artífice #16](https://github.com/emmanuelhcastillo-blip/artifice/pull/16). El escalón de 0,18 m pasó de 0/100 a 100/100; la rampa de 30°, la rampa prohibida de 55° y el escalón de 0,50 m conservaron sus resultados esperados, con recuperación completa.
+

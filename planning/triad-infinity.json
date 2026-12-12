@@ -157,7 +157,8 @@
         {
           "id": "T02-04",
           "title": "Verificar estabilidad de contacto y recuperación en rampas y escaleras.",
-          "status": "pending"
+          "status": "verified",
+          "evidence": "docs/evidence/T02-04.md"
         },
         {
           "id": "T02-05",
@@ -1391,3 +1392,4 @@
     }
   ]
 }
+
