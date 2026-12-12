@@ -27,6 +27,8 @@ var _action := "idle"
 var _action_left := 0.0
 var _armor: Array[Node3D] = []
 
+const MAX_STEP_HEIGHT := 0.28
+
 @export var rig_script: Script = ProxyRig
 
 func _ready() -> void:
@@ -83,7 +85,11 @@ func _physics_process(delta: float) -> void:
 	else: velocity.y-=19.6*delta
 	jump_requested=false
 	var impact := velocity.y
+	var horizontal_motion := Vector3(velocity.x,0,velocity.z)*delta
 	move_and_slide()
+	var stopped_by_obstacle := is_on_wall() or Vector2(velocity.x,velocity.z).length_squared()<0.01
+	if grounded and enabled and not mounted and stopped_by_obstacle:
+		_try_step_up(horizontal_motion)
 	if is_on_floor() and not grounded and impact < -11: damaged.emit(fall_damage(impact))
 	var gait := Vector2(velocity.x,velocity.z).length()
 	rig.animate(delta,0.0 if mounted else gait,_action if _action_left>0 else ("mount" if mounted else "idle"),is_on_floor())
@@ -95,6 +101,20 @@ func _physics_process(delta: float) -> void:
 
 static func fall_damage(impact: float) -> float:
 	return clampf((-impact-11)*5.2,0,150)
+
+func _try_step_up(horizontal_motion: Vector3) -> void:
+	if horizontal_motion.length_squared() < 0.000001 or velocity.y > 0.0:
+		return
+	var upward := Vector3.UP*MAX_STEP_HEIGHT
+	if test_move(global_transform,upward):
+		return
+	var step_forward: Vector3 = horizontal_motion.normalized()*(float(capsule.shape.get("radius"))+horizontal_motion.length())
+	var raised := global_transform.translated(upward)
+	if test_move(raised,step_forward):
+		return
+	global_position+=upward
+	move_and_collide(step_forward)
+	move_and_collide(Vector3.DOWN*(MAX_STEP_HEIGHT+floor_snap_length))
 
 func perform(action: String, duration: float) -> void:
 	_action=action
@@ -159,3 +179,4 @@ func _resize(radius: float, height: float) -> void:
 	capsule.shape.radius=radius
 	capsule.shape.height=height
 	capsule.position.y=height*0.5+0.02
+
