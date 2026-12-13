@@ -1,4 +1,6 @@
-# Estado técnico · 12 de diciembre de 2026
+# Estado técnico · 13 de diciembre de 2026
+
+T02-05 verificada en [Artífice #17](https://github.com/emmanuelhcastillo-blip/artifice/pull/17), commit `27faa28d7bd4d7d66a10889ec55e67d608f6b015`. La cápsula vigente completó dos matrices idénticas de caída, salto, impulso externo y sustitución del nodo de escena: 400 de 400 aterrizajes, 100 señales de daño esperadas y velocidad residual máxima 0 m/s. No cambió código de producción. [Evidencia](docs/evidence/T02-05.md).
 
 T02-04 verificada en [Artífice #16](https://github.com/emmanuelhcastillo-blip/artifice/pull/16), commit `88d3a4cc51b3b987f4df673472d5463e2952c9bb`. La línea base no superó el escalón transitable de 0,18 m en ninguna de 100 repeticiones. El parche limitó la subida a 0,28 m y aprobó dos matrices consecutivas: 400 de 400 resultados esperados y 400 de 400 recuperaciones, conservando bloqueados el escalón de 0,50 m y la rampa de 55°. [Evidencia](docs/evidence/T02-04.md).
 
@@ -20,5 +22,6 @@ Palimpsesto completó el recorrido con recuperación de partidas y ambos finales
 
 Prism pasó la validación local con Godot 4.7.2 y la validación de código en CI con 4.5.1. El [workflow de código](https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/47218619150/job/144654609847) está fallido en `Preserve logs` por cuota de artefactos. El [workflow nativo](https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/47218618551) pasó. No se observaron workflows para los nuevos SHA de Artífice y Mythos en la consulta final.
 
-La prueba Android física requiere dispositivo accesible y `adb`. En este ciclo no hubo APK, emulador ni perfil GPU. TRÍADA XP acumulada +500.
+La prueba Android física requiere dispositivo accesible y `adb`. En este ciclo no hubo APK, emulador ni perfil GPU. TRÍADA XP acumulada +530.
+
 

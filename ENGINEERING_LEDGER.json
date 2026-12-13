@@ -216,7 +216,34 @@
         },
         "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/16"
       }
+    },
+    {
+      "id": "artifice-traveler-ground-recovery-matrix",
+      "category": "verified_subsystem",
+      "summary": "Recuperar contacto estable después de caída, salto, impulso externo y sustitución del nodo de escena.",
+      "commits": {
+        "artifice": "27faa28d7bd4d7d66a10889ec55e67d608f6b015"
+      },
+      "evidence": {
+        "procedure": "godot --headless --fixed-fps 60 --path . --script res://game/tests/traveler_ground_recovery_test.gd",
+        "environment": "Godot 4.7.2 headless en Linux x86-64",
+        "outcome": "passed",
+        "metrics": {
+          "casos_probados": 4,
+          "repeticiones_por_caso": 100,
+          "aterrizajes_aprobados": 400,
+          "eventos_dano_caida": 100,
+          "fotogramas_recuperacion_caida": 56,
+          "fotogramas_recuperacion_salto": 40,
+          "fotogramas_recuperacion_impulso": 19,
+          "fotogramas_recuperacion_escena": 1,
+          "velocidad_residual_maxima_ms": 0,
+          "matrices_consecutivas": 2
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/17"
+      }
     }
   ]
 }
+
 

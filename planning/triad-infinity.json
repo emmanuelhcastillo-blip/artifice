@@ -163,7 +163,8 @@
         {
           "id": "T02-05",
           "title": "Reproducir pérdida de suelo bajo caída, salto, empuje y cambio de escena.",
-          "status": "pending"
+          "status": "verified",
+          "evidence": "docs/evidence/T02-05.md"
         },
         {
           "id": "T02-06",
@@ -1392,4 +1393,5 @@
     }
   ]
 }
+
 
