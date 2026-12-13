@@ -1,7 +1,7 @@
 name: Construir APK
 on:
   push:
-    branches: [html-artifice, ccr-9cd27183-3xs8m0]
+    branches: [html-artifice, ccr-9cd27183-3xs8m0, fase0]
     paths-ignore: ['docs/**', '**.md', 'tools/blender/**', 'servidor/**']
   workflow_dispatch:
 
@@ -66,12 +66,13 @@ jobs:
 
       # Copia en una release (no gasta la cuota de artefactos). Solo al lanzarlo a mano.
       - name: Publicar APK en release de prueba
-        if: github.event_name == 'workflow_dispatch' || github.ref_name == 'ccr-9cd27183-3xs8m0'
+        if: github.event_name == 'workflow_dispatch' || github.ref_name == 'ccr-9cd27183-3xs8m0' || github.ref_name == 'fase0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete apk-prueba -y --cleanup-tag || true
-          gh release create apk-prueba ARTIFICE-debug.apk --target ${{ github.sha }} --prerelease --title "ARTÍFICE APK de prueba" --notes "Compilado desde ${{ github.ref_name }} (${{ github.sha }})."
+          TAG=apk-prueba; [ "${{ github.ref_name }}" = fase0 ] && TAG=apk-fase0
+          gh release delete $TAG -y --cleanup-tag || true
+          gh release create $TAG ARTIFICE-debug.apk --target ${{ github.sha }} --prerelease --title "ARTÍFICE APK de prueba (${{ github.ref_name }})" --notes "Compilado desde ${{ github.ref_name }} (${{ github.sha }})."
 
       - uses: actions/upload-artifact@v4
         continue-on-error: true
@@ -84,6 +85,8 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    permissions:
+      contents: write
     continue-on-error: true   # el APK ya está guardado aunque el emulador falle
     steps:
       - uses: actions/checkout@v5
@@ -107,13 +110,27 @@ jobs:
           script: bash tools/qa/emulador.sh
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: prueba-emulador
           path: qa-out/
+      # Copia de las pruebas en una release (los artefactos no se pueden bajar desde todas partes)
+      - name: Publicar resultados del emulador
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -qr qa-emulador.zip qa-out || true
+          TAG=qa-${{ github.ref_name }}; TAG=${TAG//\//-}
+          gh release view $TAG >/dev/null 2>&1 || gh release create $TAG --target ${{ github.sha }} --prerelease --title "Pruebas ${{ github.ref_name }}" --notes "Capturas y registros de las pruebas automáticas."
+          gh release upload $TAG qa-emulador.zip --clobber
 
   prueba-visual:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -131,6 +148,17 @@ jobs:
           node tools/qa/android-visual.js | tee qa-web/resultados.txt
       - uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: prueba-visual
           path: qa-web/
+      - name: Publicar capturas
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -qr qa-visual.zip qa-web || true
+          TAG=qa-${{ github.ref_name }}; TAG=${TAG//\//-}
+          gh release view $TAG >/dev/null 2>&1 || gh release create $TAG --target ${{ github.sha }} --prerelease --title "Pruebas ${{ github.ref_name }}" --notes "Capturas y registros de las pruebas automáticas."
+          gh release upload $TAG qa-visual.zip --clobber
