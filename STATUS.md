@@ -2,6 +2,8 @@
 
 T02-05 verificada en [Artífice #17](https://github.com/emmanuelhcastillo-blip/artifice/pull/17), commit `27faa28d7bd4d7d66a10889ec55e67d608f6b015`. La cápsula vigente completó dos matrices idénticas de caída, salto, impulso externo y sustitución del nodo de escena: 400 de 400 aterrizajes, 100 señales de daño esperadas y velocidad residual máxima 0 m/s. No cambió código de producción. [Evidencia](docs/evidence/T02-05.md).
 
+El check externo [Workers Builds: artifice](https://github.com/emmanuelhcastillo-blip/artifice/runs/151076433641) falló de inmediato para T02-05, sin despliegue ni anotaciones. GitHub Actions registró cero runs para el SHA porque el workflow de regresión filtra ramas de integración. No se reintentó ni se acreditó el check de Cloudflare.
+
 T02-04 verificada en [Artífice #16](https://github.com/emmanuelhcastillo-blip/artifice/pull/16), commit `88d3a4cc51b3b987f4df673472d5463e2952c9bb`. La línea base no superó el escalón transitable de 0,18 m en ninguna de 100 repeticiones. El parche limitó la subida a 0,28 m y aprobó dos matrices consecutivas: 400 de 400 resultados esperados y 400 de 400 recuperaciones, conservando bloqueados el escalón de 0,50 m y la rampa de 55°. [Evidencia](docs/evidence/T02-04.md).
 
 El check externo [Workers Builds: artifice](https://github.com/emmanuelhcastillo-blip/artifice/runs/150632928758) terminó en fallo inmediato para el SHA de T02-04, sin despliegue ni anotaciones. GitHub Actions no inició runs para el commit porque el workflow de regresión filtra ramas de integración. El fallo de Cloudflare no se contó como prueba del motor ni se reintentó.
