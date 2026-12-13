@@ -1,4 +1,8 @@
 name: ARTÍFICE Unity · APK
+# Todo gratis: Unity Personal (licencia gratuita) + GitHub Actions.
+# Secretos del repositorio que hay que crear una vez (Settings → Secrets and variables → Actions):
+#   UNITY_USERNAME = correo de tu cuenta de Unity (Unity ID, gratis)
+#   UNITY_PASSWORD = contraseña de esa cuenta
 on:
   push:
     branches: [unity]
@@ -8,11 +12,25 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v5
+
+      # Instala el editor de Unity de ProjectVersion.txt con el módulo de Android (SDK, NDK y JDK incluidos)
+      - uses: RageAgainstThePixel/unity-setup@v2
+        with:
+          version-file: unity/ProjectSettings/ProjectVersion.txt
+          build-targets: Android
+          cache-installation: true
+
+      # Activa la licencia Personal (gratis) con tu cuenta de Unity
+      - uses: RageAgainstThePixel/activate-unity-license@v2
+        with:
+          license: Personal
+          username: ${{ secrets.UNITY_USERNAME }}
+          password: ${{ secrets.UNITY_PASSWORD }}
 
       - uses: actions/cache@v4
         with:
@@ -20,23 +38,23 @@ jobs:
           key: Library-Android-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
           restore-keys: Library-Android-
 
-      # Necesita los secretos UNITY_LICENSE, UNITY_EMAIL y UNITY_PASSWORD (ver unity/LEEME.md).
-      - uses: game-ci/unity-builder@v4
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      # Misma firma en cada APK, para que cada versión se instale encima de la anterior
+      - uses: actions/cache@v4
         with:
-          projectPath: unity
-          targetPlatform: Android
-          buildName: ARTIFICE
-          androidExportType: androidPackage
+          path: ~/.android/debug.keystore
+          key: firma-debug-artifice-unity-v1
 
-      - name: Publicar APK en una release de prueba
+      - name: Compilar el APK
+        run: |
+          "${UNITY_EDITOR_PATH}" -batchmode -nographics -quit \
+            -projectPath "${GITHUB_WORKSPACE}/unity" -buildTarget Android \
+            -executeMethod Artifice.EditorTools.Configuracion.CompilarAndroid -logFile -
+          ls -la unity/Build/ARTIFICE.apk
+
+      - name: Publicar el APK en una release de prueba
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK=$(find build -name '*.apk' | head -1)
-          ls -la "$APK"
           gh release delete apk-unity -y --cleanup-tag || true
-          gh release create apk-unity "$APK" --target ${{ github.sha }} --prerelease --title "ARTÍFICE Unity · APK de prueba" --notes "Compilado desde ${{ github.ref_name }} (${{ github.sha }})."
+          gh release create apk-unity unity/Build/ARTIFICE.apk --target ${{ github.sha }} --prerelease \
+            --title "ARTÍFICE Unity · APK de prueba" --notes "Compilado desde ${{ github.ref_name }} (${{ github.sha }})."
