@@ -31,7 +31,9 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Generar el juego desde fuente
-        run: python3 fuente/build.py
+        run: |
+          npm install -g esbuild@0.24
+          python3 fuente/build.py
 
       - name: Crear proyecto Android
         run: npx cap add android
@@ -140,6 +142,7 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright
           npx playwright install --with-deps chromium
+          npm install -g esbuild@0.24
           python3 fuente/build.py
       - name: Verificar ciudad, esqueleto y seis planetas
         run: |

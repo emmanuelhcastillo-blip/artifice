@@ -7,7 +7,7 @@ es=shutil.which('esbuild')
 if es:
     tmp=d+'_all_%d.js'%os.getpid()
     open(tmp,'w',encoding='utf8').write(js)
-    r=subprocess.run([es,tmp,'--minify','--target=es2019'],capture_output=True,text=True)
+    r=subprocess.run([es,tmp,'--minify','--target=es2017'],capture_output=True,text=True)
     if r.returncode==0 and len(r.stdout)>1000: js=r.stdout
     os.remove(tmp)
 t=open(d+'template.html',encoding='utf8').read().replace('/*GAME*/',js.replace('</script>','<\\/script>'))

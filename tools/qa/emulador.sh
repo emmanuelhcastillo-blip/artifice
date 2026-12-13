@@ -20,4 +20,7 @@ adb shell dumpsys meminfo com.matan2media.artifice | head -40 > qa-out/memoria.t
 adb logcat -d > qa-out/logcat-completo.txt
 grep -E "Capacitor/Console|chromium|AndroidRuntime|FATAL" qa-out/logcat-completo.txt | head -300 > qa-out/logcat-juego.txt
 test -s qa-out/pid.txt || { echo "LA APP NO ESTÁ CORRIENDO"; exit 1; }
+if grep -E "Capacitor/Console.*(SyntaxError|Uncaught)" qa-out/logcat-completo.txt > qa-out/errores-js.txt; then
+  echo "ERRORES DE JAVASCRIPT EN EL APK:"; cat qa-out/errores-js.txt; exit 1
+fi
 echo "prueba terminada"
