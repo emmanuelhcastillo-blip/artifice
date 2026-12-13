@@ -240,7 +240,7 @@ function misHud(){const m=G.mis;if(!G.open||!m){if(misEl&&!misEl.classList.conta
  document.getElementById('misT').textContent=m.title;document.getElementById('misD').textContent=d;const a=document.getElementById('misA');a.style.display=ar?'inline-block':'none';a.style.transform='rotate('+rot+'deg)'}
 function openRadar(dot){if(!G.open)return;for(const e of ents)if(e.team==='civil'&&!e.animal){if(e.giver&&!G.mis)dot(e.x,e.z,'#ffd23a',5);else if(G.mis&&G.mis.recv===e)dot(e.x,e.z,'#6bff9a',5)}
  const tg=missionTarget();if(tg)dot(tg.x,tg.z,'#ffd23a',6)}
-function drawOpen(){if(!G.open)return;const t=TIME,m=G.mis,E=(x,y,z,ry,sx,sy,sz,r,g,b)=>{trs(Mt,x,y,z,ry,0,sx,sy,sz);gl.uniformMatrix4fv(U.uM,false,Mt);setU(2,0,1,r,g,b,0);unitBox.draw()};
+function drawOpen(){if(!G.open)return;const t=TIME,m=G.mis,E=(x,y,z,ry,sx,sy,sz,r,g,b)=>{trs(Mt,x,y+terrenoY(x,z),z,ry,0,sx,sy,sz);/* sobre el suelo real: en Matanzas el terreno está a ~18 m y las marcas quedaban enterradas, solo asomaba la columna */gl.uniformMatrix4fv(U.uM,false,Mt);setU(2,0,1,r,g,b,0);unitBox.draw()};
  if(m){if(m.type==='recolectar')for(const p of m.pick)if(!p.got)E(p.x,1+Math.sin(t*3+p.x)*.2,p.z,t*2,.55,.55,.55,.35,1,.5);
   const tg=missionTarget();if(tg)E(tg.x,40,tg.z,0,.45,80,.45,1,.82,.2)}
  for(const e of ents)if(e.team==='civil'&&!e.animal){if(e.giver&&!m)E(e.x,e.y+e.h*(e.sc||1)+.9+Math.sin(t*3)*.12,e.z,t*3,.3,.3,.3,1,.82,.2);else if(m&&m.recv===e)E(e.x,e.y+e.h*(e.sc||1)+.9+Math.sin(t*3)*.12,e.z,t*3,.3,.3,.3,.4,1,.5)}}

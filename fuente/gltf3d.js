@@ -125,7 +125,7 @@ function g3MapaVeh(it){if(it.g3v!==undefined)return it.g3v;let r=null;if(!it.fus
 function g3DibujarVeh(it,M){if(!G3.ok||it.kind!=='vehicle')return false;const id=g3MapaVeh(it);if(!id)return false;const m=g3Get(id);if(!m)return false;
  const mw=m.meta.bb[3]-m.meta.bb[0],md=m.meta.bb[5]-m.meta.bb[2],ex=it.ext||{},s=Math.max(ex.w||1,ex.d||1)/Math.max(mw,md,.1),Mm=G3.M;Mm.set(M);
  /* el largo del modelo va en Z o en X: se gira para que coincida con el del vehículo */
- const giro=(md>=mw)===((ex.d||0)>=(ex.w||0));if(giro){for(let k=0;k<3;k++){Mm[k]*=s;Mm[4+k]*=s;Mm[8+k]*=s}}else{for(let k=0;k<3;k++){const a=M[k],c=M[8+k];Mm[k]=c*s;Mm[8+k]=-a*s;Mm[4+k]*=s}}
+ const giro=(md>=mw)===((ex.d||0)>=(ex.w||0));/* el frente de los modelos mira a +Z y el del juego a -Z: se giran 180° (antes iban marcha atrás) */if(giro){for(let k=0;k<3;k++){Mm[k]*=-s;Mm[4+k]*=s;Mm[8+k]*=-s}}else{for(let k=0;k<3;k++){const a=M[k],c=M[8+k];Mm[k]=-c*s;Mm[8+k]=a*s;Mm[4+k]*=s}}
  Mm[13]-=m.y0*s*(M[5]||1);setU(0,0,1,TN[0],TN[1],TN[2],0);gl.uniformMatrix4fv(U.uM,false,Mm);gl.uniform1i(U.uSkin,0);gl.uniform1i(G3.uGT,6);gl.bindVertexArray(m.vao);
  for(const p of m.meta.prims){if(p.t>=0){gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,m.texs[p.t]);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(G3.uGHas,1)}else gl.uniform1i(G3.uGHas,0);gl.drawElements(gl.TRIANGLES,p.n,m.ibt,p.s*m.ibb)}
  gl.bindVertexArray(null);gl.uniform1i(G3.uGHas,0);return true}

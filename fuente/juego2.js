@@ -38,7 +38,7 @@ function openTienda(R){const T=SHOPT[R.t],ids=T.ids.filter(i=>BASES[i]);
  if(G.open&&UP.reg&&G.time-(P.lastHit||-99)>5&&P.hp<100)P.hp=Math.min(100,P.hp+UP.reg*.7*dt);if(UP.ene)G.energy=Math.min(100,G.energy+UP.ene*3.5*dt);
  if(BAG&&BAG.w===(G.world||0)&&Math.hypot(BAG.x-P.x,BAG.z-P.z)<2.8){G.money=(G.money||0)+BAG.a;toast('Recuperaste tu bolsa · +$'+BAG.a,2400);sfx('ready');BAG=null;upSave()}}}
 {const f=killEnt;killEnt=function(e,src){if(src==='player'&&e.team==='enemy'&&!e.ev&&!e.dead&&G.open&&rnd()<.45){try{const sl=slots[sel],g=sl&&(sl.gun||(sl.it&&sl.it.gun));if(g&&g.ammoMax>0&&sl.ammo<g.ammoMax){sl.ammo=Math.min(g.ammoMax,sl.ammo+Math.ceil(g.ammoMax*.15));toast('Botín: munición',700)}}catch(x){LOGE(x)}}return f(e,src)}}
-{const f=drawOpen;drawOpen=function(){f();if(!G.open)return;const t=TIME,E=(x,y,z,ry,sx,sy,sz,r,g,b)=>{trs(Mt,x,y,z,ry,0,sx,sy,sz);gl.uniformMatrix4fv(U.uM,false,Mt);setU(2,0,1,r,g,b,0);unitBox.draw()};
+{const f=drawOpen;drawOpen=function(){f();if(!G.open)return;const t=TIME,E=(x,y,z,ry,sx,sy,sz,r,g,b)=>{trs(Mt,x,y+terrenoY(x,z),z,ry,0,sx,sy,sz);/* sobre el suelo real: en Matanzas el terreno está a ~18 m y las marcas quedaban enterradas, solo asomaba la columna */gl.uniformMatrix4fv(U.uM,false,Mt);setU(2,0,1,r,g,b,0);unitBox.draw()};
  if(BAG&&BAG.w===(G.world||0)){E(BAG.x,.8+Math.sin(t*3)*.15,BAG.z,t*2,.5,.5,.5,1,.8,.2);E(BAG.x,30,BAG.z,0,.3,60,.3,1,.82,.2)}
  if(G.world===0)E(0,12,0,0,.25,24,.25,1,.5,.1);const m=G.mis;if(m&&m.type==='defender'&&m.ph===1)for(let k=0;k<10;k++){const a=k*.628;E(m.x+Math.cos(a)*30,5,m.z+Math.sin(a)*30,0,.35,10,.35,.4,.8,1)}}}
 {const f=openRadar;openRadar=function(dot){f(dot);if(BAG&&BAG.w===(G.world||0))dot(BAG.x,BAG.z,'#ffd23a',6)}}

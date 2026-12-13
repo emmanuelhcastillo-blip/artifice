@@ -18,13 +18,13 @@ layout(location=4) in vec4 aI;layout(location=5) in vec3 aIC;
 layout(location=6) in vec2 aJoint;layout(location=7) in vec2 aWeight;
 uniform mat4 uBones[24];uniform highp int uSkin;uniform highp sampler2D uBT;
 mat4 bm(int i){return mat4(texelFetch(uBT,ivec2(0,i),0),texelFetch(uBT,ivec2(1,i),0),texelFetch(uBT,ivec2(2,i),0),texelFetch(uBT,ivec2(3,i),0));}
-uniform mat4 uVP,uM,uLVP;uniform int uInst;uniform float uTime;
+uniform mat4 uVP,uM,uLVP;uniform int uInst;uniform float uTime,uSway;
 out vec3 vC,vN,vW,vO;out vec2 vUV;out float vD;out highp vec4 vS;
 void main(){vec4 w;if(uInst==1){w=vec4(aPos*aI.w+aI.xyz,1.);vC=aIC;vN=aNor;}else{mat4 m=uM;
  if(uSkin==1){m=uM*(uBones[int(aJoint.x)]*aWeight.x+uBones[int(aJoint.y)]*aWeight.y);}
  else if(uSkin==2){vec3 ww=aIC;float w3=max(1.-ww.x-ww.y-ww.z,0.);m=uM*(bm(int(aI.x+.5))*ww.x+bm(int(aI.y+.5))*ww.y+bm(int(aI.z+.5))*ww.z+bm(int(aI.w+.5))*w3);}
  w=m*vec4(aPos,1.);vC=aCol;vN=mat3(m)*aNor;}
-if(uInst!=1&&uM[3][0]==0.&&uM[3][2]==0.&&uM[0][0]==1.&&vC.g>vC.r*1.12&&vC.g>vC.b*1.05){float hh=w.y-.2;if(hh>0.){float k=hh<1.1?hh*.28:hh*.022;float ph=w.x*.35+w.z*.3;w.x+=(sin(uTime*1.7+ph)+.5*sin(uTime*3.1+ph*2.3))*k*.6;w.z+=sin(uTime*1.3+ph*1.4)*k*.35;}}
+if(uSway>.5&&uInst!=1&&uM[3][0]==0.&&uM[3][2]==0.&&uM[0][0]==1.&&vC.g>vC.r*1.12&&vC.g>vC.b*1.05){float hh=w.y-.2;if(hh>0.){float k=hh<1.1?hh*.28:hh*.022;float ph=w.x*.35+w.z*.3;w.x+=(sin(uTime*1.7+ph)+.5*sin(uTime*3.1+ph*2.3))*k*.6;w.z+=sin(uTime*1.3+ph*1.4)*k*.35;}}
 vUV=aUV;vW=w.xyz;vO=aPos;{vec4 lp=uLVP*w;vS=vec4(lp.xyz*.5+.5,1.);}gl_Position=uVP*w;vD=gl_Position.w;}`;
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
@@ -60,7 +60,7 @@ void main(){vec3 vWr=vec3(vW.x,vW.y-relT(vW.xz),vW.z);
   vec2 f2=fract(vUV)*.94+.03;vec2 uv2=(f2+vec2(mod(ty,4.),floor(ty/4.)))*vec2(.25,.5);
   vec4 tx=textureGrad(uTex,uv2,dFdx(vUV)*vec2(.25,.5),dFdy(vUV)*vec2(.25,.5));gm=tx.a;
   c=mix(c*tx.rgb,tx.rgb,tx.a*.92);
-  float lit=step(.62,h3(vec3(cu.x,fl,sd+5.)))*(1.-smoothstep(.08,.35,uDay));em=vec3(1.,.82,.5)*lit*gm*.9;}
+  float lit=step(.62,h3(vec3(cu.x,fl,sd+5.)))*(1.-smoothstep(.08,.35,uDay));em=vec3(1.,.82,.5)*lit*gm*.9*(1.-step(.5,abs(normalize(vN).y)));}/* solo en paredes: en suelos y plataformas se encendían manchas amarillas */
  vec3 n=normalize(vN);vec3 L=vec3(1.);float hgt=.5;
  if(uSkin==1){
   float kind=floor(vUV.y*.125);
@@ -79,7 +79,7 @@ void main(){vec3 vWr=vec3(vW.x,vW.y-relT(vW.xz),vW.z);
    vec2 detalle=hoja?vW.xz*1.5:vW.xy*vec2(1.1,.45);
    vec3 albedo=texture(uMA,vec3(detalle,hoja?2.:12.)).rgb;
    float valor=dot(albedo,vec3(.299,.587,.114));
-   float peso=(1.-smoothstep(14.,45.,vD))*(hoja?.35:.26);
+   float peso=(1.-smoothstep(14.,45.,vD))*(hoja?.35:.26)*(1.-smoothstep(.8,.92,min(vC.r,min(vC.g,vC.b))));/* sin grano en globos y piezas casi blancas */
    c*=mix(1.,.75+valor*.95,peso);mw=1.;mr=.92;
   }
   else if(uBr>2.5&&uSceneMat>=0.){
@@ -175,7 +175,7 @@ void main(){vec2 s=v*2.-1.;vec3 d=normalize(uF+uR*s.x*uTan.x+uU*s.y*uTan.y);floa
  o=vec4(c,1.);}`;
 function prog(vs,fs){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const sh=gl.createShader(t);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));gl.attachShader(p,sh)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p}
 const PL=[0,0,0,0];const SHADER_T0=performance.now();const PM=prog(VS,FS),PS=prog(SVS,SFS);var SHADER_MS=performance.now()-SHADER_T0;
-const U={};['uVP','uM','uInst','uUseTex','uMode','uSun','uFogC','uMul','uFog','uAlpha','uTime','uFlash','uDay','uCamP','uTex','uLVP','uSh','uShOn','uSP','uShSize','uPL','uLP','uBr','uAmb','uLo','uRoad','uMA','uMN','uMatOn','uRelT','uRelP'].forEach(n=>U[n]=gl.getUniformLocation(PM,n));
+const U={};['uVP','uM','uInst','uUseTex','uMode','uSun','uFogC','uMul','uFog','uAlpha','uTime','uFlash','uDay','uCamP','uTex','uLVP','uSh','uShOn','uSP','uShSize','uPL','uLP','uBr','uAmb','uLo','uRoad','uMA','uMN','uMatOn','uRelT','uRelP','uSway'].forEach(n=>U[n]=gl.getUniformLocation(PM,n));
 const SU={};['uTop','uHz','uBot','uR','uU','uF','uSunD','uTan','uTime','uDay','uCl'].forEach(n=>SU[n]=gl.getUniformLocation(PS,n));
 U.uSceneMat=gl.getUniformLocation(PM,'uSceneMat');U.uToon=gl.getUniformLocation(PM,'uToon');U.uBones=gl.getUniformLocation(PM,'uBones[0]');U.uSkin=gl.getUniformLocation(PM,'uSkin');
 gl.useProgram(PM);gl.uniform1f(U.uAmb,1);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);

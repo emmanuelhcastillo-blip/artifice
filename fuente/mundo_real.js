@@ -246,7 +246,7 @@ function* mrConstruir(T){const d=T.d,WG=new GB(),PG=new GB(),DG=new GB(),RG=new 
   for(let t=0;t<nt;t++){const x=x0+rn()*(x1-x0),z=z0+rn()*(z1-z0);if(!mrDentro(r,x*10,z*10))continue;const y=mrAlt(x,z);if(y<.3)continue;
    putGB(TG,a[0]==='parque'&&rn()<.35?mtzPalmaReal():mrArbol(rn()),x,y,z,rn()*6.28,.75+rn()*.6);if(a[0]==='parque')cajas.push({x0:x-.35,x1:x+.35,z0:z-.35,z1:z+.35,h:y+5,base:y})}}
  /* sectores reconstruidos (Parque de la Libertad...) */
- if(typeof slConstruir==='function')slConstruir(T,WG,DG,LG,cajas);if(typeof ocConstruir==='function')ocConstruir(T,cajas);
+ if(typeof slConstruir==='function')slConstruir(T,WG,DG,LG,cajas,PG);if(typeof ocConstruir==='function')ocConstruir(T,cajas);
  marca('arboles');T.st=st;yield;T.walls=WG.mesh();yield;T.plain=PG.mesh();yield;T.detC=mrPartir(DG,kx,kz);T.relC=RG.i.length?mrPartir(RG,kx,kz):null;T.luz=LG.i.length?LG.mesh():null;yield;MR._lg=null;MR._rg=null;T.cx=kx*MR.TES+128;T.cz=kz*MR.TES+128;T.arbC=mrPartir(TG,kx,kz);T.y0=yMin;T.y1=yMax;T.cajas=cajas;T.tri=(WG.i.length+PG.i.length)/3;T.triD=DG.i.length/3;T.triA=TG.i.length/3;mrRegistrarCajas(T)}
 
 function mrPoligonoPlano(G,r,huecos,y,col,uv){const ec=typeof EARCUT==='function'?EARCUT:(typeof earcut==='function'?earcut:null);if(!ec)return;
@@ -300,7 +300,7 @@ function mrFachada(G,w,base,h,hs,lateral){const[ax,az,bx,bz,nx,nz,l]=w,tx=(bx-ax
   caja(0,l,h+.4,h+.52,o,o+.14,moldura)}
  else placa(0,l,h+.3,h+.45,cm.map(v=>v*.85),[0,0],o+.12)}
 /* copa en forma de cojín (42 triángulos, normales suaves) */
-function mrCopa(G,cx,cy,cz,r,h,col,rn,uv){const n=8,c=rgb(col),o=G.p.length/3,an=rn()*6.28,R=[[0,h*.5,0],[.7,h*.34,0],[1,0,0],[.66,-h*.38,0],[0,-h*.5,0]],U=uv||(c[0]>c[1]*1.4?[0,0]:mrUV(MRM.hierba,1.4,.9));
+function mrCopa(G,cx,cy,cz,r,h,col,rn,uv){const n=8,c=rgb(col),o=G.p.length/3,an=rn()*6.28,R=[[0,h*.5,0],[.7,h*.34,0],[1,0,0],[.66,-h*.38,0],[0,-h*.5,0]],U=uv||[0,0];/* sin la textura de césped (ponía manchas marrones encima de las copas): usan la de hojas del sombreador */
  const pv=(x,y,z,nx,ny,nz,k)=>{G.p.push(x,y,z);const l=Math.hypot(nx,ny,nz)||1;G.n.push(nx/l,ny/l,nz/l);const t=.9+rn()*.2;G.c.push(c[0]*k*t,c[1]*k*t,c[2]*k*(.95+rn()*.1));G.u.push(U[0],U[1])};
  pv(cx,cy+h*.5*(.85+rn()*.3),cz,0,1,0,1.1);for(let f=1;f<=3;f++)for(let k=0;k<n;k++){const a=an+k/n*6.283+(rn()-.5)*.3,j=.72+rn()*.5,rr=r*R[f][0]*j,x=Math.cos(a)*rr,z=Math.sin(a)*rr,y=R[f][1]*(.8+rn()*.4);pv(cx+x,cy+y,cz+z,x,y*2.2+(f===1?r*.6:0),z,f===3?.62:f===2?.88:1.06)}
  pv(cx,cy-h*.5,cz,0,-1,0,.5);const top=o,bot=o+1+3*n;
@@ -311,7 +311,7 @@ function mrTronco(G,h,r,col){tubeG(G,[[0,0,0],[.06,h*.55,0],[.12,h,.04]],[r,r*.8
 function mrRama(G,x,y,z,a,l,r,col){tubeG(G,[[x,y,z],[x+Math.cos(a)*l*.6,y+l*.45,z+Math.sin(a)*l*.6],[x+Math.cos(a)*l,y+l*.7,z+Math.sin(a)*l]],[r,r*.7,r*.4],col,4)}
 const MR_HOJA=[0x4d7a32,0x46702e,0x5b8636,0x557c3c,0x3f6a2c];
 function mrArbol(v){const k=(v*6)|0;return mrPropGB('arbol3_'+k,G=>{const rn=mul32(4100+k*77);
- if(k===0||k===1){/* almendro: pisos horizontales de hojas grandes */mrTronco(G,4.4,.22,0x6a5642);for(let f=0;f<2;f++){const yy=3+f*1.3;for(let b=0;b<3;b++){const a=rn()*6.28;mrRama(G,0,yy-.5,0,a,1.6-f*.4,.08,0x5e4a38)}mrNube(G,(rn()-.5)*.5,yy,(rn()-.5)*.5,2.9-f*.8,1.25,MR_HOJA[k],rn,4)}mrNube(G,.3,4.6,-.2,1.9,1.9,shade(MR_HOJA[k],.9),rn,3)}
+ if(k===0||k===1){/* almendro: pisos horizontales de hojas grandes */mrTronco(G,4.4,.22,0x6a5642);for(let f=0;f<2;f++){const yy=3.2+f*1.2;for(let b=0;b<3;b++){const a=rn()*6.28;mrRama(G,0,yy-.6,0,a,1.5-f*.4,.08,0x5e4a38)}mrNube(G,(rn()-.5)*.5,yy,(rn()-.5)*.5,2.5-f*.6,2,MR_HOJA[k],rn,5)}mrNube(G,.3,5,-.2,2,2.4,shade(MR_HOJA[k],.9),rn,4)}
  else if(k===2){/* flamboyán: copa ancha y baja, en flor solo en verano */mrTronco(G,3,.3,0x6f5d4a);for(let b=0;b<4;b++)mrRama(G,0,2.6,0,b*1.57+rn(),2.6,.12,0x6f5d4a);const flor=rn()<.35;
   mrNube(G,0,3.9,0,4,1.2,flor?0xb8321f:0x55813a,rn,5);if(flor)mrNube(G,.5,4.5,-.3,2.4,.9,0x4f7a36,rn,2)}
  else if(k===3){/* ceiba / álamo: copa alta e irregular */mrTronco(G,5.5,.38,0x7d7468);for(let b=0;b<3;b++)mrRama(G,0,4.6,0,b*2.1+rn(),2.2,.14,0x7d7468);mrNube(G,0,7,0,3.6,3,MR_HOJA[4],rn,5)}
@@ -454,7 +454,7 @@ function mrMuestraCerca(dmin,dmax){const px=P.x,pz=P.z,ops=[];for(const[k,m]of M
  for(let t=0;t<14;t++){const an=rnd()*6.283,dd=45+rnd()*110,L=MR.red.get(mrCelda(P.x+Math.cos(an)*dd,P.z+Math.sin(an)*dd));if(!L||!L.length)continue;const[w,k]=L[(rnd()*L.length)|0];if(w.muerta||w.puente)continue;const p=w.pts[k],d=Math.hypot(p[0]-P.x,p[1]-P.z);if(d<35||d>160)continue;
   const dir=w.o?1:(rnd()<.5?1:-1),q=w.pts[k+dir];if(!q)continue;const tx=q[0]-p[0],tz=q[1]-p[1],l=Math.hypot(tx,tz)||1,off=w.o?0:w.w/4,x=p[0]-tz/l*off,z=p[1]+tx/l*off;
   if(!freeSpot(x,z,2.2))continue;const v=makeVeh(makeItem(MR_COCHES[(rnd()*MR_COCHES.length)|0],{}),x,z,Math.atan2(-tx,-tz));if(v){v.ambient=true;v.trafico=true;v.mrv={w,k,dir,vel:6+rnd()*4.5}}break}}}
-const MR_COCHES=['taxi','camioneta','jeep','camion','autobus','taxi','jeep','patrulla'];
+const MR_COCHES=['taxi','camioneta','jeep','camion','auto','taxi','jeep','patrulla','auto'];
 function mrTransito(v,dt){const m=v.mrv;let w=m.w;if(w.muerta){if(Math.hypot(v.x-P.x,v.z-P.z)>30){v.ambient=false;v.trafficExpired=true}v.speed=0;return}
  let a=w.pts[m.k],b=w.pts[m.k+m.dir];
  if(!b){const tx=a[0]-w.pts[m.k-m.dir][0],tz=a[1]-w.pts[m.k-m.dir][1],l=Math.hypot(tx,tz)||1,s=mrSiguiente(w,a[0],a[1],tx/l,tz/l);

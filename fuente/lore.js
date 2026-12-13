@@ -55,9 +55,9 @@ function frScan(){FRP.length=0;if(!G.open||(G.world||0)!==0)return;const pi=Math
 {const f=updEvents;updEvents=function(dt){f(dt);if(G.state!=='play'||G.paused||P.hp<=0)return;frT-=dt;if(frT<=0){frT=1;frScan()}
  for(const q of FRP)if(!LORE.got.includes(q.id)&&Math.hypot(q.x-P.x,q.z-P.z)<2.8){LORE.got.push(q.id);loreSave();G.money=(G.money||0)+40;sfx('ready');vibr(40);
   loreCard('FRAGMENTO '+loreCount()+' / '+FRAG.length+' · '+FRAG[q.id][0],FRAG[q.id][1]+'\n\n+$40 · queda guardado en el Archivo.','Guardar');frScan();break}}}
-{const f=drawOpen;drawOpen=function(){f();if(!G.open)return;const t=TIME,E=(x,y,z,ry,sx,sy,sz,r,g,b)=>{trs(Mt,x,y,z,ry,0,sx,sy,sz);gl.uniformMatrix4fv(U.uM,false,Mt);setU(2,0,1,r,g,b,0);unitBox.draw()};
- for(const q of FRP){E(q.x,1.4+Math.sin(t*2.4+q.id)*.2,q.z,t*1.6,.6,.9,.6,.75,.45,1);E(q.x,24,q.z,0,.22,48,.22,.7,.4,1)}
- for(const[k,R]of SHOPS){const x=(R.x0+R.x1)/2,z=(R.z0+R.z1)/2;const dd=Math.hypot(x-P.x,z-P.z);if(dd>260||dd<16)continue;const c=SHOPT[R.t].c;E(x,30,z,0,.4,60,.4,((c>>16)&255)/255,((c>>8)&255)/255,(c&255)/255)}}}
+{const f=drawOpen;drawOpen=function(){f();if(!G.open)return;const t=TIME,E=(x,y,z,ry,sx,sy,sz,r,g,b)=>{trs(Mt,x,y+terrenoY(x,z),z,ry,0,sx,sy,sz);/* sobre el suelo real: en Matanzas el terreno está a ~18 m y las marcas quedaban enterradas, solo asomaba la columna */gl.uniformMatrix4fv(U.uM,false,Mt);setU(2,0,1,r,g,b,0);unitBox.draw()};
+ for(const q of FRP){E(q.x,1.4+Math.sin(t*2.4+q.id)*.2,q.z,t*1.6,.6,.9,.6,.75,.45,1);/* sin columna de luz de 48 m: en pantalla parecía una raya rota; el fragmento se ve en el radar */}
+ for(const[k,R]of SHOPS){const x=(R.x0+R.x1)/2,z=(R.z0+R.z1)/2;const dd=Math.hypot(x-P.x,z-P.z);if(dd>260||dd<16||(typeof mrActivo==='function'&&mrActivo()))continue;const c=SHOPT[R.t].c;E(x,30,z,0,.4,60,.4,((c>>16)&255)/255,((c>>8)&255)/255,(c&255)/255)}}}
 {const f=openRadar;openRadar=function(dot){f(dot);for(const q of FRP)dot(q.x,q.z,'#b36bff',4);for(const[k,R]of SHOPS)dot((R.x0+R.x1)/2,(R.z0+R.z1)/2,R.t===6?'#b06aff':'#ffd23a',6)}}
 /* ---- Archivo y diario ---- */
 SHOPT.push({n:'ARCHIVO DEL VERBO',p:0,k:'l',ids:[],c:0xb06aff});

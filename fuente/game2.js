@@ -508,7 +508,7 @@ function die(){cerrarPersecucion();resetEvents();
 if(SP.on){SP.on=false;G.inSpace=false;cam.far=420;cam.near=.1;enterWorld(SP.home||0)}if(G.open){G.money=Math.floor((G.money||0)*.8);P.hp=100;P.x=22;P.z=22;P.y=0;
  for(const [x,z] of [[22,22],[22,18],[22,26],[18,22],[26,22],[22,14],[22,30]]){
   if(freeSpot(x,z,P.r)){P.x=x;P.z=z;break}
- }P.vx=P.vz=P.vy=0;P.veh=null;P.ground=true;P.protegidoHasta=G.time+6;G.energy=100;toast('Te desmayaste… despiertas en la plaza (−20% dinero)',4000);return}
+ }P.vx=P.vz=P.vy=0;P.veh=null;P.ground=true;P.protegidoHasta=G.time+6;G.energy=100;toast('Te desmayaste… despiertas cerca (−20% dinero)',4000);return}
  G.state='dead';document.exitPointerLock&&document.exitPointerLock();$('#dscore').textContent=G.score;$('#dwave').textContent=Math.max(1,G.wave);$('#dead').classList.remove('hide')}
 function eye(){if(P.veh){const v=P.veh,s=v.it.seat||[0,1.5,0],c=Math.cos(v.yaw),sn=Math.sin(v.yaw);return[v.x+s[0]*c+s[2]*sn,v.y+s[1],v.z-s[0]*sn+s[2]*c]}return[P.x,P.y+1.68+Math.sin(P.bob)*.045*clamp(Math.hypot(P.vx,P.vz)/6,0,1),P.z]}
 function updPlayer(dt){

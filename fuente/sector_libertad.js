@@ -60,9 +60,9 @@ function slLedaPlataforma(){return scu('slLedaPlat',G=>{const{r,h}=SL_LEDA;
 /* farola de parque de tres globos (modelo aprox., misma silueta que mtzLFarolParque): fuste, brazos y globos en el detalle; los globos se repiten en la capa de luz para el brillo nocturno */
 function slFarol(){return mrPropGB('slFarol',G=>{const H=MTZ.hierro;latheG(G,[[.26,0],[.26,.22],[.16,.34],[.1,.9],[.075,3.42],[.11,3.5],[0,3.56]],H,6);
  for(const s of[-1,1])tubeG(G,[[0,3.3,0],[s*.45,3.25,0],[s*.6,3.62,0]],.035,H,4)})}
-function slFarolGlobos(){return mrPropGB('slGlobos',G=>{for(const[x,y0,y1,rr]of[[-.6,3.64,4.13,.19],[.6,3.64,4.13,.19],[0,3.56,4.28,.23]])latheG(G,[[0,y0],[rr,(y0+y1)/2-.04],[rr*.55,y1-.03],[0,y1]],0xfff1c8,6,x,0)})}
+function slFarolGlobos(){return mrPropGB('slGlobos',G=>{for(const[x,y0,y1,rr]of[[-.6,3.64,4.13,.19],[.6,3.64,4.13,.19],[0,3.56,4.28,.23]])latheG(G,[[0,y0],[rr*.7,y0+.06],[rr,(y0+y1)/2-.04],[rr*.85,y1-.12],[rr*.45,y1-.02],[0,y1]],0xfff1c8,12,x,0)})}
 /* ---- construcción dentro de mrConstruir (teselas -1_0 y -1_-1) ---- */
-function slConstruir(T,WG,DG,LG,cajas){const D=slDatos();if(!D)return;const en=(x,z)=>slEnTesela(T,x,z);
+function slConstruir(T,WG,DG,LG,cajas,PG){const D=slDatos();const MG=WG,u0=MG.u.length;/* monumentos y escalinatas: sin coordenadas de ventana (con ellas, de noche partes de la plataforma de Leda se «encendían» como ventanas) */if(!D)return;const en=(x,z)=>slEnTesela(T,x,z);
  /* bancos: el respaldo hacia el cantero o el borde más cercano, el asiento hacia el paseo */
  for(const[x,z]of D.bancos){if(!en(x,z))continue;const[bx,bz]=slBordeCercano(D,x,z);let fx=x-bx,fz=z-bz;const l=Math.hypot(fx,fz)||1;fx/=l;fz/=l;
   const yaw=Math.atan2(-fx,-fz),y=mrAlt(x,z)+.08;putGB(DG,mtzBanco(),x,y,z,yaw,1);slCaja(cajas,x,z,yaw,.92,.3,y,.95,0)}
@@ -71,21 +71,22 @@ function slConstruir(T,WG,DG,LG,cajas){const D=slDatos();if(!D)return;const en=(
   cajas.push({x0:x-.22,x1:x+.22,z0:z-.22,z1:z+.22,h:y+3.6,base:y-.2})}
  /* monumento */
  const mar=D.estatuas.find(e=>/Mart/.test(e.nombre)),lib=D.estatuas.find(e=>/Libertad/.test(e.nombre));
- if(mar&&en(mar.x,mar.z)){const y=mrAlt(mar.x,mar.z)+.06,dz=lib?Math.max(2,lib.z-mar.z):2.86;putGB(WG,slMonumento(dz),mar.x,y,mar.z,0,1);
+ if(mar&&en(mar.x,mar.z)){const y=mrAlt(mar.x,mar.z)+.06,dz=lib?Math.max(2,lib.z-mar.z):2.86;putGB(MG,slMonumento(dz),mar.x,y,mar.z,0,1);
   cajas.push({x0:mar.x-SL_MON.rPlat,x1:mar.x+SL_MON.rPlat,z0:mar.z-SL_MON.rPlat,z1:mar.z+SL_MON.rPlat,h:y+SL_MON.hPlat,base:y-.3,poly:slCirculo(mar.x,mar.z,SL_MON.rPlat,20),mr:1,piso:1});
   cajas.push({x0:mar.x-1.6,x1:mar.x+1.6,z0:mar.z-1.6,z1:mar.z+dz+.9,h:y+12,base:y,mr:1});
   /* escalinatas norte y sur (OSM highway=steps) hasta el borde de la plataforma */
   for(const e of D.escalones){const a=e.p[0],b=e.p[e.p.length-1];if(Math.hypot((a[0]+b[0])/2-mar.x,(a[1]+b[1])/2-mar.z)>14)continue;
    const far=Math.hypot(a[0]-mar.x,a[1]-mar.z)>Math.hypot(b[0]-mar.x,b[1]-mar.z)?a:b;let dx=mar.x-far[0],dz2=mar.z-far[1];const L=Math.hypot(dx,dz2);dx/=L;dz2/=L;
-   const largo=Math.max(1,L-SL_MON.rPlat-.1),ys=mrAlt(far[0],far[1])+.04,ht=y+SL_MON.hPlat-ys;if(ht>.05)slEscalinata(WG,cajas,far[0],far[1],dx,dz2,largo,3,ht,Math.max(2,Math.round(ht/.15)),ys)}}
+   const largo=Math.max(1,L-SL_MON.rPlat-.1),ys=mrAlt(far[0],far[1])+.04,ht=y+SL_MON.hPlat-ys;if(ht>.05)slEscalinata(MG,cajas,far[0],far[1],dx,dz2,largo,3,ht,Math.max(2,Math.round(ht/.15)),ys)}}
  /* Leda y el cisne sobre su plataforma */
  const le=D.estatuas.find(e=>/Leda/.test(e.nombre));
- if(le&&en(le.x,le.z)){const y=mrAlt(le.x,le.z)+.04,{r,h,rEsc,ancho}=SL_LEDA;putGB(WG,slLedaPlataforma(),le.x,y,le.z,0,1);putGB(WG,mtzLLeda(),le.x,y+h,le.z,-Math.PI/2,.8);
+ if(le&&en(le.x,le.z)){const y=mrAlt(le.x,le.z)+.04,{r,h,rEsc,ancho}=SL_LEDA;putGB(MG,slLedaPlataforma(),le.x,y,le.z,0,1);putGB(MG,mtzLLeda(),le.x,y+h,le.z,-Math.PI/2,.8);
   cajas.push({x0:le.x-r,x1:le.x+r,z0:le.z-r,z1:le.z+r,h:y+h,base:y-.3,poly:slCirculo(le.x,le.z,r,20),mr:1,piso:1});
   cajas.push({x0:le.x-1.7,x1:le.x+1.7,z0:le.z-1.7,z1:le.z+1.7,h:y+h+2.6,base:y+h-.1,poly:slCirculo(le.x,le.z,1.65,12),mr:1});
   for(const e of D.escalones){const a=e.p[0],b=e.p[e.p.length-1];if(Math.hypot((a[0]+b[0])/2-le.x,(a[1]+b[1])/2-le.z)>9)continue;
    let dx=(a[0]+b[0])/2-le.x,dz=(a[1]+b[1])/2-le.z;const L=Math.hypot(dx,dz);dx/=L;dz/=L;const x0=le.x+dx*rEsc,z0=le.z+dz*rEsc,ys=mrAlt(x0,z0)+.04;
-   slEscalinata(WG,cajas,x0,z0,-dx,-dz,rEsc-r+.05,ancho,Math.max(.1,y+h-ys),e.n||6,ys)}}}
+   slEscalinata(MG,cajas,x0,z0,-dx,-dz,rEsc-r+.05,ancho,Math.max(.1,y+h-ys),e.n||6,ys)}}
+ for(let i=u0;i<MG.u.length;i++)MG.u[i]=0}
 /* las farolas dentro de la plataforma del monumento o de Leda se apoyan en ella */
 function SL_altura(D,x,z){let y=mrAlt(x,z)+.06;const mar=D.estatuas.find(e=>/Mart/.test(e.nombre)),le=D.estatuas.find(e=>/Leda/.test(e.nombre));
  if(mar&&Math.hypot(x-mar.x,z-mar.z)<SL_MON.rPlat)y=mrAlt(mar.x,mar.z)+.06+SL_MON.hPlat;if(le&&Math.hypot(x-le.x,z-le.z)<SL_LEDA.r)y=mrAlt(le.x,le.z)+.04+SL_LEDA.h;return y}
