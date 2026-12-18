@@ -1,0 +1,1110 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-30T12:26:52.723Z",
+  "repositories": [
+    {
+      "repository": "emmanuelhcastillo-blip/artifice",
+      "open_pr_count": 7,
+      "pull_requests": [
+        {
+          "number": 1,
+          "title": "Restore the Hálito runtime and compose Nexus modules",
+          "url": "https://github.com/emmanuelhcastillo-blip/artifice/pull/1",
+          "draft": true,
+          "mergeable": true,
+          "head": {
+            "ref": "integration/halito-nexus",
+            "sha": "8556aff90b669d20aad6279d5dee4adc2d2d34ee"
+          },
+          "base": {
+            "ref": "integration/prism-engine",
+            "open_parent_pr": null,
+            "reported_sha": "8f5d64c510464d4e8fe9211c83b1196a20004f60",
+            "live_sha": "8f5d64c510464d4e8fe9211c83b1196a20004f60"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 2,
+            "behind_by": 0,
+            "total_commits": 2,
+            "files_changed": 9,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "Native port regression",
+              "path": ".github/workflows/port-regression.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45523957920,
+              "url": "https://github.com/emmanuelhcastillo-blip/artifice/actions/runs/45523957920",
+              "created_at": "2026-11-25T01:12:09Z"
+            }
+          ],
+          "risks": [
+            "draft"
+          ],
+          "risk_level": "medium",
+          "recommended_action": "review_when_product_gate_is_ready"
+        },
+        {
+          "number": 2,
+          "title": "Palimpsesto: recover interrupted saves and enforce mission order",
+          "url": "https://github.com/emmanuelhcastillo-blip/artifice/pull/2",
+          "draft": true,
+          "mergeable": false,
+          "head": {
+            "ref": "triad-infinity/palimpsesto-stability",
+            "sha": "d173e2095aeb8d6998ad3b805d6dab19da37a9a3"
+          },
+          "base": {
+            "ref": "demo/palimpsesto-vidrio",
+            "open_parent_pr": null,
+            "reported_sha": "891e0e2d446c306fad46e2d452b6372ec7f2eb76",
+            "live_sha": "45b6ceead972e664529c423f6b322d8abb4549c7"
+          },
+          "divergence": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 1,
+            "total_commits": 1,
+            "files_changed": 7,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "Palimpsesto Android",
+              "path": ".github/workflows/palimpsesto-android.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45526935887,
+              "url": "https://github.com/emmanuelhcastillo-blip/artifice/actions/runs/45526935887",
+              "created_at": "2026-11-25T01:36:04Z"
+            }
+          ],
+          "risks": [
+            "draft",
+            "not_mergeable",
+            "base_ref_moved_since_pr_snapshot",
+            "head_behind_live_base"
+          ],
+          "risk_level": "high",
+          "recommended_action": "reproduce_conflict_on_temporary_branch_before_any_integration"
+        },
+        {
+          "number": 3,
+          "title": "Launch TRÍADA INFINITY across Artífice, Prism and Mythos",
+          "url": "https://github.com/emmanuelhcastillo-blip/artifice/pull/3",
+          "draft": true,
+          "mergeable": true,
+          "head": {
+            "ref": "triad-infinity/program",
+            "sha": "ac0928ed9e8830d3d2d1812c57ca1998a40cc801"
+          },
+          "base": {
+            "ref": "main",
+            "open_parent_pr": null,
+            "reported_sha": "822e01d96187cbc08b7ad4ae74da3c96138a2d99",
+            "live_sha": "822e01d96187cbc08b7ad4ae74da3c96138a2d99"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 6,
+            "behind_by": 0,
+            "total_commits": 6,
+            "files_changed": 13,
+            "against": "live_base_ref"
+          },
+          "suites": [],
+          "risks": [
+            "draft",
+            "no_ci_observed_for_head"
+          ],
+          "risk_level": "medium",
+          "recommended_action": "run_documented_local_suite_before_merge"
+        },
+        {
+          "number": 4,
+          "title": "Palimpsesto: play a fixed Android profiling route",
+          "url": "https://github.com/emmanuelhcastillo-blip/artifice/pull/4",
+          "draft": true,
+          "mergeable": true,
+          "head": {
+            "ref": "triad-infinity/palimpsesto-android-profile",
+            "sha": "fe4640913501a4729f495ce1958b2ff03e7e8400"
+          },
+          "base": {
+            "ref": "triad-infinity/palimpsesto-stability",
+            "open_parent_pr": 2,
+            "reported_sha": "d173e2095aeb8d6998ad3b805d6dab19da37a9a3",
+            "live_sha": "d173e2095aeb8d6998ad3b805d6dab19da37a9a3"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 1,
+            "behind_by": 0,
+            "total_commits": 1,
+            "files_changed": 6,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "Palimpsesto Android",
+              "path": ".github/workflows/palimpsesto-android.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45527677331,
+              "url": "https://github.com/emmanuelhcastillo-blip/artifice/actions/runs/45527677331",
+              "created_at": "2026-11-25T01:42:11Z"
+            }
+          ],
+          "risks": [
+            "draft",
+            "stacked_on_open_pr"
+          ],
+          "risk_level": "medium",
+          "recommended_action": "integrate_parent_before_child"
+        },
+        {
+          "number": 5,
+          "title": "Palimpsesto: compare fixed 540p30 and 720p60 profiles",
+          "url": "https://github.com/emmanuelhcastillo-blip/artifice/pull/5",
+          "draft": true,
+          "mergeable": true,
+          "head": {
+            "ref": "triad-infinity/palimpsesto-profile-presets",
+            "sha": "cdac30e5ca9e07572019143c63fc66b98d57ae70"
+          },
+          "base": {
+            "ref": "triad-infinity/palimpsesto-android-profile",
+            "open_parent_pr": 4,
+            "reported_sha": "fe4640913501a4729f495ce1958b2ff03e7e8400",
+            "live_sha": "fe4640913501a4729f495ce1958b2ff03e7e8400"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 1,
+            "behind_by": 0,
+            "total_commits": 1,
+            "files_changed": 5,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "Palimpsesto Android",
+              "path": ".github/workflows/palimpsesto-android.yml",
+              "status": "completed",
+              "conclusion": "failure",
+              "run_id": 45619628945,
+              "url": "https://github.com/emmanuelhcastillo-blip/artifice/actions/runs/45619628945",
+              "created_at": "2026-11-25T13:02:53Z"
+            }
+          ],
+          "risks": [
+            "draft",
+            "stacked_on_open_pr",
+            "latest_ci_failure"
+          ],
+          "risk_level": "high",
+          "recommended_action": "inspect_latest_run_and_reproduce_locally"
+        },
+        {
+          "number": 6,
+          "title": "Palimpsesto: preservar la generación anterior si falla un guardado",
+          "url": "https://github.com/emmanuelhcastillo-blip/artifice/pull/6",
+          "draft": true,
+          "mergeable": true,
+          "head": {
+            "ref": "triad-infinity/palimpsesto-checkpoint-integrity",
+            "sha": "59c8a513560c3b8810022a31367578e529741f05"
+          },
+          "base": {
+            "ref": "triad-infinity/palimpsesto-profile-presets",
+            "open_parent_pr": 5,
+            "reported_sha": "cdac30e5ca9e07572019143c63fc66b98d57ae70",
+            "live_sha": "cdac30e5ca9e07572019143c63fc66b98d57ae70"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 2,
+            "behind_by": 0,
+            "total_commits": 2,
+            "files_changed": 4,
+            "against": "live_base_ref"
+          },
+          "suites": [],
+          "risks": [
+            "draft",
+            "stacked_on_open_pr",
+            "no_ci_observed_for_head"
+          ],
+          "risk_level": "medium",
+          "recommended_action": "run_documented_local_suite_before_merge"
+        },
+        {
+          "number": 7,
+          "title": "Palimpsesto: fijar procedencia de activos y generadores",
+          "url": "https://github.com/emmanuelhcastillo-blip/artifice/pull/7",
+          "draft": true,
+          "mergeable": true,
+          "head": {
+            "ref": "triad-infinity/palimpsesto-asset-provenance",
+            "sha": "efcf868ef9a5d0b8fcdcb5a9e19bf41544c9ad53"
+          },
+          "base": {
+            "ref": "triad-infinity/palimpsesto-checkpoint-integrity",
+            "open_parent_pr": 6,
+            "reported_sha": "59c8a513560c3b8810022a31367578e529741f05",
+            "live_sha": "59c8a513560c3b8810022a31367578e529741f05"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 1,
+            "behind_by": 0,
+            "total_commits": 1,
+            "files_changed": 3,
+            "against": "live_base_ref"
+          },
+          "suites": [],
+          "risks": [
+            "draft",
+            "stacked_on_open_pr",
+            "no_ci_observed_for_head"
+          ],
+          "risk_level": "medium",
+          "recommended_action": "run_documented_local_suite_before_merge"
+        }
+      ]
+    },
+    {
+      "repository": "emmanuelhcastillo-blip/forja-prism-engine",
+      "open_pr_count": 9,
+      "pull_requests": [
+        {
+          "number": 4,
+          "title": "PRISM: compute skinning and Android integration validation",
+          "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/4",
+          "draft": false,
+          "mergeable": true,
+          "head": {
+            "ref": "prism/compute-integration",
+            "sha": "34731f70220bf9ea650f17b771d8f8426c7831c3"
+          },
+          "base": {
+            "ref": "main",
+            "open_parent_pr": null,
+            "reported_sha": "e6259248ac5062b1e5215375788886af031119ce",
+            "live_sha": "e6259248ac5062b1e5215375788886af031119ce"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 6,
+            "behind_by": 0,
+            "total_commits": 6,
+            "files_changed": 27,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "PRISM Android debug APK",
+              "path": ".github/workflows/android.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45497118226,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45497118226",
+              "created_at": "2026-11-24T22:02:59Z"
+            },
+            {
+              "name": "PRISM compute verification",
+              "path": ".github/workflows/compute.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45497118334,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45497118334",
+              "created_at": "2026-11-24T22:02:59Z"
+            },
+            {
+              "name": "PRISM real mesh optimization",
+              "path": ".github/workflows/geometry.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45497118361,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45497118361",
+              "created_at": "2026-11-24T22:02:59Z"
+            },
+            {
+              "name": "PRISM GDExtension integration",
+              "path": ".github/workflows/native-extension.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45497118331,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45497118331",
+              "created_at": "2026-11-24T22:02:59Z"
+            },
+            {
+              "name": "PRISM portable native tests",
+              "path": ".github/workflows/native.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45498189537,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45498189537",
+              "created_at": "2026-11-24T22:09:24Z"
+            },
+            {
+              "name": "PRISM visual evidence",
+              "path": ".github/workflows/render-capture.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45497118141,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45497118141",
+              "created_at": "2026-11-24T22:02:59Z"
+            },
+            {
+              "name": "PRISM source validation",
+              "path": ".github/workflows/validate.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45498189588,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45498189588",
+              "created_at": "2026-11-24T22:09:24Z"
+            }
+          ],
+          "risks": [],
+          "risk_level": "low",
+          "recommended_action": "review_when_product_gate_is_ready"
+        },
+        {
+          "number": 5,
+          "title": "Cycle 01: real-character crowd and A/B benchmark",
+          "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/5",
+          "draft": false,
+          "mergeable": true,
+          "head": {
+            "ref": "prism/device-crowd-lab",
+            "sha": "0cd047192751dc6d10a0e7b69a6bb61d6449e82a"
+          },
+          "base": {
+            "ref": "prism/compute-integration",
+            "open_parent_pr": 4,
+            "reported_sha": "34731f70220bf9ea650f17b771d8f8426c7831c3",
+            "live_sha": "34731f70220bf9ea650f17b771d8f8426c7831c3"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 12,
+            "behind_by": 0,
+            "total_commits": 12,
+            "files_changed": 60,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "PRISM humanoid morph reproducibility",
+              "path": ".github/workflows/body-shapes.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45504117102,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45504117102",
+              "created_at": "2026-11-24T22:47:01Z"
+            },
+            {
+              "name": "PRISM real-character crowd A-B",
+              "path": ".github/workflows/crowd-lab.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45504117062,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45504117062",
+              "created_at": "2026-11-24T22:47:01Z"
+            },
+            {
+              "name": "PRISM authored locomotion",
+              "path": ".github/workflows/fauna.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45504117172,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45504117172",
+              "created_at": "2026-11-24T22:47:01Z"
+            },
+            {
+              "name": "PRISM portable native tests",
+              "path": ".github/workflows/native.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45519975606,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45519975606",
+              "created_at": "2026-11-25T00:41:01Z"
+            },
+            {
+              "name": "PRISM extended anatomy",
+              "path": ".github/workflows/organic-extended.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45504117496,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45504117496",
+              "created_at": "2026-11-24T22:47:01Z"
+            },
+            {
+              "name": "PRISM source validation",
+              "path": ".github/workflows/validate.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45519975398,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45519975398",
+              "created_at": "2026-11-25T00:41:01Z"
+            }
+          ],
+          "risks": [
+            "stacked_on_open_pr"
+          ],
+          "risk_level": "medium",
+          "recommended_action": "integrate_parent_before_child"
+        },
+        {
+          "number": 6,
+          "title": "PRISM Studio 0.1 native showcase",
+          "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/6",
+          "draft": false,
+          "mergeable": true,
+          "head": {
+            "ref": "prism/studio-01",
+            "sha": "38fce08183f589faef10415e1a4f565477b1f06d"
+          },
+          "base": {
+            "ref": "prism/device-crowd-lab",
+            "open_parent_pr": 5,
+            "reported_sha": "0cd047192751dc6d10a0e7b69a6bb61d6449e82a",
+            "live_sha": "0cd047192751dc6d10a0e7b69a6bb61d6449e82a"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 8,
+            "behind_by": 0,
+            "total_commits": 8,
+            "files_changed": 30,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "PRISM portable native tests",
+              "path": ".github/workflows/native.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45520563739,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45520563739",
+              "created_at": "2026-11-25T00:45:29Z"
+            },
+            {
+              "name": "PRISM Studio 0.1 native showcase",
+              "path": ".github/workflows/studio-apk.yml",
+              "status": "completed",
+              "conclusion": "cancelled",
+              "run_id": 45520563796,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45520563796",
+              "created_at": "2026-11-25T00:45:29Z"
+            },
+            {
+              "name": "PRISM source validation",
+              "path": ".github/workflows/validate.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45520563748,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45520563748",
+              "created_at": "2026-11-25T00:45:29Z"
+            }
+          ],
+          "risks": [
+            "stacked_on_open_pr"
+          ],
+          "risk_level": "medium",
+          "recommended_action": "integrate_parent_before_child"
+        },
+        {
+          "number": 7,
+          "title": "PRISM native secondary dynamics and end-to-end A/B benchmark",
+          "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/7",
+          "draft": false,
+          "mergeable": true,
+          "head": {
+            "ref": "prism/native-secondary",
+            "sha": "d00c977c9dc43af96856a2e665a6ff83d2b67abe"
+          },
+          "base": {
+            "ref": "prism/device-crowd-lab",
+            "open_parent_pr": 5,
+            "reported_sha": "0cd047192751dc6d10a0e7b69a6bb61d6449e82a",
+            "live_sha": "0cd047192751dc6d10a0e7b69a6bb61d6449e82a"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 3,
+            "behind_by": 0,
+            "total_commits": 3,
+            "files_changed": 13,
+            "against": "live_base_ref"
+          },
+          "suites": [],
+          "risks": [
+            "stacked_on_open_pr",
+            "no_ci_observed_for_head"
+          ],
+          "risk_level": "medium",
+          "recommended_action": "run_documented_local_suite_before_merge"
+        },
+        {
+          "number": 8,
+          "title": "PRISM Infinity v2 engineering program and measurable acceptance gates",
+          "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/8",
+          "draft": false,
+          "mergeable": true,
+          "head": {
+            "ref": "prism/infinity-program",
+            "sha": "3b4ca006394deb173e5c66c8bed9ed78375eca38"
+          },
+          "base": {
+            "ref": "prism/native-secondary",
+            "open_parent_pr": 7,
+            "reported_sha": "9f1bbb6db7d2b4ad6b303650d99b811d13de249f",
+            "live_sha": "d00c977c9dc43af96856a2e665a6ff83d2b67abe"
+          },
+          "divergence": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 2,
+            "total_commits": 1,
+            "files_changed": 9,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "PRISM Infinity policy",
+              "path": ".github/workflows/infinity-policy.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45520756077,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45520756077",
+              "created_at": "2026-11-25T00:47:00Z"
+            },
+            {
+              "name": "PRISM portable native tests",
+              "path": ".github/workflows/native.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45521087441,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45521087441",
+              "created_at": "2026-11-25T00:49:35Z"
+            },
+            {
+              "name": "PRISM source validation",
+              "path": ".github/workflows/validate.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45521087462,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45521087462",
+              "created_at": "2026-11-25T00:49:35Z"
+            }
+          ],
+          "risks": [
+            "stacked_on_open_pr",
+            "base_ref_moved_since_pr_snapshot",
+            "head_behind_live_base"
+          ],
+          "risk_level": "high",
+          "recommended_action": "retest_against_live_base_without_force_push"
+        },
+        {
+          "number": 9,
+          "title": "PRISM persistent native secondary simulation sessions",
+          "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/9",
+          "draft": false,
+          "mergeable": true,
+          "head": {
+            "ref": "prism/secondary-session",
+            "sha": "f4dfee2a8cf9ad17685ab18eab408932fc8efe1a"
+          },
+          "base": {
+            "ref": "prism/infinity-program",
+            "open_parent_pr": 8,
+            "reported_sha": "3b4ca006394deb173e5c66c8bed9ed78375eca38",
+            "live_sha": "3b4ca006394deb173e5c66c8bed9ed78375eca38"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 2,
+            "behind_by": 0,
+            "total_commits": 2,
+            "files_changed": 9,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "PRISM portable native tests",
+              "path": ".github/workflows/native.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45524052885,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45524052885",
+              "created_at": "2026-11-25T01:12:53Z"
+            },
+            {
+              "name": "PRISM persistent XPBD session",
+              "path": ".github/workflows/secondary-session.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45524052889,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45524052889",
+              "created_at": "2026-11-25T01:12:53Z"
+            },
+            {
+              "name": "PRISM source validation",
+              "path": ".github/workflows/validate.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45524052959,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45524052959",
+              "created_at": "2026-11-25T01:12:53Z"
+            }
+          ],
+          "risks": [
+            "stacked_on_open_pr"
+          ],
+          "risk_level": "medium",
+          "recommended_action": "integrate_parent_before_child"
+        },
+        {
+          "number": 10,
+          "title": "Connect authored Prism gestures to Nexus actor cues",
+          "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/10",
+          "draft": true,
+          "mergeable": true,
+          "head": {
+            "ref": "prism/nexus-presentation",
+            "sha": "79ac77fb0523702c57201f7cfcad5b18e053dc10"
+          },
+          "base": {
+            "ref": "prism/secondary-session",
+            "open_parent_pr": 9,
+            "reported_sha": "94e6046d54d7057d9ebf09bafdc5fca9a9ad254d",
+            "live_sha": "f4dfee2a8cf9ad17685ab18eab408932fc8efe1a"
+          },
+          "divergence": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 1,
+            "total_commits": 1,
+            "files_changed": 5,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "PRISM portable native tests",
+              "path": ".github/workflows/native.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45523665824,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45523665824",
+              "created_at": "2026-11-25T01:09:51Z"
+            },
+            {
+              "name": "PRISM source validation",
+              "path": ".github/workflows/validate.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45523665861,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45523665861",
+              "created_at": "2026-11-25T01:09:51Z"
+            }
+          ],
+          "risks": [
+            "draft",
+            "stacked_on_open_pr",
+            "base_ref_moved_since_pr_snapshot",
+            "head_behind_live_base"
+          ],
+          "risk_level": "high",
+          "recommended_action": "retest_against_live_base_without_force_push"
+        },
+        {
+          "number": 11,
+          "title": "Nexus: ignore presentations for actors leaving the scene",
+          "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/11",
+          "draft": true,
+          "mergeable": true,
+          "head": {
+            "ref": "triad-infinity/prism-gesture-lifecycle",
+            "sha": "f181d3a72e8d5218acfd3cfec8886ab6b60465ed"
+          },
+          "base": {
+            "ref": "prism/nexus-presentation",
+            "open_parent_pr": 10,
+            "reported_sha": "79ac77fb0523702c57201f7cfcad5b18e053dc10",
+            "live_sha": "79ac77fb0523702c57201f7cfcad5b18e053dc10"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 1,
+            "behind_by": 0,
+            "total_commits": 1,
+            "files_changed": 2,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "PRISM portable native tests",
+              "path": ".github/workflows/native.yml",
+              "status": "completed",
+              "conclusion": "failure",
+              "run_id": 45766041725,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45766041725",
+              "created_at": "2026-11-26T06:07:38Z"
+            },
+            {
+              "name": "PRISM source validation",
+              "path": ".github/workflows/validate.yml",
+              "status": "completed",
+              "conclusion": "failure",
+              "run_id": 45766041795,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45766041795",
+              "created_at": "2026-11-26T06:07:38Z"
+            }
+          ],
+          "risks": [
+            "draft",
+            "stacked_on_open_pr",
+            "latest_ci_failure"
+          ],
+          "risk_level": "high",
+          "recommended_action": "inspect_latest_run_and_reproduce_locally"
+        },
+        {
+          "number": 12,
+          "title": "Nexus: reject invalid Prism gesture request IDs",
+          "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/12",
+          "draft": true,
+          "mergeable": true,
+          "head": {
+            "ref": "triad-infinity/prism-nexus-cue-validation",
+            "sha": "5a4a5179eff21c1fa3aaa0a2bd114c1524b771ff"
+          },
+          "base": {
+            "ref": "triad-infinity/prism-gesture-lifecycle",
+            "open_parent_pr": 11,
+            "reported_sha": "f181d3a72e8d5218acfd3cfec8886ab6b60465ed",
+            "live_sha": "f181d3a72e8d5218acfd3cfec8886ab6b60465ed"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 1,
+            "behind_by": 0,
+            "total_commits": 1,
+            "files_changed": 2,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "PRISM portable native tests",
+              "path": ".github/workflows/native.yml",
+              "status": "completed",
+              "conclusion": "failure",
+              "run_id": 45766051064,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45766051064",
+              "created_at": "2026-11-26T06:07:43Z"
+            },
+            {
+              "name": "PRISM source validation",
+              "path": ".github/workflows/validate.yml",
+              "status": "completed",
+              "conclusion": "failure",
+              "run_id": 45766051194,
+              "url": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/actions/runs/45766051194",
+              "created_at": "2026-11-26T06:07:43Z"
+            }
+          ],
+          "risks": [
+            "draft",
+            "stacked_on_open_pr",
+            "latest_ci_failure"
+          ],
+          "risk_level": "high",
+          "recommended_action": "inspect_latest_run_and_reproduce_locally"
+        }
+      ]
+    },
+    {
+      "repository": "emmanuelhcastillo-blip/mythos-narrative-engine",
+      "open_pr_count": 5,
+      "pull_requests": [
+        {
+          "number": 1,
+          "title": "Restore the Mythos narrative test baseline",
+          "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/1",
+          "draft": true,
+          "mergeable": false,
+          "head": {
+            "ref": "nexus/baseline-test-recovery",
+            "sha": "72140c6380e13f16e25ef4035cff4b23433982db"
+          },
+          "base": {
+            "ref": "main",
+            "open_parent_pr": null,
+            "reported_sha": "382b34b43c20e3148a3c47480f16ec69b5e92cbc",
+            "live_sha": "04aab20b448a1010bcd044ddab0510221e3f261d"
+          },
+          "divergence": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 3,
+            "total_commits": 1,
+            "files_changed": 1,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "Godot Nexus parity",
+              "path": ".github/workflows/godot-parity.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45523651768,
+              "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/actions/runs/45523651768",
+              "created_at": "2026-11-25T01:09:45Z"
+            },
+            {
+              "name": "Narrative core tests",
+              "path": ".github/workflows/narrative-tests.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45523651778,
+              "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/actions/runs/45523651778",
+              "created_at": "2026-11-25T01:09:45Z"
+            }
+          ],
+          "risks": [
+            "draft",
+            "not_mergeable",
+            "base_ref_moved_since_pr_snapshot",
+            "head_behind_live_base"
+          ],
+          "risk_level": "high",
+          "recommended_action": "reproduce_conflict_on_temporary_branch_before_any_integration"
+        },
+        {
+          "number": 2,
+          "title": "Persist Nexus witness observations and receipts across runtimes",
+          "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/2",
+          "draft": true,
+          "mergeable": true,
+          "head": {
+            "ref": "nexus/portable-replay",
+            "sha": "cc7ee4184c5db995ce4666531493649da034c9ee"
+          },
+          "base": {
+            "ref": "nexus/baseline-test-recovery",
+            "open_parent_pr": 1,
+            "reported_sha": "72140c6380e13f16e25ef4035cff4b23433982db",
+            "live_sha": "72140c6380e13f16e25ef4035cff4b23433982db"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 1,
+            "behind_by": 0,
+            "total_commits": 1,
+            "files_changed": 7,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "Godot Nexus parity",
+              "path": ".github/workflows/godot-parity.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45523671172,
+              "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/actions/runs/45523671172",
+              "created_at": "2026-11-25T01:09:54Z"
+            },
+            {
+              "name": "Narrative core tests",
+              "path": ".github/workflows/narrative-tests.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45523671161,
+              "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/actions/runs/45523671161",
+              "created_at": "2026-11-25T01:09:54Z"
+            }
+          ],
+          "risks": [
+            "draft",
+            "stacked_on_open_pr"
+          ],
+          "risk_level": "medium",
+          "recommended_action": "integrate_parent_before_child"
+        },
+        {
+          "number": 3,
+          "title": "Nexus: query witness memory without cloning and align ID validation",
+          "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/3",
+          "draft": true,
+          "mergeable": true,
+          "head": {
+            "ref": "triad-infinity/mythos-memory-lookup",
+            "sha": "d4a3bc271b67192c9beff8ed3939278837411871"
+          },
+          "base": {
+            "ref": "nexus/portable-replay",
+            "open_parent_pr": 2,
+            "reported_sha": "cc7ee4184c5db995ce4666531493649da034c9ee",
+            "live_sha": "cc7ee4184c5db995ce4666531493649da034c9ee"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 1,
+            "behind_by": 0,
+            "total_commits": 1,
+            "files_changed": 4,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "Godot Nexus parity",
+              "path": ".github/workflows/godot-parity.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45526805633,
+              "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/actions/runs/45526805633",
+              "created_at": "2026-11-25T01:35:02Z"
+            },
+            {
+              "name": "Narrative core tests",
+              "path": ".github/workflows/narrative-tests.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45526806094,
+              "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/actions/runs/45526806094",
+              "created_at": "2026-11-25T01:35:02Z"
+            }
+          ],
+          "risks": [
+            "draft",
+            "stacked_on_open_pr"
+          ],
+          "risk_level": "medium",
+          "recommended_action": "integrate_parent_before_child"
+        },
+        {
+          "number": 4,
+          "title": "Mythos: report corpus provenance fingerprints in CI",
+          "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/4",
+          "draft": true,
+          "mergeable": true,
+          "head": {
+            "ref": "triad-infinity/mythos-corpus-integrity",
+            "sha": "1d3367e28e06119c4548e9098921a12cdc9dd5e9"
+          },
+          "base": {
+            "ref": "triad-infinity/mythos-memory-lookup",
+            "open_parent_pr": 3,
+            "reported_sha": "d4a3bc271b67192c9beff8ed3939278837411871",
+            "live_sha": "d4a3bc271b67192c9beff8ed3939278837411871"
+          },
+          "divergence": {
+            "status": "ahead",
+            "ahead_by": 1,
+            "behind_by": 0,
+            "total_commits": 1,
+            "files_changed": 3,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "Godot Nexus parity",
+              "path": ".github/workflows/godot-parity.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45527949216,
+              "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/actions/runs/45527949216",
+              "created_at": "2026-11-25T01:44:27Z"
+            },
+            {
+              "name": "Narrative core tests",
+              "path": ".github/workflows/narrative-tests.yml",
+              "status": "completed",
+              "conclusion": "success",
+              "run_id": 45527949172,
+              "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/actions/runs/45527949172",
+              "created_at": "2026-11-25T01:44:27Z"
+            }
+          ],
+          "risks": [
+            "draft",
+            "stacked_on_open_pr"
+          ],
+          "risk_level": "medium",
+          "recommended_action": "integrate_parent_before_child"
+        },
+        {
+          "number": 5,
+          "title": "Nexus: reject sparse arrays before Mythos persists a receipt",
+          "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/5",
+          "draft": true,
+          "mergeable": false,
+          "head": {
+            "ref": "triad-infinity/mythos-nexus-sparse-arrays",
+            "sha": "c1d0ab510bbdfd478e9a617afebc5efccc6a41c8"
+          },
+          "base": {
+            "ref": "main",
+            "open_parent_pr": null,
+            "reported_sha": "f034dd4eb7c61f15356108707d5cbc1e8f42c7b3",
+            "live_sha": "04aab20b448a1010bcd044ddab0510221e3f261d"
+          },
+          "divergence": {
+            "status": "diverged",
+            "ahead_by": 1,
+            "behind_by": 2,
+            "total_commits": 1,
+            "files_changed": 2,
+            "against": "live_base_ref"
+          },
+          "suites": [
+            {
+              "name": "Godot Nexus parity",
+              "path": ".github/workflows/godot-parity.yml",
+              "status": "completed",
+              "conclusion": "failure",
+              "run_id": 45766051920,
+              "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/actions/runs/45766051920",
+              "created_at": "2026-11-26T06:07:44Z"
+            },
+            {
+              "name": "Narrative core tests",
+              "path": ".github/workflows/narrative-tests.yml",
+              "status": "completed",
+              "conclusion": "failure",
+              "run_id": 45766051974,
+              "url": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/actions/runs/45766051974",
+              "created_at": "2026-11-26T06:07:44Z"
+            }
+          ],
+          "risks": [
+            "draft",
+            "not_mergeable",
+            "latest_ci_failure",
+            "base_ref_moved_since_pr_snapshot",
+            "head_behind_live_base"
+          ],
+          "risk_level": "high",
+          "recommended_action": "reproduce_conflict_on_temporary_branch_before_any_integration"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "open_prs": 21,
+    "stacked_prs": 15,
+    "not_mergeable": 3,
+    "ci_failures": 4,
+    "no_ci": 4,
+    "moved_bases": 5,
+    "behind_live_base": 5
+  },
+  "source": "GitHub PR, branch, compare and Actions API snapshots"
+}
+
