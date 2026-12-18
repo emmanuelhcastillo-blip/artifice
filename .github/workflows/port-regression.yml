@@ -28,5 +28,8 @@ jobs:
         run: godot --headless --fixed-fps 60 --path . --script game/tests/traveler_slopes_steps_test.gd
       - name: Traveler ground recovery matrix
         run: godot --headless --fixed-fps 60 --path . --script game/tests/traveler_ground_recovery_test.gd
+      - name: Traveler respawn safety matrix
+        run: godot --headless --fixed-fps 60 --path . --script game/tests/traveler_respawn_safety_test.gd
+
 
 

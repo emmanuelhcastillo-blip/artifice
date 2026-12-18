@@ -102,6 +102,43 @@ func _physics_process(delta: float) -> void:
 static func fall_damage(impact: float) -> float:
 	return clampf((-impact-11)*5.2,0,150)
 
+func is_safe_respawn(candidate: Vector3) -> bool:
+	if not candidate.is_finite() or not is_instance_valid(capsule) or capsule.shape == null:
+		return false
+	var clearance := PhysicsShapeQueryParameters3D.new()
+	clearance.shape = capsule.shape
+	clearance.transform = Transform3D(global_basis,candidate+global_basis*capsule.position)
+	clearance.collision_mask = collision_mask
+	clearance.exclude = [get_rid()]
+	clearance.collide_with_areas = false
+	clearance.collide_with_bodies = true
+	clearance.margin = 0.001
+	if not get_world_3d().direct_space_state.intersect_shape(clearance,1).is_empty():
+		return false
+	var support := PhysicsRayQueryParameters3D.create(
+		candidate+Vector3.UP*0.12,
+		candidate+Vector3.DOWN*(floor_snap_length+0.12),
+		collision_mask,
+		[get_rid()]
+	)
+	support.collide_with_areas = false
+	support.collide_with_bodies = true
+	var contact := get_world_3d().direct_space_state.intersect_ray(support)
+	if contact.is_empty():
+		return false
+	var normal: Vector3 = contact.get("normal",Vector3.ZERO)
+	return normal.length_squared()>0.0 and normal.angle_to(Vector3.UP)<=floor_max_angle
+
+func recover_to(candidate: Vector3, fallback: Vector3) -> bool:
+	var candidate_is_safe := is_safe_respawn(candidate)
+	var target := candidate if candidate_is_safe else fallback
+	if not candidate_is_safe and not is_safe_respawn(fallback):
+		return false
+	global_position=target
+	velocity=Vector3.ZERO
+	reset_physics_interpolation()
+	return candidate_is_safe
+
 func _try_step_up(horizontal_motion: Vector3) -> void:
 	if horizontal_motion.length_squared() < 0.000001 or velocity.y > 0.0:
 		return
@@ -179,4 +216,5 @@ func _resize(radius: float, height: float) -> void:
 	capsule.shape.radius=radius
 	capsule.shape.height=height
 	capsule.position.y=height*0.5+0.02
+
 

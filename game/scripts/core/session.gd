@@ -21,11 +21,13 @@ var _tick := 0
 var _item_owner := "ground"
 var _movement := Vector2.ZERO
 var _checkpoint := Vector3.ZERO
+var _fallback_checkpoint := Vector3.ZERO
 var _look_finger := -1
 var nexus := NexusHost.new()
 
 func _ready() -> void:
 	_checkpoint = player.global_position
+	_fallback_checkpoint = _checkpoint
 	player.enabled = true
 	var pad := TouchPad.new()
 	pad.name = "TouchPad"
@@ -45,14 +47,18 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	_tick += 1
 	if not player.global_position.is_finite() or player.global_position.y < -12.0:
-		player.global_position = _checkpoint
-		player.velocity = Vector3.ZERO
-		player.reset_physics_interpolation()
+		player.recover_to(_checkpoint,_fallback_checkpoint)
 	var keys := Vector2(
 		int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)),
 		int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
 	)
 	player.controls = (_movement + keys).limit_length()
+
+func set_checkpoint(candidate: Vector3) -> bool:
+	if not player.is_safe_respawn(candidate):
+		return false
+	_checkpoint=candidate
+	return true
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch and not event.pressed and event.index == _look_finger:
@@ -113,3 +119,4 @@ func _advance_story(event: Dictionary) -> void:
 	if nexus.remembers(KEEPER_ID, event_id):
 		objective.text = "Guardián: Guardaré tu fragmento hasta que vuelvas."
 		nexus.request_gesture(KEEPER_ID, event_id, "acknowledge")
+
