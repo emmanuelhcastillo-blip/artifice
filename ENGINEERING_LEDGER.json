@@ -242,8 +242,33 @@
         },
         "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/17"
       }
+    },
+    {
+      "id": "artifice-safe-respawn-checkpoints",
+      "category": "bug_regression",
+      "summary": "Rechazar reapariciones sin soporte o sin volumen libre y recuperar el punto inicial seguro.",
+      "commits": {
+        "artifice": "d4d37b80809582d74acf3beba76fabb8955f1e29"
+      },
+      "evidence": {
+        "procedure": "godot --headless --fixed-fps 60 --path . --script res://game/tests/traveler_respawn_safety_test.gd; godot --headless --path . --check-only --script res://game/scripts/core/session.gd",
+        "environment": "Godot 4.8 headless en Linux x86-64",
+        "outcome": "passed",
+        "baseline_outcome": "failed",
+        "metrics": {
+          "colocaciones_sin_soporte_base": 100,
+          "puntos_validos_aceptados": 100,
+          "puntos_inseguros_rechazados": 300,
+          "recuperaciones_fallback": 300,
+          "coordenadas_no_finitas_rechazadas": 2,
+          "regresiones_acumuladas_aprobadas": 1400,
+          "matrices_consecutivas": 2
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/18"
+      }
     }
   ]
 }
+
 
 

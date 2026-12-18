@@ -1,6 +1,6 @@
 # Reanudación de TRÍADA INFINITY
 
-Ejecuta `python3 tools/engineering_xp.py check` y `python3 tools/triad_plan.py --limit 5` desde `triad-infinity/program`. El SHA anterior esperado es `3b2397cb04a030fa71d80ef0919cf231530e4fcd`.
+Ejecuta `python3 tools/engineering_xp.py check` y `python3 tools/triad_plan.py --limit 5` desde `triad-infinity/program`. El SHA anterior esperado es `c2dc41bfa5db8906e4c59a103ca2ec24320cef5b`.
 
 T01-09 verificada en [Artífice #13](https://github.com/emmanuelhcastillo-blip/artifice/pull/13), commit `0275944734cce9b05d442cdaf01857554b980efd`. Consulta [la evidencia](docs/evidence/T01-09.md). La API booleana y las partidas permanecen compatibles.
 
@@ -12,8 +12,11 @@ T02-04 verificada en [Artífice #16](https://github.com/emmanuelhcastillo-blip/a
 
 T02-05 verificada en [Artífice #17](https://github.com/emmanuelhcastillo-blip/artifice/pull/17), commit `27faa28d7bd4d7d66a10889ec55e67d608f6b015`. Consulta [la evidencia](docs/evidence/T02-05.md). La prueba usa impulso externo sobre el jugador; no afirma que exista una mecánica de empuje de objetos.
 
-Siguiente tarea ejecutable. T02-06: prueba la reaparición actual contra un punto con suelo, uno sobre vacío, uno dentro de un obstáculo y uno con techo insuficiente. Ejecuta cien repeticiones por caso sobre `27faa28d7bd4d7d66a10889ec55e67d608f6b015`. La prueba debe fallar antes del parche cuando el punto no tenga soporte o volumen libre. Implementa validación aditiva sin cambiar partidas ni aceptar coordenadas no finitas y conserva un fallback seguro comprobable.
+T02-06 verificada en [Artífice #18](https://github.com/emmanuelhcastillo-blip/artifice/pull/18), commit `d4d37b80809582d74acf3beba76fabb8955f1e29`. Consulta [la evidencia](docs/evidence/T02-06.md). El formato de partida y las APIs anteriores permanecen intactos.
+
+Siguiente tarea ejecutable. T02-07: prueba `SaveStore` sobre `d4d37b80809582d74acf3beba76fabb8955f1e29` con slot válido, primario truncado, backup válido, temporal interrumpido, payload sobredimensionado y fallo de transición entre generaciones. Ejecuta al menos cien ciclos por ruta en un directorio de usuario aislado. Verifica qué generación se recupera y que un error no destruya el último estado válido antes de modificar producción.
 
 T00-09 sigue pendiente de minutos facturables y gasto. No repitas los runs 47218618551 o 47218619150 ni publiques un cambio de workflow mientras la cuota de artefactos continúe bloqueada.
+
 
 

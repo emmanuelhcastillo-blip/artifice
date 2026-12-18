@@ -169,7 +169,8 @@
         {
           "id": "T02-06",
           "title": "Implementar validación de punto de reaparición con suelo y espacio libre.",
-          "status": "pending"
+          "status": "verified",
+          "evidence": "docs/evidence/T02-06.md"
         },
         {
           "id": "T02-07",
@@ -1393,5 +1394,6 @@
     }
   ]
 }
+
 
 
