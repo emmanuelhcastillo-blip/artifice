@@ -2,6 +2,8 @@
 
 T02-06 verificada en [Artífice #18](https://github.com/emmanuelhcastillo-blip/artifice/pull/18), commit `d4d37b80809582d74acf3beba76fabb8955f1e29`. La base carecía de validador y dejó 100 de 100 colocaciones directas sin soporte. El parche aceptó 100 puntos válidos, rechazó 300 puntos inseguros y completó 300 recuperaciones por fallback en dos matrices idénticas. [Evidencia](docs/evidence/T02-06.md).
 
+El check externo [Workers Builds: artifice](https://github.com/emmanuelhcastillo-blip/artifice/runs/155131179300) falló tras 24 segundos para T02-06, sin despliegue ni anotaciones. GitHub Actions registró cero runs porque el workflow nativo filtra ramas de integración. No se reintentó ni se acreditó el check de Cloudflare.
+
 T02-05 verificada en [Artífice #17](https://github.com/emmanuelhcastillo-blip/artifice/pull/17), commit `27faa28d7bd4d7d66a10889ec55e67d608f6b015`. La cápsula vigente completó dos matrices idénticas de caída, salto, impulso externo y sustitución del nodo de escena: 400 de 400 aterrizajes, 100 señales de daño esperadas y velocidad residual máxima 0 m/s. No cambió código de producción. [Evidencia](docs/evidence/T02-05.md).
 
 El check externo [Workers Builds: artifice](https://github.com/emmanuelhcastillo-blip/artifice/runs/151076433641) falló de inmediato para T02-05, sin despliegue ni anotaciones. GitHub Actions registró cero runs para el SHA porque el workflow de regresión filtra ramas de integración. No se reintentó ni se acreditó el check de Cloudflare.
