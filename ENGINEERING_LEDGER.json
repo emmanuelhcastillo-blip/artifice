@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "palimpsesto-checkpoint-staging",
+      "category": "bug_regression",
+      "summary": "Conservar dos generaciones de guardado cuando falla la preparación de la partida nueva.",
+      "commits": {
+        "artifice": "1ba27c99f0a29aa0d6958a45b01ff5cca33c0d93"
+      },
+      "evidence": {
+        "procedure": "godot --headless --path palimpsesto --fixed-fps 60 --script tests/playthrough.gd -- --qa --touch",
+        "environment": "Godot 4.7.2 en Linux x86-64 para la base y el parche, con repetición positiva en Godot 4.6.3",
+        "outcome": "passed",
+        "baseline_outcome": "failed",
+        "metrics": {
+          "generaciones_comparadas": 2,
+          "rutas_de_fallo_probadas": 2
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/6"
+      }
+    },
+    {
+      "id": "prism-nexus-invalid-cue-id",
+      "category": "bug_regression",
+      "summary": "Validar el ID de solicitud antes de reproducir un gesto.",
+      "commits": {
+        "forja-prism-engine": "5a4a5179eff21c1fa3aaa0a2bd114c1524b771ff"
+      },
+      "evidence": {
+        "procedure": "godot --headless --script tests/nexus_presentation.gd",
+        "environment": "Godot 4.6.3 en Linux x86-64",
+        "outcome": "passed",
+        "baseline_outcome": "failed",
+        "metrics": {
+          "formas_de_id_invalido_probadas": 3
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/12"
+      }
+    },
+    {
+      "id": "mythos-nexus-sparse-array-receipts",
+      "category": "bug_regression",
+      "summary": "Rechazar huecos en listas Nexus para que sus recibos puedan sobrevivir a la serialización JSON.",
+      "commits": {
+        "mythos-narrative-engine": "c1d0ab510bbdfd478e9a617afebc5efccc6a41c8"
+      },
+      "evidence": {
+        "procedure": "node --test test/nexus.test.mjs test/nexus-parity.test.mjs",
+        "environment": "Node 24.22.3 en Linux x86-64",
+        "outcome": "passed",
+        "baseline_outcome": "failed",
+        "metrics": {
+          "listas_invalidas_probadas": 2,
+          "pruebas_nexus_aprobadas": 5
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/5"
+      }
+    },
+    {
+      "id": "nexus-replay-v1-cross-runtime",
+      "category": "integration",
+      "summary": "Restaurar el mismo replay Nexus v1 en Mythos Node, el adaptador Godot y Palimpsesto sin mutar estado ante versiones o eventos inválidos.",
+      "commits": {
+        "artifice": "01d69837f4f5084df1e3502570002b017aff1eba",
+        "mythos-narrative-engine": "8b72b50c2747ebc11d8095b28d935aca3a823914"
+      },
+      "evidence": {
+        "procedure": "node --test test/nexus.test.mjs test/nexus-parity.test.mjs test/nexus-replay.test.mjs; godot --headless --path integrations/godot --script test_replay.gd -- fixtures/nexus-replay-v1.json; godot --headless --path palimpsesto --script tests/nexus_replay_v1.gd",
+        "environment": "Node 24.22.3 y Godot 4.7.2 headless en Linux x86-64",
+        "outcome": "passed",
+        "level": "end_to_end",
+        "metrics": {
+          "runtimes_replay_v1_aprobados": 3,
+          "pruebas_node_aprobadas": 8,
+          "eventos_por_fixture": 2,
+          "rechazos_transaccionales": 6
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/10",
+        "companion_artifact": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/6"
+      }
+    },
+    {
+      "id": "nexus-namespaces-cross-runtime",
+      "category": "integration",
+      "summary": "Reservar nombres de mundos, actores, eventos y esquemas con propiedad coherente y restauración transaccional en Node y Godot.",
+      "commits": {
+        "artifice": "c98d38d9017b24b06a161f134317b404039add50",
+        "mythos-narrative-engine": "14dcbb39ebb7706da6495b508e9bd65050c0175c"
+      },
+      "evidence": {
+        "procedure": "node --test test/nexus.test.mjs test/nexus-parity.test.mjs test/nexus-replay.test.mjs test/namespaces.test.mjs; godot --headless --path integrations/godot --script test_namespaces.gd -- fixtures/nexus-namespaces-v1.json; godot --headless --path palimpsesto --script tests/nexus_namespaces_v1.gd",
+        "environment": "Node 24.22.3 y Godot 4.7.2 headless en Linux x86-64",
+        "outcome": "passed",
+        "level": "end_to_end",
+        "metrics": {
+          "runtimes_namespace_aprobados": 3,
+          "reservas_aceptadas_por_runtime": 4,
+          "duplicados_idempotentes_por_runtime": 4,
+          "rechazos_por_runtime": 9,
+          "rechazos_transaccionales": 6
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/11",
+        "companion_artifact": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/7"
+      }
+    },
+    {
+      "id": "nexus-optional-gesture-fallback",
+      "category": "integration",
+      "summary": "Ejecutar un gesto alternativo temporizado para una testigo en Palimpsesto con replay y simulación intactos.",
+      "commits": {
+        "artifice": "d4a4ae84855ed90b41e958a3fab1585b78b1355f",
+        "forja-prism-engine": "7c5d0ee8bbae94674ee1e48c1520dc30fb11b2bc",
+        "mythos-narrative-engine": "88e204a7a5bb5accf97ad39dae79390b6232945c"
+      },
+      "evidence": {
+        "procedure": "Mythos: node --test test/nexus.test.mjs test/nexus-parity.test.mjs test/nexus-replay.test.mjs test/namespaces.test.mjs test/nexus-cue-options.test.mjs; Prism: bash tools/validate.sh; Artífice: godot --headless --path palimpsesto --fixed-fps 60 --script tests/playthrough.gd -- --qa --touch",
+        "environment": "Linux x86-64, Node 24.22.3 y Godot 4.7.2 headless",
+        "outcome": "passed",
+        "level": "end_to_end",
+        "metrics": {
+          "duracion_gesto_solicitada_s": 1.2,
+          "posicion_clip_a_mitad_s": 0.475,
+          "escenas_integradas_probadas": 1,
+          "entradas_invalidas_por_emisor": 10
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/12"
+      }
+    },
+    {
+      "id": "nexus-authority-divergence",
+      "category": "integration",
+      "summary": "Distinguir canon narrativo y presentación opcional sin alterar simulación ni partidas cuando Prism falta o rechaza un gesto.",
+      "commits": {
+        "artifice": "0275944734cce9b05d442cdaf01857554b980efd",
+        "forja-prism-engine": "7c5d0ee8bbae94674ee1e48c1520dc30fb11b2bc",
+        "mythos-narrative-engine": "88e204a7a5bb5accf97ad39dae79390b6232945c"
+      },
+      "evidence": {
+        "procedure": "godot --headless --path palimpsesto --fixed-fps 60 --script tests/playthrough.gd -- --qa --touch; python3 palimpsesto/tests/test_asset_provenance.py",
+        "environment": "Godot 4.7.2 headless y Python 3.12 en Linux x86-64",
+        "outcome": "passed",
+        "level": "end_to_end",
+        "metrics": {
+          "resultados_de_autoridad_probados": 4,
+          "escenas_integradas_probadas": 1,
+          "finales_conservados": 2,
+          "pruebas_de_procedencia_aprobadas": 2
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/13"
+      }
+    },
+    {
+      "id": "artifice-capsule-sector-seams",
+      "category": "verified_subsystem",
+      "summary": "Cruzar juntas y una esquina de cuatro sectores con la cápsula vigente sin caída ni bloqueo.",
+      "commits": {
+        "artifice": "7efd311632c867b48bfd0719b25fd15bc9ed7111"
+      },
+      "evidence": {
+        "procedure": "godot --headless --path . --fixed-fps 60 --script game/tests/capsule_sector_seams_test.gd",
+        "environment": "Godot 4.7.2 headless en Linux x86-64",
+        "outcome": "passed",
+        "metrics": {
+          "rutas_probadas": 6,
+          "repeticiones_por_ruta": 100,
+          "cruces_aprobados": 600,
+          "origen_y_minimo_m": -0.01918,
+          "fotogramas_maximos_por_cruce": 36
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/14"
+      }
+    },
+    {
+      "id": "artifice-fast-body-tunneling-matrix",
+      "category": "verified_subsystem",
+      "summary": "Medir penetración de cuerpos rápidos contra suelo fino con frecuencia discreta, cuatro pasos físicos y CCD.",
+      "commits": {
+        "artifice": "c23dffd1f8a59231d1b4f17663f95d0cea4653a4"
+      },
+      "evidence": {
+        "procedure": "godot --headless --path . --fixed-fps 60 --script game/tests/fast_body_tunneling_test.gd",
+        "environment": "Godot 4.7.2 headless en Linux x86-64",
+        "outcome": "passed",
+        "metrics": {
+          "velocidades_probadas": 4,
+          "repeticiones_por_configuracion": 100,
+          "penetraciones_80ms_60hz": 100,
+          "penetraciones_80ms_240hz": 0,
+          "penetraciones_80ms_ccd_60hz": 0,
+          "matrices_repetidas": 3
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/15"
+      }
+    },
+    {
+      "id": "artifice-traveler-step-up-regression",
+      "category": "bug_regression",
+      "summary": "Superar escalones transitables sin aceptar alturas ni pendientes fuera del límite y recuperar suelo estable.",
+      "commits": {
+        "artifice": "88d3a4cc51b3b987f4df673472d5463e2952c9bb"
+      },
+      "evidence": {
+        "procedure": "godot --headless --fixed-fps 60 --path . --script res://game/tests/traveler_slopes_steps_test.gd",
+        "environment": "Godot 4.7.2 headless en Linux x86-64",
+        "outcome": "passed",
+        "baseline_outcome": "failed",
+        "metrics": {
+          "casos_probados": 4,
+          "repeticiones_por_caso": 100,
+          "subidas_escalon_018m_base": 0,
+          "resultados_esperados_parche": 400,
+          "recuperaciones_parche": 400,
+          "residuo_vertical_maximo_m": 0.0253,
+          "matrices_consecutivas": 2
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/16"
+      }
+    },
+    {
+      "id": "artifice-traveler-ground-recovery-matrix",
+      "category": "verified_subsystem",
+      "summary": "Recuperar contacto estable después de caída, salto, impulso externo y sustitución del nodo de escena.",
+      "commits": {
+        "artifice": "27faa28d7bd4d7d66a10889ec55e67d608f6b015"
+      },
+      "evidence": {
+        "procedure": "godot --headless --fixed-fps 60 --path . --script res://game/tests/traveler_ground_recovery_test.gd",
+        "environment": "Godot 4.7.2 headless en Linux x86-64",
+        "outcome": "passed",
+        "metrics": {
+          "casos_probados": 4,
+          "repeticiones_por_caso": 100,
+          "aterrizajes_aprobados": 400,
+          "eventos_dano_caida": 100,
+          "fotogramas_recuperacion_caida": 56,
+          "fotogramas_recuperacion_salto": 40,
+          "fotogramas_recuperacion_impulso": 19,
+          "fotogramas_recuperacion_escena": 1,
+          "velocidad_residual_maxima_ms": 0,
+          "matrices_consecutivas": 2
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/17"
+      }
+    },
+    {
+      "id": "artifice-safe-respawn-checkpoints",
+      "category": "bug_regression",
+      "summary": "Rechazar reapariciones sin soporte o sin volumen libre y recuperar el punto inicial seguro.",
+      "commits": {
+        "artifice": "d4d37b80809582d74acf3beba76fabb8955f1e29"
+      },
+      "evidence": {
+        "procedure": "godot --headless --fixed-fps 60 --path . --script res://game/tests/traveler_respawn_safety_test.gd; godot --headless --path . --check-only --script res://game/scripts/core/session.gd",
+        "environment": "Godot 4.8 headless en Linux x86-64",
+        "outcome": "passed",
+        "baseline_outcome": "failed",
+        "metrics": {
+          "colocaciones_sin_soporte_base": 100,
+          "puntos_validos_aceptados": 100,
+          "puntos_inseguros_rechazados": 300,
+          "recuperaciones_fallback": 300,
+          "coordenadas_no_finitas_rechazadas": 2,
+          "regresiones_acumuladas_aprobadas": 1400,
+          "matrices_consecutivas": 2
+        },
+        "artifact": "https://github.com/emmanuelhcastillo-blip/artifice/pull/18"
+      }
+    }
+  ]
+}
+
+
+

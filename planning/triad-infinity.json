@@ -1,0 +1,1399 @@
+{
+  "version": 1,
+  "milestones": [
+    {
+      "id": "T00",
+      "owner": "NEXUS",
+      "name": "Línea base y control de cambios",
+      "priority": 0,
+      "requires": [],
+      "gate": "Cada rama tiene SHA e inventario, y las afirmaciones enlazan evidencia.",
+      "tasks": [
+        {
+          "id": "T00-01",
+          "title": "Inventariar ramas, commits y árboles de los tres repositorios.",
+          "status": "verified",
+          "evidence": "docs/TRIADA-INFINITY.md#inventario-inicial"
+        },
+        {
+          "id": "T00-02",
+          "title": "Registrar CI y el APK publicado de Palimpsesto 0.1.0.",
+          "status": "verified",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/artifice/actions/runs/45525676066"
+        },
+        {
+          "id": "T00-03",
+          "title": "Verificar en Linux las tres rutas Nexus empleadas por el piloto.",
+          "status": "verified",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/artifice/pull/2"
+        },
+        {
+          "id": "T00-04",
+          "title": "Ejecutar la APK ARM64 del piloto en un Android físico y guardar logcat y huella.",
+          "status": "blocked",
+          "blocker": "Requiere dispositivo Android físico accesible por adb o una captura reproducible del operador."
+        },
+        {
+          "id": "T00-05",
+          "title": "Comparar los tres manifests de dependencias y registrar licencias pendientes.",
+          "status": "verified",
+          "evidence": "docs/TRIADA-INFINITY.md#dependencias-y-procedencia"
+        },
+        {
+          "id": "T00-06",
+          "title": "Etiquetar los activos de laboratorio y los candidatos de producción por procedencia.",
+          "status": "verified",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/artifice/pull/7"
+        },
+        {
+          "id": "T00-07",
+          "title": "Publicar una matriz por rama con riesgo, suite disponible y divergencia frente a su base.",
+          "status": "verified",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/artifice/pull/8"
+        },
+        {
+          "id": "T00-08",
+          "title": "Identificar conflictos en PR apilados sin hacer rebase ni force push sobre trabajo ajeno.",
+          "status": "verified",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/artifice/pull/9"
+        },
+        {
+          "id": "T00-09",
+          "title": "Documentar el coste de CI por categoría y definir un presupuesto sin servicios de pago.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T01",
+      "owner": "NEXUS",
+      "name": "Contrato en producción",
+      "priority": 0,
+      "requires": [],
+      "gate": "Fixtures compartidos en el anfitrión, Node y Godot.",
+      "tasks": [
+        {
+          "id": "T01-01",
+          "title": "Probar el checkpoint de Palimpsesto con fallos de escritura y archivo principal truncado.",
+          "status": "verified",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/artifice/pull/2"
+        },
+        {
+          "id": "T01-02",
+          "title": "Probar igualdad de validación de IDs de evento en Node y Godot.",
+          "status": "verified",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/mythos-narrative-engine/pull/3"
+        },
+        {
+          "id": "T01-03",
+          "title": "Verificar que Prism descarta gestos durante la salida diferida de un actor.",
+          "status": "verified",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/forja-prism-engine/pull/11"
+        },
+        {
+          "id": "T01-04",
+          "title": "Comprobar byte a byte los adaptadores importados contra los commits upstream fijados.",
+          "status": "verified",
+          "evidence": "docs/TRIADA-HANDOFF.md#evidencia"
+        },
+        {
+          "id": "T01-05",
+          "title": "Definir una política de compatibilidad y migración para replay v1 y sus próximos formatos.",
+          "status": "verified",
+          "evidence": "docs/evidence/2026-12-02.md"
+        },
+        {
+          "id": "T01-06",
+          "title": "Validar reservas de nombres de mundos, actores, eventos y esquemas.",
+          "status": "verified",
+          "evidence": "docs/evidence/2026-12-03.md"
+        },
+        {
+          "id": "T01-07",
+          "title": "Probar eventos fuera de turno, para otro mundo y con actor desconocido.",
+          "status": "verified",
+          "evidence": "docs/evidence/2026-11-26.md#palimpsesto-y-nexus"
+        },
+        {
+          "id": "T01-08",
+          "title": "Definir la intensidad y duración de cues opcionales con fallback verificable.",
+          "status": "verified",
+          "evidence": "docs/evidence/T01-08.md"
+        },
+        {
+          "id": "T01-09",
+          "title": "Construir un escenario de prueba de divergencia entre autoría, simulación y presentación.",
+          "status": "verified",
+          "evidence": "docs/evidence/T01-09.md"
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "owner": "ARTÍFICE",
+      "name": "Estabilidad del jugador y objetos",
+      "priority": 0,
+      "requires": [],
+      "gate": "100 repeticiones por escenario sin atravesar suelo ni perder objetos.",
+      "tasks": [
+        {
+          "id": "T02-01",
+          "title": "Automatizar 100 ciclos de agarre y suelta en Titan con masas distintas.",
+          "status": "blocked",
+          "blocker": "Las 24 ramas y los PR abiertos de Artífice no contienen Titan, una mecánica de agarre ni objetos con masas elegibles."
+        },
+        {
+          "id": "T02-02",
+          "title": "Probar colisión de cápsula en esquinas y juntas entre sectores cargados.",
+          "status": "verified",
+          "evidence": "docs/evidence/T02-02.md"
+        },
+        {
+          "id": "T02-03",
+          "title": "Medir tunneling de objetos rápidos contra suelos finos con y sin substeps.",
+          "status": "verified",
+          "evidence": "docs/evidence/T02-03.md"
+        },
+        {
+          "id": "T02-04",
+          "title": "Verificar estabilidad de contacto y recuperación en rampas y escaleras.",
+          "status": "verified",
+          "evidence": "docs/evidence/T02-04.md"
+        },
+        {
+          "id": "T02-05",
+          "title": "Reproducir pérdida de suelo bajo caída, salto, empuje y cambio de escena.",
+          "status": "verified",
+          "evidence": "docs/evidence/T02-05.md"
+        },
+        {
+          "id": "T02-06",
+          "title": "Implementar validación de punto de reaparición con suelo y espacio libre.",
+          "status": "verified",
+          "evidence": "docs/evidence/T02-06.md"
+        },
+        {
+          "id": "T02-07",
+          "title": "Inyectar fallos durante guardado, transición y lectura de slots.",
+          "status": "pending"
+        },
+        {
+          "id": "T02-08",
+          "title": "Conservar resultados reproducibles de navegador, HTML autónomo, Godot y Android por separado.",
+          "status": "pending"
+        },
+        {
+          "id": "T02-09",
+          "title": "Convertir fallos de física reportados en casos con semilla, entradas y fotograma esperado.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "owner": "PRISM",
+      "name": "Rendimiento Android de referencia",
+      "priority": 0,
+      "requires": [],
+      "gate": "Trazas sostenidas repetibles en GPU Adreno y Mali.",
+      "tasks": [
+        {
+          "id": "T03-01",
+          "title": "Definir un recorrido cerrado con cámara reproducible para Palimpsesto.",
+          "status": "verified",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/artifice/actions/runs/45527677331"
+        },
+        {
+          "id": "T03-02",
+          "title": "Fijar dos perfiles con resolución, frecuencia y escala render claramente registradas.",
+          "status": "verified",
+          "evidence": "docs/evidence/2026-11-26.md#apk-de-android-arm64",
+          "verification": "Godot 4.6.3: 2 perfiles × 2 vueltas idénticas, guardado intacto y APK ARM64 con firma y alineación verificadas localmente."
+        },
+        {
+          "id": "T03-03",
+          "title": "Capturar arranque frío, frame intervals, PSS, temperatura y errores por dispositivo.",
+          "status": "pending"
+        },
+        {
+          "id": "T03-04",
+          "title": "Mantener la carga durante 30 minutos y registrar caídas sostenidas tras calentamiento.",
+          "status": "pending"
+        },
+        {
+          "id": "T03-05",
+          "title": "Probar reanudación tras fondo durante 10 segundos y durante 5 minutos.",
+          "status": "pending"
+        },
+        {
+          "id": "T03-06",
+          "title": "Separar tiempo CPU, GPU y esperas de present con una traza Perfetto o AGI.",
+          "status": "pending"
+        },
+        {
+          "id": "T03-07",
+          "title": "Comparar Vulkan Mobile y Compatibility conservando geometría, iluminación y ruta.",
+          "status": "pending"
+        },
+        {
+          "id": "T03-08",
+          "title": "Tomar capturas en puntos fijos y revisar artefactos por familia de GPU.",
+          "status": "pending"
+        },
+        {
+          "id": "T03-09",
+          "title": "Publicar archivos crudos y agregados que incluyan SHA, versión de Android y GPU.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "owner": "MYTHOS",
+      "name": "Canon y memoria",
+      "priority": 1,
+      "requires": [],
+      "gate": "Canon estable después de restaurar, reintentar y alterar testigos.",
+      "tasks": [
+        {
+          "id": "T04-01",
+          "title": "Crear un fixture con observaciones, contradicción y tres niveles de rumor.",
+          "status": "pending"
+        },
+        {
+          "id": "T04-02",
+          "title": "Medir memoria, tiempo de restauración y coste de consulta en 10 000 eventos.",
+          "status": "pending"
+        },
+        {
+          "id": "T04-03",
+          "title": "Probar guardado de replay con todos los recibos conservados tras duplicaciones.",
+          "status": "pending"
+        },
+        {
+          "id": "T04-04",
+          "title": "Separar fecha del mundo, turno de evento y momento en que un actor se entera.",
+          "status": "pending"
+        },
+        {
+          "id": "T04-05",
+          "title": "Probar consecuencias de retirar un testigo y de invalidar una creencia falsa.",
+          "status": "pending"
+        },
+        {
+          "id": "T04-06",
+          "title": "Explicar en el editor la procedencia de una creencia sin exponer conocimiento ajeno.",
+          "status": "pending"
+        },
+        {
+          "id": "T04-07",
+          "title": "Definir compactación compatible que preserve los recibos necesarios para reintentos.",
+          "status": "pending"
+        },
+        {
+          "id": "T04-08",
+          "title": "Auditar clonado y mutabilidad de los payloads al cruzar el puente.",
+          "status": "pending"
+        },
+        {
+          "id": "T04-09",
+          "title": "Probar el mismo fixture con evento base, testimonio y consecuencia en ambos runtimes.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T05",
+      "owner": "NEXUS",
+      "name": "Entrega Android",
+      "priority": 1,
+      "requires": [
+        "T01"
+      ],
+      "gate": "Build repetible firmado, reporte de permisos, verificación de actualización y rollback.",
+      "tasks": [
+        {
+          "id": "T05-01",
+          "title": "Configurar perfil de preview ARM64 instalable en paralelo al de la demo publicada.",
+          "status": "verified",
+          "evidence": "https://github.com/emmanuelhcastillo-blip/artifice/actions/runs/45526935887"
+        },
+        {
+          "id": "T05-02",
+          "title": "Validar APK, certificado, actividad de arranque, ABI, SHA-256 y alineación ZIP en Actions.",
+          "status": "pending"
+        },
+        {
+          "id": "T05-03",
+          "title": "Preparar un APK x86_64 de la misma escena para una prueba de arranque.",
+          "status": "pending"
+        },
+        {
+          "id": "T05-04",
+          "title": "Ejecutar instalación, pausa, reinicio y carga con adb y conservar logcat sanitizado.",
+          "status": "pending"
+        },
+        {
+          "id": "T05-05",
+          "title": "Verificar migración de partidas en una actualización con el mismo certificado de pruebas.",
+          "status": "pending"
+        },
+        {
+          "id": "T05-06",
+          "title": "Separar build de prueba y distribución estable por scope de permisos.",
+          "status": "pending"
+        },
+        {
+          "id": "T05-07",
+          "title": "Probar reproducibilidad de imports fijando Godot, plantillas y SDK por digest.",
+          "status": "pending"
+        },
+        {
+          "id": "T05-08",
+          "title": "Probar rollback del contenido sin destruir checkpoints de la versión anterior.",
+          "status": "pending"
+        },
+        {
+          "id": "T05-09",
+          "title": "Generar una ficha de release automática con dependencias, permisos y pruebas realizadas.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T06",
+      "owner": "ARTÍFICE",
+      "name": "Movimiento y combate",
+      "priority": 1,
+      "requires": [
+        "T02"
+      ],
+      "gate": "Entrada táctil y combate reproducibles en escenas con 1, 8 y 24 actores.",
+      "tasks": [
+        {
+          "id": "T06-01",
+          "title": "Probar locomoción con multitouch, pérdida de foco y cambios de orientación.",
+          "status": "pending"
+        },
+        {
+          "id": "T06-02",
+          "title": "Calibrar amortiguación de cámara, zoom y oclusión mediante recorridos grabados.",
+          "status": "pending"
+        },
+        {
+          "id": "T06-03",
+          "title": "Implementar ventanas de ataque con anticipación, golpe y recuperación visibles.",
+          "status": "pending"
+        },
+        {
+          "id": "T06-04",
+          "title": "Probar volumen de impacto y ausencia de doble daño por golpe.",
+          "status": "pending"
+        },
+        {
+          "id": "T06-05",
+          "title": "Medir latencia entre entrada, animación y respuesta por dispositivo.",
+          "status": "pending"
+        },
+        {
+          "id": "T06-06",
+          "title": "Probar rutas de salto, caída, esquiva y daño con grabación de entradas.",
+          "status": "pending"
+        },
+        {
+          "id": "T06-07",
+          "title": "Añadir una prueba de combate con tres arquetipos y telemetría de esquiva.",
+          "status": "pending"
+        },
+        {
+          "id": "T06-08",
+          "title": "Verificar comportamiento de combate con caídas puntuales de fps.",
+          "status": "pending"
+        },
+        {
+          "id": "T06-09",
+          "title": "Probar una opción de asistencia táctil que conserva la intención del jugador.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T07",
+      "owner": "PRISM",
+      "name": "Personajes orgánicos",
+      "priority": 1,
+      "requires": [
+        "T03"
+      ],
+      "gate": "Actor original de referencia completo y viable en Android.",
+      "tasks": [
+        {
+          "id": "T07-01",
+          "title": "Normalizar convención de huesos y poses de referencia del esqueleto bípeda.",
+          "status": "pending"
+        },
+        {
+          "id": "T07-02",
+          "title": "Crear un actor original con malla deformable, materiales faciales y manos.",
+          "status": "pending"
+        },
+        {
+          "id": "T07-03",
+          "title": "Revisar pesos de codos, hombros, mandíbula y dedos en una batería de poses.",
+          "status": "pending"
+        },
+        {
+          "id": "T07-04",
+          "title": "Evaluar 12 morfos extremos y combinaciones con detección de cruces visibles.",
+          "status": "pending"
+        },
+        {
+          "id": "T07-05",
+          "title": "Medir coste de skinning y morphs con 1, 8 y 24 instancias.",
+          "status": "pending"
+        },
+        {
+          "id": "T07-06",
+          "title": "Verificar contacto IK de pies, pelvis y suelo en pendientes durante locomoción.",
+          "status": "pending"
+        },
+        {
+          "id": "T07-07",
+          "title": "Probar retarget de clips completos de reposo, caminar, trotar y giro.",
+          "status": "pending"
+        },
+        {
+          "id": "T07-08",
+          "title": "Validar sombreado de cabello por tarjetas contra dos iluminaciones y transparencias.",
+          "status": "pending"
+        },
+        {
+          "id": "T07-09",
+          "title": "Medir simulación de bufanda y cabello colisionable frente a animación horneada.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T08",
+      "owner": "MYTHOS",
+      "name": "Calidad literaria y derechos",
+      "priority": 1,
+      "requires": [],
+      "gate": "Corpus autorizado por edición y revisión ciega con rúbrica replicable.",
+      "tasks": [
+        {
+          "id": "T08-01",
+          "title": "Inventariar autor, traductor, edición, fuente, licencia y territorio de cada texto.",
+          "status": "pending"
+        },
+        {
+          "id": "T08-02",
+          "title": "Desactivar la exportación de ediciones con derechos indeterminados.",
+          "status": "pending"
+        },
+        {
+          "id": "T08-03",
+          "title": "Versionar una selección de prueba con obras y traducciones redistribuibles.",
+          "status": "pending"
+        },
+        {
+          "id": "T08-04",
+          "title": "Diseñar una rúbrica de voz, subtexto, continuidad, ritmo y redundancia.",
+          "status": "pending"
+        },
+        {
+          "id": "T08-05",
+          "title": "Crear dos casos por género para diálogo, escena y narrador en ES y PT.",
+          "status": "pending"
+        },
+        {
+          "id": "T08-06",
+          "title": "Comparar autoría humana, reglas y asistencia local con evaluadores ciegos.",
+          "status": "pending"
+        },
+        {
+          "id": "T08-07",
+          "title": "Registrar desacuerdos editoriales y calibrar ejemplos de cada nivel de la rúbrica.",
+          "status": "pending"
+        },
+        {
+          "id": "T08-08",
+          "title": "Probar citas y extracción de pasajes con límites y trazabilidad.",
+          "status": "pending"
+        },
+        {
+          "id": "T08-09",
+          "title": "Exportar resultados del taller con la evidencia que el editor puede revisar.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T09",
+      "owner": "NEXUS",
+      "name": "Palimpsesto como juego de referencia",
+      "priority": 1,
+      "requires": [
+        "T01"
+      ],
+      "gate": "Flujo original completo offline, ambos finales y métricas por recorrido.",
+      "tasks": [
+        {
+          "id": "T09-01",
+          "title": "Probar ambas ramas de Veda y Taro en una sesión desde el inicio.",
+          "status": "pending"
+        },
+        {
+          "id": "T09-02",
+          "title": "Medir comprensión de objetivo, mapa, combate y controles con cinco jugadores.",
+          "status": "pending"
+        },
+        {
+          "id": "T09-03",
+          "title": "Mejorar orientación desde la orilla con hitos visuales y audio direccional.",
+          "status": "pending"
+        },
+        {
+          "id": "T09-04",
+          "title": "Añadir una decisión intermedia que modifique el recuerdo y la reacción de un NPC.",
+          "status": "pending"
+        },
+        {
+          "id": "T09-05",
+          "title": "Hacer que una pérdida de vista cambie natural y verificablemente a los testigos.",
+          "status": "pending"
+        },
+        {
+          "id": "T09-06",
+          "title": "Sustituir la pieza de laboratorio menos convincente por arte original con procedencia.",
+          "status": "pending"
+        },
+        {
+          "id": "T09-07",
+          "title": "Probar accesibilidad de interfaz con diferentes tamaños y densidades de pantalla.",
+          "status": "pending"
+        },
+        {
+          "id": "T09-08",
+          "title": "Documentar diferencias entre ejecución headless, render con GPU y teléfono.",
+          "status": "pending"
+        },
+        {
+          "id": "T09-09",
+          "title": "Publicar un build candidato con ruta de vuelta, checkpoint y ambos finales.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "owner": "ARTÍFICE",
+      "name": "Mundos y streaming",
+      "priority": 2,
+      "requires": [
+        "T02"
+      ],
+      "gate": "Carga de sectores estable con escena de prueba y recorrido determinista.",
+      "tasks": [
+        {
+          "id": "T10-01",
+          "title": "Definir IDs persistentes de actores y objetos entre sectores.",
+          "status": "pending"
+        },
+        {
+          "id": "T10-02",
+          "title": "Cargar colisión antes de exponer entradas a cada sector.",
+          "status": "pending"
+        },
+        {
+          "id": "T10-03",
+          "title": "Medir tiempo de lectura, decodificación e incorporación al hilo principal.",
+          "status": "pending"
+        },
+        {
+          "id": "T10-04",
+          "title": "Probar transición en frío y regreso a un sector visitado con objetos desplazados.",
+          "status": "pending"
+        },
+        {
+          "id": "T10-05",
+          "title": "Reutilizar pools de sectores sin perder variables persistentes.",
+          "status": "pending"
+        },
+        {
+          "id": "T10-06",
+          "title": "Medir subida de memoria durante 50 cruces de frontera.",
+          "status": "pending"
+        },
+        {
+          "id": "T10-07",
+          "title": "Implementar navegación multicapa y recálculo de obstáculos móviles.",
+          "status": "pending"
+        },
+        {
+          "id": "T10-08",
+          "title": "Comparar culling, carga anticipada y presupuesto de población en tres configuraciones.",
+          "status": "pending"
+        },
+        {
+          "id": "T10-09",
+          "title": "Generar un mapa de densidad con stutter y latencia por sector.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "owner": "PRISM",
+      "name": "Render y efectos",
+      "priority": 2,
+      "requires": [
+        "T03"
+      ],
+      "gate": "Escena con calidad reproducible y P95 por perfil de dispositivo.",
+      "tasks": [
+        {
+          "id": "T11-01",
+          "title": "Establecer pruebas de calidad de sombras y de sus costes por cascada.",
+          "status": "pending"
+        },
+        {
+          "id": "T11-02",
+          "title": "Comparar materiales PBR con y sin atlas en una escena de referencias.",
+          "status": "pending"
+        },
+        {
+          "id": "T11-03",
+          "title": "Probar LOD geométrico con error de silueta y distancia transicional.",
+          "status": "pending"
+        },
+        {
+          "id": "T11-04",
+          "title": "Medir optimización de índices con modelos reales y controles de calidad.",
+          "status": "pending"
+        },
+        {
+          "id": "T11-05",
+          "title": "Probar batching con grupos de props, vegetación y materiales diferenciados.",
+          "status": "pending"
+        },
+        {
+          "id": "T11-06",
+          "title": "Medir water shader y alpha overdraw con escenas de costa y ciudad.",
+          "status": "pending"
+        },
+        {
+          "id": "T11-07",
+          "title": "Implementar presets de partículas y limitar presupuesto por pantalla.",
+          "status": "pending"
+        },
+        {
+          "id": "T11-08",
+          "title": "Evaluar reducción adaptativa de resolución con estabilización contra oscilaciones.",
+          "status": "pending"
+        },
+        {
+          "id": "T11-09",
+          "title": "Añadir capturas comparables para diagnosticar colores, AA y parpadeos.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "owner": "MYTHOS",
+      "name": "Simulación social y culturas",
+      "priority": 2,
+      "requires": [
+        "T04"
+      ],
+      "gate": "Una sociedad cambia con reglas explícitas, testigos y consecuencias trazables.",
+      "tasks": [
+        {
+          "id": "T12-01",
+          "title": "Modelar distribución de recursos y presiones sobre 3 facciones.",
+          "status": "pending"
+        },
+        {
+          "id": "T12-02",
+          "title": "Probar propaganda y rumores con rutas, tiempo y confianza.",
+          "status": "pending"
+        },
+        {
+          "id": "T12-03",
+          "title": "Añadir agendas, lealtades y secretos con restricciones de acceso.",
+          "status": "pending"
+        },
+        {
+          "id": "T12-04",
+          "title": "Validar que los choques culturales cambian opciones sin inventar canon retroactivo.",
+          "status": "pending"
+        },
+        {
+          "id": "T12-05",
+          "title": "Exponer memoria olvidada, recordada o corregida en trazas legibles.",
+          "status": "pending"
+        },
+        {
+          "id": "T12-06",
+          "title": "Probar escenarios contrafactuales con las mismas semillas.",
+          "status": "pending"
+        },
+        {
+          "id": "T12-07",
+          "title": "Medir estabilidad de 100 agentes a lo largo de 10 000 turnos virtuales.",
+          "status": "pending"
+        },
+        {
+          "id": "T12-08",
+          "title": "Crear patrones culturales originales con actores y rituales comparables.",
+          "status": "pending"
+        },
+        {
+          "id": "T12-09",
+          "title": "Integrar un conflicto social que afecte diálogo, IA y disponibilidad de comercio.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "owner": "ARTÍFICE",
+      "name": "Simulación e IA",
+      "priority": 2,
+      "requires": [
+        "T06"
+      ],
+      "gate": "Actores con estados observables y límites de coste comprobados.",
+      "tasks": [
+        {
+          "id": "T13-01",
+          "title": "Preparar escenarios de búsqueda, persecución, retirada y patrulla.",
+          "status": "pending"
+        },
+        {
+          "id": "T13-02",
+          "title": "Probar percepción con visión, sonido y pérdida de objetivos.",
+          "status": "pending"
+        },
+        {
+          "id": "T13-03",
+          "title": "Instrumentar coste de decisión y navegación por grupo de actividad.",
+          "status": "pending"
+        },
+        {
+          "id": "T13-04",
+          "title": "Definir límites de actualización para NPC fuera de localidad.",
+          "status": "pending"
+        },
+        {
+          "id": "T13-05",
+          "title": "Probar horarios, trabajo y refugio ante amenaza.",
+          "status": "pending"
+        },
+        {
+          "id": "T13-06",
+          "title": "Conectar a Mythos decisiones sociales sin exponer conocimiento global.",
+          "status": "pending"
+        },
+        {
+          "id": "T13-07",
+          "title": "Probar colisión, reservas de destino y recuperación ante rutas bloqueadas.",
+          "status": "pending"
+        },
+        {
+          "id": "T13-08",
+          "title": "Mantener reproducción de decisiones con semilla y entradas iguales.",
+          "status": "pending"
+        },
+        {
+          "id": "T13-09",
+          "title": "Añadir un inspector de acciones para depurar por qué actuó un NPC.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T14",
+      "owner": "PRISM",
+      "name": "Simulación secundaria y animación",
+      "priority": 2,
+      "requires": [
+        "T07"
+      ],
+      "gate": "Paridad controlada al cambiar de backend y ahorro medido.",
+      "tasks": [
+        {
+          "id": "T14-01",
+          "title": "Construir referencias para pelo, cinta, capa y colgantes.",
+          "status": "pending"
+        },
+        {
+          "id": "T14-02",
+          "title": "Validar colisión, pines y rest lengths en extremos del rig.",
+          "status": "pending"
+        },
+        {
+          "id": "T14-03",
+          "title": "Medir errores y velocidades al cambiar el paso de simulación.",
+          "status": "pending"
+        },
+        {
+          "id": "T14-04",
+          "title": "Comparar XPBD persistente, GDScript y animación horneada.",
+          "status": "pending"
+        },
+        {
+          "id": "T14-05",
+          "title": "Incluir coste de marshalling GDExtension y fallback por ABI.",
+          "status": "pending"
+        },
+        {
+          "id": "T14-06",
+          "title": "Establecer un corredor de prueba de caída, giro y agacharse.",
+          "status": "pending"
+        },
+        {
+          "id": "T14-07",
+          "title": "Probar teletransporte, pausa y transferencia de estado de tela.",
+          "status": "pending"
+        },
+        {
+          "id": "T14-08",
+          "title": "Medir artefactos al cambiar LOD y nivel de calidad en movimiento.",
+          "status": "pending"
+        },
+        {
+          "id": "T14-09",
+          "title": "Activar el backend por perfil únicamente tras pasar las pruebas comparables.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T15",
+      "owner": "MYTHOS",
+      "name": "Autoría y Studio",
+      "priority": 2,
+      "requires": [
+        "T08"
+      ],
+      "gate": "Flujo exportable desde documento, diálogo y lore hasta el juego.",
+      "tasks": [
+        {
+          "id": "T15-01",
+          "title": "Persistir proyectos con migración y recuperación tras cierre inesperado.",
+          "status": "pending"
+        },
+        {
+          "id": "T15-02",
+          "title": "Mostrar relaciones entre personajes, creencias y eventos en el editor.",
+          "status": "pending"
+        },
+        {
+          "id": "T15-03",
+          "title": "Dar al autor un recorrido reproducible para probar las ramas de diálogo.",
+          "status": "pending"
+        },
+        {
+          "id": "T15-04",
+          "title": "Detectar enlaces rotos, elecciones inalcanzables y estados sin salida.",
+          "status": "pending"
+        },
+        {
+          "id": "T15-05",
+          "title": "Ofrecer exportación portátil de guiones con revisiones y fuentes.",
+          "status": "pending"
+        },
+        {
+          "id": "T15-06",
+          "title": "Probar importación y exportación de escenarios con texto Unicode.",
+          "status": "pending"
+        },
+        {
+          "id": "T15-07",
+          "title": "Añadir revisión por personaje con objetivos, léxico y contradicciones.",
+          "status": "pending"
+        },
+        {
+          "id": "T15-08",
+          "title": "Separar descarte de borradores y confirmación de cambios de canon.",
+          "status": "pending"
+        },
+        {
+          "id": "T15-09",
+          "title": "Medir tiempo de creación y corrección con una sesión editorial registrada.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T16",
+      "owner": "NEXUS",
+      "name": "Herramientas para desarrolladores",
+      "priority": 2,
+      "requires": [
+        "T01"
+      ],
+      "gate": "Un proyecto limpio instala el SDK y reproduce la escena sin editar el motor.",
+      "tasks": [
+        {
+          "id": "T16-01",
+          "title": "Publicar manifests y dependencias de runtime con rangos de versiones e integridad.",
+          "status": "pending"
+        },
+        {
+          "id": "T16-02",
+          "title": "Crear plantilla Android con escena mínima offline y ejemplo de guardado.",
+          "status": "pending"
+        },
+        {
+          "id": "T16-03",
+          "title": "Documentar API versionada de eventos, gestos, telemetría y presencia de módulos.",
+          "status": "pending"
+        },
+        {
+          "id": "T16-04",
+          "title": "Añadir validador de bundles de contenido con errores que apuntan a la fuente.",
+          "status": "pending"
+        },
+        {
+          "id": "T16-05",
+          "title": "Probar integración cuando falta Prism o cuando Mythos recibe versión incompatible.",
+          "status": "pending"
+        },
+        {
+          "id": "T16-06",
+          "title": "Introducir revisión de contrato con fixtures compartidos entre repositorios.",
+          "status": "pending"
+        },
+        {
+          "id": "T16-07",
+          "title": "Construir una matriz de actualización de biblioteca, adaptador y juego.",
+          "status": "pending"
+        },
+        {
+          "id": "T16-08",
+          "title": "Medir tiempo de primera configuración con un desarrollador que usa un checkout limpio.",
+          "status": "pending"
+        },
+        {
+          "id": "T16-09",
+          "title": "Publicar ejemplos pequeños aislados de integración de combate, diálogo y cue.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T17",
+      "owner": "ARTÍFICE",
+      "name": "Editor de mundo y juego",
+      "priority": 2,
+      "requires": [
+        "T10"
+      ],
+      "gate": "Equipo externo crea una zona y la prueba en Android siguiendo una guía.",
+      "tasks": [
+        {
+          "id": "T17-01",
+          "title": "Prototipar edición de terreno y pinceles con historial de cambios.",
+          "status": "pending"
+        },
+        {
+          "id": "T17-02",
+          "title": "Validar colocación y edición de colisiones con previsualización.",
+          "status": "pending"
+        },
+        {
+          "id": "T17-03",
+          "title": "Implementar navegación de capas, zoom y selección en pantalla táctil.",
+          "status": "pending"
+        },
+        {
+          "id": "T17-04",
+          "title": "Crear catálogo de items, habilidades, NPC y reglas editables.",
+          "status": "pending"
+        },
+        {
+          "id": "T17-05",
+          "title": "Añadir editor de hitboxes con coordenadas y frames.",
+          "status": "pending"
+        },
+        {
+          "id": "T17-06",
+          "title": "Probar undo y redo de una operación sobre miles de objetos.",
+          "status": "pending"
+        },
+        {
+          "id": "T17-07",
+          "title": "Exportar zona sin acceso a cuentas externas y abrirla en runtime.",
+          "status": "pending"
+        },
+        {
+          "id": "T17-08",
+          "title": "Detectar recursos huérfanos y referencias a actores ausentes.",
+          "status": "pending"
+        },
+        {
+          "id": "T17-09",
+          "title": "Medir guardado, carga y respuesta del pincel en mapas pequeños y grandes.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T18",
+      "owner": "PRISM",
+      "name": "Herramientas de arte y portabilidad",
+      "priority": 2,
+      "requires": [
+        "T11"
+      ],
+      "gate": "Pipeline reproducible para activos licenciados y perfiles por GPU.",
+      "tasks": [
+        {
+          "id": "T18-01",
+          "title": "Validar GLB de entrada contra Khronos y reglas adicionales del motor.",
+          "status": "pending"
+        },
+        {
+          "id": "T18-02",
+          "title": "Automatizar importación de texturas con presupuestos por perfil.",
+          "status": "pending"
+        },
+        {
+          "id": "T18-03",
+          "title": "Generar LOD de mallas orgánicas con límites de pesos y morfos.",
+          "status": "pending"
+        },
+        {
+          "id": "T18-04",
+          "title": "Etiquetar procedencia y límites de distribución en metadatos de importación.",
+          "status": "pending"
+        },
+        {
+          "id": "T18-05",
+          "title": "Añadir previsualización de piel, ojos, cabello y tela en Prism Studio.",
+          "status": "pending"
+        },
+        {
+          "id": "T18-06",
+          "title": "Comparar Vulkan y Compatibility en materiales y postprocesado pareados.",
+          "status": "pending"
+        },
+        {
+          "id": "T18-07",
+          "title": "Probar importaciones fallidas y ofrecer diagnóstico sobre nodos y propiedades.",
+          "status": "pending"
+        },
+        {
+          "id": "T18-08",
+          "title": "Medir tiempo de exportar actor y aplicarlo a una escena de Artífice.",
+          "status": "pending"
+        },
+        {
+          "id": "T18-09",
+          "title": "Añadir exportación de informes de revisión visual con capturas y diferencias.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T19",
+      "owner": "MYTHOS",
+      "name": "Asistencia local evaluable",
+      "priority": 3,
+      "requires": [
+        "T15"
+      ],
+      "gate": "Inferencia opcional con límites claros y caminos offline equivalentes.",
+      "tasks": [
+        {
+          "id": "T19-01",
+          "title": "Medir latencia, memoria y tamaño de opciones de ejecución local.",
+          "status": "pending"
+        },
+        {
+          "id": "T19-02",
+          "title": "Registrar licencia de cada modelo, proveedor y peso ensayado.",
+          "status": "pending"
+        },
+        {
+          "id": "T19-03",
+          "title": "Comparar recuperación por hechos y por pasajes con un conjunto de consultas.",
+          "status": "pending"
+        },
+        {
+          "id": "T19-04",
+          "title": "Comprobar agrupación de contextos por actor sin revelar recuerdos ajenos.",
+          "status": "pending"
+        },
+        {
+          "id": "T19-05",
+          "title": "Probar alucinaciones, resúmenes contradictorios y voz fuera de personaje.",
+          "status": "pending"
+        },
+        {
+          "id": "T19-06",
+          "title": "Asegurar que una respuesta tardía o inválida no modifica una partida.",
+          "status": "pending"
+        },
+        {
+          "id": "T19-07",
+          "title": "Conservar el recorrido offline con diálogo escrito en todas las escenas de referencia.",
+          "status": "pending"
+        },
+        {
+          "id": "T19-08",
+          "title": "Evaluar utilidad editorial con revisión ciega y criterios de aceptación escritos.",
+          "status": "pending"
+        },
+        {
+          "id": "T19-09",
+          "title": "Separar marcadores técnicos de calidad de observaciones literarias humanas.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T20",
+      "owner": "NEXUS",
+      "name": "Comparativas externas",
+      "priority": 2,
+      "requires": [
+        "T03",
+        "T09"
+      ],
+      "gate": "Datos reproducibles para cada tarea, equipo, backend y condición.",
+      "tasks": [
+        {
+          "id": "T20-01",
+          "title": "Fijar una escena portable con licencias legibles y recursos compartibles.",
+          "status": "pending"
+        },
+        {
+          "id": "T20-02",
+          "title": "Configurar Godot de referencia con las capacidades equivalentes a cada comparación.",
+          "status": "pending"
+        },
+        {
+          "id": "T20-03",
+          "title": "Configurar Unity URP con resolución, postprocesado y calidad de salida equivalentes.",
+          "status": "pending"
+        },
+        {
+          "id": "T20-04",
+          "title": "Separar coste de complementos, tecnologías base y contenido duplicado.",
+          "status": "pending"
+        },
+        {
+          "id": "T20-05",
+          "title": "Comparar tiempo de arranque, P95 y P99, PSS y consumo sostenido.",
+          "status": "pending"
+        },
+        {
+          "id": "T20-06",
+          "title": "Medir tiempo de autoría de la misma interacción y de un personaje equivalente.",
+          "status": "pending"
+        },
+        {
+          "id": "T20-07",
+          "title": "Repetir cada muestra al menos tres veces y publicar dispersión y crudos.",
+          "status": "pending"
+        },
+        {
+          "id": "T20-08",
+          "title": "Delimitar los resultados que solo representan una GPU o versión de Android.",
+          "status": "pending"
+        },
+        {
+          "id": "T20-09",
+          "title": "Seleccionar mejoras a partir de un déficit reproducible y repetir el A/B.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T21",
+      "owner": "NEXUS",
+      "name": "Preparación comercial",
+      "priority": 3,
+      "requires": [
+        "T05",
+        "T08",
+        "T16"
+      ],
+      "gate": "Un estudio piloto construye y distribuye con licencia, soporte y migraciones.",
+      "tasks": [
+        {
+          "id": "T21-01",
+          "title": "Inventariar titularidad y avisos de código, arte, font y música.",
+          "status": "pending"
+        },
+        {
+          "id": "T21-02",
+          "title": "Definir perfiles comerciales de SDK, editor y distribución offline.",
+          "status": "pending"
+        },
+        {
+          "id": "T21-03",
+          "title": "Empaquetar API pública con documentación versionada y ejemplos.",
+          "status": "pending"
+        },
+        {
+          "id": "T21-04",
+          "title": "Verificar actualizaciones de proyectos con activos y partidas de una versión anterior.",
+          "status": "pending"
+        },
+        {
+          "id": "T21-05",
+          "title": "Definir una política reproducible de compatibilidad, deprecación y mantenimiento.",
+          "status": "pending"
+        },
+        {
+          "id": "T21-06",
+          "title": "Diseñar onboarding y diagnóstico sin transmitir datos privados de proyectos.",
+          "status": "pending"
+        },
+        {
+          "id": "T21-07",
+          "title": "Medir tiempo de producción y coste directo en un proyecto piloto.",
+          "status": "pending"
+        },
+        {
+          "id": "T21-08",
+          "title": "Comprobar empaquetado APK/AAB, firmas, avisos y dependencias de release.",
+          "status": "pending"
+        },
+        {
+          "id": "T21-09",
+          "title": "Registrar defectos del estudio piloto y criterios de graduación de versión.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T22",
+      "owner": "NEXUS",
+      "name": "Segunda demostración original",
+      "priority": 3,
+      "requires": [
+        "T09",
+        "T16",
+        "T20"
+      ],
+      "gate": "El SDK se reutiliza en un juego distinto con métricas y datos de autoría.",
+      "tasks": [
+        {
+          "id": "T22-01",
+          "title": "Especificar un segundo juego con bucle y ambientación propios.",
+          "status": "pending"
+        },
+        {
+          "id": "T22-02",
+          "title": "Elegir un caso de mundo, combate y narrativa distinto al del faro.",
+          "status": "pending"
+        },
+        {
+          "id": "T22-03",
+          "title": "Integrar un actor compatible desde Prism Studio sin copiar scripts del juego.",
+          "status": "pending"
+        },
+        {
+          "id": "T22-04",
+          "title": "Configurar una cultura y tres relaciones sociales reutilizando el editor Mythos.",
+          "status": "pending"
+        },
+        {
+          "id": "T22-05",
+          "title": "Hacer que un evento de simulación afecte escena, memoria y diálogo.",
+          "status": "pending"
+        },
+        {
+          "id": "T22-06",
+          "title": "Probar rendimiento Android en ruta equivalente a la primera demo.",
+          "status": "pending"
+        },
+        {
+          "id": "T22-07",
+          "title": "Capturar recorridos y observar errores de jugadores nuevos.",
+          "status": "pending"
+        },
+        {
+          "id": "T22-08",
+          "title": "Publicar el APK candidato y pasos de reproducción en GitHub.",
+          "status": "pending"
+        },
+        {
+          "id": "T22-09",
+          "title": "Medir tiempo y trabajo manual para componer los tres motores por segunda vez.",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "owner": "NEXUS",
+      "name": "Evolución industrial",
+      "priority": 3,
+      "requires": [
+        "T16",
+        "T20",
+        "T21",
+        "T22"
+      ],
+      "gate": "Ciclos de mejora con evidencia en soporte, rendimiento y productividad.",
+      "tasks": [
+        {
+          "id": "T23-01",
+          "title": "Definir objetivos trimestrales usando métricas registradas del ciclo previo.",
+          "status": "pending"
+        },
+        {
+          "id": "T23-02",
+          "title": "Actualizar riesgos de ABI, dispositivos y cadena de compilación.",
+          "status": "pending"
+        },
+        {
+          "id": "T23-03",
+          "title": "Añadir escenarios de estrés representativos de proyectos externos.",
+          "status": "pending"
+        },
+        {
+          "id": "T23-04",
+          "title": "Evaluar cuello de botella y viabilidad de sustituir una sola capa backend.",
+          "status": "pending"
+        },
+        {
+          "id": "T23-05",
+          "title": "Comparar compatibilidad, velocidad y coste de mantener la capa sustituida.",
+          "status": "pending"
+        },
+        {
+          "id": "T23-06",
+          "title": "Observar errores de actualización de proyectos representativos.",
+          "status": "pending"
+        },
+        {
+          "id": "T23-07",
+          "title": "Revisar criterios de hardware y cambiar presupuestos sólo con evidencia.",
+          "status": "pending"
+        },
+        {
+          "id": "T23-08",
+          "title": "Crear ciclos de lanzamiento con candidato, migración, rollback y soporte.",
+          "status": "pending"
+        },
+        {
+          "id": "T23-09",
+          "title": "Repriorizar el plan con resultados comerciales y publicar el siguiente hito.",
+          "status": "pending"
+        }
+      ]
+    }
+  ]
+}
+
+
+
