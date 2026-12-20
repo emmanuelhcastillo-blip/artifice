@@ -2,16 +2,21 @@ extends RefCounted
 ## Checksummed versioned envelopes, atomic replacement, previous valid backup.
 const LIMIT := 4000000
 
+static func _parse_dictionary(contents: String) -> Dictionary:
+	var parser := JSON.new()
+	if parser.parse(contents) != OK:
+		return {}
+	return parser.data if parser.data is Dictionary else {}
+
 static func _read(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path): return {}
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null or file.get_length() > LIMIT: return {}
-	var data: Variant = JSON.parse_string(file.get_as_text())
-	if not data is Dictionary or data.get("schema") != 1: return {}
+	var data := _parse_dictionary(file.get_as_text())
+	if data.is_empty() or data.get("schema") != 1: return {}
 	var payload: Variant = data.get("payload")
 	if not payload is String or payload.sha256_text() != data.get("sha256"): return {}
-	var state: Variant = JSON.parse_string(payload)
-	return state if state is Dictionary else {}
+	return _parse_dictionary(payload)
 
 static func read_slot(slot: int) -> Dictionary:
 	if slot < 1 or slot > 3: return {}
@@ -44,3 +49,4 @@ static func delete_slot(slot: int) -> void:
 	for suffix in [".json", ".bak", ".tmp"]:
 		var path := "user://artifice_%d%s" % [slot,suffix]
 		if FileAccess.file_exists(path): DirAccess.remove_absolute(path)
+
