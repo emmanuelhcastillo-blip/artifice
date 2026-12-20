@@ -30,6 +30,5 @@ jobs:
         run: godot --headless --fixed-fps 60 --path . --script game/tests/traveler_ground_recovery_test.gd
       - name: Traveler respawn safety matrix
         run: godot --headless --fixed-fps 60 --path . --script game/tests/traveler_respawn_safety_test.gd
-
-
-
+      - name: SaveStore failure matrix
+        run: godot --headless --path . --script game/tests/save_store_failure_matrix_test.gd
