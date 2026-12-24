@@ -128,7 +128,7 @@ jobs:
           ram-size: 3072M
           disk-size: 4G
           emulator-boot-timeout: 900
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: bash tools/qa/godot-emulador.sh
       - name: Publicar resultados
         if: always()
