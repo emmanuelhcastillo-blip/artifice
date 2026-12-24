@@ -17,6 +17,7 @@ var ui: CanvasLayer
 var menu: Control
 var pausa: Control
 var ajustes: Control
+var mapa: Control
 var jugando := false
 var _ang_menu := 0.0
 var _tema: Theme
@@ -26,7 +27,10 @@ var _volver_a: Control
 func _ready() -> void:
 	DisplayServer.screen_set_keep_on(true)
 	_tema = _crear_tema()
-	mundo = preload("res://scripts/mundo_pruebas.gd").new()
+	if "--patio" in OS.get_cmdline_user_args():
+		mundo = preload("res://scripts/mundo_pruebas.gd").new()
+	else:
+		mundo = preload("res://scripts/mundo_matanzas.gd").new()
 	add_child(mundo)
 
 	cam_menu = Camera3D.new()
@@ -54,6 +58,11 @@ func _ready() -> void:
 	ajustes = _crear_ajustes()
 	pausa.visible = false
 	ajustes.visible = false
+	mapa = preload("res://scripts/mapa.gd").new()
+	mapa.theme = _tema
+	mapa.visible = false
+	ui.add_child(mapa)
+	mapa.cerrar.connect(cerrar_mapa)
 
 	var args := OS.get_cmdline_user_args()
 	for a in args:
@@ -66,6 +75,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not jugando and cam_menu.current:
 		_ang_menu += delta * 0.05
+		if mundo.has_method("camara_menu"):
+			mundo.camara_menu(cam_menu, _ang_menu)
+			return
 		var r := 15.0
 		cam_menu.position = Vector3(sin(_ang_menu) * r, 3.2, 6.0 + cos(_ang_menu) * r * 0.5)
 		cam_menu.look_at(Vector3(0, 2.2, -10))
@@ -79,6 +91,10 @@ func jugar() -> void:
 		jugador = preload("res://scripts/jugador.gd").new()
 		jugador.position = mundo.punto_inicio
 		mundo.add_child(jugador)
+		if mundo.has_method("giro_inicio"):
+			jugador.rotation.y = mundo.giro_inicio()
+		if mundo.has_method("seguir"):
+			mundo.seguir(jugador)
 		jugador.conectar_tactil(tactil)
 	jugador.camara.current = true
 	Calidad.cambiar_camara(jugador.camara)
@@ -117,6 +133,17 @@ func al_menu() -> void:
 	menu.visible = true
 
 
+func abrir_mapa() -> void:
+	mapa.jugador = jugador
+	pausa.visible = false
+	mapa.visible = true
+
+
+func cerrar_mapa() -> void:
+	mapa.visible = false
+	pausa.visible = true
+
+
 func abrir_ajustes(desde: Control) -> void:
 	_volver_a = desde
 	desde.visible = false
@@ -132,7 +159,9 @@ func cerrar_ajustes() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if ajustes.visible:
+		if mapa.visible:
+			cerrar_mapa()
+		elif ajustes.visible:
 			cerrar_ajustes()
 		elif jugando:
 			abrir_pausa()
@@ -221,7 +250,7 @@ func _crear_menu() -> Control:
 	titulo.add_theme_color_override("font_color", Color(0.99, 0.96, 0.9))
 	col.add_child(titulo)
 	var sub := Label.new()
-	sub.text = "Matanzas · versión de pruebas 0.1"
+	sub.text = "Matanzas · versión de pruebas 0.2"
 	sub.add_theme_color_override("font_color", ACENTO)
 	sub.add_theme_font_size_override("font_size", 28)
 	col.add_child(sub)
@@ -231,7 +260,7 @@ func _crear_menu() -> Control:
 	_boton("JUGAR", jugar, col)
 	_boton("AJUSTES", func(): abrir_ajustes(menu), col)
 	var nota := Label.new()
-	nota.text = "Sala de pruebas: mueve, mira, sube escalones y dime cómo se siente."
+	nota.text = "Matanzas real: calles, manzanas y relieve de los mapas. Empiezas en el Parque de la Libertad."
 	nota.add_theme_font_size_override("font_size", 22)
 	nota.add_theme_color_override("font_color", Color(1, 1, 1, 0.7))
 	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -260,6 +289,7 @@ func _crear_pausa() -> Control:
 	t.add_theme_font_size_override("font_size", 44)
 	col.add_child(t)
 	_boton("CONTINUAR", continuar, col)
+	_boton("MAPA", abrir_mapa, col)
 	_boton("AJUSTES", func(): abrir_ajustes(pausa), col)
 	_boton("MENÚ PRINCIPAL", al_menu, col)
 	return raiz
@@ -354,6 +384,9 @@ func _crear_ajustes() -> Control:
 # ---------- pruebas automáticas ----------
 
 func _capturas_automaticas(carpeta: String) -> void:
+	if mundo.has_method("seguir"):
+		await _capturas_matanzas(carpeta)
+		return
 	DirAccess.make_dir_recursive_absolute(carpeta)
 	await _esperar(1.5)
 	await _foto(carpeta + "/01-menu.png")
@@ -381,6 +414,79 @@ func _capturas_automaticas(carpeta: String) -> void:
 	abrir_pausa()
 	await _esperar(0.4)
 	await _foto(carpeta + "/05-pausa.png")
+	print("[ARTIFICE] informe\n" + medidor.informe())
+	get_tree().quit()
+
+
+func _esperar_ciudad() -> void:
+	var t := 0.0
+	await _esperar(0.3)
+	while mundo.ciudad.pendientes() > 0 and t < 40.0:
+		await _esperar(0.25)
+		t += 0.25
+	await _esperar(0.6)
+
+
+## Recorrido fijo por Matanzas para revisar el mundo sin teléfono.
+func _capturas_matanzas(carpeta: String) -> void:
+	DirAccess.make_dir_recursive_absolute(carpeta)
+	await _esperar_ciudad()
+	await _foto(carpeta + "/01-menu.png")
+	Ajustes.medidor = true
+	Ajustes.cambiado.emit()
+	jugar()
+	await _esperar_ciudad()
+	await _foto(carpeta + "/02-parque.png")
+	tactil.mover = Vector2(0, 1)
+	await _esperar(3.0)
+	tactil.mover = Vector2.ZERO
+	await _esperar(0.4)
+	print("[ARTIFICE] caminó hasta ", jugador.global_position)
+	await _foto(carpeta + "/03-caminando.png")
+	var paradas := [
+		["04-teatro-sauto", Vector3(318, 0, 178), Vector3(372, 6, 133)],
+		["05-puente-san-juan", Vector3(349, 0, 236), Vector3(356, 2, 280)],
+		["06-calle", Vector3(60, 0, 20), Vector3(160, 3, 18)],
+		["07-calle-2", Vector3(-200, 0, 150), Vector3(-200, 3, 50)],
+	]
+	for p in paradas:
+		var pos: Vector3 = p[1]
+		var mira: Vector3 = p[2]
+		pos.y = MtzDatos.alt(pos.x, pos.z) + 0.5
+		jugador.global_position = pos
+		jugador.velocity = Vector3.ZERO
+		var d := mira - pos
+		jugador.rotation.y = atan2(-d.x, -d.z)
+		await _esperar_ciudad()
+		var mira_y := mira
+		mira_y.y = MtzDatos.alt(mira.x, mira.z) + mira.y
+		var dd := mira_y - (pos + Vector3(0, 1.6, 0))
+		jugador.set("_cabeceo", atan2(dd.y, Vector2(dd.x, dd.z).length()))
+		await _esperar(0.3)
+		await _foto(carpeta + "/" + p[0] + ".png")
+	abrir_pausa()
+	abrir_mapa()
+	await _esperar(0.5)
+	await _foto(carpeta + "/10-mapa.png")
+	cerrar_mapa()
+	continuar()
+	# vistas altas con la cámara libre
+	jugador.activo = false
+	var altas := [
+		["08-centro-desde-arriba", Vector3(260, 110, 520), Vector3(80, 0, 40)],
+		["09-bahia", Vector3(-150, 160, -420), Vector3(500, 0, 200)],
+	]
+	mundo.ciudad.objetivo = cam_menu
+	cam_menu.current = true
+	Calidad.cambiar_camara(cam_menu)
+	cam_menu.far = 900.0
+	for a in altas:
+		var pos: Vector3 = a[1]
+		pos.y += MtzDatos.alt(pos.x, pos.z)
+		cam_menu.global_position = pos
+		cam_menu.look_at(a[2])
+		await _esperar_ciudad()
+		await _foto(carpeta + "/" + a[0] + ".png")
 	print("[ARTIFICE] informe\n" + medidor.informe())
 	get_tree().quit()
 
