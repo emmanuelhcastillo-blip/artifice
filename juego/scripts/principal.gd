@@ -185,7 +185,7 @@ func _crear_tema() -> Theme:
 
 func _raiz_centrada() -> Control:
 	var raiz := Control.new()
-	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	raiz.theme = _tema
 	ui.add_child(raiz)
 	return raiz
@@ -206,11 +206,11 @@ func _crear_menu() -> Control:
 	# degradado oscuro a la izquierda para leer el título sobre el patio
 	var sombra := ColorRect.new()
 	sombra.color = Color(0.02, 0.03, 0.05, 0.55)
-	sombra.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	sombra.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	sombra.custom_minimum_size.x = 660
 	raiz.add_child(sombra)
 	var col := VBoxContainer.new()
-	col.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	col.set_anchors_and_offsets_preset(Control.PRESET_CENTER_LEFT)
 	col.position = Vector2(80, -230)
 	col.add_theme_constant_override("separation", 18)
 	raiz.add_child(col)
@@ -244,10 +244,10 @@ func _crear_pausa() -> Control:
 	var raiz := _raiz_centrada()
 	var fondo := ColorRect.new()
 	fondo.color = Color(0, 0, 0, 0.45)
-	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	raiz.add_child(fondo)
 	var centro := CenterContainer.new()
-	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	raiz.add_child(centro)
 	var panel := PanelContainer.new()
 	centro.add_child(panel)
@@ -298,10 +298,10 @@ func _crear_ajustes() -> Control:
 	var raiz := _raiz_centrada()
 	var fondo := ColorRect.new()
 	fondo.color = Color(0, 0, 0, 0.5)
-	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	raiz.add_child(fondo)
 	var centro := CenterContainer.new()
-	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	centro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	raiz.add_child(centro)
 	var panel := PanelContainer.new()
 	centro.add_child(panel)
