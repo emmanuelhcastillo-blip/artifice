@@ -1,0 +1,397 @@
+extends Node
+## Flujo del juego: menú → jugar → pausa/ajustes. Construye la interfaz con un tema propio.
+## Argumentos para pruebas automáticas (después de "--"):
+##   --jugar            entra directo a jugar
+##   --capturas=CARPETA toma capturas fijas y cierra
+
+const ACENTO := Color(0.95, 0.72, 0.32)
+const PANEL := Color(0.05, 0.065, 0.09, 0.82)
+
+var mundo: Node3D
+var jugador: CharacterBody3D
+var cam_menu: Camera3D
+var hud: CanvasLayer
+var tactil: Control
+var medidor: Control
+var ui: CanvasLayer
+var menu: Control
+var pausa: Control
+var ajustes: Control
+var jugando := false
+var _ang_menu := 0.0
+var _tema: Theme
+var _volver_a: Control
+
+
+func _ready() -> void:
+	DisplayServer.screen_set_keep_on(true)
+	_tema = _crear_tema()
+	mundo = preload("res://scripts/mundo_pruebas.gd").new()
+	add_child(mundo)
+
+	cam_menu = Camera3D.new()
+	cam_menu.fov = 60
+	mundo.add_child(cam_menu)
+	cam_menu.current = true
+	Calidad.registrar(mundo.luz, cam_menu)
+
+	hud = CanvasLayer.new()
+	hud.layer = 5
+	add_child(hud)
+	tactil = preload("res://scripts/tactil.gd").new()
+	tactil.visible = false
+	hud.add_child(tactil)
+	tactil.pausa.connect(abrir_pausa)
+	medidor = preload("res://scripts/medidor.gd").new()
+	medidor.theme = _tema
+	hud.add_child(medidor)
+
+	ui = CanvasLayer.new()
+	ui.layer = 10
+	add_child(ui)
+	menu = _crear_menu()
+	pausa = _crear_pausa()
+	ajustes = _crear_ajustes()
+	pausa.visible = false
+	ajustes.visible = false
+
+	var args := OS.get_cmdline_user_args()
+	for a in args:
+		if a == "--jugar":
+			call_deferred("jugar")
+		elif a.begins_with("--capturas="):
+			call_deferred("_capturas_automaticas", a.substr(11))
+
+
+func _process(delta: float) -> void:
+	if not jugando and cam_menu.current:
+		_ang_menu += delta * 0.05
+		var r := 15.0
+		cam_menu.position = Vector3(sin(_ang_menu) * r, 3.2, 6.0 + cos(_ang_menu) * r * 0.5)
+		cam_menu.look_at(Vector3(0, 2.2, -10))
+
+
+# ---------- flujo ----------
+
+func jugar() -> void:
+	menu.visible = false
+	if jugador == null:
+		jugador = preload("res://scripts/jugador.gd").new()
+		jugador.position = mundo.punto_inicio
+		mundo.add_child(jugador)
+		jugador.conectar_tactil(tactil)
+	jugador.camara.current = true
+	Calidad.cambiar_camara(jugador.camara)
+	Calidad.empezar_medicion(true)
+	tactil.visible = true
+	tactil.soltar_todo()
+	jugador.activo = true
+	jugando = true
+	get_tree().paused = false
+
+
+func abrir_pausa() -> void:
+	if not jugando:
+		return
+	jugando = false
+	jugador.activo = false
+	tactil.soltar_todo()
+	tactil.visible = false
+	Calidad.empezar_medicion(false)
+	pausa.visible = true
+
+
+func continuar() -> void:
+	pausa.visible = false
+	jugar()
+
+
+func al_menu() -> void:
+	pausa.visible = false
+	jugando = false
+	if jugador:
+		jugador.activo = false
+	tactil.visible = false
+	cam_menu.current = true
+	Calidad.cambiar_camara(cam_menu)
+	menu.visible = true
+
+
+func abrir_ajustes(desde: Control) -> void:
+	_volver_a = desde
+	desde.visible = false
+	ajustes.visible = true
+
+
+func cerrar_ajustes() -> void:
+	Ajustes.guardar()
+	ajustes.visible = false
+	if _volver_a:
+		_volver_a.visible = true
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if ajustes.visible:
+			cerrar_ajustes()
+		elif jugando:
+			abrir_pausa()
+		elif pausa.visible:
+			continuar()
+		else:
+			get_tree().quit()
+	elif what == NOTIFICATION_APPLICATION_PAUSED:
+		if jugando:
+			abrir_pausa()
+
+
+# ---------- interfaz ----------
+
+func _crear_tema() -> Theme:
+	var t := Theme.new()
+	t.default_font = load("res://recursos/fuentes/BarlowCondensed-Medium.ttf")
+	t.default_font_size = 30
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.08, 0.1, 0.13, 0.86)
+	normal.border_color = Color(1, 1, 1, 0.18)
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(12)
+	normal.content_margin_left = 28
+	normal.content_margin_right = 28
+	normal.content_margin_top = 14
+	normal.content_margin_bottom = 14
+	var encima := normal.duplicate()
+	encima.border_color = ACENTO
+	var pulsado := normal.duplicate()
+	pulsado.bg_color = Color(ACENTO, 0.85)
+	pulsado.border_color = ACENTO
+	for s in ["normal", "focus"]:
+		t.set_stylebox(s, "Button", normal)
+	t.set_stylebox("hover", "Button", encima)
+	t.set_stylebox("pressed", "Button", pulsado)
+	t.set_color("font_color", "Button", Color(0.97, 0.95, 0.9))
+	t.set_color("font_pressed_color", "Button", Color(0.08, 0.08, 0.1))
+	t.set_color("font_color", "Label", Color(0.97, 0.95, 0.9))
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = PANEL
+	panel.set_corner_radius_all(18)
+	panel.content_margin_left = 36
+	panel.content_margin_right = 36
+	panel.content_margin_top = 28
+	panel.content_margin_bottom = 28
+	t.set_stylebox("panel", "PanelContainer", panel)
+	return t
+
+
+func _raiz_centrada() -> Control:
+	var raiz := Control.new()
+	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.theme = _tema
+	ui.add_child(raiz)
+	return raiz
+
+
+func _boton(texto: String, accion: Callable, caja: Container) -> Button:
+	var b := Button.new()
+	b.text = texto
+	b.custom_minimum_size = Vector2(340, 74)
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(accion)
+	caja.add_child(b)
+	return b
+
+
+func _crear_menu() -> Control:
+	var raiz := _raiz_centrada()
+	# degradado oscuro a la izquierda para leer el título sobre el patio
+	var sombra := ColorRect.new()
+	sombra.color = Color(0.02, 0.03, 0.05, 0.55)
+	sombra.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	sombra.custom_minimum_size.x = 660
+	raiz.add_child(sombra)
+	var col := VBoxContainer.new()
+	col.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	col.position = Vector2(80, -230)
+	col.add_theme_constant_override("separation", 18)
+	raiz.add_child(col)
+	var titulo := Label.new()
+	titulo.text = "ARTÍFICE"
+	titulo.add_theme_font_override("font", load("res://recursos/fuentes/BarlowCondensed-Bold.ttf"))
+	titulo.add_theme_font_size_override("font_size", 112)
+	titulo.add_theme_color_override("font_color", Color(0.99, 0.96, 0.9))
+	col.add_child(titulo)
+	var sub := Label.new()
+	sub.text = "Matanzas · versión de pruebas 0.1"
+	sub.add_theme_color_override("font_color", ACENTO)
+	sub.add_theme_font_size_override("font_size", 28)
+	col.add_child(sub)
+	var hueco := Control.new()
+	hueco.custom_minimum_size.y = 22
+	col.add_child(hueco)
+	_boton("JUGAR", jugar, col)
+	_boton("AJUSTES", func(): abrir_ajustes(menu), col)
+	var nota := Label.new()
+	nota.text = "Sala de pruebas: mueve, mira, sube escalones y dime cómo se siente."
+	nota.add_theme_font_size_override("font_size", 22)
+	nota.add_theme_color_override("font_color", Color(1, 1, 1, 0.7))
+	nota.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	nota.custom_minimum_size.x = 480
+	col.add_child(nota)
+	return raiz
+
+
+func _crear_pausa() -> Control:
+	var raiz := _raiz_centrada()
+	var fondo := ColorRect.new()
+	fondo.color = Color(0, 0, 0, 0.45)
+	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.add_child(fondo)
+	var centro := CenterContainer.new()
+	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.add_child(centro)
+	var panel := PanelContainer.new()
+	centro.add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 16)
+	panel.add_child(col)
+	var t := Label.new()
+	t.text = "PAUSA"
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 44)
+	col.add_child(t)
+	_boton("CONTINUAR", continuar, col)
+	_boton("AJUSTES", func(): abrir_ajustes(pausa), col)
+	_boton("MENÚ PRINCIPAL", al_menu, col)
+	return raiz
+
+
+func _fila(col: Container, texto: String) -> HBoxContainer:
+	var fila := HBoxContainer.new()
+	fila.add_theme_constant_override("separation", 20)
+	var l := Label.new()
+	l.text = texto
+	l.custom_minimum_size.x = 260
+	fila.add_child(l)
+	col.add_child(fila)
+	return fila
+
+
+func _deslizador(fila: HBoxContainer, minimo: float, maximo: float, paso: float, valor: float, al_cambiar: Callable, formato: String) -> void:
+	var s := HSlider.new()
+	s.min_value = minimo
+	s.max_value = maximo
+	s.step = paso
+	s.value = valor
+	s.custom_minimum_size = Vector2(360, 48)
+	s.focus_mode = Control.FOCUS_NONE
+	var v := Label.new()
+	v.custom_minimum_size.x = 90
+	v.text = formato % valor
+	s.value_changed.connect(func(x: float):
+		al_cambiar.call(x)
+		v.text = formato % x)
+	fila.add_child(s)
+	fila.add_child(v)
+
+
+func _crear_ajustes() -> Control:
+	var raiz := _raiz_centrada()
+	var fondo := ColorRect.new()
+	fondo.color = Color(0, 0, 0, 0.5)
+	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.add_child(fondo)
+	var centro := CenterContainer.new()
+	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.add_child(centro)
+	var panel := PanelContainer.new()
+	centro.add_child(panel)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 14)
+	panel.add_child(col)
+	var t := Label.new()
+	t.text = "AJUSTES"
+	t.add_theme_font_size_override("font_size", 44)
+	col.add_child(t)
+
+	_deslizador(_fila(col, "Sensibilidad"), 0.3, 3.0, 0.1, Ajustes.sensibilidad,
+			func(x): Ajustes.sensibilidad = x, "%.1f")
+	_deslizador(_fila(col, "Campo de visión"), 60, 95, 1, Ajustes.campo_vision,
+			func(x): Ajustes.campo_vision = x, "%d°")
+
+	var fila_cal := _fila(col, "Calidad")
+	var opciones := OptionButton.new()
+	opciones.focus_mode = Control.FOCUS_NONE
+	opciones.custom_minimum_size = Vector2(360, 60)
+	var claves := ["auto", "baja", "media", "alta"]
+	for k in ["Automática", "Baja", "Media", "Alta"]:
+		opciones.add_item(k)
+	opciones.selected = max(0, claves.find(Ajustes.calidad))
+	opciones.item_selected.connect(func(i: int):
+		Ajustes.calidad = claves[i]
+		Ajustes.guardar())
+	fila_cal.add_child(opciones)
+
+	var fila_med := _fila(col, "Medidor de FPS")
+	var interruptor := CheckButton.new()
+	interruptor.focus_mode = Control.FOCUS_NONE
+	interruptor.button_pressed = Ajustes.medidor
+	interruptor.toggled.connect(func(si: bool):
+		Ajustes.medidor = si
+		Ajustes.guardar())
+	fila_med.add_child(interruptor)
+
+	var fila_inv := _fila(col, "Invertir vista vertical")
+	var inv := CheckButton.new()
+	inv.focus_mode = Control.FOCUS_NONE
+	inv.button_pressed = Ajustes.invertir_y
+	inv.toggled.connect(func(si: bool): Ajustes.invertir_y = si)
+	fila_inv.add_child(inv)
+
+	_boton("VOLVER", cerrar_ajustes, col)
+	return raiz
+
+
+# ---------- pruebas automáticas ----------
+
+func _capturas_automaticas(carpeta: String) -> void:
+	DirAccess.make_dir_recursive_absolute(carpeta)
+	await _esperar(1.5)
+	await _foto(carpeta + "/01-menu.png")
+	Ajustes.medidor = true
+	Ajustes.cambiado.emit()
+	jugar()
+	await _esperar(1.0)
+	await _foto(carpeta + "/02-inicio.png")
+	# camina hacia el portal
+	tactil.mover = Vector2(0, 1)
+	await _esperar(2.2)
+	tactil.mover = Vector2.ZERO
+	await _esperar(0.4)
+	await _foto(carpeta + "/03-portal.png")
+	# mira a la derecha y camina hacia la escalera
+	jugador.rotation_degrees.y = -90
+	jugador.global_position = Vector3(2, 0.05, 6)
+	await _esperar(0.3)
+	tactil.mover = Vector2(0, 1)
+	await _esperar(3.0)
+	tactil.mover = Vector2.ZERO
+	await _esperar(0.4)
+	print("[ARTIFICE] altura tras escalera=%.2f" % jugador.global_position.y)
+	await _foto(carpeta + "/04-escalera.png")
+	abrir_pausa()
+	await _esperar(0.4)
+	await _foto(carpeta + "/05-pausa.png")
+	print("[ARTIFICE] informe\n" + medidor.informe())
+	get_tree().quit()
+
+
+func _esperar(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+
+func _foto(ruta: String) -> void:
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	if img:
+		img.save_png(ruta)
+		print("[ARTIFICE] captura ", ruta)
