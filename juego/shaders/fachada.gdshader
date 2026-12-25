@@ -30,7 +30,9 @@ void fragment() {
 	float largo = pared.x;
 	float alto = pared.y;
 	bool ind = tinte.a >= 0.5;
-	float semilla = fract(tinte.a * 2.0);
+	bool colonial = !ind && tinte.a >= 0.335;
+	bool arcos = !ind && tinte.a >= 0.425;
+	float semilla = ind ? fract(tinte.a * 2.0) : (colonial ? fract(tinte.a * 37.0) : tinte.a / 0.33);
 	vec3 base = tinte.rgb;
 
 	vec2 tuv = vec2(u, v) / 2.6;
@@ -58,7 +60,7 @@ void fragment() {
 			c = vec3(0.1, 0.12, 0.13);
 			rug = 0.3;
 		}
-	} else if (alto >= 9.5) {
+	} else if (alto >= 9.5 && !colonial) {
 		// edificio de varios pisos (microbrigada): paneles y rejilla de ventanas
 		c = base * yeso * (0.95 + 0.05 * step(0.97, fract(v / 2.8)));
 		float cw = largo / max(1.0, floor(largo / 3.0));
@@ -75,7 +77,7 @@ void fragment() {
 			}
 		}
 	} else if (largo >= 2.4) {
-		float hp = alto >= 7.0 ? clamp(alto * 0.52, 3.8, 4.8) : alto;
+		float hp = colonial ? clamp(alto * 0.45, 3.8, 6.0) : (alto >= 7.0 ? clamp(alto * 0.52, 3.8, 4.8) : alto);
 		float nb = max(1.0, floor(largo / 3.6));
 		float bw = largo / nb;
 		float k = floor(u / bw);
@@ -89,7 +91,7 @@ void fragment() {
 		bool baja = v < hp;
 		float piso = 0.0;
 		if (baja) {
-			puerta = rk > 0.3;
+			puerta = rk > 0.3 || arcos;
 			ow = puerta ? 1.35 + 0.3 * h11(semilla * 13.0) : 1.2;
 			y0 = puerta ? 0.05 : 0.95;
 			y1 = min(hp - 0.7, puerta ? 3.2 : 2.9);
@@ -99,12 +101,24 @@ void fragment() {
 			ow = 1.15;
 			y0 = piso + 0.12;
 			y1 = piso + 2.65;
-			if (alto - piso < 2.9) {
+			if (colonial) {
+				// planta noble alta: un solo piso arriba con ventanas de piso a techo
+				piso = hp;
+				y0 = piso + 0.1;
+				y1 = piso + clamp(alto - piso - 1.25, 2.2, 3.9);
+			} else if (alto - piso < 2.9) {
 				y1 = -1.0;
 			}
 		}
 		float ax = abs(bx);
 		bool dentro = ax < ow * 0.5 && v > y0 && v < y1;
+		if (arcos && dentro) {
+			float rr = ow * 0.5;
+			float yc = y1 - rr;
+			if (v > yc && (v - yc) * (v - yc) + bx * bx > rr * rr) {
+				dentro = false;
+			}
+		}
 		bool marco = ax < ow * 0.5 + 0.17 && v > y0 - (puerta ? 0.0 : 0.12) && v < y1 + 0.2;
 		if (dentro) {
 			en_vano = true;

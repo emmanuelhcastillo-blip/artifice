@@ -425,6 +425,7 @@ static func _edificios(r: Dictionary, edif: Array, ox: float, oz: float) -> void
 	var muros := MtzCapa.new()
 	muros.con_uv2 = true
 	var techos := MtzCapa.new()
+	var relieve := MtzCapa.new()
 	var tanques: Array = []
 	for e in edif:
 		var anillo := _anillo(e[4])
@@ -433,6 +434,9 @@ static func _edificios(r: Dictionary, edif: Array, ox: float, oz: float) -> void
 			continue
 		var h := maxf(2.6, float(e[0]) * 0.1)
 		var tipo := str(e[1])
+		var spec := MtzFachadas.buscar(str(e[2]))
+		if not spec.is_empty():
+			h = float(spec["alto"])
 		var ind := IND.has(tipo)
 		var cx := 0.0
 		var cz := 0.0
@@ -458,7 +462,15 @@ static func _edificios(r: Dictionary, edif: Array, ox: float, oz: float) -> void
 		else:
 			tinte = Color(PARED[int(hs * (PARED.size() - 0.001))]) * (0.9 + hash2(cx, cz, 2) * 0.12)
 		var semilla := hash2(cx, cz, 3)
-		tinte.a = semilla * 0.49 + (0.5 if ind else 0.0)
+		# alfa (8 bits): casa común 0-0.32, colonial con fachada de foto 0.34-0.41,
+		# colonial con arcos 0.43-0.49, nave industrial 0.5-1
+		tinte.a = (0.5 + semilla * 0.49) if ind else semilla * 0.32
+		if not spec.is_empty():
+			tinte = Color(spec["color"])
+			if spec["estilo"] == "colonial":
+				tinte.a = (0.435 + semilla * 0.05) if spec.get("arcos", false) else (0.345 + semilla * 0.06)
+			else:
+				tinte.a = semilla * 0.32
 		var sentido := 1.0 if a2 > 0.0 else -1.0
 		for k in nv:
 			var p := anillo[k]
@@ -475,6 +487,8 @@ static func _edificios(r: Dictionary, edif: Array, ox: float, oz: float) -> void
 			var b1 := muros.punto(Vector3(q.x - ox, par, q.y - oz), nor, tinte, Vector2(l, par - base), t2)
 			var b0 := muros.punto(Vector3(q.x - ox, y0, q.y - oz), nor, tinte, Vector2(l, y0 - base), t2)
 			muros.quad_n(a0, a1, b1, b0, nor)
+			if not spec.is_empty():
+				MtzFachadas.relieve(relieve, spec, p, q, nor, base, h, ox, oz)
 			# cara interior y remate del pretil, para que se vea sólido desde las lomas
 			var adentro := Vector3(-nor.x, 0, -nor.z) * 0.22
 			var pi := Vector3(p.x - ox, 0, p.y - oz) + adentro
@@ -511,6 +525,7 @@ static func _edificios(r: Dictionary, edif: Array, ox: float, oz: float) -> void
 			tanques.append([Transform3D(Basis(Vector3.UP, ty * TAU), tp), ty])
 	r["muros"] = muros
 	r["techos"] = techos
+	r["relieve"] = relieve
 	var col := muros.caras()
 	col.append_array(techos.caras())
 	r["col_edificios"] = col
@@ -525,6 +540,8 @@ static func _vegetacion(r: Dictionary, d: Dictionary, ox: float, oz: float, tx: 
 	for v in d.get("v", []):
 		var x := float(v[0]) * 0.1
 		var z := float(v[1]) * 0.1
+		if _en_libertad(x, z):
+			continue
 		var y := MtzDatos.alt(x, z)
 		if y < 0.3:
 			continue
@@ -560,7 +577,7 @@ static func _vegetacion(r: Dictionary, d: Dictionary, ox: float, oz: float, tx: 
 		var cuantos := mini(int((mx.x - mn.x) * (mx.y - mn.y) * den), 260)
 		for k in cuantos:
 			var p := Vector2(rng.randf_range(mn.x, mx.x), rng.randf_range(mn.y, mx.y))
-			if not Geometry2D.is_point_in_polygon(p, anillo):
+			if not Geometry2D.is_point_in_polygon(p, anillo) or _en_libertad(p.x, p.y):
 				continue
 			var y := MtzDatos.alt(p.x, p.y)
 			if y < 0.4:
@@ -573,3 +590,8 @@ static func _vegetacion(r: Dictionary, d: Dictionary, ox: float, oz: float, tx: 
 				arboles.append(t)
 	r["palmas"] = palmas
 	r["arboles"] = arboles
+
+
+## El Parque de la Libertad pone sus propios árboles (los de OSM), sin rellenos al azar.
+static func _en_libertad(x: float, z: float) -> bool:
+	return x > -134.0 and x < -43.0 and z > -5.0 and z < 73.0

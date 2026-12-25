@@ -21,3 +21,8 @@ Todo lo de abajo tiene licencia CC0 (dominio público) salvo que se diga otra co
 - Relieve: **Copernicus DEM GLO-30** (sustituye al SRTM). © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, distribuido por el programa Copernicus de la Unión Europea y la ESA. En la ciudad se aplana el bulto de los techos (`tools/mundo/reconstruir.py`).
 - Edificios: **Overture Maps Foundation**, versión 2026-12-16 (licencia ODbL). Huellas de © colaboradores de OpenStreetMap (ODbL), Microsoft Global ML Building Footprints (ODbL) y Google Open Buildings (CC BY 4.0). Se quitaron las 34.866 casas que el juego viejo inventaba a lo largo de las calles.
 - Altura de los edificios: la de OSM cuando existe (altura o pisos); si no, una planta (4,6 m) o dos (7,5 m) según la superficie. Es una estimación y se cambiará por datos reales cuando existan.
+
+## Parque de la Libertad (diciembre de 2026)
+
+- Estatuas de Martí y la Libertad: maniquíes de **Quaternius** (Universal Animation Library, CC0 1.0), posados y vestidos en Godot para este juego. https://quaternius.com
+- Referencias usadas solo para modelar (no van dentro del juego): fotos de Wikimedia Commons de **Emmanuel Huybrechts** (2011, CC BY 2.0), **David Calas** vía Mapillary (2016, CC BY-SA 4.0) y la estereoscopia «Governor's Palace, Matanzas» de Strohmeyer & Wyman (1899, dominio público).

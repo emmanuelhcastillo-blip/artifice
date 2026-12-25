@@ -18,6 +18,7 @@ var menu: Control
 var pausa: Control
 var ajustes: Control
 var mapa: Control
+var minimapa: Control
 var jugando := false
 var _ang_menu := 0.0
 var _tema: Theme
@@ -46,6 +47,9 @@ func _ready() -> void:
 	tactil.visible = false
 	hud.add_child(tactil)
 	tactil.pausa.connect(abrir_pausa)
+	minimapa = preload("res://scripts/minimapa.gd").new()
+	minimapa.visible = false
+	tactil.add_child(minimapa)
 	medidor = preload("res://scripts/medidor.gd").new()
 	medidor.theme = _tema
 	hud.add_child(medidor)
@@ -96,6 +100,9 @@ func jugar() -> void:
 		if mundo.has_method("seguir"):
 			mundo.seguir(jugador)
 		jugador.conectar_tactil(tactil)
+		if mundo.has_method("giro_inicio"):
+			minimapa.jugador = jugador
+			minimapa.visible = true
 	jugador.camara.current = true
 	Calidad.cambiar_camara(jugador.camara)
 	Calidad.empezar_medicion(true)
@@ -444,6 +451,11 @@ func _capturas_matanzas(carpeta: String) -> void:
 	print("[ARTIFICE] caminó hasta ", jugador.global_position)
 	await _foto(carpeta + "/03-caminando.png")
 	var paradas := [
+		["11-como-foto-01-desde-SE", Vector3(-80.3, 0, 45.9), Vector3(-90.5, 5.5, 26.0)],
+		["12-como-foto-02-desde-sur", Vector3(-88.4, 0, 47.5), Vector3(-88.3, 4.5, 30.0)],
+		["13-como-foto-04-casino", Vector3(-118, 0, -12), Vector3(-127, 7, -28)],
+		["14-lado-norte", Vector3(-95, 0, 8), Vector3(-75, 6, -26)],
+		["15-palacio-gobierno", Vector3(-55, 0, 36), Vector3(-15, 5, 36)],
 		["04-teatro-sauto", Vector3(318, 0, 178), Vector3(372, 6, 133)],
 		["05-puente-san-juan", Vector3(349, 0, 236), Vector3(356, 2, 280)],
 		["06-calle", Vector3(60, 0, 20), Vector3(160, 3, 18)],

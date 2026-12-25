@@ -61,47 +61,18 @@ static func montar(raiz: Node3D, origen: Vector3) -> void:
 			laureles.append(t)
 	_multi(raiz, MtzModelos.mallas["palma"], palmas, 300.0)
 	_multi(raiz, MtzModelos.mallas["laurel"], laureles, 300.0)
-	# pedestales y letreros
-	var granito := StandardMaterial3D.new()
-	granito.albedo_texture = load("res://recursos/texturas/acera/color.jpg")
-	granito.albedo_color = Color(0.86, 0.84, 0.8)
-	granito.uv1_triplanar = true
-	granito.uv1_scale = Vector3.ONE * 0.6
+	# monumento a Martí y la Libertad (Salvatore Buemi, 1909), según OSM y fotos de 2011
+	_monumento(raiz, ox, oz)
+	# Leda y el cisne: pedestal bajo dentro de su fuente (sin foto de cerca todavía)
 	for e in d.get("estatuas", []):
-		var x: float = e["x"]
-		var z: float = e["z"]
-		var alto: float = float(e.get("alto", 3.0))
-		var y := MtzDatos.alt(x, z)
-		var cuerpo := StaticBody3D.new()
-		cuerpo.position = Vector3(x - ox, y, z - oz)
-		raiz.add_child(cuerpo)
-		var escalones := [[4.2, 0.3], [3.4, 0.3], [2.2, alto * 0.45], [1.7, 0.35]]
-		var h := 0.0
-		for es in escalones:
-			var lado: float = es[0]
-			var alt_e: float = es[1]
-			var mi := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = Vector3(lado, alt_e, lado)
-			mi.mesh = bm
-			mi.material_override = granito
-			mi.position.y = h + alt_e * 0.5
-			cuerpo.add_child(mi)
-			var cs := CollisionShape3D.new()
-			var bs := BoxShape3D.new()
-			bs.size = bm.size
-			cs.shape = bs
-			cs.position = mi.position
-			cuerpo.add_child(cs)
-			h += alt_e
-		var cartel := Label3D.new()
-		cartel.text = str(e.get("nombre", "")).replace("🦢", "").strip_edges()
-		cartel.font_size = 64
-		cartel.pixel_size = 0.006
-		cartel.modulate = Color(0.25, 0.2, 0.12)
-		cartel.outline_size = 0
-		cartel.position = Vector3(0, 0.6 + alto * 0.2, 1.11)
-		cuerpo.add_child(cartel)
+		if str(e.get("nombre", "")).begins_with("Leda"):
+			var x: float = e["x"]
+			var z: float = e["z"]
+			var y := MtzDatos.alt(x, z)
+			var cap := MtzCapa.new()
+			var o := Vector3(x - ox, y, z - oz)
+			MtzFachadas._caja(cap, o, Vector3.RIGHT, Vector3.BACK, -0.45, 0.45, 0.0, 1.1, -0.45, 0.45, Color(0.8, 0.77, 0.72))
+			_malla_capa(raiz, cap, _piedra())
 
 
 static func _primera_malla(ruta: String) -> Mesh:
@@ -130,3 +101,188 @@ static func _multi(raiz: Node3D, malla: Mesh, lista: Array, hasta: float) -> voi
 	mi.multimesh = mm
 	mi.visibility_range_end = hasta
 	raiz.add_child(mi)
+
+
+const C_MONU := Vector2(-88.25, 33.15)
+const MARTI := Vector2(-88.29, 32.23)
+const LIBERTAD := Vector2(-88.27, 35.09)
+const PED := Vector2(-88.28, 32.4)
+static var _mat_piedra: StandardMaterial3D
+
+
+static func _piedra() -> StandardMaterial3D:
+	if _mat_piedra == null:
+		_mat_piedra = StandardMaterial3D.new()
+		_mat_piedra.albedo_texture = load("res://recursos/texturas/acera/color.jpg")
+		_mat_piedra.vertex_color_use_as_albedo = true
+		_mat_piedra.uv1_triplanar = true
+		_mat_piedra.uv1_scale = Vector3.ONE * 0.5
+		_mat_piedra.roughness = 0.85
+		_mat_piedra.albedo_color = Color(1.3, 1.3, 1.3)
+	return _mat_piedra
+
+
+static func _malla_capa(raiz: Node3D, cap: MtzCapa, mat: Material, sombra := true) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cap.arrays())
+	mi.mesh = am
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if sombra else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	raiz.add_child(mi)
+	return mi
+
+
+static func _anillo_muro(cap: MtzCapa, o: Vector3, r0: float, r1: float, y0: float, y1: float, col: Color,
+		huecos := [], seg := 72) -> void:
+	# muro circular de r0 a r1, de y0 a y1, con huecos [[ángulo, medio ancho en metros], ...]
+	for k in seg:
+		var a0 := TAU * k / seg
+		var a1 := TAU * (k + 1) / seg
+		var am := (a0 + a1) * 0.5
+		var salta := false
+		for hh in huecos:
+			var dx := absf(r1 * sin(am - float(hh[0])))
+			if cos(am - float(hh[0])) > 0.0 and dx < float(hh[1]):
+				salta = true
+		if salta:
+			continue
+		var d0 := Vector3(sin(a0), 0, cos(a0))
+		var d1 := Vector3(sin(a1), 0, cos(a1))
+		var nn := Vector3(sin(am), 0, cos(am))
+		MtzFachadas._cara(cap, o + d0 * r1 + Vector3.UP * y0, o + d0 * r1 + Vector3.UP * y1, o + d1 * r1 + Vector3.UP * y1, o + d1 * r1 + Vector3.UP * y0, nn, col)
+		MtzFachadas._cara(cap, o + d0 * r0 + Vector3.UP * y0, o + d0 * r0 + Vector3.UP * y1, o + d1 * r0 + Vector3.UP * y1, o + d1 * r0 + Vector3.UP * y0, -nn, col)
+		MtzFachadas._cara(cap, o + d0 * r0 + Vector3.UP * y1, o + d0 * r1 + Vector3.UP * y1, o + d1 * r1 + Vector3.UP * y1, o + d1 * r0 + Vector3.UP * y1, Vector3.UP, col * 1.04)
+
+
+static func _disco(cap: MtzCapa, o: Vector3, r0: float, r1: float, y: float, col: Color, seg := 72) -> void:
+	for k in seg:
+		var a0 := TAU * k / seg
+		var a1 := TAU * (k + 1) / seg
+		var d0 := Vector3(sin(a0), 0, cos(a0))
+		var d1 := Vector3(sin(a1), 0, cos(a1))
+		var up := Vector3.UP * y
+		MtzFachadas._cara(cap, o + d0 * r0 + up, o + d0 * r1 + up, o + d1 * r1 + up, o + d1 * r0 + up, Vector3.UP, col)
+
+
+static func _monumento(raiz: Node3D, ox: float, oz: float) -> void:
+	var ys := -1e9
+	for k in 8:
+		var a := TAU * k / 8.0
+		ys = maxf(ys, MtzDatos.alt(C_MONU.x + sin(a) * 6.0, C_MONU.y + cos(a) * 6.0))
+	var o := Vector3(C_MONU.x - ox, ys, C_MONU.y - oz)
+	var crema := Color(1.0, 0.96, 0.89)
+	var salmon := Color(0.95, 0.6, 0.48)
+	var terracota := Color(0.82, 0.36, 0.27)
+	var losa := Color(0.95, 0.93, 0.9)
+	var granito := Color(0.9, 0.86, 0.8)
+	var ALTO := 0.72
+	var cap := MtzCapa.new()
+	var huecos := [[0.0, 2.35], [PI, 2.35]]
+	# bordillo rojo del cantero de césped y plataforma redonda con escaleras al norte y al sur
+	_anillo_muro(cap, o, 10.25, 10.45, -0.3, 0.16, terracota, huecos)
+	_anillo_muro(cap, o, 0.0, 6.0, -0.4, ALTO, crema, huecos)
+	_anillo_muro(cap, o, 5.75, 6.12, ALTO, ALTO + 0.1, crema * 1.03, huecos)
+	_disco(cap, o, 0.0, 5.75, ALTO + 0.01, losa)
+	for lado in [1.0, -1.0]:
+		var dir := Vector3(0, 0, lado)
+		var t := Vector3(lado, 0, 0)
+		var ob := o
+		for k in 4:
+			var alto_k := (k + 1) * ALTO / 4.0
+			var fin := 7.7 - k * 0.42
+			MtzFachadas._caja(cap, ob, t, dir, -2.05, 2.05, -0.3, alto_k - 0.03, 5.0, fin, salmon)
+			MtzFachadas._caja(cap, ob, t, dir, -2.05, 2.05, alto_k - 0.03, alto_k, 5.0, fin + 0.03, losa)
+		for sx in [-1.0, 1.0]:
+			var x0 := 2.05 if sx > 0 else -2.4
+			MtzFachadas._caja(cap, ob, t, dir, x0, x0 + 0.35, -0.3, ALTO + 0.18, 5.6, 7.0, salmon)
+			MtzFachadas._caja(cap, ob, t, dir, x0, x0 + 0.35, -0.3, 0.32, 7.0, 7.95, salmon)
+			MtzFachadas._caja(cap, ob, t, dir, x0 - 0.03, x0 + 0.38, ALTO + 0.18, ALTO + 0.24, 5.6, 7.0, crema)
+	# pedestal de granito: tres gradas, plinto, dado con el nombre y cornisa
+	var op := Vector3(PED.x - ox, ys + ALTO, PED.y - oz)
+	var gr := [[4.6, 6.6], [4.0, 6.0], [3.4, 5.4]]
+	var y := 0.0
+	for g in gr:
+		var hx: float = g[0] * 0.5
+		var hz: float = g[1] * 0.5
+		MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -hx, hx, y, y + 0.25, 0.9 - hz, 0.9 + hz, granito * (0.97 + y * 0.05))
+		y += 0.25
+	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.2, 1.2, y, y + 0.8, -1.35, 1.05, granito)
+	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.3, 1.3, y + 0.8, y + 0.92, -1.45, 1.15, granito * 1.04)
+	var ydado := y + 0.92
+	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -0.88, 0.88, ydado, ydado + 1.1, -1.03, 0.73, granito * 0.98)
+	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.02, 1.02, ydado + 1.1, ydado + 1.32, -1.17, 0.87, granito * 1.05)
+	var ytope := ydado + 1.32
+	_malla_capa(raiz, cap, _piedra())
+	# césped y setos alrededor de la plataforma
+	var verde := MtzCapa.new()
+	_disco(verde, o, 6.0, 10.25, 0.07, Color(0.55, 0.85, 0.38))
+	_malla_capa(raiz, verde, _cesped(), false)
+	# arbustos bajos al pie de la plataforma (no en las escaleras)
+	var arbustos: Array = []
+	for k in 44:
+		var a := TAU * (k + 0.5) / 44.0
+		if absf(sin(a)) * 6.8 < 2.7:
+			continue
+		var rr := 6.6 + MtzTesela.hash2(a, 7.0, 3) * 0.5
+		var pp := o + Vector3(sin(a), 0, cos(a)) * rr
+		var esc := 0.1 + MtzTesela.hash2(a, 2.0, 4) * 0.05
+		arbustos.append(Transform3D(Basis(Vector3.UP, a * 3.0).scaled(Vector3(esc * 1.6, esc, esc * 1.6)), pp + Vector3(0, -0.15, 0)))
+	_multi(raiz, MtzModelos.mallas["laurel"], arbustos, 140.0)
+	# letras de bronce
+	var nombre := Label3D.new()
+	nombre.text = "MARTÍ"
+	nombre.font_size = 96
+	nombre.pixel_size = 0.0042
+	nombre.modulate = Color(0.36, 0.33, 0.22)
+	nombre.outline_size = 0
+	nombre.shaded = true
+	nombre.double_sided = false
+	nombre.position = op + Vector3(0, ydado + 0.82, 0.735)
+	raiz.add_child(nombre)
+	# estatuas de bronce
+	var bronce := StandardMaterial3D.new()
+	bronce.albedo_color = Color(0.3, 0.36, 0.3)
+	bronce.metallic = 0.35
+	bronce.roughness = 0.5
+	var est := [["marti", MARTI, ys + ALTO + ytope], ["libertad", LIBERTAD, ys + ALTO + 0.75]]
+	for e in est:
+		var ruta := "res://recursos/modelos/estatuas/estatua_%s.res" % e[0]
+		if not ResourceLoader.exists(ruta):
+			continue
+		var mi := MeshInstance3D.new()
+		mi.mesh = load(ruta)
+		mi.material_override = bronce
+		var pos: Vector2 = e[1]
+		mi.position = Vector3(pos.x - ox, e[2], pos.y - oz)
+		raiz.add_child(mi)
+	# choques: plataforma, escaleras y pedestal
+	var cuerpo := StaticBody3D.new()
+	raiz.add_child(cuerpo)
+	var cs := CollisionShape3D.new()
+	var cil := CylinderShape3D.new()
+	cil.radius = 6.0
+	cil.height = ALTO + 0.4
+	cs.shape = cil
+	cs.position = o + Vector3(0, (ALTO - 0.4) * 0.5, 0)
+	cuerpo.add_child(cs)
+	var caras := cap.caras()
+	var forma := ConcavePolygonShape3D.new()
+	forma.set_faces(caras)
+	var cs2 := CollisionShape3D.new()
+	cs2.shape = forma
+	cuerpo.add_child(cs2)
+
+
+static var _mat_cesped: StandardMaterial3D
+
+
+static func _cesped() -> StandardMaterial3D:
+	if _mat_cesped == null:
+		_mat_cesped = StandardMaterial3D.new()
+		_mat_cesped.albedo_texture = load("res://recursos/texturas/hierba/color.jpg")
+		_mat_cesped.vertex_color_use_as_albedo = true
+		_mat_cesped.uv1_triplanar = true
+		_mat_cesped.uv1_scale = Vector3.ONE * 0.35
+		_mat_cesped.roughness = 0.95
+	return _mat_cesped

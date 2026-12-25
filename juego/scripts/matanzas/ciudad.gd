@@ -109,6 +109,8 @@ func _montar(r: Dictionary) -> void:
 		_malla(raiz, r["calle_" + capa], capa, capa == "puente")
 	_malla(raiz, r["muros"], "fachada", true)
 	_malla(raiz, r["techos"], "azotea", false)
+	if r.has("relieve"):
+		_malla(raiz, r["relieve"], "liso", true)
 	# colisiones
 	var cuerpo := StaticBody3D.new()
 	raiz.add_child(cuerpo)
