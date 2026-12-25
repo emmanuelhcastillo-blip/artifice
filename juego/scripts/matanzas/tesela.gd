@@ -90,7 +90,7 @@ static func _terreno(r: Dictionary, d: Dictionary, ox: float, oz: float, urb: bo
 	var m := N + 1
 	var pesos := PackedColorArray()
 	pesos.resize(m * m)
-	pesos.fill(Color(0.15, 0.35, 0.5, 0) if urb else Color(0.8, 0.2, 0, 0))
+	pesos.fill(Color(0.1, 0.2, 0.7, 0) if urb else Color(0.8, 0.2, 0, 0))
 	for a in d.get("a", []):
 		var tipo: String = a[0]
 		if not AREA.has(tipo):

@@ -16,3 +16,8 @@ Todo lo de abajo tiene licencia CC0 (dominio público) salvo que se diga otra co
 - Texturas nuevas de **Poly Haven** (CC0 1.0): asphalt_02, sparse_grass, coast_sand_01, wood_shutter, white_plaster_02, concrete_floor_02, dirt.
 - Fachadas, agua, palmas reales, laureles, flamboyanes, postes, faroles y tanques: hechos por código para ARTÍFICE (`shaders/`, `scripts/matanzas/`).
 - Bosquejo y mapa del juego dibujados con `tools/mundo/bosquejo.py` desde los mismos datos (OSM ODbL).
+
+## Relieve y edificios reales (25-dic-2026)
+- Relieve: **Copernicus DEM GLO-30** (sustituye al SRTM). © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, distribuido por el programa Copernicus de la Unión Europea y la ESA. En la ciudad se aplana el bulto de los techos (`tools/mundo/reconstruir.py`).
+- Edificios: **Overture Maps Foundation**, versión 2026-12-16 (licencia ODbL). Huellas de © colaboradores de OpenStreetMap (ODbL), Microsoft Global ML Building Footprints (ODbL) y Google Open Buildings (CC BY 4.0). Se quitaron las 34.866 casas que el juego viejo inventaba a lo largo de las calles.
+- Altura de los edificios: la de OSM cuando existe (altura o pisos); si no, una planta (4,6 m) o dos (7,5 m) según la superficie. Es una estimación y se cambiará por datos reales cuando existan.
