@@ -46,7 +46,7 @@ PARED = [(238, 232, 216), (201, 220, 205), (191, 211, 223), (233, 203, 182), (23
 CALLE = {'motorway': 9, 'trunk': 8, 'primary': 7, 'secondary': 6, 'tertiary': 5.5, 'residential': 4.5, 'unclassified': 4.5,
          'living_street': 4, 'service': 3, 'track': 2.5, 'footway': 1.5, 'path': 1.2, 'pedestrian': 3, 'steps': 1.5}
 
-def dibujar(nombre, x0, z0, x1, z1, mpp, detalle):
+def dibujar(nombre, x0, z0, x1, z1, mpp, detalle, limpio=False):
     W = int((x1 - x0) / mpp); H = int((z1 - z0) / mpp)
     print(nombre, W, H)
     img = fondo(x0, z0, mpp, W, H)
@@ -101,6 +101,8 @@ def dibujar(nombre, x0, z0, x1, z1, mpp, detalle):
                 col = PARED[int(abs(math.sin(cx * 12.9898 + cz * 78.233) * 43758.5453)) % len(PARED)]
                 if e[1] in ('industrial', 'warehouse', 'roof', 'shed'): col = (196, 196, 200)
                 d.polygon(r, fill=col + (255,), outline=(120, 112, 104, 255))
+    if limpio:
+        return img
     # nombres
     barrios = {'suburb', 'neighbourhood', 'quarter', 'village', 'town', 'hamlet'}
     hitos = ('attraction', 'artwork', 'museum', 'theatre', 'place_of_worship', 'monument', 'memorial', 'viewpoint',
@@ -151,4 +153,7 @@ c = dibujar('matanzas-centro', -2560, -1792, 3328, 2560, 2.0, True)
 m = dibujar('matanzas-municipio', ind['limites'][0], ind['limites'][1], ind['limites'][2], ind['limites'][3], 20.0, False)
 # copia ligera para el juego (sin rótulo de cabecera recortado)
 c.resize((c.width * 2 // 3, c.height * 2 // 3), Image.LANCZOS).save(os.path.join(R, 'juego', 'recursos', 'mapa', 'centro.png'), optimize=True) if os.makedirs(os.path.join(R, 'juego', 'recursos', 'mapa'), exist_ok=True) is None else None
+# minimapa del juego: el mismo plano sin nombres ni rótulos (los nombres girados se cortan)
+mini = dibujar('minimapa', -2560, -1792, 3328, 2560, 2.0, True, True)
+mini.convert('RGB').save(os.path.join(R, 'juego', 'recursos', 'mapa', 'mini.jpg'), quality=86)
 print('listo')

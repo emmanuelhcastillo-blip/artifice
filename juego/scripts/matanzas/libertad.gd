@@ -59,8 +59,18 @@ static func montar(raiz: Node3D, origen: Vector3) -> void:
 			palmas.append(t)
 		else:
 			laureles.append(t)
-	_multi(raiz, MtzModelos.mallas["palma"], palmas, 300.0)
-	_multi(raiz, MtzModelos.mallas["laurel"], laureles, 300.0)
+	# en el parque las palmas reales pasan de 15 m y los laureles son grandes y frondosos
+	for i in palmas.size():
+		var t: Transform3D = palmas[i]
+		palmas[i] = Transform3D(t.basis.scaled(Vector3(1.25, 1.55 + MtzTesela.hash2(t.origin.x, t.origin.z, 7) * 0.25, 1.25)), t.origin)
+	for i in laureles.size():
+		var t: Transform3D = laureles[i]
+		var e := 0.85 + MtzTesela.hash2(t.origin.x, t.origin.z, 8) * 0.3
+		laureles[i] = Transform3D(t.basis.scaled(Vector3(e, e, e)), t.origin)
+	_multi(raiz, MtzModelos.mallas["palma"], palmas, 320.0)
+	_multi(raiz, MtzModelos.mallas["laurel_parque"], laureles, 320.0)
+	# piso de losas claras en todo el parque
+	_piso(raiz, d.get("plaza", {}).get("borde", []), ox, oz)
 	# monumento a Martí y la Libertad (Salvatore Buemi, 1909), según OSM y fotos de 2011
 	_monumento(raiz, ox, oz)
 	# Leda y el cisne: pedestal bajo dentro de su fuente (sin foto de cerca todavía)
@@ -180,7 +190,7 @@ static func _monumento(raiz: Node3D, ox: float, oz: float) -> void:
 	var cap := MtzCapa.new()
 	var huecos := [[0.0, 2.35], [PI, 2.35]]
 	# bordillo rojo del cantero de césped y plataforma redonda con escaleras al norte y al sur
-	_anillo_muro(cap, o, 10.25, 10.45, -0.3, 0.16, terracota, huecos)
+	_anillo_muro(cap, o, 10.25, 10.45, -0.3, 0.24, terracota, huecos)
 	_anillo_muro(cap, o, 0.0, 6.0, -0.4, ALTO, crema, huecos)
 	_anillo_muro(cap, o, 5.75, 6.12, ALTO, ALTO + 0.1, crema * 1.03, huecos)
 	_disco(cap, o, 0.0, 5.75, ALTO + 0.01, losa)
@@ -200,23 +210,25 @@ static func _monumento(raiz: Node3D, ox: float, oz: float) -> void:
 			MtzFachadas._caja(cap, ob, t, dir, x0 - 0.03, x0 + 0.38, ALTO + 0.18, ALTO + 0.24, 5.6, 7.0, crema)
 	# pedestal de granito: tres gradas, plinto, dado con el nombre y cornisa
 	var op := Vector3(PED.x - ox, ys + ALTO, PED.y - oz)
-	var gr := [[4.6, 6.6], [4.0, 6.0], [3.4, 5.4]]
+	# medidas tomadas de las fotos: el pedestal alto (3,8 m) domina el parque y Martí mide 2,5 m
+	var gr := [[5.2, 7.2], [4.6, 6.6], [4.0, 6.0]]
 	var y := 0.0
 	for g in gr:
 		var hx: float = g[0] * 0.5
 		var hz: float = g[1] * 0.5
-		MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -hx, hx, y, y + 0.25, 0.9 - hz, 0.9 + hz, granito * (0.97 + y * 0.05))
-		y += 0.25
-	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.2, 1.2, y, y + 0.8, -1.35, 1.05, granito)
-	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.3, 1.3, y + 0.8, y + 0.92, -1.45, 1.15, granito * 1.04)
-	var ydado := y + 0.92
-	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -0.88, 0.88, ydado, ydado + 1.1, -1.03, 0.73, granito * 0.98)
-	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.02, 1.02, ydado + 1.1, ydado + 1.32, -1.17, 0.87, granito * 1.05)
-	var ytope := ydado + 1.32
+		MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -hx, hx, y, y + 0.3, 0.9 - hz, 0.9 + hz, granito * (0.97 + y * 0.04))
+		y += 0.3
+	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.35, 1.35, y, y + 1.1, -1.5, 1.2, granito)
+	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.47, 1.47, y + 1.1, y + 1.24, -1.62, 1.32, granito * 1.04)
+	var ydado := y + 1.24
+	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -0.98, 0.98, ydado, ydado + 1.45, -1.13, 0.83, granito * 0.98)
+	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.15, 1.15, ydado + 1.45, ydado + 1.62, -1.3, 1.0, granito * 1.05)
+	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.05, 1.05, ydado + 1.62, ydado + 1.72, -1.2, 0.9, granito)
+	var ytope := ydado + 1.72
 	_malla_capa(raiz, cap, _piedra())
 	# césped y setos alrededor de la plataforma
 	var verde := MtzCapa.new()
-	_disco(verde, o, 6.0, 10.25, 0.07, Color(0.55, 0.85, 0.38))
+	_disco(verde, o, 6.0, 10.25, 0.14, Color(0.42, 0.78, 0.26))
 	_malla_capa(raiz, verde, _cesped(), false)
 	# arbustos bajos al pie de la plataforma (no en las escaleras)
 	var arbustos: Array = []
@@ -233,19 +245,19 @@ static func _monumento(raiz: Node3D, ox: float, oz: float) -> void:
 	var nombre := Label3D.new()
 	nombre.text = "MARTÍ"
 	nombre.font_size = 96
-	nombre.pixel_size = 0.0042
+	nombre.pixel_size = 0.005
 	nombre.modulate = Color(0.36, 0.33, 0.22)
 	nombre.outline_size = 0
 	nombre.shaded = true
 	nombre.double_sided = false
-	nombre.position = op + Vector3(0, ydado + 0.82, 0.735)
+	nombre.position = op + Vector3(0, ydado + 1.1, 0.835)
 	raiz.add_child(nombre)
 	# estatuas de bronce
 	var bronce := StandardMaterial3D.new()
 	bronce.albedo_color = Color(0.3, 0.36, 0.3)
 	bronce.metallic = 0.35
 	bronce.roughness = 0.5
-	var est := [["marti", MARTI, ys + ALTO + ytope], ["libertad", LIBERTAD, ys + ALTO + 0.75]]
+	var est := [["marti", MARTI, ys + ALTO + ytope, 2.5 / 2.25], ["libertad", LIBERTAD, ys + ALTO + 0.9, 2.4 / 2.1]]
 	for e in est:
 		var ruta := "res://recursos/modelos/estatuas/estatua_%s.res" % e[0]
 		if not ResourceLoader.exists(ruta):
@@ -255,6 +267,7 @@ static func _monumento(raiz: Node3D, ox: float, oz: float) -> void:
 		mi.material_override = bronce
 		var pos: Vector2 = e[1]
 		mi.position = Vector3(pos.x - ox, e[2], pos.y - oz)
+		mi.scale = Vector3.ONE * float(e[3])
 		raiz.add_child(mi)
 	# choques: plataforma, escaleras y pedestal
 	var cuerpo := StaticBody3D.new()
@@ -286,3 +299,36 @@ static func _cesped() -> StandardMaterial3D:
 		_mat_cesped.uv1_scale = Vector3.ONE * 0.35
 		_mat_cesped.roughness = 0.95
 	return _mat_cesped
+
+
+## Losas claras sobre todo el parque, en celdas que siguen el relieve.
+static func _piso(raiz: Node3D, borde: Array, ox: float, oz: float) -> void:
+	if borde.size() < 3:
+		return
+	var poli := PackedVector2Array()
+	var mn := Vector2(1e9, 1e9)
+	var mx := Vector2(-1e9, -1e9)
+	for q in borde:
+		var v := Vector2(q[0], q[1])
+		poli.append(v)
+		mn = mn.min(v)
+		mx = mx.max(v)
+	var cap := MtzCapa.new()
+	var paso := 1.5
+	var col := Color(1, 1, 1)
+	var x := mn.x
+	while x < mx.x:
+		var z := mn.y
+		while z < mx.y:
+			if Geometry2D.is_point_in_polygon(Vector2(x + paso * 0.5, z + paso * 0.5), poli):
+				var a := cap.punto(Vector3(x - ox, MtzDatos.alt(x, z) + 0.1, z - oz), Vector3.UP, col, Vector2(x, z))
+				var b := cap.punto(Vector3(x + paso - ox, MtzDatos.alt(x + paso, z) + 0.1, z - oz), Vector3.UP, col, Vector2(x + paso, z))
+				var c := cap.punto(Vector3(x + paso - ox, MtzDatos.alt(x + paso, z + paso) + 0.1, z + paso - oz), Vector3.UP, col, Vector2(x + paso, z + paso))
+				var dd := cap.punto(Vector3(x - ox, MtzDatos.alt(x, z + paso) + 0.1, z + paso - oz), Vector3.UP, col, Vector2(x, z + paso))
+				cap.quad_n(a, b, c, dd, Vector3.UP)
+			z += paso
+		x += paso
+	if cap.vacia():
+		return
+	var mi := _malla_capa(raiz, cap, MtzMat.m["losa"], false)
+	mi.name = "PisoParque"

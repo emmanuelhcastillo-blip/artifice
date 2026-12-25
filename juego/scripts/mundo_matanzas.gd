@@ -45,8 +45,15 @@ func _process(_d: float) -> void:
 
 
 func _cielo_y_luz() -> void:
-	var cielo_mat := PanoramaSkyMaterial.new()
-	cielo_mat.panorama = load("res://recursos/cielo/cielo_parcial.hdr")
+	# cielo de día claro, como en las fotos del parque: azul limpio arriba y blanco cálido en el horizonte
+	var cielo_mat := ProceduralSkyMaterial.new()
+	cielo_mat.sky_top_color = Color(0.24, 0.5, 0.9)
+	cielo_mat.sky_horizon_color = Color(0.74, 0.84, 0.95)
+	cielo_mat.sky_curve = 0.12
+	cielo_mat.ground_horizon_color = Color(0.74, 0.84, 0.95)
+	cielo_mat.ground_bottom_color = Color(0.5, 0.52, 0.5)
+	cielo_mat.sun_angle_max = 18.0
+	cielo_mat.energy_multiplier = 1.15
 	var cielo := Sky.new()
 	cielo.sky_material = cielo_mat
 	var env := Environment.new()
@@ -54,15 +61,15 @@ func _cielo_y_luz() -> void:
 	env.sky = cielo
 	# Luz ambiente de color fijo: en algunos teléfonos la del cielo llega en cero y las paredes en sombra salían negras.
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.62, 0.67, 0.76)
+	env.ambient_light_color = Color(0.66, 0.71, 0.8)
 	env.ambient_light_sky_contribution = 0.0
-	env.ambient_light_energy = 0.95
+	env.ambient_light_energy = 1.0
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.0
+	env.tonemap_exposure = 1.12
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_light_color = Color(0.74, 0.82, 0.9)
+	env.fog_light_color = Color(0.78, 0.86, 0.95)
 	env.fog_density = 1.0
 	env.fog_depth_curve = 1.6
 	env.fog_depth_begin = 140.0
@@ -79,9 +86,9 @@ func _cielo_y_luz() -> void:
 	entorno.environment = env
 	add_child(entorno)
 	luz = DirectionalLight3D.new()
-	luz.rotation_degrees = Vector3(-50, -35, 0)
+	luz.rotation_degrees = Vector3(-58, -35, 0)
 	luz.light_color = Color(1.0, 0.95, 0.86)
-	luz.light_energy = 1.35
+	luz.light_energy = 1.7
 	luz.shadow_enabled = true
 	luz.shadow_blur = 1.2
 	luz.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS

@@ -451,8 +451,8 @@ func _capturas_matanzas(carpeta: String) -> void:
 	print("[ARTIFICE] caminó hasta ", jugador.global_position)
 	await _foto(carpeta + "/03-caminando.png")
 	var paradas := [
-		["11-como-foto-01-desde-SE", Vector3(-80.3, 0, 45.9), Vector3(-90.5, 5.5, 26.0)],
-		["12-como-foto-02-desde-sur", Vector3(-88.4, 0, 47.5), Vector3(-88.3, 4.5, 30.0)],
+		["11-como-foto-01-desde-SE", Vector3(-80.3, 0, 45.9), Vector3(-90.5, 5.5, 26.0), 52.0],
+		["12-como-foto-02-desde-sur", Vector3(-88.4, 0, 47.5), Vector3(-88.3, 4.5, 30.0), 50.0],
 		["13-como-foto-04-casino", Vector3(-118, 0, -12), Vector3(-127, 7, -28)],
 		["14-lado-norte", Vector3(-95, 0, 8), Vector3(-75, 6, -26)],
 		["15-palacio-gobierno", Vector3(-55, 0, 36), Vector3(-15, 5, 36)],
@@ -474,8 +474,13 @@ func _capturas_matanzas(carpeta: String) -> void:
 		mira_y.y = MtzDatos.alt(mira.x, mira.z) + mira.y
 		var dd := mira_y - (pos + Vector3(0, 1.6, 0))
 		jugador.set("_cabeceo", atan2(dd.y, Vector2(dd.x, dd.z).length()))
+		var fov_antes: float = Ajustes.campo_vision
+		if p.size() > 3:
+			Ajustes.campo_vision = p[3]
+			jugador.camara.fov = p[3]
 		await _esperar(0.3)
 		await _foto(carpeta + "/" + p[0] + ".png")
+		Ajustes.campo_vision = fov_antes
 	abrir_pausa()
 	abrir_mapa()
 	await _esperar(0.5)

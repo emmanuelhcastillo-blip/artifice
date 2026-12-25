@@ -12,6 +12,8 @@ static func preparar() -> void:
 		return
 	mallas["palma"] = _malla(_palma(), MtzMat.m["vegetacion"])
 	mallas["laurel"] = _malla(_copa(Vector3(3.3, 2.5, 3.3), 5.9, 3.4, 46, 0.0, 11), MtzMat.m["vegetacion"])
+	# laureles grandes de parque: copas anchas y altas que dan sombra, como en el Parque de la Libertad
+	mallas["laurel_parque"] = _malla(_copa(Vector3(5.6, 3.4, 5.6), 9.0, 5.2, 110, 0.0, 17), MtzMat.m["vegetacion"])
 	mallas["flamboyan"] = _malla(_copa(Vector3(4.6, 1.5, 4.6), 5.0, 2.8, 50, 0.62, 23), MtzMat.m["vegetacion"])
 	mallas["poste"] = _malla(_poste(), MtzMat.m["liso"])
 	mallas["tanque"] = _malla(_tanque(), MtzMat.m["liso"])

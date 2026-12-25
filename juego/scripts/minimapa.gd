@@ -1,12 +1,12 @@
 extends Control
-## Minimapa en pantalla: el plano de Matanzas girando contigo (arriba es hacia donde miras),
+## Minimapa en pantalla: el plano de Matanzas sin nombres, girando contigo (arriba es hacia donde miras),
 ## con la flecha en el centro, la N del norte y el nombre de la calle más cercana debajo.
 
 const X0 := -2560.0
 const Z0 := -1792.0
-const MPP := 3.0
+const MPP := 2.0
 const LADO := 200.0
-const ESCALA := 1.6  # píxeles de pantalla por píxel del plano (unos 380 m de lado)
+const ESCALA := 1.3  # píxeles de pantalla por píxel del plano (unos 300 m de lado)
 
 var jugador: Node3D
 var _img: Texture2D
@@ -18,7 +18,7 @@ var _lienzo: Control
 
 
 func _ready() -> void:
-	_img = load("res://recursos/mapa/centro.png")
+	_img = load("res://recursos/mapa/mini.jpg")
 	set_anchors_preset(Control.PRESET_TOP_LEFT)
 	position = Vector2(16, 64)
 	size = Vector2(LADO, LADO + 40)
