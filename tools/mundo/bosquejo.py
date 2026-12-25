@@ -135,7 +135,7 @@ def dibujar(nombre, x0, z0, x1, z1, mpp, detalle):
     ft = fuente(64 if detalle else 44); fs = fuente(26 if detalle else 20, False)
     d.rectangle((0, 0, W, 108 if detalle else 80), fill=(20, 24, 30, 210))
     d.text((32, 54 if detalle else 40), 'MATANZAS · bosquejo del mundo de ARTÍFICE' if detalle else 'MUNICIPIO DE MATANZAS · bosquejo', font=ft, fill=(250, 238, 214), anchor='lm')
-    d.text((W - 32, 54 if detalle else 40), '© colaboradores de OpenStreetMap (ODbL) · relieve NASA SRTM', font=fs, fill=(220, 210, 190), anchor='rm')
+    d.text((W - 32, 54 if detalle else 40), '© OpenStreetMap (ODbL) · edificios Overture 2026-12 · relieve Copernicus GLO-30', font=fs, fill=(220, 210, 190), anchor='rm')
     largo = 500 if detalle else 5000
     lx = 40; ly = H - 50
     d.rectangle((lx - 12, ly - 44, lx + largo / mpp + 60, ly + 22), fill=(255, 255, 255, 210))
