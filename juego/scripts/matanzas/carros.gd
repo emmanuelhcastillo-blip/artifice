@@ -86,6 +86,8 @@ func _armar() -> void:
 		var vis: Node3D = almendron_glb(col, techo, mat, ruedas, uso, rng.randf() * 10.0) if almendron else lada_glb(col, ruedas, uso, rng.randf() * 10.0)
 		var cuerpo := _cuerpo(vis, Vector3(1.98 if almendron else 1.62, 1.48, largo))
 		add_child(cuerpo)
+		# humo del escape: más oscuro y más espeso en los almendrones viejos
+		cuerpo.add_child(_humo(largo, 0.75 if almendron else 0.45, uso))
 		carros.append({"cuerpo": cuerpo, "s": _total * k / n + rng.randf() * 3.0, "largo": largo, "ruedas": ruedas,
 				"radio": R_RUEDA if almendron else 0.3})
 	# guaguas paradas junto al parque en Santa Teresa, de frente al norte
@@ -277,6 +279,60 @@ func _en(s: float) -> Array:
 	return [a.lerp(b, t), (b - a).normalized()]
 
 
+static var _mat_humo: StandardMaterial3D
+
+
+## Penacho de humo detrás del carro. Partículas por CPU: funcionan igual en todos los teléfonos.
+func _humo(largo: float, espeso: float, uso: float) -> CPUParticles3D:
+	var h := CPUParticles3D.new()
+	h.name = "Humo"
+	h.position = Vector3(0.45, 0.32, -largo * 0.5 - 0.05)
+	h.amount = 18
+	h.lifetime = 1.8
+	h.local_coords = false
+	h.direction = Vector3(0, 0.25, -1)
+	h.spread = 18.0
+	h.initial_velocity_min = 0.4
+	h.initial_velocity_max = 0.9
+	h.gravity = Vector3(0, 0.35, 0)
+	h.damping_min = 0.4
+	h.damping_max = 0.8
+	h.scale_amount_min = 0.25
+	h.scale_amount_max = 0.4
+	var crece := Curve.new()
+	crece.add_point(Vector2(0, 0.35))
+	crece.add_point(Vector2(1, 1.6))
+	h.scale_amount_curve = crece
+	var g := Gradient.new()
+	var gris := lerpf(0.82, 0.42, clampf(uso * espeso * 1.3, 0.0, 1.0))
+	g.set_color(0, Color(gris, gris, gris * 1.03, 0.6 * espeso + 0.25))
+	g.set_color(1, Color(gris + 0.15, gris + 0.15, gris + 0.17, 0.0))
+	h.color_ramp = g
+	var q := QuadMesh.new()
+	q.size = Vector2(0.9, 0.9)
+	if _mat_humo == null:
+		_mat_humo = StandardMaterial3D.new()
+		_mat_humo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_mat_humo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_mat_humo.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		_mat_humo.vertex_color_use_as_albedo = true
+		var gt := GradientTexture2D.new()
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(1.0, 0.5)
+		var gg := Gradient.new()
+		gg.set_color(0, Color(1, 1, 1, 1))
+		gg.set_color(1, Color(1, 1, 1, 0))
+		gt.gradient = gg
+		gt.width = 64
+		gt.height = 64
+		_mat_humo.albedo_texture = gt
+	q.material = _mat_humo
+	h.mesh = q
+	h.visibility_aabb = AABB(Vector3(-3, -1, -6), Vector3(6, 4, 8))
+	return h
+
+
 func _physics_process(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	var yo := cam.global_position if cam else Vector3.ZERO
@@ -298,6 +354,14 @@ func _physics_process(delta: float) -> void:
 		var yo_l := to_local(yo)
 		if Vector2(yo_l.x + _ox, yo_l.z + _oz).distance_to(delante) < 2.6:
 			v = 0.0
+		var h := b.get_node_or_null("Humo") as CPUParticles3D
+		if h:
+			# al arrancar después de parar suelta una bocanada más negra
+			var antes: float = c.get("v_antes", VEL)
+			c["bocanada"] = 1.2 if v > 0.0 and antes == 0.0 else maxf(0.0, float(c.get("bocanada", 0.0)) - delta)
+			h.speed_scale = 1.0 + float(c["bocanada"]) * 1.5
+			h.emitting = b.global_position.distance_to(yo) < 45.0
+			c["v_antes"] = v
 		c["s"] = float(c["s"]) + v * delta
 		for r_mi: Node3D in c["ruedas"]:
 			r_mi.rotation.x -= v * delta / float(c["radio"])

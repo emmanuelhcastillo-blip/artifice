@@ -26,6 +26,7 @@ var _mouse_mirar := Vector2.ZERO
 
 
 func _ready() -> void:
+	add_to_group("jugador")
 	var forma := CapsuleShape3D.new()
 	forma.radius = RADIO
 	forma.height = ALTO

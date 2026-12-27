@@ -109,6 +109,8 @@ static func montar(tesela: Node3D, origen: Vector3) -> void:
 	_monumento(raiz, ox, oz)
 	# gente en el parque
 	MtzPersonas.montar(raiz, d, ox, oz)
+	# palomas y perros callejeros
+	MtzVida.montar(raiz, ox, oz)
 	# carros dando la vuelta al parque, guaguas paradas y baches
 	MtzCarros.montar(tesela, ox, oz)
 	# Leda y el cisne: pedestal bajo dentro de su fuente (sin foto de cerca todavía)
