@@ -41,7 +41,8 @@ static func montar(raiz: Node3D, origen: Vector3) -> void:
 	var bancos: Array = []
 	for b in d.get("bancos", []):
 		var p := Vector2(b[0], b[1])
-		var hacia := (centro - p).normalized()
+		# los bancos del borde de los canteros dan la espalda al césped y miran al paseo
+		var hacia := Vector2(b[2], b[3]) if b.size() >= 4 else (centro - p).normalized()
 		var bas := Basis(Vector3.UP, atan2(hacia.x, hacia.y))
 		bancos.append(Transform3D(bas, Vector3(p.x - ox, MtzDatos.alt(p.x, p.y) + 0.12, p.y - oz)))
 	if banco_malla:
@@ -86,8 +87,12 @@ static func montar(raiz: Node3D, origen: Vector3) -> void:
 	for t: Transform3D in faroles:
 		sombras.append([t.origin + Vector3(0, suelo - 0.12, 0), 0.35, 1.2, 0.6])
 	MtzSombras.lote(raiz, sombras, 200.0)
-	# piso de losas claras en todo el parque
-	_piso(raiz, d.get("plaza", {}).get("borde", []), ox, oz)
+	# piso de losas claras en todo el parque, menos los cuatro canteros de césped
+	var canteros: Array = d.get("canteros", [])
+	_piso(raiz, d.get("plaza", {}).get("borde", []), ox, oz, canteros)
+	# canteros: césped, bordillo blanco y baranda baja de hierro negro en celosía
+	# (video «Cuba en 360» del parque que mandó Emmanuel, 27 dic. 2026)
+	_canteros(raiz, canteros, ox, oz)
 	# monumento a Martí y la Libertad (Salvatore Buemi, 1909), según OSM y fotos de 2011
 	_monumento(raiz, ox, oz)
 	# gente en el parque
@@ -394,7 +399,7 @@ static func _cesped() -> ShaderMaterial:
 
 
 ## Losas claras sobre todo el parque, en celdas que siguen el relieve.
-static func _piso(raiz: Node3D, borde: Array, ox: float, oz: float) -> void:
+static func _piso(raiz: Node3D, borde: Array, ox: float, oz: float, canteros := []) -> void:
 	if borde.size() < 3:
 		return
 	var poli := PackedVector2Array()
@@ -405,6 +410,12 @@ static func _piso(raiz: Node3D, borde: Array, ox: float, oz: float) -> void:
 		poli.append(v)
 		mn = mn.min(v)
 		mx = mx.max(v)
+	var huecos: Array = []
+	for ct in canteros:
+		var pc := PackedVector2Array()
+		for q in ct:
+			pc.append(Vector2(q[0], q[1]))
+		huecos.append(pc)
 	var cap := MtzCapa.new()
 	var paso := 1.5
 	var col := Color(1, 1, 1)
@@ -412,7 +423,14 @@ static func _piso(raiz: Node3D, borde: Array, ox: float, oz: float) -> void:
 	while x < mx.x:
 		var z := mn.y
 		while z < mx.y:
-			if Geometry2D.is_point_in_polygon(Vector2(x + paso * 0.5, z + paso * 0.5), poli):
+			var cel := Vector2(x + paso * 0.5, z + paso * 0.5)
+			var libre := Geometry2D.is_point_in_polygon(cel, poli)
+			if libre:
+				for ct: PackedVector2Array in huecos:
+					if Geometry2D.is_point_in_polygon(cel, ct):
+						libre = false
+						break
+			if libre:
 				var a := cap.punto(Vector3(x - ox, MtzDatos.alt(x, z) + 0.1, z - oz), Vector3.UP, col, Vector2(x, z))
 				var b := cap.punto(Vector3(x + paso - ox, MtzDatos.alt(x + paso, z) + 0.1, z - oz), Vector3.UP, col, Vector2(x + paso, z))
 				var c := cap.punto(Vector3(x + paso - ox, MtzDatos.alt(x + paso, z + paso) + 0.1, z + paso - oz), Vector3.UP, col, Vector2(x + paso, z + paso))
@@ -424,3 +442,97 @@ static func _piso(raiz: Node3D, borde: Array, ox: float, oz: float) -> void:
 		return
 	var mi := _malla_capa(raiz, cap, MtzMat.m["plaza"], false)
 	mi.name = "PisoParque"
+
+
+## Canteros de césped del parque: el césped un poco alto, un bordillo blanco de hormigón y encima
+## una baranda baja de hierro negro en celosía, con un poste cada tramo. Los bancos quedan por
+## fuera, de espaldas a la baranda, como en el video.
+static func _canteros(raiz: Node3D, canteros: Array, ox: float, oz: float) -> void:
+	if canteros.is_empty():
+		return
+	var verde := MtzCapa.new()
+	var bordillo := MtzCapa.new()
+	var baranda := MtzCapa.new()
+	var choque := MtzCapa.new()
+	var blanco := Color(0.95, 0.94, 0.9)
+	var negro := Color(0.07, 0.07, 0.075)
+	var HB := 0.24
+	var HR := 0.38
+	var VERDE := Color(0.66, 0.8, 0.36)
+	for ct in canteros:
+		var poli := PackedVector2Array()
+		for q in ct:
+			poli.append(Vector2(q[0], q[1]))
+		if poli.size() > 3 and poli[0].distance_to(poli[poli.size() - 1]) < 0.01:
+			poli.remove_at(poli.size() - 1)
+		if Geometry2D.is_polygon_clockwise(poli):
+			poli.reverse()
+		var y := MtzDatos.alt(poli[0].x, poli[0].y)
+		for v in poli:
+			y = maxf(y, MtzDatos.alt(v.x, v.y))
+		# césped
+		var idx := Geometry2D.triangulate_polygon(poli)
+		for i in range(0, idx.size(), 3):
+			var a := poli[idx[i]]
+			var b := poli[idx[i + 1]]
+			var c := poli[idx[i + 2]]
+			var pa := verde.punto(Vector3(a.x - ox, y + HB - 0.04, a.y - oz), Vector3.UP, VERDE, Vector2(a.x, a.y))
+			var pb := verde.punto(Vector3(b.x - ox, y + HB - 0.04, b.y - oz), Vector3.UP, VERDE, Vector2(b.x, b.y))
+			var pc := verde.punto(Vector3(c.x - ox, y + HB - 0.04, c.y - oz), Vector3.UP, VERDE, Vector2(c.x, c.y))
+			verde.tri_n(pa, pb, pc, Vector3.UP)
+		# bordillo y baranda por cada lado
+		var nv := poli.size()
+		for k in nv:
+			var p := poli[k]
+			var q := poli[(k + 1) % nv]
+			var l := p.distance_to(q)
+			if l < 0.05:
+				continue
+			var t := Vector3(q.x - p.x, 0, q.y - p.y) / l
+			# normal hacia fuera (polígono en sentido antihorario visto desde arriba con z al sur)
+			var nn := Vector3(t.z, 0, -t.x)
+			var mid := (p + q) * 0.5
+			if Geometry2D.is_point_in_polygon(mid + Vector2(nn.x, nn.z) * 0.2, poli):
+				nn = -nn
+			var o := Vector3(p.x - ox, y, p.y - oz)
+			MtzFachadas._caja(bordillo, o, t, nn, -0.02, l + 0.02, -0.25, HB, -0.34, 0.0, blanco)
+			MtzFachadas._caja(choque, o, t, nn, 0.0, l, -0.25, HB + HR, -0.12, 0.0, blanco)
+			var yb := HB
+			var dr := -0.1
+			# pasamanos y pletina baja
+			MtzFachadas._caja(baranda, o, t, nn, 0.0, l, yb + HR - 0.04, yb + HR, dr - 0.02, dr + 0.02, negro)
+			MtzFachadas._caja(baranda, o, t, nn, 0.0, l, yb + 0.03, yb + 0.06, dr - 0.015, dr + 0.015, negro)
+			# arcos de medio punto que se montan unos sobre otros, como en el video
+			var paso := 0.3
+			var nb := maxi(2, int(round(l / paso)))
+			var w := l / nb
+			var ra := w
+			for j in range(-1, nb):
+				var xc := (j + 1) * w
+				var prev := Vector3.ZERO
+				for m in 7:
+					var ang := PI * m / 6.0
+					var xx := clampf(xc - ra * cos(ang), 0.0, l)
+					var yy := yb + 0.06 + (HR - 0.12) * sin(ang)
+					var pt := o + t * xx + nn * dr + Vector3.UP * yy
+					if m > 0 and prev.distance_to(pt) > 0.01:
+						var dirv := (pt - prev).normalized()
+						var g := Vector3.UP.cross(nn).normalized() * 0.0 + (nn.cross(dirv)).normalized() * 0.012
+						MtzFachadas._cara(baranda, prev - g, pt - g, pt + g, prev + g, nn, negro)
+						MtzFachadas._cara(baranda, prev + g, pt + g, pt - g, prev - g, -nn, negro)
+					prev = pt
+			# postes en las esquinas y cada 2.4 m
+			var npost := maxi(1, int(ceil(l / 2.4)))
+			for j in npost:
+				var xp := j * l / npost
+				MtzFachadas._caja(baranda, o, t, nn, xp - 0.025, xp + 0.025, yb, yb + HR + 0.06, dr - 0.025, dr + 0.025, negro)
+	_malla_capa(raiz, verde, _cesped(), false)
+	_malla_capa(raiz, bordillo, _piedra(), false)
+	_malla_capa(raiz, baranda, MtzMat.comic(null, 1.0, Color(1, 1, 1)), false)
+	var cuerpo := StaticBody3D.new()
+	raiz.add_child(cuerpo)
+	var forma := ConcavePolygonShape3D.new()
+	forma.set_faces(choque.caras())
+	var cs := CollisionShape3D.new()
+	cs.shape = forma
+	cuerpo.add_child(cs)

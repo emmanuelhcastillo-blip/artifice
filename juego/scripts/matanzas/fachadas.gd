@@ -30,9 +30,18 @@ const SPEC := {
 	# cornisa con dentículos y frontón central con el reloj
 	"Palacio de Gobierno": {"color": "e9e3d3", "alto": 13.0, "estilo": "colonial",
 		"palacio": true},
-	# tres plantas de los años cincuenta, verde menta con marcos verdes y planta baja de mármol
-	# gris (foto 5980956413)
-	"PCC Provincial": {"color": "bfe2cf", "alto": 11.0, "estilo": "moderno", "cornisa": true},
+	# Sede del Partido: cuatro niveles, crema en Santa Teresa y amarilla en Milanés, franjas rojas,
+	# soportales de mármol claro y letrero «MATANCEROS EN VICTORIA» (video «Cuba en 360» que mandó
+	# Emmanuel el 27 dic. 2026; en la foto de 2011 era verde menta). Sus dos caras miran al parque
+	# en diagonal, por eso basta con 0,5.
+	"PCC Provincial": {"color": "edba4f", "alto": 14.65, "estilo": "moderno", "propia": "pcc",
+		"propia_min": 0.5, "propia_l": 4.0},
+	# casa amarilla de dos plantas con alero de tejas, al lado de la Botica (mismo video)
+	"Casa amarilla de Milanés": {"color": "e8ba45", "alto": 8.3, "estilo": "colonial",
+		"propia": "casa_amarilla", "propia_min": 0.5},
+	# blanca de tres plantas con zócalo rojo y postigos rojos, cruzando Santa Teresa (mismo video)
+	"Esquina de Santa Teresa y Milanés": {"color": "f2f0e8", "alto": 11.8, "estilo": "colonial",
+		"propia": "esquina_noroeste"},
 }
 
 
@@ -45,7 +54,7 @@ static func buscar(nombre: String) -> Dictionary:
 static func relieve(capa: MtzCapa, s: Dictionary, p: Vector2, q: Vector2, nor: Vector3,
 		base: float, h: float, ox: float, oz: float) -> bool:
 	var l := p.distance_to(q)
-	if l < 5.0:
+	if l < minf(5.0, float(s.get("propia_l", 5.0))):
 		return false
 	var medio := (p + q) * 0.5
 	var hacia := (PARQUE - medio).normalized()
@@ -56,7 +65,7 @@ static func relieve(capa: MtzCapa, s: Dictionary, p: Vector2, q: Vector2, nor: V
 			palacio_lado(capa, o, t, nor, l, h)
 			return true
 		return false
-	if s.has("propia") and l > 8.0 and Vector2(nor.x, nor.z).dot(hacia) > 0.7:
+	if s.has("propia") and l > float(s.get("propia_l", 8.0)) and Vector2(nor.x, nor.z).dot(hacia) > float(s.get("propia_min", 0.7)):
 		return MtzParque.hacer(capa, s["propia"], o, t, nor, l)
 	if s.get("palacio", false) and l > 30.0:
 		palacio(capa, o, t, nor, l, h)

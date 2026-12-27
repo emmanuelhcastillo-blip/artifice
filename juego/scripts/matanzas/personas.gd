@@ -59,7 +59,7 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 	for k in mini(7, bancos.size()):
 		var b: Array = bancos[(k * 5 + 3) % bancos.size()]
 		var bp := Vector2(b[0], b[1])
-		var hacia := (centro - bp).normalized()
+		var hacia := Vector2(b[2], b[3]) if b.size() >= 4 else (centro - bp).normalized()
 		var p := _nueva(escena, shader)
 		var n: Node3D = p["nodo"]
 		# la pose sentada deja la cadera 0.33 m detrás de los pies y a 0.54 m de altura: con la raíz

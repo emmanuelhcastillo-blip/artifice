@@ -59,3 +59,4 @@ No se exige atribución; se acredita igualmente. El texto legal CC0 está en el 
 - Las caras, los bancos y las sombras de contacto son dibujo propio por código.
 
 - Botica francesa Triolet (Museo Farmacéutico): foto de Radio 26 (radio26.cu), marzo de 2025. Solo referencia de modelado, no se usa como textura.
+- Esquina de Milanés y Santa Teresa (sede del Partido, casa amarilla, edificio blanco de ventanas rojas) y canteros del Parque de la Libertad con su baranda baja: video «Cuba en 360 · Parque de la Libertad, Matanzas» que nos mandó Emmanuel el 27 dic. 2026. Solo referencia de modelado; no se usa ninguna imagen del video en el juego.

@@ -38,6 +38,17 @@ static func hacer(capa: MtzCapa, cual: String, o: Vector3, t: Vector3, n: Vector
 			salud(capa, o, t, n, l)
 		"severino":
 			san_severino(capa, o, t, n, l)
+		"pcc":
+			if l < 8.0:
+				pcc_esquina(capa, o, t, n, l)
+			elif absf(n.x) > absf(n.z):
+				pcc_santa_teresa(capa, o, t, n, l)
+			else:
+				pcc_milanes(capa, o, t, n, l)
+		"casa_amarilla":
+			casa_amarilla(capa, o, t, n, l)
+		"esquina_noroeste":
+			esquina_noroeste(capa, o, t, n, l)
 		_:
 			return false
 	return true
@@ -847,6 +858,9 @@ static func _vitral(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, a: float, b:
 ## Letras de palo en una rejilla de 4 × 6 (y 8 para tildes): solo las que usan los letreros.
 const LETRAS := {
 	"A": [[0, 0, 2, 6], [2, 6, 4, 0], [1, 2.5, 3, 2.5]],
+	"M": [[0, 0, 0, 6], [0, 6, 2, 3], [2, 3, 4, 6], [4, 6, 4, 0]],
+	"R": [[0, 0, 0, 6], [0, 6, 4, 6], [4, 6, 4, 3], [4, 3, 0, 3], [1.5, 3, 4, 0]],
+	"V": [[0, 6, 2, 0], [2, 0, 4, 6]],
 	"C": [[4, 6, 0, 6], [0, 6, 0, 0], [0, 0, 4, 0]],
 	"E": [[0, 0, 0, 6], [0, 6, 4, 6], [0, 3, 3, 3], [0, 0, 4, 0]],
 	"É": [[0, 0, 0, 6], [0, 6, 4, 6], [0, 3, 3, 3], [0, 0, 4, 0], [1.6, 7, 2.8, 8]],
@@ -920,3 +934,251 @@ static func _celosia(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: float, 
 	while y < y0 + alto - 0.14:
 		_pared(c, o, t, n, x0, x1, y - 0.03, y + 0.03, d + 0.004, col)
 		y += paso
+
+# ---------------------------------------------------------------- esquina de Milanés y Santa Teresa
+# Todo lo de aquí sale del video «Cuba en 360 · Parque de la Libertad» que Emmanuel mandó el
+# 27 dic. 2026 (segundos 7,3 a 11), solo como referencia de modelado. La verja blanca del Martí sale
+# en el mismo video. El árbol tapa parte del edificio blanco de ventanas rojas y el sol da de frente.
+
+const PCC_CREMA := Color(0.94, 0.87, 0.8)
+const PCC_AMARILLO := Color(0.93, 0.73, 0.3)
+const PCC_ROJO := Color(0.74, 0.16, 0.13)
+const PCC_MARMOL := Color(0.8, 0.79, 0.76)
+const PCC_VIDRIO := Color(0.17, 0.2, 0.23)
+
+## Muro con varias filas de huecos: cada franja [y0, y1] lleva solo los huecos que caen dentro,
+## porque _muro solo sabe de una fila.
+static func _muro_filas(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: float, x1: float,
+		cortes: Array, huecos: Array, col: Color) -> void:
+	for i in cortes.size() - 1:
+		var y0: float = cortes[i]
+		var y1: float = cortes[i + 1]
+		var fila: Array = []
+		for h: Array in huecos:
+			if h[2] >= y0 - 0.001 and h[3] <= y1 + 0.001:
+				fila.append(h)
+		_muro(c, o, t, n, x0, x1, y0, y1, fila, col)
+
+
+## Chaflán de la esquina de la sede (el tramo estrecho entre Santa Teresa y Milanés, como en la
+## foto de 2011): crema, pilastras rojas a los dos lados, una ventana por piso y encima de los
+## soportales el cartel grande con una figura oscura.
+static func pcc_esquina(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> void:
+	var hb := 4.2
+	var top := hb + 0.85 + 3.2 * 3.0
+	_pcc_bajo(c, o, t, n, l, hb)
+	var huecos: Array = []
+	var xm := l * 0.5
+	for piso: int in [1, 2]:
+		var y0 := hb + 0.85 + piso * 3.2 + 0.9
+		huecos.append([xm - 0.85, xm + 0.85, y0, y0 + 1.5, false])
+	_muro_filas(c, o, t, n, 0.0, l, [hb + 0.85, hb + 4.05, hb + 7.25, top], huecos, PCC_CREMA)
+	for h: Array in huecos:
+		_pcc_ventana(c, o, t, n, h[0], h[1], h[2], h[3], PCC_CREMA)
+	_pcc_franjas(c, o, t, n, l, hb, top)
+	for xp: float in [0.25, l - 0.25]:
+		_caja(c, o, t, n, xp - 0.25, xp + 0.25, hb, top, 0.0, 0.24, PCC_ROJO)
+	var a := 0.7
+	var b := l - 0.7
+	var yc := hb + 0.95
+	_caja(c, o, t, n, a, b, yc, yc + 3.0, 0.22, 0.27, Color(0.9, 0.88, 0.84))
+	_pared(c, o, t, n, a, b, yc, yc + 0.12, 0.275, PCC_ROJO)
+	var fig := Color(0.13, 0.12, 0.12)
+	MtzFachadas._disco(c, o + n * 0.28, t, n, xm, yc + 2.45, 0.24, fig, 12)
+	_pared(c, o, t, n, xm - 0.42, xm + 0.42, yc + 1.3, yc + 2.18, 0.28, fig)
+	_pared(c, o, t, n, xm - 0.32, xm + 0.32, yc + 0.25, yc + 1.32, 0.28, fig)
+	_pared(c, o, t, n, xm + 0.42, xm + 0.85, yc + 1.95, yc + 2.12, 0.28, fig)
+	# caseta de la escalera en la azotea
+	_caja(c, o, t, n, -1.0, l + 1.0, top, top + 2.3, -5.5, -1.5, Color(0.93, 0.92, 0.88))
+	_caja(c, o, t, n, -1.2, l + 1.2, top + 2.3, top + 2.55, -5.7, -1.3, Color(0.97, 0.96, 0.93))
+
+
+## Planta baja de la sede: pilares de mármol claro y fondo hundido con puertas de cristal.
+static func _pcc_bajo(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float, hb: float) -> void:
+	var nb := maxi(2, int(round(l / 3.6)))
+	var bw := l / nb
+	_pared(c, o, t, n, 0.0, l, 0.0, hb, -1.4, Color(0.3, 0.29, 0.28))
+	MtzFachadas._plano(c, o, t, n, 0.0, l, -1.4, 0.0, hb, Vector3.DOWN, Color(0.55, 0.53, 0.5))
+	MtzFachadas._plano(c, o, t, n, 0.0, l, -1.4, 0.0, 0.02, Vector3.UP, Color(0.62, 0.6, 0.57))
+	for k in nb:
+		var a := k * bw + 0.55
+		var b := (k + 1) * bw - 0.55
+		# puerta de cristal con marco de aluminio
+		_pared(c, o, t, n, a + 0.2, b - 0.2, 0.0, 2.7, -1.38, PCC_VIDRIO)
+		_marco(c, o, t, n, a + 0.2, b - 0.2, 0.0, 2.7, 0.07, -1.37 + 0.03, Color(0.72, 0.72, 0.7))
+		_pared(c, o, t, n, (a + b) * 0.5 - 0.03, (a + b) * 0.5 + 0.03, 0.0, 2.7, -1.33, Color(0.72, 0.72, 0.7))
+	for k in nb + 1:
+		var xp := clampf(k * bw, 0.3, l - 0.3)
+		_caja(c, o, t, n, xp - 0.3, xp + 0.3, 0.0, hb, -0.1, 0.15, PCC_MARMOL)
+		_pared(c, o, t, n, xp - 0.3, xp + 0.3, 1.2, 1.23, 0.155, PCC_MARMOL * 0.85)
+		_pared(c, o, t, n, xp - 0.3, xp + 0.3, 2.5, 2.53, 0.155, PCC_MARMOL * 0.85)
+
+
+## Ventana de los años cincuenta: hueco con cristal oscuro, montante y marco blanco.
+static func _pcc_ventana(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, a: float, b: float, y0: float,
+		y1: float, muro: Color) -> void:
+	_hueco(c, o, t, n, [a, b, y0, y1, false], 0.18, muro, PCC_VIDRIO)
+	var blanco := Color(0.96, 0.95, 0.92)
+	_pared(c, o, t, n, (a + b) * 0.5 - 0.03, (a + b) * 0.5 + 0.03, y0, y1, -0.16, blanco)
+	_pared(c, o, t, n, a, b, y1 - 0.45, y1 - 0.4, -0.16, blanco)
+	_marco(c, o, t, n, a, b, y0, y1, 0.09, 0.06, blanco)
+	_caja(c, o, t, n, a - 0.12, b + 0.12, y0 - 0.1, y0, 0.0, 0.16, blanco)
+
+
+## Remate común de la sede: losa blanca volada arriba y franjas rojas en los forjados.
+static func _pcc_franjas(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float, hb: float, top: float) -> void:
+	_caja(c, o, t, n, 0.0, l, hb, hb + 0.85, 0.0, 0.2, PCC_ROJO)
+	_caja(c, o, t, n, 0.0, l, hb + 3.25, hb + 3.55, 0.0, 0.14, PCC_ROJO)
+	_caja(c, o, t, n, -0.1, l + 0.1, top, top + 0.38, 0.0, 0.55, Color(0.97, 0.96, 0.93))
+	_caja(c, o, t, n, -0.1, l + 0.1, top - 0.03, top, 0.0, 0.5, TINTA)
+
+
+## Sede del Partido, cara de Santa Teresa: crema claro, cuatro niveles, baranda corrida en el
+## segundo piso y pilastra roja donde empieza el chaflán (en la foto de 2011 era verde menta).
+static func pcc_santa_teresa(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> void:
+	var hb := 4.2
+	var top := hb + 0.85 + 3.2 * 3.0
+	_pcc_bajo(c, o, t, n, l, hb)
+	var huecos: Array = []
+	var nv := maxi(2, int(round(l / 4.4)))
+	for piso in 3:
+		var y0 := hb + 0.85 + piso * 3.2 + 0.9
+		for k in nv:
+			var xc := (k + 0.5) * l / nv
+			huecos.append([xc - 0.85, xc + 0.85, y0, y0 + 1.5, false])
+	_muro_filas(c, o, t, n, 0.0, l, [hb + 0.85, hb + 4.05, hb + 7.25, top], huecos, PCC_CREMA)
+	for h: Array in huecos:
+		_pcc_ventana(c, o, t, n, h[0], h[1], h[2], h[3], PCC_CREMA)
+	_pcc_franjas(c, o, t, n, l, hb, top)
+	_caja(c, o, t, n, 0.2, l - 0.6, hb + 3.55, hb + 3.65, 0.0, 0.7, Color(0.9, 0.88, 0.84))
+	_reja(c, o, t, n, 0.3, l - 0.7, hb + 3.65, 0.95, 0.66, HIERRO, 0.14)
+	_caja(c, o, t, n, l - 0.5, l, hb, top, 0.0, 0.22, PCC_ROJO)
+	_caja(c, o, t, n, 0.0, 0.25, hb, top, 0.0, 0.12, PCC_ROJO * 0.95)
+	# cartelito blanco con raya roja sobre el soportal, cerca de la esquina
+	_caja(c, o, t, n, l - 5.0, l - 1.6, hb + 0.1, hb + 0.75, 0.2, 0.26, Color(0.95, 0.94, 0.92))
+	_pared(c, o, t, n, l - 4.8, l - 1.8, hb + 0.33, hb + 0.52, 0.265, PCC_ROJO)
+
+
+## Sede del Partido, cara de Milanés: amarilla, ventanas más estrechas y tupidas, y encima de los
+## soportales el letrero rojo «MATANCEROS EN VICTORIA» sobre la franja roja.
+static func pcc_milanes(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> void:
+	var hb := 4.2
+	var top := hb + 0.85 + 3.2 * 3.0
+	_pcc_bajo(c, o, t, n, l, hb)
+	var huecos: Array = []
+	var nv := maxi(3, int(round((l - 0.6) / 2.8)))
+	for piso in 3:
+		var y0 := hb + 0.85 + piso * 3.2 + 0.9
+		for k in nv:
+			var xc := 0.6 + (k + 0.5) * (l - 0.6) / nv
+			huecos.append([xc - 0.55, xc + 0.55, y0, y0 + 1.5, false])
+	var pisos := [hb + 0.85, hb + 4.05, hb + 7.25, top]
+	_muro_filas(c, o, t, n, 0.0, l, pisos, huecos, PCC_AMARILLO)
+	for h: Array in huecos:
+		_pcc_ventana(c, o, t, n, h[0], h[1], h[2], h[3], PCC_AMARILLO)
+	_pcc_franjas(c, o, t, n, l, hb, top)
+	_caja(c, o, t, n, 0.0, 0.6, hb, top, 0.0, 0.22, PCC_ROJO)
+	_caja(c, o, t, n, l - 0.25, l, hb, top, 0.0, 0.12, PCC_ROJO * 0.95)
+	# letrero: tablero blanco con letras rojas
+	_caja(c, o, t, n, 1.0, l - 0.6, hb + 0.12, hb + 0.73, 0.2, 0.25, Color(0.97, 0.96, 0.94))
+	_texto(c, o, t, n, "MATANCEROS EN VICTORIA", (1.0 + l - 0.6) * 0.5, hb + 0.24, 0.38, 0.255, PCC_ROJO)
+
+
+## Casa amarilla de dos plantas en la esquina de Milanés y Santa Teresa, al lado de la Botica, con
+## las señales de tráfico en su esquina. Alero de tejas, puertas altas con balconcito arriba y
+## ventanas con reja abajo (en 2011 tenía las puertas azules y el cartel de Inmobiliaria del Turismo).
+static func casa_amarilla(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> void:
+	var amarillo := Color(0.91, 0.73, 0.27)
+	var blanco := Color(0.97, 0.95, 0.88)
+	var puerta := Color(0.36, 0.47, 0.6)
+	var teja := Color(0.66, 0.33, 0.22)
+	var hb := 4.3
+	var ha := 8.1
+	var nb := maxi(2, int(round(l / 3.7)))
+	var bw := l / nb
+	var bajo: Array = []
+	var alto: Array = []
+	for k in nb:
+		var xc := (k + 0.5) * bw
+		bajo.append([xc - 0.65, xc + 0.65, 0.3, 3.4, false])
+		alto.append([xc - 0.6, xc + 0.6, hb + 0.3, hb + 2.9, false])
+	_muro_filas(c, o, t, n, 0.0, l, [0.0, hb, ha], bajo + alto, amarillo)
+	_caja(c, o, t, n, 0.0, l, 0.0, 0.3, 0.0, 0.08, amarillo * 0.78)
+	for k in nb:
+		var h: Array = bajo[k]
+		_hueco(c, o, t, n, h, 0.25, amarillo, OSCURO)
+		if k == nb - 1:
+			_puerta(c, o, t, n, h[0] + 0.03, h[1] - 0.03, h[2], h[3], -0.22, Color(0.42, 0.3, 0.2))
+		else:
+			_reja(c, o, t, n, h[0] + 0.04, h[1] - 0.04, h[2] + 0.1, h[3] - h[2] - 0.15, -0.05, HIERRO, 0.11)
+		_marco(c, o, t, n, h[0], h[1], h[2], h[3], 0.1, 0.05, blanco)
+		var a: Array = alto[k]
+		_hueco(c, o, t, n, a, 0.25, amarillo, OSCURO)
+		_puerta(c, o, t, n, a[0] + 0.03, a[1] - 0.03, a[2], a[3], -0.22, puerta)
+		_marco(c, o, t, n, a[0], a[1], a[2], a[3], 0.1, 0.05, blanco)
+		# balconcito de hierro sobre losa
+		_caja(c, o, t, n, a[0] - 0.3, a[1] + 0.3, a[2] - 0.12, a[2], 0.0, 0.55, amarillo * 0.85)
+		_reja(c, o, t, n, a[0] - 0.25, a[1] + 0.25, a[2], 0.95, 0.52, HIERRO, 0.12)
+	# faja entre plantas, cornisa fina y alero de tejas
+	_caja(c, o, t, n, 0.0, l, hb - 0.05, hb + 0.1, 0.0, 0.12, amarillo * 1.05)
+	_caja(c, o, t, n, 0.0, l, ha - 0.25, ha, 0.0, 0.2, blanco)
+	_caja(c, o, t, n, -0.1, l + 0.1, ha, ha + 0.1, 0.0, 0.6, teja * 0.8)
+	var y := ha + 0.1
+	var d := 0.6
+	while d > -0.6:
+		_caja(c, o, t, n, -0.1, l + 0.1, y, y + 0.12, d - 0.32, d, teja * (0.9 + 0.1 * sin(d * 9.0)))
+		y += 0.11
+		d -= 0.3
+	# farol de pared y poste de señales en la esquina de Santa Teresa
+	_farol(c, o, t, n, l - 0.45, 3.65)
+	_caja(c, o, t, n, l - 0.3, l - 0.22, 0.0, 3.1, 0.9, 0.98, Color(0.55, 0.56, 0.58))
+	for k in 3:
+		var ys := 1.7 + k * 0.42
+		_caja(c, o, t, n, l - 0.62, l + 0.1, ys, ys + 0.34, 0.99, 1.02, Color(0.2, 0.36, 0.7) if k != 1 else Color(0.95, 0.95, 0.95))
+		_pared(c, o, t, n, l - 0.55, l + 0.03, ys + 0.13, ys + 0.2, 1.025, Color(0.95, 0.95, 0.95) if k != 1 else Color(0.2, 0.36, 0.7))
+
+
+## Edificio blanco de tres plantas en la esquina de Santa Teresa con Milanés, cara al parque:
+## zócalo rojo, puertas altas oscuras abajo, ventanas con postigos rojos arriba y balcón con
+## balaustrada en la última planta. El árbol del parque tapa la parte de arriba en el video.
+static func esquina_noroeste(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> void:
+	var blanco := Color(0.95, 0.94, 0.91)
+	var rojo := Color(0.72, 0.16, 0.14)
+	var oscuro := Color(0.2, 0.19, 0.18)
+	var nb := maxi(3, int(round(l / 3.2)))
+	var bw := l / nb
+	var hb := 4.6
+	var h1 := hb + 3.9
+	var ha := h1 + 3.6
+	var bajo: Array = []
+	var p1: Array = []
+	var p2: Array = []
+	for k in nb:
+		var xc := (k + 0.5) * bw
+		bajo.append([xc - 0.75, xc + 0.75, 0.0, 3.6, false])
+		p1.append([xc - 0.62, xc + 0.62, hb + 0.4, hb + 3.2, false])
+		p2.append([xc - 0.58, xc + 0.58, h1 + 0.35, h1 + 2.9, false])
+	_muro_filas(c, o, t, n, 0.0, l, [0.0, hb, h1, ha], bajo + p1 + p2, blanco)
+	# zócalo rojo
+	_caja(c, o, t, n, 0.0, l, 0.0, 1.0, 0.0, 0.06, rojo)
+	_pared(c, o, t, n, 0.0, l, 1.0, 1.04, 0.062, TINTA)
+	for k in nb:
+		var h: Array = bajo[k]
+		_hueco(c, o, t, n, h, 0.3, blanco, OSCURO)
+		_puerta(c, o, t, n, h[0] + 0.03, h[1] - 0.03, 0.0, h[3], -0.27, oscuro)
+		_marco(c, o, t, n, h[0], h[1], h[2], h[3], 0.12, 0.06, blanco * 1.02)
+		for a: Array in [p1[k], p2[k]]:
+			_hueco(c, o, t, n, a, 0.24, blanco, OSCURO)
+			_persiana(c, o, t, n, a[0] + 0.02, a[1] - 0.02, a[2], a[3], -0.2, rojo)
+			_marco(c, o, t, n, a[0], a[1], a[2], a[3], 0.12, 0.06, blanco * 1.02)
+			_caja(c, o, t, n, a[0] - 0.25, a[1] + 0.25, a[3] + 0.12, a[3] + 0.3, 0.0, 0.2, blanco * 0.97)
+	# molduras entre plantas
+	_cornisa(c, o, t, n, 0.0, l, hb - 0.25, 0.35, blanco)
+	_caja(c, o, t, n, 0.0, l, h1 - 0.1, h1 + 0.1, 0.0, 0.16, blanco * 0.97)
+	# balcón corrido con balaustrada en la última planta
+	_caja(c, o, t, n, 0.0, l, h1 + 0.1, h1 + 0.28, 0.0, 0.85, blanco * 0.93)
+	_balaustrada(c, o, t, n, 0.1, l - 0.1, h1 + 0.28, 0.95, 0.6, 0.8, blanco)
+	# cornisa y pretil
+	_cornisa(c, o, t, n, 0.0, l, ha, 0.5, blanco)
+	_caja(c, o, t, n, 0.0, l, ha + 0.5, ha + 1.1, -0.05, 0.2, blanco)
+	_caja(c, o, t, n, 0.0, l, ha + 1.1, ha + 1.2, -0.05, 0.26, blanco * 1.02)
