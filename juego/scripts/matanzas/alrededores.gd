@@ -475,14 +475,14 @@ static func _tronco(c: MtzCapa, base_c: Vector3, r0: float, r1: float, alto: flo
 
 ## Rueda dentada de hierro: llanta con dientes, cuatro rayos y maza, de pie y apoyada en el cantero.
 static func _rueda(c: MtzCapa, donde: Vector2, ceiba: Vector3, ox: float, oz: float) -> void:
-	var r := 1.35
-	var y := MtzDatos.alt(donde.x, donde.y) + 0.2
+	var r := 1.25
+	var y := MtzDatos.alt(donde.x, donde.y) + 0.05
 	var fuera := (Vector3(donde.x - ox, 0, donde.y - oz) - Vector3(ceiba.x, 0, ceiba.z))
 	fuera.y = 0.0
 	fuera = fuera.normalized()
-	var cen := Vector3(ceiba.x, y, ceiba.z) + fuera * 2.05 + Vector3.UP * 0.93
+	var cen := Vector3(ceiba.x, y, ceiba.z) + fuera * 2.8 + Vector3.UP * (r * cos(deg_to_rad(24.0)))
 	var t := fuera.cross(Vector3.UP).normalized()
-	var inc := Basis(t, deg_to_rad(-52.0))
+	var inc := Basis(t, deg_to_rad(-24.0))
 	var n := inc * fuera
 	var up := inc * Vector3.UP
 	var g := 0.06
@@ -558,7 +558,7 @@ static func _carrito(c: MtzCapa, p: Vector2, col: Color, ox: float, oz: float, k
 	var t := Vector3(0, 0, 1)
 	var o0 := o - t * 0.8
 	var chapa := Color(0.72, 0.74, 0.76)
-	var zinc := Color(0.5, 0.52, 0.55)
+	var zinc := Color(0.47, 0.46, 0.44)
 	MtzParque._caja(c, o0, t, n, 0.0, 1.6, 0.25, 1.05, -0.5, 0.45, col)
 	MtzParque._caja(c, o0, t, n, -0.03, 1.63, 1.05, 1.1, -0.53, 0.5, chapa)
 	# cartel pintado en el frente
