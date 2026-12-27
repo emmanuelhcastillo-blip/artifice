@@ -29,5 +29,5 @@ Todo lo de abajo tiene licencia CC0 (dominio público) salvo que se diga otra co
 
 ## Fachadas variadas y reja del monumento (diciembre de 2026)
 
-- Texturas nuevas de **Poly Haven** (CC0 1.0): coral_fort_wall_02 (piedra coralina), castle_brick_02_red (ladrillo a la vista), distressed_painted_planks (puertas de tablones), concrete_wall_008 (paneles prefabricados).
+- Texturas nuevas de **Poly Haven** (CC0 1.0): coral_fort_wall_02 (piedra coralina) y castle_brick_02_red (ladrillo a la vista), juntas en recursos/texturas/piedra_ladrillo. Las puertas de tablones y los paneles prefabricados se dibujan en el shader, sin textura.
 - Reja blanca del monumento a Martí modelada a partir de la foto y la nota de *Girón* «Parque de La Libertad: Una transformación necesaria en Matanzas» (4 de septiembre de 2018), usada solo como referencia, sin copiar la imagen al juego.
