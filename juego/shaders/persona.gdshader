@@ -216,22 +216,22 @@ void fragment() {
 			float ang = atan(reposo.x, reposo.z);
 			// mechones anchos y desiguales, de borde oscuro y centro claro, con hebras finas
 			// dentro; el brillo se parte mechón a mechón. Sin rayas parejas de casco.
-			float qx = ang * 7.0 + sin(reposo.y * 14.0 + ang * 2.0) * 0.5;
-			float id = floor(qx);
-			float fx = fract(qx);
+			// pocos volúmenes grandes, como en un cómic: cada lóbulo es casi plano, con su luz arriba
+			// y una sola línea de tinta donde se junta con el de al lado
+			float qx = ang * 3.0 / 6.2832 * 6.0 + 0.7 / 6.2832 * 6.0;
+			float id = floor(qx + 0.5 * sin(reposo.y * 9.0));
+			float fx = fract(qx + 0.5 * sin(reposo.y * 9.0));
 			float hh = fract(sin(id * 12.9898 + 3.7) * 43758.5453);
-			// volumen de cada mechón: claro arriba y en el centro, una línea fina de tinta entre
-			// mechones (no una franja), y las hebras apenas insinuadas
-			float centro = smoothstep(0.0, 0.5, fx) * smoothstep(1.0, 0.5, fx);
-			float raya_t = 1.0 - smoothstep(0.0, 0.06, min(fx, 1.0 - fx));
+			float centro = smoothstep(0.0, 0.45, fx) * smoothstep(1.0, 0.55, fx);
+			float raya_t = 1.0 - smoothstep(0.0, 0.035, min(fx, 1.0 - fx));
 			float oscuro = 1.0 - smoothstep(0.05, 0.3, max(pelo.r, max(pelo.g, pelo.b)));
-			// cómic: color casi plano por mechón, pocas líneas de tinta (una de cada tres juntas)
-			c *= mix(0.94, 1.03, centro) * (0.96 + 0.08 * hh);
-			c *= 1.0 - 0.2 * raya_t * step(0.66, hh);
-			c *= 0.985 + 0.015 * sin(ang * 150.0 + hh * 20.0 + reposo.y * 30.0);
-			c += vec3(0.04, 0.04, 0.05) * centro * oscuro;
-			float brillo = smoothstep(0.03, 0.0, abs(reposo.y - (1.772 + 0.02 * hh))) * centro * step(0.3, hh);
-			c = mix(c, c * 1.8 + vec3(0.05) + vec3(0.12, 0.13, 0.16) * oscuro, brillo * 0.5 * smoothstep(-0.05, 0.05, reposo.z + 0.03));
+			float lado = smoothstep(-0.02, 0.06, reposo.y - 1.66);
+			c *= mix(0.86, 1.0, centro) * (0.97 + 0.06 * hh);
+			c *= 1.0 - 0.3 * raya_t * lado;
+			c += vec3(0.05, 0.05, 0.06) * centro * oscuro;
+			// una mancha de brillo por lóbulo, en la parte alta de delante
+			float brillo = smoothstep(0.025, 0.0, abs(reposo.y - (1.79 + 0.015 * hh))) * smoothstep(0.25, 0.6, centro);
+			c = mix(c, c * 1.6 + vec3(0.06) + vec3(0.12, 0.13, 0.16) * oscuro, brillo * 0.45 * smoothstep(-0.03, 0.06, reposo.z));
 			c *= mix(0.8, 1.0, smoothstep(1.6, 1.72, reposo.y));
 		}
 	} else if (r == 6) {

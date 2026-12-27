@@ -366,9 +366,11 @@ def _piezas(cuerpo, pose, nombre):
                 # mechón a mechón y arriba hay más volumen, para que no parezca un casco
                 d = viejo.co - centro_cab
                 ang = math.atan2(d.x, -d.y)
-                mech = 0.5 + 0.5 * math.sin(ang * 7.0 + noise.noise(viejo.co * 8.0) * 1.8)
-                arriba = max(0.0, min(1.0, (viejo.co.z - ojo.z - 0.05) / 0.07))
-                off = off * (0.9 + 0.2 * mech) + 0.008 * arriba * (0.85 + 0.3 * mech) + 0.0015 * noise.noise(viejo.co * 18.0)
+                # pocos volúmenes grandes (cinco o seis alrededor de la cabeza), no rayas: la
+                # silueta se ondula en lóbulos anchos y arriba el pelo abulta
+                mech = 0.5 + 0.5 * math.sin(ang * 3.0 + 0.7 + noise.noise(viejo.co * 4.0) * 0.8)
+                arriba = max(0.0, min(1.0, (viejo.co.z - ojo.z - 0.04) / 0.08))
+                off = off * (0.85 + 0.35 * mech) + 0.012 * arriba * (0.75 + 0.5 * mech)
             nuevo.co = viejo.co + viejo.normal * off
             nuevo[pz] = t[1]
             nuevos.append(nuevo)

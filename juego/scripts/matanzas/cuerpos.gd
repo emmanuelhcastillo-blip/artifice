@@ -90,6 +90,29 @@ static var _ual := Vector2.ZERO
 static var _rest_ual := {}
 
 
+## El Idle del maniquí UAL está en guardia: pies a más de medio metro y rodillas dobladas 24°,
+## que en estos cuerpos se lee como gente agachada, en postura de cangrejo. En las poses de pie
+## se llevan las piernas casi al reposo (rectas, pies bajo la cadera) y la cadera sube lo mismo.
+const ENDEREZA := 0.8
+static func _enderezar(a: Animation, sk: Skeleton3D, cadera_reposo: float) -> void:
+	for i in a.get_track_count():
+		var hueso := str(a.track_get_path(i)).get_slice(":", 1)
+		var es_pierna := hueso.begins_with("DEF-thigh") or hueso.begins_with("DEF-shin") or hueso.begins_with("DEF-foot") or hueso.begins_with("DEF-toe")
+		if a.track_get_type(i) == Animation.TYPE_ROTATION_3D and es_pierna:
+			var b := sk.find_bone(hueso)
+			if b < 0:
+				continue
+			var q0 := sk.get_bone_rest(b).basis.get_rotation_quaternion()
+			for k in a.track_get_key_count(i):
+				var q: Quaternion = a.track_get_key_value(i, k)
+				a.track_set_key_value(i, k, q.slerp(q0, ENDEREZA).normalized())
+		elif a.track_get_type(i) == Animation.TYPE_POSITION_3D and hueso == "DEF-hips":
+			for k in a.track_get_key_count(i):
+				var v: Vector3 = a.track_get_key_value(i, k)
+				v.z = lerpf(v.z, cadera_reposo - 0.006, ENDEREZA)
+				a.track_set_key_value(i, k, v)
+
+
 ## Giro de reposo global de cada hueso y el nombre de su padre.
 static func _rest_global(sk: Skeleton3D) -> Dictionary:
 	var d := {}
@@ -160,6 +183,8 @@ static func _biblioteca(nombre: String, sk: Skeleton3D = null) -> AnimationLibra
 			elif a.track_get_type(i) == Animation.TYPE_SCALE_3D:
 				a.remove_track(i)
 			i -= 1
+		if not rb.is_empty() and (an.begins_with("Idle") or an == "Spell_Simple_Idle"):
+			_enderezar(a, sk, cuerpo.x)
 		lib.add_animation(an, a)
 	_bibliotecas[nombre] = lib
 	return lib

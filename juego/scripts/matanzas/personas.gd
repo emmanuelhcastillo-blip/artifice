@@ -22,6 +22,8 @@ var _rango_t := 0.0
 static var forzar_cuerpo := ""
 
 var gente: Array = []   # cada una: {nodo, anim, ruta, i, sentido, vel, estado}
+var _revisa_cesped := OS.get_environment("REVISA_CESPED") != ""
+var _t_rev := 0.0
 var _canteros: Array = []   # polígonos del césped (mundo xz): nadie lo cruza para ir a un banco
 var _ox := 0.0
 var _oz := 0.0
@@ -813,7 +815,7 @@ func _escenas(escena: PackedScene, shader: Shader, ox: float, oz: float) -> void
 		if k == 0:
 			_hablar(p, ["¡Dale, que se formó!", "¡Súbele a la bocina!", "¡Eso está durísimo!"])
 	# --- bronca: dos discuten cara a cara, uno los separa y la gente hace rueda para mirar
-	var br := Vector2(-114.0, 34.2)
+	var br := Vector2(-114.0, 31.9)   # en medio del paseo entre los dos canteros, no sobre el césped
 	var a := _nueva(escena, shader, "")
 	var b := _nueva(escena, shader, "repartero")
 	_poner_en(a, br + Vector2(-0.5, 0), br + Vector2(1, 0), ox, oz)
@@ -833,7 +835,7 @@ func _escenas(escena: PackedScene, shader: Shader, ox: float, oz: float) -> void
 	_hablar(sep, ["Ya, ya, caballeros...", "¡Tranquilos, que viene la policía!"])
 	for k in 5:
 		var ang := PI * 0.15 + k * PI * 0.32
-		var q := br + Vector2(cos(ang), sin(ang)) * 2.6
+		var q := br + Vector2(cos(ang), sin(ang)) * 2.2
 		var p := _nueva(escena, shader, "nino" if k == 2 else "")
 		_poner_en(p, q, br, ox, oz)
 		p["estado"] = "habla"
@@ -955,7 +957,8 @@ func _nueva(escena: PackedScene, shader: Shader, tipo := "") -> Dictionary:
 	mat.set_shader_parameter("estampado", est if est <= 5 else 0)
 	mat.set_shader_parameter("camisa2", ROPA[(ic + 3 + rng.randi() % 3) % ROPA.size()].lerp(Color.WHITE, 0.3))
 	mat.set_shader_parameter("pantalon", PANTALON[rng.randi() % PANTALON.size()])
-	mat.set_shader_parameter("pelo", PELO[rng.randi() % PELO.size()])
+	var tono := rng.randf()   # en Matanzas casi todo el mundo tiene el pelo negro o castaño oscuro
+	mat.set_shader_parameter("pelo", PELO[0] if tono < 0.58 else (PELO[1] if tono < 0.88 else PELO[2]))
 	mat.set_shader_parameter("cejas_alto", rng.randf_range(-1.0, 1.0))
 	mat.set_shader_parameter("sonrisa", rng.randf_range(0.1, 0.9))
 	mat.set_shader_parameter("ojos_abiertos", rng.randf_range(0.6, 1.0))
@@ -974,9 +977,10 @@ func _nueva(escena: PackedScene, shader: Shader, tipo := "") -> Dictionary:
 		var pe := 0
 		var rp := rng.randf()
 		if mujer:
-			pe = 2 if rp < 0.18 else (4 if rp < 0.33 else 0)
+			pe = 2 if rp < 0.16 else (4 if rp < 0.32 else 0)
 		elif cuerpo != "viejo":
-			pe = 1 if rp < 0.38 else (3 if rp < 0.52 else (2 if rp < 0.6 else (4 if rp < 0.66 else 0)))
+			# hombres: degradado, rapado, afro, trenzas pegadas y algo de corte normal
+			pe = 1 if rp < 0.36 else (3 if rp < 0.56 else (4 if rp < 0.7 else (2 if rp < 0.8 else 0)))
 		mat.set_shader_parameter("peinado", pe)
 		n.set_meta("peinado", pe)
 	for m in n.find_children("*", "MeshInstance3D", true, false):
@@ -1139,6 +1143,16 @@ func _process(delta: float) -> void:
 		bola.position = de.position.lerp(a.position, f) + Vector3(0, absf(sin(f * PI)) * 0.25, 0)
 		bola.rotation.x = t * 8.0
 	_globos_2d()
+	if _revisa_cesped:
+		_t_rev += delta
+		if _t_rev > 0.5:
+			_t_rev = 0.0
+			for q in gente:
+				var nq: Node3D = q["nodo"]
+				var w := Vector2(nq.position.x + _ox, nq.position.z + _oz)
+				for pol: PackedVector2Array in _canteros:
+					if Geometry2D.is_point_in_polygon(w, pol):
+						print("[CESPED] ", nq.name, " ", q.get("estado", "?"), " ", w, " tipo=", q.get("tipo", ""))
 	if _bola_espejos:
 		_bola_espejos.rotate_y(delta * 0.8)
 		_motas.rotate_y(delta * 0.8)
@@ -1252,7 +1266,7 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 	var corte: int = sk.get_meta("peinado", 0)
 	if nuevo and corte == 4:
 		# afro: volumen redondo encima de la cabeza
-		_bola(cap, Vector3(0, 0.135, -0.012), Vector3(0.128, 0.115, 0.135), oscuro, 1.0, 18)
+		_bola(cap, Vector3(0, 0.168, -0.032), Vector3(0.124, 0.094, 0.116), oscuro, 1.0, 18)   # arriba y atrás: la cara queda libre
 	elif nuevo and corte == 2 and mujer:
 		# trenzas que caen por la espalda
 		for tx: float in [-0.05, -0.017, 0.017, 0.05]:
@@ -1261,10 +1275,16 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 		# peinados recogidos sobre el pelo modelado: moño alto, cola de caballo o suelto
 		var peinado := rng.randf()
 		if peinado < 0.3:
-			_bola(cap, Vector3(0, 0.19, -0.1), Vector3(0.055, 0.05, 0.05), oscuro)
-		elif peinado < 0.6:
+			# moño alto
+			_bola(cap, Vector3(0, 0.19, -0.1), Vector3(0.058, 0.052, 0.052), oscuro, 1.0, 14)
+		elif peinado < 0.55:
+			# cola de caballo
 			_bola(cap, Vector3(0, 0.13, -0.125), Vector3(0.035, 0.03, 0.035), oscuro)
 			_bola(cap, Vector3(0, 0.03, -0.15), Vector3(0.038, 0.1, 0.035), oscuro)
+		else:
+			# melena suelta: un volumen grande detrás que cae hasta los hombros
+			_bola(cap, Vector3(0, 0.07, -0.06), Vector3(0.112, 0.13, 0.075), oscuro, 1.0, 16)
+			_bola(cap, Vector3(0, -0.02, -0.07), Vector3(0.1, 0.07, 0.06), oscuro * 0.92, 1.0, 14)
 	if mujer and rng.randf() < 0.6 and not nuevo:
 		# melena o cola de caballo por detrás de la cabeza
 		var largo := rng.randf_range(0.12, 0.26)

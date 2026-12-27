@@ -740,9 +740,10 @@ func _video() -> void:
 	var g: MtzPersonas = get_tree().root.find_child("Gente", true, false)
 	if g == null:
 		return
-	var c0 := Vector3(-75.5, 0, 59.0)
+	# paseo ancho entre los dos canteros del este (12 m de losas): nadie pisa el césped
+	var c0 := Vector3(-62.0, 0, 33.5)
 	c0.y = MtzDatos.alt(c0.x, c0.z)
-	var fr := Vector3(0.12, 0, 1.0).normalized()   # hacia la plaza abierta
+	var fr := Vector3(-1.0, 0, 0.0)   # a lo largo del paseo, hacia la estatua
 	var la := fr.cross(Vector3.UP)
 	var usados: Array = []
 	var tramo := func(p: Dictionary, a: Vector3, b: Vector3) -> void:
@@ -792,8 +793,8 @@ func _video() -> void:
 	var w4 := g.video_caminante(c0 + fr * 8.0, usados)
 	usados.append(w4)
 	var cruce := c0 + fr * 5.0
-	tramo.call(w3, cruce - la * 4.5, cruce + la * 6.0)
-	tramo.call(w4, cruce + la * 4.5, cruce - la * 6.0)
+	tramo.call(w3, cruce - la * 4.0, cruce + la * 4.0)
+	tramo.call(w4, cruce + la * 4.0, cruce - la * 4.0)
 	t = 0.0
 	while t < 9.0:
 		t += get_process_delta_time()
