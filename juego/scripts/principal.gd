@@ -702,55 +702,95 @@ func luz_sol_dir() -> Vector3:
 	return Vector3.UP
 
 
-## Video de prueba de la conducta de la gente (con --write-movie y --fixed-fps): el jugador camina
-## de frente hacia los caminantes, que se apartan y protestan; luego se acerca a los que están
-## parados o sentados, que se vuelven a hablarle, y al final mira el parque un rato.
+## Video de prueba de la conducta de la gente (con --write-movie y --fixed-fps), montado en tres
+## tomas en la plaza abierta del rincón, con caminantes a los que se les da un tramo recto:
+## 1) el jugador camina hacia dos que vienen de frente: se apartan y protestan;
+## 2) dos se cruzan delante de la cámara y se saludan; 3) uno va a sentarse a un banco libre y,
+## cuando el jugador se acerca, le habla.
 func _video() -> void:
 	MtzPersonas.demo = true
-	var g := get_tree().root.find_child("Gente", true, false)
+	Ajustes.calidad = "media"   # fija: a fotogramas lentos el ajuste automático bajaría la calidad
+	Ajustes.cambiado.emit()
+	var g: MtzPersonas = get_tree().root.find_child("Gente", true, false)
 	if g == null:
 		return
-	var inicio := Vector3(-80.0, 0, 58.0)
-	inicio.y = MtzDatos.alt(inicio.x, inicio.z) + 0.5
-	jugador.global_position = inicio
-	jugador.velocity = Vector3.ZERO
-	await _esperar(1.5)
+	var c0 := Vector3(-75.5, 0, 59.0)
+	c0.y = MtzDatos.alt(c0.x, c0.z)
+	var fr := Vector3(0.12, 0, 1.0).normalized()   # hacia la plaza abierta
+	var la := fr.cross(Vector3.UP)
+	var usados: Array = []
+	var tramo := func(p: Dictionary, a: Vector3, b: Vector3) -> void:
+		var r := PackedVector3Array()
+		for q: Vector3 in [a, b]:
+			var w := q
+			w.y = MtzDatos.alt(q.x, q.z) + 0.12
+			r.append(g.to_local(w))
+		p["ruta"] = r
+		p["i"] = 0
+		p["t"] = 0.0
+		p["sentido"] = 1
+		p["calma"] = 0.0
+		p["lat"] = 0.0
+		p["decide"] = 99.0
+		p["estado"] = "camina"
+		(p["nodo"] as Node3D).global_position = g.to_global(r[0])
+	var camara := func(pos: Vector3, mira: Vector3, cab: float) -> void:
+		jugador.global_position = Vector3(pos.x, MtzDatos.alt(pos.x, pos.z) + 0.5, pos.z)
+		var d := mira - pos
+		jugador.rotation.y = atan2(-d.x, -d.z)
+		jugador.set("_cabeceo", cab)
+	jugador.set_physics_process(false)
+	await _esperar(0.5)
 	print("[VIDEO] desde ", Engine.get_frames_drawn())
+	# --- toma 1 (9 s): dos caminantes de frente; el jugador avanza despacio hacia ellos
+	var w1 := g.video_caminante(c0, usados)
+	usados.append(w1)
+	var w2 := g.video_caminante(c0, usados)
+	usados.append(w2)
+	tramo.call(w1, c0 + fr * 6.0 + la * 0.2, c0 - fr * 6.0 + la * 0.2)
+	tramo.call(w2, c0 + fr * 9.5 - la * 0.3, c0 - fr * 6.0 - la * 0.3)
+	for w: Dictionary in [w1, w2]:
+		w["vel"] = 1.05
+		g._anim(w, "Walk", 1.05 / 1.25)
+	var cam := c0
 	var t := 0.0
-	var meta_n: Node3D = null
-	var reelegir := 0.0
-	var gente: Array = g.get("gente")
-	# 0-14 s: camina de frente hacia los caminantes (se apartan y protestan)
-	# 14-24 s: sigue con la vista a alguien que va a sentarse o ya descansa en un banco
-	# 24-36 s: mira a dos que se saludan, o a los que conversan de pie, que se vuelven a hablarle
-	while t < 36.0:
+	while t < 10.0:
 		var dt := get_process_delta_time()
 		t += dt
-		reelegir -= dt
-		var yo := jugador.global_position
-		if reelegir <= 0.0 or meta_n == null:
-			reelegir = 1.5
-			var mejor := 1e9
-			var buscados: Array = ["camina"] if t < 14.0 else (["va_banco", "descansa", "vuelve"] if t < 24.0 else ["saluda", "habla"])
-			for p: Dictionary in gente:
-				if not (p["estado"] in buscados):
-					continue
-				var n: Node3D = p["nodo"]
-				var d := n.global_position.distance_to(yo)
-				if d > 1.0 and d < mejor and d < 25.0:
-					mejor = d
-					meta_n = n
-		var mover := Vector2.ZERO
-		if meta_n:
-			var a := meta_n.global_position - yo
-			a.y = 0.0
-			var hasta := 0.7 if t < 14.0 else 3.2
-			if a.length() > hasta:
-				mover = Vector2(0, 0.85)
-			var r := atan2(-a.x, -a.z)
-			jugador.rotation.y = lerp_angle(jugador.rotation.y, r, minf(1.0, dt * 2.0))
-		tactil.mover = mover
-		jugador.set("_cabeceo", -0.14)
+		cam += fr * dt * 0.3
+		camara.call(cam, cam + fr * 5.0, -0.1)
 		await get_tree().process_frame
-	tactil.mover = Vector2.ZERO
+	# --- toma 2 (9 s): dos se cruzan delante y se saludan
+	var w3 := g.video_caminante(c0 + fr * 8.0, usados)
+	usados.append(w3)
+	var w4 := g.video_caminante(c0 + fr * 8.0, usados)
+	usados.append(w4)
+	var cruce := c0 + fr * 5.0
+	tramo.call(w3, cruce - la * 4.5, cruce + la * 6.0)
+	tramo.call(w4, cruce + la * 4.5, cruce - la * 6.0)
+	t = 0.0
+	while t < 9.0:
+		t += get_process_delta_time()
+		camara.call(c0, cruce, -0.08)
+		await get_tree().process_frame
+	# --- toma 3 (14 s): uno va a sentarse; luego el jugador se acerca y le habla
+	var w5 := g.video_caminante(c0, usados)
+	if not w5.is_empty():
+		# lo trae caminando por la plaza hasta el banco libre más cercano al rincón
+		tramo.call(w5, c0 + fr * 7.0 + la * 5.0, c0 + fr * 7.0 + la * 4.0)
+		var asiento: Vector3 = g.video_banco(w5, c0 + fr * 3.0)
+		var desde := asiento + (c0 - asiento).normalized() * 5.5
+		var mira := asiento
+		t = 0.0
+		var pos := desde
+		while t < 14.0:
+			var dt := get_process_delta_time()
+			t += dt
+			var n5: Node3D = w5["nodo"]
+			if w5["estado"] == "descansa" and pos.distance_to(asiento) > 2.2:
+				pos = pos.move_toward(asiento, dt * 1.0)
+			mira = mira.lerp(n5.global_position, minf(1.0, dt * 2.0))
+			camara.call(pos, mira, -0.15)
+			await get_tree().process_frame
+	jugador.set_physics_process(true)
 	print("[VIDEO] hasta ", Engine.get_frames_drawn())

@@ -177,13 +177,13 @@ func _conducta(p: Dictionary, n: Node3D, delta: float, dist: float) -> bool:
 			# el jugador delante: se aparta de lado y protesta (una vez cada rato)
 			var fr := Vector3(sin(n.rotation.y), 0, cos(n.rotation.y))
 			var meta_lat := 0.0
-			if dj < 2.0 and fr.dot(aj / maxf(dj, 0.01)) > 0.2:
+			if dj < 3.2 and fr.dot(aj / maxf(dj, 0.01)) > 0.1:
 				var derecha := Vector3(fr.z, 0, -fr.x)
-				meta_lat = -0.9 if derecha.dot(aj) > 0.0 else 0.9
+				meta_lat = -1.3 if derecha.dot(aj) > 0.0 else 1.3
 				if float(p["calma"]) <= 0.0:
 					_decir(p, PERMISO[rng.randi() % PERMISO.size()], 2.5)
 					p["calma"] = 9.0
-			p["lat"] = move_toward(float(p.get("lat", 0.0)), meta_lat, delta * 1.6)
+			p["lat"] = move_toward(float(p.get("lat", 0.0)), meta_lat, delta * (1.8 if meta_lat != 0.0 else 0.8))
 			p["decide"] = float(p.get("decide", 10.0)) - delta
 			if float(p["decide"]) <= 0.0:
 				p["decide"] = rng.randf_range(10.0, 25.0) if not demo else rng.randf_range(3.0, 8.0)
@@ -254,6 +254,14 @@ func _conducta(p: Dictionary, n: Node3D, delta: float, dist: float) -> bool:
 				if not (p["anim"] as AnimationPlayer).current_animation.begins_with("Walk"):
 					_anim(p, "Walk", float(p["vel"]) / 1.25)
 				var paso := hacia.normalized() * float(p["vel"]) * delta
+				# también se apartan del jugador cuando van derecho a un banco o de vuelta
+				var fr2 := hacia.normalized()
+				if dj < 3.0 and fr2.dot(aj / maxf(dj, 0.01)) > 0.1:
+					var der2 := Vector3(fr2.z, 0, -fr2.x)
+					paso += der2 * (-1.0 if der2.dot(aj) > 0.0 else 1.0) * delta * 1.4
+					if float(p["calma"]) <= 0.0:
+						_decir(p, PERMISO[rng.randi() % PERMISO.size()], 2.5)
+						p["calma"] = 9.0
 				n.position += paso if paso.length() < hacia.length() else hacia
 				n.position.y = meta.y
 				n.rotation.y = lerp_angle(n.rotation.y, atan2(hacia.x, hacia.z), minf(1.0, delta * 6.0))
@@ -280,6 +288,66 @@ func _conducta(p: Dictionary, n: Node3D, delta: float, dist: float) -> bool:
 				p["calma"] = 16.0
 			return true
 	return false
+
+
+# --- ayudas para el video de prueba (principal._video): eligen y empujan a alguien a una conducta
+func video_caminante(cerca: Vector3, excluir: Array) -> Dictionary:
+	var mejor := {}
+	var md := 1e9
+	for p in gente:
+		if p["estado"] != "camina" or excluir.has(p) or p.get("tipo", "") == "dirigente":
+			continue
+		var d := (p["nodo"] as Node3D).global_position.distance_to(cerca)
+		if d < md:
+			md = d
+			mejor = p
+	return mejor
+
+
+## Punto delante del caminante, sobre su ruta, y la dirección en que camina.
+func video_delante(p: Dictionary, metros: float) -> Array:
+	var ruta: PackedVector3Array = p["ruta"]
+	var i: int = p["i"]
+	var sen: int = p["sentido"]
+	var n: Node3D = p["nodo"]
+	var pos := n.global_position
+	var resto := metros
+	var k := i + (1 if sen > 0 else 0)
+	var dir := Vector3.FORWARD
+	while resto > 0.0 and k >= 0 and k < ruta.size():
+		var q := to_global(ruta[k])
+		var tramo := q - pos
+		tramo.y = 0.0
+		if tramo.length() > 0.01:
+			dir = tramo.normalized()
+		if tramo.length() >= resto:
+			pos += dir * resto
+			resto = 0.0
+		else:
+			pos = q
+			resto -= tramo.length()
+			k += sen
+	return [pos, dir]
+
+
+func video_banco(p: Dictionary, cerca := Vector3.INF) -> Vector3:
+	var n: Node3D = p["nodo"]
+	var ref := n.position if cerca == Vector3.INF else to_local(cerca)
+	var mejor := -1
+	var md := 1e9
+	for i in _asientos.size():
+		if _asientos[i]["libre"]:
+			var d := (_asientos[i]["pos"] as Vector3).distance_to(ref)
+			if d < md:
+				md = d
+				mejor = i
+	if mejor < 0:
+		return n.global_position
+	_asientos[mejor]["libre"] = false
+	p["asiento"] = mejor
+	p["estado"] = "va_banco"
+	p["calma"] = 0.0
+	return to_global(_asientos[mejor]["pos"])
 
 
 static var _voz_libre := 0.0
