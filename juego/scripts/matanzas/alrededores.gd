@@ -6,8 +6,8 @@ extends RefCounted
 ## y 14ymedio, 31 ago. 2026), usadas solo como referencia de modelado, nunca como textura.
 ## Todo va en coordenadas del mundo (+x este, +z sur) y se pasa a la tesela restando su origen.
 
-const PIEDRA := Color(0.56, 0.54, 0.49, 3.0)
-const PIEDRA_OSC := Color(0.39, 0.38, 0.34, 3.0)
+const PIEDRA := Color(0.47, 0.46, 0.42, 3.0)
+const PIEDRA_OSC := Color(0.33, 0.32, 0.29, 3.0)
 const REPELLO := Color(0.72, 0.63, 0.48, 3.0)
 const REPELLO_LADO := Color(0.74, 0.68, 0.56, 3.0)
 const MADERA := Color(0.17, 0.13, 0.1)
