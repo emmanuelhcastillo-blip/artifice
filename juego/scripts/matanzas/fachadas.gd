@@ -48,10 +48,13 @@ static func relieve(capa: MtzCapa, s: Dictionary, p: Vector2, q: Vector2, nor: V
 		return false
 	var medio := (p + q) * 0.5
 	var hacia := (PARQUE - medio).normalized()
-	if Vector2(nor.x, nor.z).dot(hacia) < 0.35:
-		return false
 	var t := Vector3(q.x - p.x, 0, q.y - p.y) / l
 	var o := Vector3(p.x - ox, base, p.y - oz)
+	if Vector2(nor.x, nor.z).dot(hacia) < 0.35:
+		if s.get("palacio", false) and l > 8.0:
+			palacio_lado(capa, o, t, nor, l, h)
+			return true
+		return false
 	if s.get("palacio", false) and l > 30.0:
 		palacio(capa, o, t, nor, l, h)
 		return true
@@ -226,14 +229,18 @@ static func palacio(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float,
 	_disco(capa, o + n * 0.26, t, n, c, top + 1.3, 0.63, Color(0.97, 0.96, 0.92), 20)
 	_caja(capa, o, t, n, c - 0.025, c + 0.025, top + 1.3, top + 1.78, 0.26, 0.28, TINTA)
 	_caja(capa, o, t, n, c - 0.025, c + 0.36, top + 1.28, top + 1.32, 0.26, 0.28, TINTA)
-	# remate sobre el vértice del frontón
-	_caja(capa, o, t, n, c - 0.55, c + 0.55, top + 2.85, top + 3.55, -0.25, 0.25, CREMA)
-	_caja(capa, o, t, n, c - 0.7, c + 0.7, top + 3.55, top + 3.7, -0.35, 0.35, CREMA * 0.95)
-	_caja(capa, o, t, n, c - 0.18, c + 0.18, top + 3.7, top + 4.05, -0.12, 0.12, CREMA)
+	# remate curvo sobre el vértice: arco macizo con moldura, volutas a los lados y bola
+	var yr := top + 2.45
+	_medio_disco(capa, o, t, n, c, yr, 1.05, -0.3, 0.3, CREMA)
+	_medio_disco(capa, o, t, n, c, yr, 1.2, -0.22, 0.22, CREMA * 0.94)
+	_medio_disco(capa, o + n * 0.305, t, n, c, yr, 0.82, 0.0, 0.0, CREMA * 1.05, true)
+	_caja(capa, o, t, n, c - 0.13, c + 0.13, yr + 1.2, yr + 1.5, -0.13, 0.13, CREMA)
+	for sx: float in [-1.0, 1.0]:
+		_medio_disco(capa, o, t, n, c + sx * 1.45, yr - 0.05, 0.42, -0.2, 0.2, CREMA * 0.97)
 
 
 static func _ventana(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, xc: float, hp: float,
-		h: float, k: int, nb: int) -> void:
+		h: float, k: int, nb: int, alas := true) -> void:
 	var y0 := hp + 0.25
 	var y1 := minf(h - 1.5, y0 + 3.7)
 	var w := 0.8
@@ -248,7 +255,7 @@ static func _ventana(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, xc: floa
 	_caja(capa, o, t, n, xc - w - 0.38, xc + w + 0.38, y1 + 0.32, y1 + 0.48, 0.0, 0.2, CREMA * 1.06)
 	_caja(capa, o, t, n, xc - w - 0.38, xc + w + 0.38, y1 + 0.3, y1 + 0.33, 0.0, 0.21, TINTA)
 	# balcón: losa sobre ménsulas y baranda de hierro; en las alas el balcón es corrido
-	var corrido := k < 3 or k >= nb - 3
+	var corrido := alas and (k < 3 or k >= nb - 3)
 	var bx := 1.2
 	var y := hp + 0.12
 	_caja(capa, o, t, n, xc - bx, xc + bx, y, y + 0.14, 0.0, 0.7, CREMA * 0.98)
@@ -363,3 +370,80 @@ static func _disco(capa: MtzCapa, o: Vector3, t: Vector3, nn: Vector3, xc: float
 		if prev >= 0:
 			capa.tri_n(c0, prev, id, nn)
 		prev = id
+
+
+
+## Medio disco macizo (arco del remate): cara delantera, trasera y canto curvo.
+## Con solo_cara dibuja únicamente la cara delantera (moldura plana).
+static func _medio_disco(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, xc: float, y: float,
+		r: float, d0: float, d1: float, col: Color, solo_cara := false) -> void:
+	var seg := 16
+	for dd in ([[d1, 1.0]] if solo_cara else [[d1, 1.0], [d0, -1.0]]):
+		var b := o + n * float(dd[0])
+		var nn: Vector3 = n * float(dd[1])
+		var c0 := capa.punto(b + t * xc + Vector3.UP * y, nn, col, Vector2.ZERO)
+		var prev := -1
+		for i in seg + 1:
+			var a := PI * i / seg
+			var id := capa.punto(b + t * (xc + r * cos(a)) + Vector3.UP * (y + r * sin(a)), nn, col, Vector2.ZERO)
+			if prev >= 0:
+				capa.tri_n(c0, prev, id, nn)
+			prev = id
+	if solo_cara:
+		return
+	for i in seg:
+		var a0 := PI * i / seg
+		var a1 := PI * (i + 1) / seg
+		var am := (a0 + a1) * 0.5
+		var fuera := t * cos(am) + Vector3.UP * sin(am)
+		var p0 := o + t * (xc + r * cos(a0)) + Vector3.UP * (y + r * sin(a0))
+		var p1 := o + t * (xc + r * cos(a1)) + Vector3.UP * (y + r * sin(a1))
+		_cara(capa, p0 + n * d0, p0 + n * d1, p1 + n * d1, p1 + n * d0, fuera, col * 0.97)
+	# filete de tinta por el borde delantero
+	for i in seg:
+		var a0 := PI * i / seg
+		var a1 := PI * (i + 1) / seg
+		var f := o + n * (d1 + 0.004)
+		_cara(capa, f + t * (xc + r * cos(a0)) + Vector3.UP * (y + r * sin(a0)),
+				f + t * (xc + (r - 0.05) * cos(a0)) + Vector3.UP * (y + (r - 0.05) * sin(a0)),
+				f + t * (xc + (r - 0.05) * cos(a1)) + Vector3.UP * (y + (r - 0.05) * sin(a1)),
+				f + t * (xc + r * cos(a1)) + Vector3.UP * (y + r * sin(a1)), n, TINTA)
+
+
+## Fachadas a las calles laterales del Palacio: muro crema con zócalo rojo, puertas y ventanas
+## enmarcadas abajo, balcones de hierro arriba y la misma cornisa (foto de la calle Milanés).
+static func palacio_lado(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float, h: float) -> void:
+	var hp := 6.7
+	var top := h + 0.5
+	var cw := 1.3
+	_pared(capa, o, t, n, 0.0, l, -0.6, top, 0.0, 1.0, CREMA)
+	_caja(capa, o, t, n, 0.0, l, 0.0, 0.9, 0.0, 0.03, ROJO)
+	for x0 in [0.0, l - cw]:
+		_caja(capa, o, t, n, x0, x0 + cw, 0.0, top, 0.0, 0.06, CREMA)
+		_caja(capa, o, t, n, x0, x0 + cw, 0.0, 1.0, 0.06, 0.09, ROJO)
+		var y := 1.45
+		while y < hp - 0.3:
+			_caja(capa, o, t, n, x0, x0 + cw, y, y + 0.05, 0.06, 0.08, CREMA * 0.8)
+			y += 0.55
+	var nb := maxi(1, floori((l - 2.0 * cw) / 4.2))
+	var bw := (l - 2.0 * cw) / nb
+	for k in nb:
+		var xc := cw + bw * (k + 0.5)
+		# puerta alta de madera con marco claro y dintel
+		_caja(capa, o, t, n, xc - 0.75, xc + 0.75, 0.0, 3.6, 0.0, 0.03, MADERA)
+		_caja(capa, o, t, n, xc - 0.02, xc + 0.02, 0.0, 3.6, 0.0, 0.05, TINTA)
+		_caja(capa, o, t, n, xc - 0.95, xc - 0.75, 0.0, 3.6, 0.0, 0.08, CREMA * 1.04)
+		_caja(capa, o, t, n, xc + 0.75, xc + 0.95, 0.0, 3.6, 0.0, 0.08, CREMA * 1.04)
+		_caja(capa, o, t, n, xc - 0.95, xc + 0.95, 3.6, 3.85, 0.0, 0.1, CREMA * 1.04)
+		_caja(capa, o, t, n, xc - 0.95, xc + 0.95, 3.58, 3.61, 0.0, 0.11, TINTA)
+		_ventana(capa, o, t, n, xc, hp, h, k, nb, false)
+	_caja(capa, o, t, n, 0.0, l, hp - 0.12, hp + 0.12, 0.0, 0.18, CREMA * 1.03)
+	_caja(capa, o, t, n, 0.0, l, hp - 0.14, hp - 0.11, 0.0, 0.19, TINTA)
+	_caja(capa, o, t, n, -0.1, l + 0.1, h - 0.6, h - 0.45, 0.0, 0.3, CREMA * 0.96)
+	var x := 0.1
+	while x < l - 0.1:
+		_caja(capa, o, t, n, x, x + 0.13, h - 0.45, h - 0.27, 0.0, 0.26, CREMA * 1.02)
+		x += 0.3
+	_caja(capa, o, t, n, -0.2, l + 0.2, h - 0.27, h - 0.05, 0.0, 0.5, CREMA)
+	_caja(capa, o, t, n, -0.2, l + 0.2, h - 0.31, h - 0.27, 0.0, 0.51, TINTA)
+	_caja(capa, o, t, n, -0.1, l + 0.1, h - 0.05, top, -0.2, 0.12, CREMA)

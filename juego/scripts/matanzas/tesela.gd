@@ -320,8 +320,8 @@ static func _cerca_de_cruce(p: Vector2, cruces: Array) -> bool:
 static func _aceras(cap: MtzCapa, pts: PackedVector2Array, w: float, ox: float, oz: float, cruces: Array) -> void:
 	var hw := w * 0.5
 	var ancho := 1.7
-	var col := Color(0.86, 0.83, 0.77)
-	var col_b := Color(0.78, 0.75, 0.7)
+	var col := Color(0.86, 0.84, 0.8)
+	var col_b := Color(0.95, 0.93, 0.88)  # borde claro de la acera, como en las fotos
 	var nn := pts.size()
 	for si in 2:
 		var s := -1.0 if si == 0 else 1.0
@@ -351,7 +351,10 @@ static func _aceras(cap: MtzCapa, pts: PackedVector2Array, w: float, ox: float, 
 			cap.quad_n(p0, p1, p2, p3, Vector3.UP)
 			# bordillo que mira a la calle
 			var nb := Vector3(-per.x, 0, -per.y)
+			# contén amarillo alrededor del parque (fotos del Palacio, nov. 2026); gris claro en el resto
 			var cb := Color(0.92, 0.9, 0.85)
+			if ((ia + ib) * 0.5).distance_to(MtzFachadas.PARQUE) < 120.0:
+				cb = Color(0.95, 0.78, 0.18)
 			var q0 := cap.punto(Vector3(ia.x - ox, yia + 0.05, ia.y - oz), nb, cb, Vector2(ia.x - ox, 0))
 			var q1 := cap.punto(Vector3(ib.x - ox, yib + 0.05, ib.y - oz), nb, cb, Vector2(ib.x - ox, 0))
 			var q2 := cap.punto(Vector3(ib.x - ox, top_b, ib.y - oz), nb, cb, Vector2(ib.x - ox, 0.3))

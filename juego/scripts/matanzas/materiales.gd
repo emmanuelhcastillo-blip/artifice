@@ -63,9 +63,19 @@ static func preparar() -> void:
 	ve.shader = load("res://shaders/vegetacion.gdshader")
 	m["vegetacion"] = ve
 
+	# calles gris claro como en las fotos de 2026, sin el tono pardo de las texturas
 	m["asfalto"] = _std("asfalto", 4.0)
+	m["asfalto"].set_shader_parameter("color", Color(1.6, 1.62, 1.66))
 	m["adoquin"] = _std("adoquin", 2.56)
+	m["adoquin"].set_shader_parameter("color", Color(1.04, 1.08, 1.18))
 	m["tierra"] = _std("tierra", 4.0)
+	var plaza := ShaderMaterial.new()
+	plaza.shader = load("res://shaders/plaza.gdshader")
+	m["plaza"] = plaza
+	var sendero := ShaderMaterial.new()
+	sendero.shader = plaza.shader
+	sendero.set_shader_parameter("modo", 1)
+	m["sendero"] = sendero
 	m["losa"] = _std("acera", 2.0)
 	m["acera"] = _std("acera", 2.0)
 	m["puente"] = _std("acera", 4.0)

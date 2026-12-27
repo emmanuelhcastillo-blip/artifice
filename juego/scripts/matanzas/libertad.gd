@@ -26,13 +26,13 @@ static func montar(raiz: Node3D, origen: Vector3) -> void:
 				den.append(pts[k - 1].lerp(pts[k], float(t) / n))
 		if pts.size() > 0:
 			den.append(pts[pts.size() - 1])
-		MtzTesela._cinta(losa, den, 3.0, ox, oz, 0.13, Color(1.0, 0.97, 0.92), false, 0.08)
+		MtzTesela._cinta(losa, den, 3.0, ox, oz, 0.13, Color(1, 1, 1), false, 0.0)
 	if not losa.vacia():
 		var mi := MeshInstance3D.new()
 		var am := ArrayMesh.new()
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, losa.arrays())
 		mi.mesh = am
-		mi.material_override = MtzMat.m["losa"]
+		mi.material_override = MtzMat.m["sendero"]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		raiz.add_child(mi)
 	# bancos mirando al centro del parque
@@ -44,7 +44,10 @@ static func montar(raiz: Node3D, origen: Vector3) -> void:
 		var bas := Basis(Vector3.UP, atan2(hacia.x, hacia.y))
 		bancos.append(Transform3D(bas, Vector3(p.x - ox, MtzDatos.alt(p.x, p.y) + 0.12, p.y - oz)))
 	if banco_malla:
-		_multi(raiz, banco_malla, bancos, 120.0)
+		# bancos pintados de verde, como los de las fotos de 2026
+		var mb := _multi(raiz, banco_malla, bancos, 120.0)
+		if mb:
+			mb.material_override = MtzMat.comic(null, 1.0, Color(0.18, 0.45, 0.3), false, false)
 	# faroles
 	var faroles: Array = []
 	for f in d.get("farolas", []):
@@ -98,9 +101,9 @@ static func _primera_malla(ruta: String) -> Mesh:
 	return m
 
 
-static func _multi(raiz: Node3D, malla: Mesh, lista: Array, hasta: float) -> void:
+static func _multi(raiz: Node3D, malla: Mesh, lista: Array, hasta: float) -> MultiMeshInstance3D:
 	if lista.is_empty() or malla == null:
-		return
+		return null
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = malla
@@ -111,6 +114,7 @@ static func _multi(raiz: Node3D, malla: Mesh, lista: Array, hasta: float) -> voi
 	mi.multimesh = mm
 	mi.visibility_range_end = hasta
 	raiz.add_child(mi)
+	return mi
 
 
 const C_MONU := Vector2(-88.25, 33.15)
@@ -351,5 +355,5 @@ static func _piso(raiz: Node3D, borde: Array, ox: float, oz: float) -> void:
 		x += paso
 	if cap.vacia():
 		return
-	var mi := _malla_capa(raiz, cap, MtzMat.m["losa"], false)
+	var mi := _malla_capa(raiz, cap, MtzMat.m["plaza"], false)
 	mi.name = "PisoParque"

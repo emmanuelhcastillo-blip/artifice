@@ -46,6 +46,11 @@ void vertex() {
 	pared = UV2;
 }
 
+// línea de tinta con borde suave: d es la distancia al borde, w el grosor
+float linea(float d, float w, float fw) {
+	return 1.0 - smoothstep(w - fw * 0.75, w + fw * 0.75, d);
+}
+
 void fragment() {
 	float u = UV.x;
 	float v = UV.y;
@@ -91,7 +96,7 @@ void fragment() {
 	vec3 c = base * yeso * 1.12;
 	vec3 nfin = mix(vec3(0.5, 0.5, 1.0), nm, 0.35);
 	float fw = max(fwidth(u), fwidth(v));
-	float w = max(0.035, fw * 1.2);
+	float w = max(0.035, fw * 1.1);
 	float tinta = 0.0;
 	// ladrillo a la vista donde se cayó el repello: mucho más en unas casas que en otras
 	bool ladrillera = comun && e1 < 0.16 && alto < 9.5;
@@ -256,9 +261,7 @@ void fragment() {
 		if (dentro) {
 			en_vano = true;
 			float e = min(ow * 0.5 - ax, min(v - y0, y1 - v));
-			if (e < w * 1.3) {
-				tinta = 1.0;
-			}
+			tinta = max(tinta, linea(e, w * 1.3, fw));
 			ao = mix(0.5, 1.0, smoothstep(0.0, 0.14, e));
 			rug = 0.7;
 			if (vitral) {
@@ -326,9 +329,7 @@ void fragment() {
 			}
 		} else if (marco) {
 			c = mix(c, moldura * yeso, 0.75);
-			if (ow * 0.5 + 0.17 - ax < w || v > y1 + 0.2 - w) {
-				tinta = 1.0;
-			}
+			tinta = max(tinta, linea(min(ow * 0.5 + 0.17 - ax, y1 + 0.2 - v), w, fw));
 		} else if (ax < ow * 0.5 + 0.32 && v > y1 + 0.2 && v < y1 + 0.34) {
 			c = moldura * yeso;
 		} else if (ax < ow * 0.5 + 0.32 && v > y1 + 0.34 && v < y1 + 0.42) {
@@ -374,8 +375,8 @@ void fragment() {
 		} else if (v < zh + 0.07 && !dentro) {
 			c *= 0.78;
 		}
-		if (abs(v - zh) < w * 0.6 && !dentro) {
-			tinta = 1.0;
+		if (!dentro) {
+			tinta = max(tinta, linea(abs(v - zh), w * 0.6, fw));
 		}
 	}
 	if (!ind && v < alto + 4.0) {
@@ -418,17 +419,17 @@ void fragment() {
 		c *= 1.0 - 0.08 * smoothstep(0.62, 0.85, chorreo) * smoothstep(alto - 1.4, alto - 0.6, v);
 	}
 	if (!ind && v < alto + 4.0) {
-		if (abs(v - (alto - 0.45)) < w * 0.6 || abs(v - (alto - 0.1)) < w * 0.6 || v > alto + 0.5 - w) {
-			tinta = 1.0;
-		}
-	} else if (ind && v < alto + 4.0 && v > alto + 0.15 - w) {
-		tinta = 1.0;
+		float dc = min(min(abs(v - (alto - 0.45)), abs(v - (alto - 0.1))), max(alto + 0.5 - v, 0.0) * 1.66);
+		tinta = max(tinta, linea(dc, w * 0.6, fw));
+	} else if (ind && v < alto + 4.0) {
+		tinta = max(tinta, linea(max(alto + 0.15 - v, 0.0), w, fw));
 	}
-	if (v < alto + 4.0 && largo >= 1.0 && (u < w || u > largo - w)) {
-		tinta = 1.0;
+	if (v < alto + 4.0 && largo >= 1.0) {
+		tinta = max(tinta, linea(min(u, largo - u), w, fw));
 	}
-	if (alto >= 9.5 && !colonial && !ind && v > 2.8 && v < alto - 0.5 && mod(v, 2.8) < w) {
-		tinta = 1.0;
+	if (alto >= 9.5 && !colonial && !ind && v > 2.8 && v < alto - 0.5) {
+		float m = mod(v, 2.8);
+		tinta = max(tinta, linea(min(m, 2.8 - m), w * 0.5, fw));
 	}
 	c *= mix(0.8, 1.0, smoothstep(-0.2, 1.7, v));
 	c = mix(c, vec3(0.07, 0.06, 0.08), tinta * 0.9);
