@@ -598,7 +598,8 @@ func _foto(ruta: String) -> void:
 		print("[ARTIFICE] captura ", ruta)
 		var anims := 0
 		for ap in get_tree().root.find_children("*", "AnimationPlayer", true, false):
-			if (ap as AnimationPlayer).active and (ap as AnimationPlayer).is_playing():
+			if (ap as AnimationPlayer).active and (ap as AnimationPlayer).is_playing() \
+					and (ap as AnimationPlayer).callback_mode_process != AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL:
 				anims += 1
 		print("[COSTO] dibujos=", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 				" triangulos=", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),

@@ -15,6 +15,8 @@ const PANTALON := [Color(0.18, 0.24, 0.42), Color(0.25, 0.3, 0.5), Color(0.12, 0
 const PELO := [Color(0.05, 0.04, 0.035), Color(0.18, 0.11, 0.06), Color(0.35, 0.22, 0.1),
 		Color(0.75, 0.75, 0.72)]
 const DIST := 75.0
+const ANIM_LLENAS := 16
+var _rango_t := 0.0
 
 ## para la vitrina de pruebas: obliga a un cuerpo concreto
 static var forzar_cuerpo := ""
@@ -594,6 +596,13 @@ func _process(delta: float) -> void:
 		var mi: Node3D = b[1]
 		mi.global_transform = Transform3D(Basis(Vector3.UP, at.global_rotation.y), at.global_position)
 	var ahora := Time.get_ticks_msec() * 0.001
+	_rango_t -= delta
+	if _rango_t <= 0.0:
+		_rango_t = 0.5
+		var orden := gente.duplicate()
+		orden.sort_custom(func(a, b): return (a["nodo"] as Node3D).global_position.distance_squared_to(yo) < (b["nodo"] as Node3D).global_position.distance_squared_to(yo))
+		for i in orden.size():
+			orden[i]["rango"] = i
 	for p in gente:
 		var n: Node3D = p["nodo"]
 		var dist := n.global_position.distance_to(yo)
@@ -608,7 +617,19 @@ func _process(delta: float) -> void:
 				gl.text = frases[int(ciclo / 6.0) % frases.size()]
 		var ap: AnimationPlayer = p["anim"]
 		if ap:
+			# animación por niveles: las 16 personas más cercanas a ritmo completo; las demás
+			# a un cuarto de ritmo; fuera de la distancia, quietas (ahorro grande en el teléfono)
 			ap.active = cerca
+			if cerca:
+				var lleno: bool = int(p.get("rango", 0)) < ANIM_LLENAS and dist < 30.0
+				var modo := AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE if lleno else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+				if ap.callback_mode_process != modo:
+					ap.callback_mode_process = modo
+				if not lleno:
+					p["acum"] = float(p.get("acum", 0.0)) + delta
+					if float(p["acum"]) > 0.25:
+						ap.advance(float(p["acum"]))
+						p["acum"] = 0.0
 		if cerca and p["estado"] == "juega":
 			var t := Time.get_ticks_msec() * 0.001
 			var ang: float = p["ang"] + t * 0.55
