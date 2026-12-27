@@ -29,6 +29,20 @@ static func montar(raiz: Node3D, d: Dictionary, ox: float, oz: float) -> void:
 	g._poblar(d, ox, oz)
 
 
+## Una persona suelta para montarla en una bici, una moto o un triciclo.
+static func figura(tipo: String, semilla: int, anim: String) -> Node3D:
+	if not ResourceLoader.exists(MODELO):
+		return null
+	var g := MtzPersonas.new()
+	g.rng.seed = semilla
+	var p := g._nueva(load(MODELO), load("res://shaders/persona.gdshader"), tipo)
+	g._anim(p, anim, g.rng.randf_range(0.9, 1.1))
+	var n: Node3D = p["nodo"]
+	g.remove_child(n)
+	g.free()
+	return n
+
+
 func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 	rng.seed = 1693
 	var escena: PackedScene = load(MODELO)

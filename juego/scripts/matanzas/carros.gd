@@ -90,6 +90,25 @@ func _armar() -> void:
 		cuerpo.add_child(_humo(largo, 0.75 if almendron else 0.45, uso))
 		carros.append({"cuerpo": cuerpo, "s": _total * k / n + rng.randf() * 3.0, "largo": largo, "ruedas": ruedas,
 				"radio": R_RUEDA if almendron else 0.3})
+	# bicis, motos eléctricas y triciclos eléctricos (el transporte de verdad en Matanzas hoy:
+	# CiberCuba, jun. 2026, sobre la subida de tarifas de los triciclos; mayo 2026, motos en la calle del Medio)
+	var chicos := [["triciclo", 4.2], ["moto", 7.5], ["bici", 4.0], ["moto", 7.0], ["triciclo", 4.4], ["bici", 3.6]]
+	for k in chicos.size():
+		var tipo: String = chicos[k][0]
+		var ruedas: Array = []
+		var vis := _vehiculo_chico(tipo, ruedas, rng, mat)
+		var caja := Vector3(1.3, 1.9, 2.6) if tipo == "triciclo" else Vector3(0.7, 1.6, 1.8)
+		var cuerpo := _cuerpo(vis, caja)
+		add_child(cuerpo)
+		carros.append({"cuerpo": cuerpo, "s": _total * (k + 0.5) / chicos.size() + rng.randf() * 4.0, "largo": caja.z,
+				"ruedas": ruedas, "radio": 0.33 if tipo != "moto" else 0.27, "vel": float(chicos[k][1])})
+	# un triciclo esperando pasaje y una moto parqueada en Milanés, frente al parque
+	var tp := _cuerpo(_vehiculo_chico("triciclo", [], rng, mat), Vector3(1.3, 1.9, 2.6))
+	add_child(tp)
+	_poner(tp, Vector2(-81.0, 75.9), Vector2(-1, 0))
+	var mp := _cuerpo(_vehiculo_chico("moto", [], rng, mat, false), Vector3(0.7, 1.2, 1.8))
+	add_child(mp)
+	_poner(mp, Vector2(-64.5, 76.2), Vector2(-0.4, 1))
 	# guaguas paradas junto al parque en Santa Teresa, de frente al norte
 	# guaguas paradas pegadas al contén del parque (borde de la calzada en x = -137,2)
 	for z: float in [24.0, 37.5]:
@@ -235,6 +254,134 @@ static func modelo_glb(glb: String, glb_lejos: String, col: Color, techo: Color,
 	return pivote
 
 
+## Rueda de bici o moto: goma, llanta y rayos; gira en su eje x.
+static func _rueda_fina(r: float, ancho: float, rayos: int, mat: Material) -> MeshInstance3D:
+	var cap := MtzCapa.new()
+	var goma := Color(0.08, 0.08, 0.09)
+	var n := 16
+	for k in n:
+		var a0 := TAU * k / n
+		var a1 := TAU * (k + 1) / n
+		MtzModelos._tubo(cap, Vector3(0, sin(a0) * r, cos(a0) * r), Vector3(0, sin(a1) * r, cos(a1) * r), ancho, ancho, 5, goma, goma)
+	var metal := Color(0.75, 0.76, 0.78)
+	for k in rayos:
+		var a := TAU * k / rayos
+		MtzModelos._tubo(cap, Vector3.ZERO, Vector3(0, sin(a) * r * 0.92, cos(a) * r * 0.92), 0.006 if rayos > 6 else 0.02, 0.006 if rayos > 6 else 0.02, 3, metal, metal)
+	MtzModelos._tubo(cap, Vector3(-0.05, 0, 0), Vector3(0.05, 0, 0), 0.035, 0.035, 8, metal, metal)
+	var mi := MeshInstance3D.new()
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cap.arrays())
+	mi.mesh = am
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 120.0
+	return mi
+
+
+## Bici, moto eléctrica o triciclo eléctrico con su gente encima. Mirando a +z.
+func _vehiculo_chico(tipo: String, ruedas: Array, rng: RandomNumberGenerator, mat: Material, con_gente := true) -> Node3D:
+	var raiz := Node3D.new()
+	var cap := MtzCapa.new()
+	var colores := [Color(0.85, 0.15, 0.15), Color(0.1, 0.35, 0.75), Color(0.1, 0.1, 0.12), Color(0.95, 0.95, 0.93), Color(0.1, 0.6, 0.45), Color(0.95, 0.75, 0.1)]
+	var col: Color = colores[rng.randi() % colores.size()]
+	var negro := Color(0.08, 0.08, 0.09)
+	var metal := Color(0.7, 0.71, 0.73)
+	var jinetes: Array = []   # [tipo, posición de la raíz]
+	match tipo:
+		"bici":
+			var r := 0.33
+			var del := Vector3(0, r, 0.52)
+			var tra := Vector3(0, r, -0.5)
+			var pedal := Vector3(0, 0.3, 0.0)
+			var asiento := Vector3(0, 0.88, -0.18)
+			var manubrio := Vector3(0, 0.98, 0.42)
+			for par: Array in [[tra, pedal], [pedal, asiento], [asiento, tra], [asiento + Vector3(0, -0.1, 0.05), manubrio + Vector3(0, -0.12, 0)],
+					[pedal, manubrio + Vector3(0, -0.15, 0)], [manubrio, del]]:
+				MtzModelos._tubo(cap, par[0], par[1], 0.022, 0.022, 6, col, col)
+			MtzModelos._tubo(cap, manubrio + Vector3(-0.27, 0, 0), manubrio + Vector3(0.27, 0, 0), 0.016, 0.016, 6, metal, metal)
+			MtzVida.bola(cap, asiento + Vector3(0, 0.03, -0.02), Vector3(0.08, 0.03, 0.13), negro)
+			# parrilla atrás con una jaba
+			MtzModelos._caja(cap, tra + Vector3(0, 0.12, 0.05), Vector3(0.22, 0.02, 0.35), metal)
+			if rng.randf() < 0.5:
+				MtzModelos._caja(cap, tra + Vector3(0, 0.25, 0.05), Vector3(0.28, 0.22, 0.3), Color(0.9, 0.9, 0.85))
+			for c: Vector3 in [del, tra]:
+				var w := _rueda_fina(r, 0.018, 16, mat)
+				w.position = c
+				raiz.add_child(w)
+				ruedas.append(w)
+			jinetes.append(["", asiento + Vector3(0, -0.56, 0.36)])
+		"moto":
+			# moto eléctrica de las que hay ahora en Cuba: carenado de plástico, batería bajo el asiento
+			var r := 0.27
+			var del := Vector3(0, r, 0.62)
+			var tra := Vector3(0, r, -0.58)
+			MtzVida.bola(cap, Vector3(0, 0.52, -0.2), Vector3(0.17, 0.2, 0.45), col)
+			MtzVida.bola(cap, Vector3(0, 0.62, 0.42), Vector3(0.2, 0.32, 0.12), col)
+			MtzModelos._caja(cap, Vector3(0, 0.33, 0.1), Vector3(0.24, 0.06, 0.5), negro)
+			MtzVida.bola(cap, Vector3(0, 0.76, -0.25), Vector3(0.15, 0.05, 0.33), negro)
+			MtzModelos._tubo(cap, Vector3(0, 0.95, 0.48), del, 0.025, 0.025, 6, metal, metal)
+			MtzModelos._tubo(cap, Vector3(-0.32, 1.0, 0.45), Vector3(0.32, 1.0, 0.45), 0.018, 0.018, 6, negro, negro)
+			MtzVida.bola(cap, Vector3(0, 0.88, 0.54), Vector3(0.09, 0.07, 0.05), Color(1.0, 0.98, 0.85))
+			MtzVida.bola(cap, Vector3(0, 0.62, -0.68), Vector3(0.07, 0.04, 0.03), Color(0.9, 0.1, 0.1))
+			for c: Vector3 in [del, tra]:
+				var w := _rueda_fina(r, 0.05, 5, mat)
+				w.position = c
+				raiz.add_child(w)
+				ruedas.append(w)
+			jinetes.append(["repartero" if rng.randf() < 0.6 else "", Vector3(0, 0.22, 0.1)])
+			if rng.randf() < 0.45:
+				jinetes.append(["repartero", Vector3(0, 0.28, -0.25)])
+		"triciclo":
+			# triciclo eléctrico de pasaje: el chofer delante y un banco con techo de lona detrás
+			var r := 0.3
+			var del := Vector3(0, r, 1.05)
+			var lona: Color = [Color(0.15, 0.4, 0.8), Color(0.85, 0.15, 0.15), Color(0.95, 0.75, 0.1), Color(0.1, 0.55, 0.35)][rng.randi() % 4]
+			MtzModelos._caja(cap, Vector3(0, 0.42, -0.2), Vector3(1.1, 0.08, 1.4), negro)
+			MtzModelos._caja(cap, Vector3(0, 0.62, -0.3), Vector3(1.05, 0.3, 0.04), col)
+			MtzModelos._caja(cap, Vector3(0, 0.46, -0.85), Vector3(1.1, 0.4, 0.06), col)
+			for sx: float in [-0.54, 0.54]:
+				MtzModelos._caja(cap, Vector3(sx, 0.62, -0.5), Vector3(0.04, 0.35, 0.7), col)
+			MtzModelos._caja(cap, Vector3(0, 0.6, -0.6), Vector3(0.95, 0.06, 0.4), Color(0.25, 0.25, 0.28))   # banco
+			for sx: float in [-0.52, 0.52]:
+				for sz: float in [-0.85, 0.15]:
+					MtzModelos._tubo(cap, Vector3(sx, 0.45, sz), Vector3(sx, 1.85, sz), 0.018, 0.018, 5, metal, metal)
+			MtzModelos._caja(cap, Vector3(0, 1.88, -0.35), Vector3(1.2, 0.05, 1.25), lona)
+			MtzModelos._caja(cap, Vector3(0, 1.8, 0.27), Vector3(1.2, 0.18, 0.02), lona.darkened(0.15))
+			MtzModelos._caja(cap, Vector3(0, 1.8, -0.97), Vector3(1.2, 0.18, 0.02), lona.darkened(0.15))
+			MtzModelos._caja(cap, Vector3(0, 0.35, 0.45), Vector3(0.22, 0.1, 0.9), col)   # chasis al frente
+			MtzVida.bola(cap, Vector3(0, 0.8, 0.45), Vector3(0.14, 0.05, 0.2), negro)      # asiento del chofer
+			MtzModelos._tubo(cap, Vector3(0, 1.05, 0.92), del, 0.025, 0.025, 6, metal, metal)
+			MtzModelos._tubo(cap, Vector3(-0.3, 1.08, 0.88), Vector3(0.3, 1.08, 0.88), 0.018, 0.018, 6, negro, negro)
+			MtzModelos._caja(cap, Vector3(0, 0.55, -0.25), Vector3(0.5, 0.18, 0.35), Color(0.15, 0.15, 0.17))   # baterías
+			var w0 := _rueda_fina(r, 0.04, 6, mat)
+			w0.position = del
+			raiz.add_child(w0)
+			ruedas.append(w0)
+			for sx: float in [-0.62, 0.62]:
+				var w := _rueda_fina(r, 0.045, 6, mat)
+				w.position = Vector3(sx, r, -0.35)
+				raiz.add_child(w)
+				ruedas.append(w)
+			jinetes.append(["", Vector3(0, 0.27, 0.78)])
+			var pasaje := rng.randi_range(1, 2)
+			for k in pasaje:
+				jinetes.append(["viejo" if rng.randf() < 0.4 else "", Vector3(-0.22 + 0.44 * k if pasaje == 2 else 0.0, 0.07, -0.27)])
+	var mi := MeshInstance3D.new()
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cap.arrays())
+	mi.mesh = am
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 150.0
+	raiz.add_child(mi)
+	for j: Array in (jinetes if con_gente else []):
+		var f := MtzPersonas.figura(j[0], rng.randi(), "Driving")
+		if f:
+			f.position = j[1]
+			raiz.add_child(f)
+	return raiz
+
+
 func _cuerpo(vis: Node3D, caja: Vector3) -> AnimatableBody3D:
 	var b := AnimatableBody3D.new()
 	b.sync_to_physics = false
@@ -344,7 +491,7 @@ func _physics_process(delta: float) -> void:
 		var c: Dictionary = carros[orden[oi]]
 		var sig: Dictionary = carros[orden[(oi + 1) % nc]]
 		var hueco := fposmod(float(sig["s"]) - float(c["s"]), _total)
-		var v := VEL
+		var v: float = c.get("vel", VEL)
 		if nc > 1 and hueco < HUECO:
 			v = 0.0
 		var b: AnimatableBody3D = c["cuerpo"]
@@ -357,7 +504,7 @@ func _physics_process(delta: float) -> void:
 		var h := b.get_node_or_null("Humo") as CPUParticles3D
 		if h:
 			# al arrancar después de parar suelta una bocanada más negra
-			var antes: float = c.get("v_antes", VEL)
+			var antes: float = c.get("v_antes", 1.0)
 			c["bocanada"] = 1.2 if v > 0.0 and antes == 0.0 else maxf(0.0, float(c.get("bocanada", 0.0)) - delta)
 			h.speed_scale = 1.0 + float(c["bocanada"]) * 1.5
 			h.emitting = b.global_position.distance_to(yo) < 45.0
