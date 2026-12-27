@@ -17,6 +17,9 @@ var _cuerpos: MultiMesh
 var _alas: MultiMesh
 var _aves: Array = []      # {p, base, dir, estado, t, vel, alto, aleteo}
 var _perros: Array = []    # {nodo, patas[], cola, p, meta, estado, t}
+var _gato_cola: Node3D
+var _rata: Node3D
+var _rata_t := 0.0
 
 
 static func montar(raiz: Node3D, ox: float, oz: float) -> void:
@@ -69,6 +72,172 @@ func _armar() -> void:
 	var pelajes := [Color(0.55, 0.38, 0.22), Color(0.82, 0.72, 0.52), Color(0.15, 0.13, 0.12), Color(0.9, 0.88, 0.82), Color(0.6, 0.5, 0.42)]
 	for q: Vector2 in PERROS:
 		_perros.append(_perro(pelajes[rng.randi() % pelajes.size()], q, mat))
+	_gato(Vector2(-122.0, 77.45), mat)
+	_basurero(Vector2(-42.2, 79.2), mat)
+	_tarja_danzon()
+
+
+# --------------------------------------------------------------- detalles escondidos
+
+## Gato atigrado que vive en la puerta de la Botica Triolet, sentado y moviendo la cola.
+func _gato(q: Vector2, mat: Material) -> void:
+	var raiz := Node3D.new()
+	add_child(raiz)
+	raiz.position = Vector3(q.x - _ox, MtzDatos.alt(q.x, q.y) + 0.12, q.y - _oz)
+	raiz.rotation.y = 0.0   # mira a la calle
+	var cap := MtzCapa.new()
+	var col := Color(0.85, 0.55, 0.25)
+	bola(cap, Vector3(0, 0.13, -0.02), Vector3(0.08, 0.12, 0.09), col)
+	bola(cap, Vector3(0, 0.27, 0.03), Vector3(0.065, 0.06, 0.06), col)
+	for sx: float in [-0.035, 0.035]:
+		MtzModelos._tubo(cap, Vector3(sx, 0.31, 0.03), Vector3(sx * 1.3, 0.36, 0.02), 0.022, 0.003, 4, col, col)
+		bola(cap, Vector3(sx * 0.75, 0.285, 0.085), Vector3(0.012, 0.01, 0.006), Color(0.3, 0.7, 0.2), 3, 5)
+		MtzModelos._tubo(cap, Vector3(sx, 0.0, 0.06), Vector3(sx, 0.12, 0.04), 0.017, 0.017, 4, col, col)
+	bola(cap, Vector3(0, 0.255, 0.088), Vector3(0.01, 0.008, 0.006), Color(0.9, 0.5, 0.55), 3, 5)
+	for k in 4:
+		bola(cap, Vector3(0, 0.15 + k * 0.035, -0.105), Vector3(0.07, 0.008, 0.01), col.darkened(0.35), 3, 6)
+	var mi := MeshInstance3D.new()
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cap.arrays())
+	mi.mesh = am
+	mi.material_override = mat
+	raiz.add_child(mi)
+	_gato_cola = Node3D.new()
+	_gato_cola.position = Vector3(0, 0.03, -0.1)
+	raiz.add_child(_gato_cola)
+	var cc := MtzCapa.new()
+	MtzModelos._tubo(cc, Vector3.ZERO, Vector3(0.12, 0.01, -0.1), 0.015, 0.012, 5, col, col)
+	MtzModelos._tubo(cc, Vector3(0.12, 0.01, -0.1), Vector3(0.2, 0.08, -0.05), 0.012, 0.008, 5, col, col.darkened(0.3))
+	var cm := MeshInstance3D.new()
+	var ca := ArrayMesh.new()
+	ca.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cc.arrays())
+	cm.mesh = ca
+	cm.material_override = mat
+	_gato_cola.add_child(cm)
+
+
+## Montón de basura en la esquina, quemándose: lo que la prensa de Matanzas mostró en 2026
+## (Girón y CiberCuba, mayo de 2026). Con una rata que se asoma y vuelve a esconderse.
+func _basurero(q: Vector2, mat: Material) -> void:
+	var o := Vector3(q.x - _ox, MtzDatos.alt(q.x, q.y) + 0.12, q.y - _oz)
+	var cap := MtzCapa.new()
+	var cols := [Color(0.15, 0.15, 0.17), Color(0.25, 0.4, 0.2), Color(0.6, 0.5, 0.35), Color(0.85, 0.85, 0.82), Color(0.3, 0.3, 0.5), Color(0.5, 0.25, 0.2)]
+	for k in 26:
+		var a := rng.randf() * TAU
+		var r := sqrt(rng.randf()) * 1.3
+		var p := o + Vector3(cos(a) * r, 0, sin(a) * r * 0.8)
+		var alto := (1.3 - r) * 0.35 + 0.08
+		bola(cap, p + Vector3(0, alto * 0.5, 0), Vector3(rng.randf_range(0.15, 0.3), alto, rng.randf_range(0.15, 0.28)), cols[rng.randi() % cols.size()], 4, 6)
+	for k in 6:
+		var a := rng.randf() * TAU
+		MtzModelos._caja(cap, o + Vector3(cos(a) * 1.5, 0.03, sin(a) * 1.2), Vector3(0.3, 0.02, 0.22), Color(0.6, 0.5, 0.35))
+	# parte quemada en el centro
+	bola(cap, o + Vector3(0.1, 0.05, 0), Vector3(0.45, 0.05, 0.35), Color(0.1, 0.09, 0.08), 3, 8)
+	var mi := MeshInstance3D.new()
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cap.arrays())
+	mi.mesh = am
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	# humo de la quema
+	var h := CPUParticles3D.new()
+	h.position = o + Vector3(0.1, 0.25, 0)
+	h.amount = 26
+	h.lifetime = 4.0
+	h.direction = Vector3(0.2, 1, 0)
+	h.spread = 12.0
+	h.initial_velocity_min = 0.5
+	h.initial_velocity_max = 0.9
+	h.gravity = Vector3(0.15, 0.25, 0)
+	h.scale_amount_min = 0.5
+	h.scale_amount_max = 0.8
+	var crece := Curve.new()
+	crece.add_point(Vector2(0, 0.4))
+	crece.add_point(Vector2(1, 2.4))
+	h.scale_amount_curve = crece
+	var g := Gradient.new()
+	g.set_color(0, Color(0.35, 0.33, 0.32, 0.75))
+	g.set_color(1, Color(0.7, 0.7, 0.72, 0.0))
+	h.color_ramp = g
+	var qm := QuadMesh.new()
+	qm.size = Vector2(1.0, 1.0)
+	var mh := StandardMaterial3D.new()
+	mh.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mh.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mh.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mh.vertex_color_use_as_albedo = true
+	var gt := GradientTexture2D.new()
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	var gg := Gradient.new()
+	gg.set_color(0, Color(1, 1, 1, 1))
+	gg.set_color(1, Color(1, 1, 1, 0))
+	gt.gradient = gg
+	mh.albedo_texture = gt
+	qm.material = mh
+	h.mesh = qm
+	h.visibility_aabb = AABB(Vector3(-4, -1, -4), Vector3(8, 12, 8))
+	add_child(h)
+	# brasas
+	var fuego := MtzCapa.new()
+	for k in 5:
+		bola(fuego, o + Vector3(rng.randf_range(-0.25, 0.35), 0.1, rng.randf_range(-0.2, 0.2)), Vector3(0.05, 0.12, 0.05), [Color(1, 0.55, 0.1), Color(1, 0.85, 0.3)][k % 2], 3, 5)
+	var fm := MeshInstance3D.new()
+	var fa := ArrayMesh.new()
+	fa.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, fuego.arrays())
+	fm.mesh = fa
+	var mf := StandardMaterial3D.new()
+	mf.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mf.vertex_color_use_as_albedo = true
+	fm.material_override = mf
+	add_child(fm)
+	# la rata
+	_rata = Node3D.new()
+	add_child(_rata)
+	_rata.position = o + Vector3(-0.9, 0, 0.6)
+	var rc := MtzCapa.new()
+	var gris := Color(0.35, 0.32, 0.3)
+	bola(rc, Vector3(0, 0.05, 0), Vector3(0.05, 0.045, 0.1), gris)
+	bola(rc, Vector3(0, 0.06, 0.1), Vector3(0.03, 0.03, 0.045), gris)
+	MtzModelos._tubo(rc, Vector3(0, 0.03, -0.09), Vector3(0.02, 0.01, -0.28), 0.008, 0.003, 4, Color(0.7, 0.5, 0.5), Color(0.7, 0.5, 0.5))
+	for sx: float in [-0.02, 0.02]:
+		bola(rc, Vector3(sx, 0.09, 0.08), Vector3(0.012, 0.015, 0.006), Color(0.75, 0.55, 0.55), 3, 5)
+	var rm := MeshInstance3D.new()
+	var ra := ArrayMesh.new()
+	ra.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, rc.arrays())
+	rm.mesh = ra
+	rm.material_override = mat
+	_rata.add_child(rm)
+	_rata.set_meta("casa", _rata.position)
+
+
+## Tarja en la Sala José White: aquí, en el antiguo Liceo, sonó el primer danzón.
+func _tarja_danzon() -> void:
+	# estela de piedra en la acera, delante de la Sala, con la tarja de bronce inclinada
+	var q := Vector2(-84.5, -10.3)
+	var y := MtzDatos.alt(q.x, q.y)
+	var o := Vector3(q.x - _ox, y, q.y - _oz)
+	var cap := MtzCapa.new()
+	MtzModelos._caja(cap, o + Vector3(0, 0.5, 0), Vector3(1.5, 1.0, 0.3), Color(0.72, 0.7, 0.66))
+	MtzModelos._caja(cap, o + Vector3(0, 1.03, 0), Vector3(1.6, 0.06, 0.36), Color(0.62, 0.6, 0.56))
+	MtzModelos._caja(cap, o + Vector3(0, 0.55, 0.155), Vector3(1.35, 0.7, 0.02), Color(0.55, 0.42, 0.2))
+	var mi := MeshInstance3D.new()
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cap.arrays())
+	mi.mesh = am
+	mi.material_override = MtzMat.comic(null, 1.0, Color(1, 1, 1))
+	add_child(mi)
+	var l := Label3D.new()
+	l.text = "Aquí, en el Liceo de Matanzas,\nsonó el primer danzón:\n«Las alturas de Simpson»\nMiguel Faílde · 1 de enero de 1879"
+	l.font_size = 30
+	l.pixel_size = 0.0021
+	l.modulate = Color(0.98, 0.9, 0.65)
+	l.outline_size = 0
+	l.position = o + Vector3(0, 0.55, 0.17)
+	l.visibility_range_end = 25.0
+	add_child(l)
 
 
 # --------------------------------------------------------------- modelos
@@ -206,6 +375,21 @@ func _process(delta: float) -> void:
 	var tiempo := Time.get_ticks_msec() * 0.001
 	_palomas(delta, yo, tiempo)
 	_mover_perros(delta, yo, tiempo)
+	if _gato_cola:
+		_gato_cola.rotation.y = sin(tiempo * 1.7) * 0.6
+	if _rata:
+		# se asoma, corre un poco por la acera y vuelve al montón
+		_rata_t += delta
+		var casa: Vector3 = _rata.get_meta("casa")
+		var f := fmod(_rata_t, 9.0)
+		var fuera := 0.0
+		if f > 5.0 and f < 7.0:
+			fuera = (f - 5.0) / 2.0
+		elif f >= 7.0:
+			fuera = 1.0 - (f - 7.0) / 2.0
+		_rata.position = casa + Vector3(-1.4, 0, 0.5) * fuera
+		_rata.rotation.y = -2.0 if f < 7.0 else 1.1
+		_rata.visible = fuera > 0.02
 
 
 func _palomas(delta: float, yo: Vector2, tiempo: float) -> void:

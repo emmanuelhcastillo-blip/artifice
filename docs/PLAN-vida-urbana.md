@@ -53,3 +53,16 @@ el Biscuit abierto con show de transformistas y cabaret, el Velasco abierto con 
   Hotel Velasco (14ymedio, sep. 2026, foto de fachada). Reparto: LA Times, oct. 2025 (cultura, poca ropa).
 - Supuesto (sin foto actual todavía): el interior del Biscuit y su show, el interior del Velasco,
   la ropa exacta de reparto. Se arma con lo que él describe hasta tener foto.
+
+## Hecho (Dec 27, madrugada)
+- Palomas (MultiMesh, levantan vuelo), perros callejeros, humo del escape.
+- Viejos con bastón, dirigentes con carpeta y camisa de cuadros, reparteros con cadena y bocina,
+  vagabundos con saco, niños con pelota; dominó, charla del dirigente, rueda de reparto, bronca.
+- Bicis, motos eléctricas y triciclos eléctricos de pasaje (CiberCuba, jun. 2026: suben tarifas;
+  mayo 2026: motos y basura en la calle del Medio).
+- Café del Velasco abierto con gente; Biscuit en Contreras (OSM) con cabaret, artistas y público.
+- Easter eggs: globos de diálogo (cola de la guagua «¿Quién es el último?», manisero, dirigente,
+  dominó «¡Capicúa!», bronca), gato de la Botica, basura quemándose con rata (Girón y CiberCuba,
+  mayo 2026), estela del primer danzón frente a la Sala White (1 ene. 1879, Faílde).
+## Falta
+- Apagón con linternas (necesita noche), interiores más detallados, medir FPS en el teléfono.

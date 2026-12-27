@@ -125,6 +125,24 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 	_escenas(escena, shader, ox, oz)
 
 
+## Globo de diálogo sobre la cabeza: aparece cuando el jugador está cerca y va cambiando de frase.
+func _hablar(p: Dictionary, frases: Array) -> void:
+	var l := Label3D.new()
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.font_size = 44
+	l.pixel_size = 0.0055
+	l.outline_size = 14
+	l.outline_modulate = Color(0.05, 0.04, 0.05)
+	l.modulate = Color(1, 1, 1)
+	l.position = Vector3(0, 2.15, 0)
+	l.visible = false
+	l.no_depth_test = false
+	(p["nodo"] as Node3D).add_child(l)
+	p["globo"] = l
+	p["frases"] = frases
+	p["fase"] = rng.randf() * 10.0
+
+
 func _poner_en(p: Dictionary, q: Vector2, mira: Vector2, ox: float, oz: float) -> void:
 	var n: Node3D = p["nodo"]
 	n.position = Vector3(q.x - ox, MtzDatos.alt(q.x, q.y) + 0.12, q.y - oz)
@@ -224,12 +242,15 @@ func _escenas(escena: PackedScene, shader: Shader, ox: float, oz: float) -> void
 		p["estado"] = "sentado"
 		_anim(p, "Sitting_Talking" if k % 2 == 0 else "Sitting_Idle", rng.randf_range(0.8, 1.1))
 		gente.append(p)
+		if k == 0:
+			_hablar(p, ["¡Capicúa!", "¡Me pegué!", "Ahí va el doble seis", "¡Agua, que no hay fichas!"])
 	# --- el dirigente da su charla frente a la sede; dos lo oyen sin ganas y uno mira el celular
 	var charla := Vector2(-124.5, 60.2)
 	var d1 := _nueva(escena, shader, "dirigente")
 	_poner_en(d1, charla, charla + Vector2(1, 0.3), ox, oz)
 	d1["estado"] = "habla"
 	_anim(d1, "Idle_Talking", 1.25)
+	_hablar(d1, ["Compañeros, hay que ahorrar...", "¡Este año sí cumplimos el plan!", "La culpa no es nuestra, es del bloqueo", "Vamos a resistir... ustedes"])
 	gente.append(d1)
 	for k in 3:
 		var q := charla + Vector2(1.5, -0.9 + k * 0.9)
@@ -256,6 +277,8 @@ func _escenas(escena: PackedScene, shader: Shader, ox: float, oz: float) -> void
 		p["estado"] = "baila"
 		_anim(p, "Dance" if k % 3 != 2 else "Idle_Talking", rng.randf_range(0.9, 1.15))
 		gente.append(p)
+		if k == 0:
+			_hablar(p, ["¡Dale, que se formó!", "¡Súbele a la bocina!", "¡Eso está durísimo!"])
 	# --- bronca: dos discuten cara a cara, uno los separa y la gente hace rueda para mirar
 	var br := Vector2(-114.0, 34.2)
 	var a := _nueva(escena, shader, "")
@@ -272,6 +295,9 @@ func _escenas(escena: PackedScene, shader: Shader, ox: float, oz: float) -> void
 	_anim(sep, "Push", 0.8)
 	gente.append(sep)
 	_bronca = [a, b, sep]
+	_hablar(a, ["¡Tú me debes dinero, asere!", "¡Habla bajito, compadre!", "¿Qué tú dices?"])
+	_hablar(b, ["¡Te lo pago el lunes!", "¡No me empujes, mi hermano!", "¡Suéltame!"])
+	_hablar(sep, ["Ya, ya, caballeros...", "¡Tranquilos, que viene la policía!"])
 	for k in 5:
 		var ang := PI * 0.15 + k * PI * 0.32
 		var q := br + Vector2(cos(ang), sin(ang)) * 2.6
@@ -308,6 +334,41 @@ func _escenas(escena: PackedScene, shader: Shader, ox: float, oz: float) -> void
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+	# la cola de la guagua en Santa Teresa: la guagua no llega nunca
+	var parada := Vector2(-135.0, 44.0)
+	for k in 6:
+		var q := parada + Vector2(0.15 * sin(k * 1.7), -k * 0.85)
+		var p := _nueva(escena, shader, "viejo" if k == 3 else "")
+		_poner_en(p, q, q + Vector2(0.3, 1.0), ox, oz)
+		p["estado"] = "habla"
+		_anim(p, "Idle", rng.randf_range(0.7, 1.0))
+		gente.append(p)
+		if k == 5:
+			_hablar(p, ["¿Quién es el último?", "¿Usted va detrás de quién?"])
+		elif k == 1:
+			_hablar(p, ["Esa guagua no viene...", "Llevo dos horas aquí", "Mejor cojo un triciclo"])
+	# el manisero da vueltas al parque con sus cucuruchos
+	var ruta: PackedVector3Array = PackedVector3Array()
+	for q: Vector2 in [Vector2(-126, 60.6), Vector2(-89, 61.6), Vector2(-54.6, 62.5), Vector2(-53.8, 33.9), Vector2(-53.1, 6.1), Vector2(-87.8, 5.2), Vector2(-124.5, 4.2), Vector2(-125.2, 31.5), Vector2(-126, 60.6)]:
+		ruta.append(Vector3(q.x - ox, MtzDatos.alt(q.x, q.y) + 0.12, q.y - oz))
+	var mani := _nueva(escena, shader, "viejo")
+	mani["ruta"] = ruta
+	mani["i"] = 0
+	mani["t"] = 0.0
+	mani["sentido"] = 1
+	mani["vel"] = 0.7
+	mani["estado"] = "camina"
+	(mani["nodo"] as Node3D).position = ruta[0]
+	_anim(mani, "Walk", 0.6)
+	gente.append(mani)
+	_hablar(mani, ["¡Maní! ¡Manisero se va!", "¡Cucurucho de maní, caliente!", "¡Maní tostado, a diez pesos!"])
+	for sk in (mani["nodo"] as Node3D).find_children("*", "Skeleton3D", true, false):
+		var lata := MtzCapa.new()
+		MtzModelos._tubo(lata, Vector3(0.2, -0.05, 0.1), Vector3(0.2, 0.15, 0.1), 0.09, 0.09, 10, Color(0.75, 0.75, 0.72), Color(0.75, 0.75, 0.72))
+		for k in 5:
+			var ang := TAU * k / 5.0
+			MtzModelos._tubo(lata, Vector3(0.2 + cos(ang) * 0.05, 0.15, 0.1 + sin(ang) * 0.05), Vector3(0.2 + cos(ang) * 0.05, 0.27, 0.1 + sin(ang) * 0.05), 0.002, 0.025, 6, Color(0.95, 0.9, 0.75), Color(0.95, 0.9, 0.75))
+		_pegar(sk as Skeleton3D, "DEF-spine.003", lata)
 	for p in gente:
 		if p.get("tipo", "") != "" and p["estado"] != "camina":
 			_sombra(p)
@@ -487,9 +548,19 @@ func _process(delta: float) -> void:
 		var at: Node3D = b[0]
 		var mi: Node3D = b[1]
 		mi.global_transform = Transform3D(Basis(Vector3.UP, at.global_rotation.y), at.global_position)
+	var ahora := Time.get_ticks_msec() * 0.001
 	for p in gente:
 		var n: Node3D = p["nodo"]
-		var cerca := n.global_position.distance_to(yo) < DIST
+		var dist := n.global_position.distance_to(yo)
+		var cerca := dist < DIST
+		if p.has("globo"):
+			var gl: Label3D = p["globo"]
+			var frases: Array = p["frases"]
+			var ciclo := ahora + float(p["fase"])
+			# habla 3,5 s de cada 6
+			gl.visible = dist < 9.0 and fmod(ciclo, 6.0) < 3.5
+			if gl.visible:
+				gl.text = frases[int(ciclo / 6.0) % frases.size()]
 		var ap: AnimationPlayer = p["anim"]
 		if ap:
 			ap.active = cerca
