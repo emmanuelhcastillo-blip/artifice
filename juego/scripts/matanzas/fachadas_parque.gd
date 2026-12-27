@@ -283,14 +283,22 @@ static func gener(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> v
 		var h: Array = huecos[k]
 		var xc: float = (h[0] + h[1]) * 0.5
 		var puerta := k == 4
-		_hueco(c, o, t, n, h, e, p, crema if puerta else OSCURO, Color(0.62, 0.7, 0.68))
+		_hueco(c, o, t, n, h, e, p, Color(0.13, 0.11, 0.1), Color(0.62, 0.7, 0.68))
 		_archivolta(c, o, t, n, xc, 4.15, 1.0, 1.28, 0.07, m)
 		_caja(c, o, t, n, xc - 0.16, xc + 0.16, 5.0, 5.5, 0.0, 0.14, m)   # clave
 		# imposta a la altura del arranque
 		_caja(c, o, t, n, h[0] - 0.35, h[0], 4.0, 4.2, 0.0, 0.1, m)
 		_caja(c, o, t, n, h[1], h[1] + 0.35, 4.0, 4.2, 0.0, 0.1, m)
 		if puerta:
-			_puerta(c, o, t, n, h[0] + 0.05, h[1] - 0.05, 0.3, 4.1, -e + 0.02, crema)
+			# puerta tallada de dos hojas, abierta hacia dentro como en la foto
+			for lado: float in [-1.0, 1.0]:
+				var xj: float = h[0] + 0.03 if lado < 0.0 else h[1] - 0.03
+				var b0 := o + t * xj - n * (e - 0.02)
+				var dentro := -n * 0.85 + t * (-lado) * 0.2
+				MtzFachadas._cara(c, b0 + Vector3.UP * 0.3, b0 + Vector3.UP * 4.1, b0 + dentro + Vector3.UP * 4.1,
+						b0 + dentro + Vector3.UP * 0.3, -t * lado, crema)
+				MtzFachadas._cara(c, b0 + dentro * 0.2 + Vector3.UP * 0.7, b0 + dentro * 0.2 + Vector3.UP * 3.7,
+						b0 + dentro * 0.8 + Vector3.UP * 3.7, b0 + dentro * 0.8 + Vector3.UP * 0.7, -t * lado, crema * 0.88)
 		else:
 			_balaustrada(c, o, t, n, h[0], h[1], 0.3, 0.95, 0.02, 0.24, crema * 0.98)
 	# columnas sobre pedestales y pilastras en los extremos
@@ -325,7 +333,8 @@ static func gener(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> v
 	for k in 5:
 		var h: Array = arriba[k]
 		var xc: float = (h[0] + h[1]) * 0.5
-		var amarillo := Color(0.93, 0.87, 0.58)
+		# en la foto de 2026 las dos primeras ventanas en arco tienen persianas blancas
+		var amarillo := Color(0.93, 0.92, 0.88) if (k == 1 or k == 2) else Color(0.93, 0.87, 0.58)
 		_hueco(c, o, t, n, h, 0.3, p, amarillo, Color(0.62, 0.7, 0.68))
 		var top: float = h[3] - 0.78 if h[4] else h[3]
 		_persiana(c, o, t, n, h[0] + 0.02, h[1] - 0.02, h[2], top - 0.05, -0.27, amarillo)
@@ -370,9 +379,10 @@ static func gener(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> v
 	# frontón central con la cartela «CASINO ESPAÑOL», volutas y el escudo coronado
 	var cx := l * 0.5
 	_caja(c, o, t, n, cx - 3.1, cx + 3.1, ya, ya + 1.7, 0.0, 0.3, p)
-	_caja(c, o, t, n, cx - 1.75, cx + 1.75, ya + 0.65, ya + 1.15, 0.0, 0.36, Color(0.62, 0.6, 0.56))
-	_caja(c, o, t, n, cx - 1.75, cx + 1.75, ya + 1.15, ya + 1.19, 0.0, 0.37, TINTA)
-	_caja(c, o, t, n, cx - 1.75, cx + 1.75, ya + 0.61, ya + 0.65, 0.0, 0.37, TINTA)
+	_caja(c, o, t, n, cx - 2.35, cx + 2.35, ya + 0.62, ya + 1.18, 0.0, 0.36, Color(0.84, 0.82, 0.77))
+	_caja(c, o, t, n, cx - 2.35, cx + 2.35, ya + 1.18, ya + 1.22, 0.0, 0.37, TINTA)
+	_caja(c, o, t, n, cx - 2.35, cx + 2.35, ya + 0.58, ya + 0.62, 0.0, 0.37, TINTA)
+	_texto(c, o, t, n, "CASINO ESPAÑOL", cx, ya + 0.76, 0.28, 0.365, Color(0.36, 0.34, 0.31))
 	MtzFachadas._medio_disco(c, o, t, n, cx, ya + 1.7, 2.3, -0.1, 0.24, p, false)
 	_archivolta(c, o, t, n, cx, ya + 1.7, 2.05, 2.3, 0.28, m)
 	for s: float in [-1.0, 1.0]:
@@ -454,8 +464,8 @@ static func sala_white(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float)
 		var xc: float = (h[0] + h[1]) * 0.5
 		match tipos[k]:
 			"arco":
-				_hueco(c, o, t, n, h, 0.32, ocre, OSCURO, Color(0.7, 0.78, 0.8))
-				_persiana(c, o, t, n, h[0] + 0.02, h[1] - 0.02, h[2], h[3] - 0.95, -0.3, blanco * 0.97)
+				_hueco(c, o, t, n, h, 0.32, ocre, OSCURO, Color(0.16, 0.2, 0.24))
+				_vidriera(c, o, t, n, h[0] + 0.02, h[1] - 0.02, h[2], h[3] - 0.95, -0.3, blanco * 0.97)
 				_archivolta(c, o, t, n, xc, h[3] - 0.9, 0.9, 1.3, 0.07, blanco)
 				_caja(c, o, t, n, h[0] - 0.4, h[0], 0.45, h[3] - 0.9, 0.0, 0.07, blanco)
 				_caja(c, o, t, n, h[1], h[1] + 0.4, 0.45, h[3] - 0.9, 0.0, 0.07, blanco)
@@ -463,7 +473,7 @@ static func sala_white(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float)
 				_balaustrada(c, o, t, n, h[0] - 0.1, h[1] + 0.1, 0.45, 0.6, 0.0, 0.18, blanco, 0.2)
 			"puerta":
 				_hueco(c, o, t, n, h, 0.35, ocre, OSCURO)
-				_puerta(c, o, t, n, h[0] + 0.03, h[1] - 0.03, h[2], h[3] - 0.03, -0.33, Color(0.42, 0.13, 0.1))
+				_puerta(c, o, t, n, h[0] + 0.03, h[1] - 0.03, h[2], h[3] - 0.03, -0.33, Color(0.32, 0.1, 0.08))
 				_marco(c, o, t, n, h[0], h[1], h[2], h[3], 0.26, 0.12, blanco)
 				_caja(c, o, t, n, h[0] - 0.55, h[1] + 0.55, h[3] + 0.4, h[3] + 0.62, 0.0, 0.4, blanco)
 				_caja(c, o, t, n, h[0] - 0.55, h[1] + 0.55, h[3] + 0.38, h[3] + 0.4, 0.0, 0.41, TINTA)
@@ -473,7 +483,7 @@ static func sala_white(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float)
 				MtzFachadas._disco(c, o + n * 0.13, t, n, xc, h[3] + 1.5, 0.3, blanco, 12)
 			_:
 				_hueco(c, o, t, n, h, 0.3, ocre, OSCURO)
-				_persiana(c, o, t, n, h[0] + 0.02, h[1] - 0.02, h[2], h[3] - 0.02, -0.28, blanco * 0.97)
+				_vidriera(c, o, t, n, h[0] + 0.02, h[1] - 0.02, h[2], h[3] - 0.02, -0.28, blanco * 0.97)
 				_marco(c, o, t, n, h[0], h[1], 0.45, h[3], 0.4, 0.1, blanco)
 				_caja(c, o, t, n, h[0] - 0.55, h[1] + 0.55, h[3] + 0.48, h[3] + 0.66, 0.0, 0.26, blanco)
 				_balaustrada(c, o, t, n, h[0] - 0.1, h[1] + 0.1, 0.45, 0.6, 0.0, 0.18, blanco, 0.2)
@@ -495,8 +505,8 @@ static func sala_white(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float)
 		_caja(c, o, t, n, x - 0.36, x + 0.36, yp + 1.15, yp + 1.28, -0.03, 0.33, blanco * 1.02)
 		if k < 5:
 			var x2 := clampf((k + 1) * bw, 0.3, l - 0.3)
-			# paño calado de la foto de 2026: balaustres y un recuadro central
-			_balaustrada(c, o, t, n, x + 0.3, x2 - 0.3, yp, 1.0, 0.05, 0.25, blanco, 0.24)
+			# paño de celosía, como en la foto de 2026
+			_celosia(c, o, t, n, x + 0.3, x2 - 0.3, yp, 1.0, 0.15, blanco)
 
 
 ## Hotel Velasco: bajos crema con bandas y zócalo gris, vanos anchos con marcos y puertas
@@ -530,17 +540,28 @@ static func velasco(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) ->
 	_caja(c, o, t, n, 0.0, l, 0.0, 1.35, 0.0, 0.07, gris)
 	for k in nv:
 		var h: Array = huecos[k]
-		_hueco(c, o, t, n, h, 0.35, crema, OSCURO)
+		_hueco(c, o, t, n, h, 1.6, crema, Color(0.11, 0.08, 0.07))
 		_marco(c, o, t, n, h[0], h[1], h[2], h[3], 0.22, 0.1, verde)
 		# letrero oscuro en el montante, con borde verde
 		_caja(c, o, t, n, h[0], h[1], h[3] - 0.95, h[3], -0.05, 0.02, verde)
 		_caja(c, o, t, n, h[0] + 0.15, h[1] - 0.15, h[3] - 0.82, h[3] - 0.13, 0.0, 0.04, letrero)
+		var rotulo := "HOTEL" if k == 0 else ("CAFÉ" if k == 2 else "")
+		if rotulo != "":
+			_texto(c, o, t, n, rotulo, (h[0] + h[1]) * 0.5, h[3] - 0.66, 0.38, 0.045, Color(0.56, 0.48, 0.38))
 		_caja(c, o, t, n, h[0], h[1], h[3] - 1.05, h[3] - 0.95, -0.05, 0.03, verde * 0.9)
 		# hojas verdes de cristal abiertas a los lados
-		for s: float in [h[0] + 0.05, h[1] - 0.55]:
-			_caja(c, o, t, n, s, s + 0.5, h[2], h[3] - 1.05, -0.3, -0.24, verde)
-			_caja(c, o, t, n, s + 0.07, s + 0.43, h[2] + 0.5, h[3] - 1.2, -0.31, -0.25, Color(0.42, 0.55, 0.52))
-		if k == 0:
+		# hojas verdes de cristal abiertas hacia fuera, contra las jambas
+		for lado: float in [-1.0, 1.0]:
+			var xj: float = h[0] if lado < 0.0 else h[1]
+			var b0 := o + t * xj
+			var hacia := n * 0.62 - t * lado * 0.12
+			var y0h: float = h[2]
+			var y1h: float = h[3] - 1.05
+			MtzFachadas._cara(c, b0 + Vector3.UP * y0h, b0 + Vector3.UP * y1h, b0 + hacia + Vector3.UP * y1h,
+					b0 + hacia + Vector3.UP * y0h, t * lado, verde)
+			MtzFachadas._cara(c, b0 + hacia * 0.15 + Vector3.UP * (y0h + 0.5), b0 + hacia * 0.15 + Vector3.UP * (y1h - 0.15),
+					b0 + hacia * 0.85 + Vector3.UP * (y1h - 0.15), b0 + hacia * 0.85 + Vector3.UP * (y0h + 0.5), t * lado * 1.0, Color(0.36, 0.5, 0.48))
+		if k == 0 or k == 3:
 			_reja(c, o, t, n, h[0] + 0.05, h[1] - 0.05, h[2], 0.9, 0.12, HIERRO, 0.12)
 	# faroles en los pilares y molduras blancas encima de cada pilar
 	for k in nv + 1:
@@ -645,3 +666,83 @@ static func _vitral(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, a: float, b:
 	MtzFachadas._medio_disco(c, o, t, n, xc, y0, r * 0.4, d, d + 0.012, Color(0.8, 0.22, 0.2), true)
 	for i in range(1, 8):
 		_rayo(c, o, t, n, xc, y0, 0.0, r, PI * i / 8.0, d + 0.016, 0.022, TINTA)
+
+
+# ---------------------------------------------------------------- letras, vidrieras, celosías
+
+## Letras de palo en una rejilla de 4 × 6 (y 8 para tildes): solo las que usan los letreros.
+const LETRAS := {
+	"A": [[0, 0, 2, 6], [2, 6, 4, 0], [1, 2.5, 3, 2.5]],
+	"C": [[4, 6, 0, 6], [0, 6, 0, 0], [0, 0, 4, 0]],
+	"E": [[0, 0, 0, 6], [0, 6, 4, 6], [0, 3, 3, 3], [0, 0, 4, 0]],
+	"É": [[0, 0, 0, 6], [0, 6, 4, 6], [0, 3, 3, 3], [0, 0, 4, 0], [1.6, 7, 2.8, 8]],
+	"F": [[0, 0, 0, 6], [0, 6, 4, 6], [0, 3, 3, 3]],
+	"H": [[0, 0, 0, 6], [4, 0, 4, 6], [0, 3, 4, 3]],
+	"I": [[2, 0, 2, 6], [1, 6, 3, 6], [1, 0, 3, 0]],
+	"L": [[0, 0, 0, 6], [0, 0, 4, 0]],
+	"N": [[0, 0, 0, 6], [0, 6, 4, 0], [4, 0, 4, 6]],
+	"Ñ": [[0, 0, 0, 6], [0, 6, 4, 0], [4, 0, 4, 6], [1, 7.2, 3, 7.6]],
+	"O": [[0, 0, 4, 0], [4, 0, 4, 6], [4, 6, 0, 6], [0, 6, 0, 0]],
+	"P": [[0, 0, 0, 6], [0, 6, 4, 6], [4, 6, 4, 3], [4, 3, 0, 3]],
+	"S": [[4, 6, 0, 6], [0, 6, 0, 3], [0, 3, 4, 3], [4, 3, 4, 0], [4, 0, 0, 0]],
+	"T": [[0, 6, 4, 6], [2, 0, 2, 6]],
+}
+
+
+## Escribe un texto centrado en xc con letras de altura alto, a la profundidad d.
+static func _texto(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, texto: String, xc: float, y0: float,
+		alto: float, d: float, col: Color) -> void:
+	var u := alto / 6.0
+	var ancho := 4.0 * u
+	var paso := ancho + 1.6 * u
+	var total := texto.length() * paso - 1.6 * u
+	var x := xc - total * 0.5
+	for ch in texto:
+		if LETRAS.has(ch):
+			for sg: Array in LETRAS[ch]:
+				_trazo(c, o, t, n, Vector2(x + sg[0] * u, y0 + sg[1] * u), Vector2(x + sg[2] * u, y0 + sg[3] * u), u * 0.9, d, col)
+		x += paso
+
+
+static func _trazo(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, a: Vector2, b: Vector2, g: float,
+		d: float, col: Color) -> void:
+	var dir := (b - a).normalized()
+	var p := Vector2(-dir.y, dir.x) * g * 0.5
+	a -= dir * g * 0.5
+	b += dir * g * 0.5
+	var base := o + n * d
+	MtzFachadas._cara(c, base + t * (a.x - p.x) + Vector3.UP * (a.y - p.y), base + t * (a.x + p.x) + Vector3.UP * (a.y + p.y),
+			base + t * (b.x + p.x) + Vector3.UP * (b.y + p.y), base + t * (b.x - p.x) + Vector3.UP * (b.y - p.y), n, col)
+
+
+## Puerta-ventana de cuadros: cristal oscuro con montantes blancos y, abajo, tablero de lamas.
+static func _vidriera(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, a: float, b: float, y0: float,
+		y1: float, d: float, marco: Color) -> void:
+	var yc := y0 + (y1 - y0) * 0.4
+	_persiana(c, o, t, n, a, b, y0, yc, d, marco)
+	_pared(c, o, t, n, a, b, yc, y1, d, Color(0.2, 0.26, 0.3))
+	var xc := (a + b) * 0.5
+	for x: float in [a, a + (xc - a) * 0.5, xc, xc + (b - xc) * 0.5, b]:
+		_pared(c, o, t, n, x - 0.035, x + 0.035, yc, y1, d + 0.008, marco)
+	var y := yc
+	while y <= y1 + 0.001:
+		_pared(c, o, t, n, a, b, y - 0.03, y + 0.03, d + 0.01, marco)
+		y += 0.36
+
+
+## Celosía de cuadrícula entre dos pilares, con pasamanos y zócalo.
+static func _celosia(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: float, x1: float, y0: float,
+		alto: float, d: float, col: Color) -> void:
+	_pared(c, o, t, n, x0, x1, y0, y0 + alto, d - 0.06, col * 0.62)
+	_caja(c, o, t, n, x0, x1, y0, y0 + 0.14, d - 0.1, d + 0.05, col)
+	_caja(c, o, t, n, x0 - 0.03, x1 + 0.03, y0 + alto - 0.14, y0 + alto, d - 0.1, d + 0.07, col * 1.03)
+	_caja(c, o, t, n, x0, x1, y0 + alto - 0.15, y0 + alto - 0.13, d - 0.1, d + 0.075, TINTA)
+	var paso := 0.17
+	var x := x0 + paso * 0.5
+	while x < x1:
+		_pared(c, o, t, n, x - 0.03, x + 0.03, y0 + 0.14, y0 + alto - 0.14, d, col)
+		x += paso
+	var y := y0 + 0.14 + paso
+	while y < y0 + alto - 0.14:
+		_pared(c, o, t, n, x0, x1, y - 0.03, y + 0.03, d + 0.004, col)
+		y += paso

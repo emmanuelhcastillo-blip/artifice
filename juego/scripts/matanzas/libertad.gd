@@ -36,19 +36,19 @@ static func montar(raiz: Node3D, origen: Vector3) -> void:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		raiz.add_child(mi)
 	# bancos mirando al centro del parque
-	var banco_malla := _primera_malla(BANCO)
+	# banco de listones de madera verde sobre patas de hierro fundido, como en la foto del Louvre
+	var banco_malla := _banco_listones()
 	var bancos: Array = []
 	for b in d.get("bancos", []):
 		var p := Vector2(b[0], b[1])
 		var hacia := (centro - p).normalized()
-		# el modelo trae el asiento a 0.55 m; los bancos del parque lo tienen a unos 0.46 m
-		var bas := Basis(Vector3.UP, atan2(hacia.x, hacia.y)) * Basis.from_scale(Vector3(1.0, 0.85, 1.0))
+		var bas := Basis(Vector3.UP, atan2(hacia.x, hacia.y))
 		bancos.append(Transform3D(bas, Vector3(p.x - ox, MtzDatos.alt(p.x, p.y) + 0.12, p.y - oz)))
 	if banco_malla:
 		# bancos pintados de verde, como los de las fotos de 2026
 		var mb := _multi(raiz, banco_malla, bancos, 120.0)
 		if mb:
-			mb.material_override = MtzMat.comic(null, 1.0, Color(0.18, 0.45, 0.3), false, false)
+			mb.material_override = MtzMat.comic(null, 1.0, Color.WHITE, false, true)
 	# faroles
 	var faroles: Array = []
 	for f in d.get("farolas", []):
@@ -82,7 +82,7 @@ static func montar(raiz: Node3D, origen: Vector3) -> void:
 		var e := t.basis.get_scale().x
 		sombras.append([t.origin + Vector3(0, suelo, 0), 4.2 * e, 3.2 * e, 1.0])
 	for t: Transform3D in bancos:
-		sombras.append([t.origin + Vector3(0, suelo - 0.12, 0), 0.75, 0.5, 0.9])
+		sombras.append([t.origin + Vector3(0, suelo - 0.12, 0), 0.95, 0.5, 0.9])
 	for t: Transform3D in faroles:
 		sombras.append([t.origin + Vector3(0, suelo - 0.12, 0), 0.35, 1.2, 0.6])
 	MtzSombras.lote(raiz, sombras, 200.0)
@@ -115,6 +115,57 @@ static func _primera_malla(ruta: String) -> Mesh:
 		m = (mallas[0] as MeshInstance3D).mesh
 	n.free()
 	return m
+
+
+## Banco del parque: 1.8 m de largo, asiento a 0.46 m con cinco listones, respaldo inclinado de
+## tres listones y tres costados de hierro fundido. Mira hacia +z.
+static func _banco_listones() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var verde := Color(0.16, 0.46, 0.3)
+	var hierro := Color(0.07, 0.07, 0.075)
+	var largo := 0.9
+	# listones del asiento
+	for k in 5:
+		var z := 0.2 - k * 0.093
+		_bloque(st, Transform3D(Basis(), Vector3(0, 0.445, z)), Vector3(largo * 2.0, 0.03, 0.075), verde)
+	# respaldo inclinado hacia atrás
+	var incl := Basis(Vector3.RIGHT, deg_to_rad(-14.0))
+	for k in 3:
+		var y := 0.56 + k * 0.12
+		var z := -0.22 - (y - 0.5) * 0.25
+		_bloque(st, Transform3D(incl, Vector3(0, y, z)), Vector3(largo * 2.0, 0.085, 0.028), verde)
+	# costados de hierro: pata delantera, pata trasera que sube al respaldo, larguero y brazo
+	for x: float in [-largo + 0.08, 0.0, largo - 0.08]:
+		_bloque(st, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(6.0)), Vector3(x, 0.215, 0.17)), Vector3(0.045, 0.44, 0.05), hierro)
+		_bloque(st, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-12.0)), Vector3(x, 0.43, -0.25)), Vector3(0.045, 0.9, 0.05), hierro)
+		_bloque(st, Transform3D(Basis(), Vector3(x, 0.415, -0.02)), Vector3(0.045, 0.04, 0.48), hierro)
+		_bloque(st, Transform3D(Basis(), Vector3(x, 0.04, -0.02)), Vector3(0.05, 0.035, 0.52), hierro)
+		if absf(x) > 0.1:
+			_bloque(st, Transform3D(Basis(), Vector3(x, 0.66, -0.03)), Vector3(0.05, 0.035, 0.46), hierro)
+			_bloque(st, Transform3D(Basis(), Vector3(x, 0.55, 0.18)), Vector3(0.04, 0.22, 0.04), hierro)
+	st.generate_normals()
+	return st.commit()
+
+
+static func _bloque(st: SurfaceTool, t: Transform3D, tam: Vector3, col: Color) -> void:
+	var h := tam * 0.5
+	var caras := [
+		[Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)], [Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 1, 0)],
+		[Vector3(0, 1, 0), Vector3(0, 0, 1), Vector3(1, 0, 0)], [Vector3(0, -1, 0), Vector3(1, 0, 0), Vector3(0, 0, 1)],
+		[Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0)], [Vector3(0, 0, -1), Vector3(0, 1, 0), Vector3(1, 0, 0)],
+	]
+	for c: Array in caras:
+		var nn: Vector3 = c[0]
+		var u: Vector3 = c[1]
+		var v: Vector3 = c[2]
+		var centro := nn * h
+		var du := u * h
+		var dv := v * h
+		var q := [centro - du - dv, centro + du - dv, centro + du + dv, centro - du + dv]
+		for k: int in [0, 2, 1, 0, 3, 2]:
+			st.set_color(col)
+			st.add_vertex(t * (q[k] as Vector3))
 
 
 static func _multi(raiz: Node3D, malla: Mesh, lista: Array, hasta: float) -> MultiMeshInstance3D:

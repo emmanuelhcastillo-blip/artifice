@@ -418,6 +418,9 @@ static func _postes_calle(postes: Array, pts: PackedVector2Array, ancho: float, 
 		var p := pts[k] + per * (ancho * 0.5)
 		if _cerca_de_cruce(p, cruces):
 			continue
+		# alrededor del Parque de la Libertad no hay postes de madera en las fotos de 2026
+		if p.x > -200.0 and p.x < 20.0 and p.y > -80.0 and p.y < 155.0:
+			continue
 		acum = 0.0
 		var hacia := Vector3(-per.x, 0, -per.y)
 		var bas := Basis(hacia, Vector3.UP, hacia.cross(Vector3.UP))

@@ -14,7 +14,7 @@ uniform bool manga_larga = false;
 
 // la parte del cuerpo va sin interpolar: entre dos partes no aparecen colores intermedios
 varying flat float parte;
-// posición de reposo del vértice (viene en el color g, b, a): con ella se dibuja la cara y la
+// posición de reposo del vértice (x en el color g; y, z en UV2): con ella se dibuja la cara y la
 // cara se mueve con la cabeza porque va pegada a la piel, no a la pantalla
 varying vec3 reposo;
 uniform vec4 boca : source_color = vec4(0.45, 0.18, 0.16, 1.0);
@@ -23,7 +23,7 @@ uniform float sonrisa = 0.5;      // 0 seria, 1 sonriente
 
 void vertex() {
 	parte = floor(COLOR.r * 8.0);
-	reposo = vec3(COLOR.g * 0.3 - 0.15, COLOR.b * 0.45 + 1.45, COLOR.a * 0.3 - 0.15);
+	reposo = vec3(COLOR.g * 0.3 - 0.15, UV2.x, UV2.y);
 }
 
 // 1 dentro de la elipse, con borde suavizado al tamaño del píxel
@@ -80,6 +80,18 @@ vec3 cara(vec3 c) {
 
 void fragment() {
 	int r = int(parte + 0.5);
+	// borde de la camisa en la cintura, recto y sin picos
+	if ((r == 1 || r == 2) && reposo.y > 0.85 && reposo.y < 1.1 && abs(reposo.x) < 0.2) {
+		r = reposo.y > 0.968 ? 1 : 2;
+	}
+	// cuello de la camisa dibujado por píxel: escote en V delante, más alto detrás y cubriendo hombros
+	if ((r == 0 || r == 1) && reposo.y > 1.38 && reposo.y < 1.6 && abs(reposo.x) < 0.2) {
+		float ax = abs(reposo.x);
+		float delante = smoothstep(-0.02, 0.05, reposo.z);
+		float base = mix(1.505, 1.478 - 0.05 * (1.0 - smoothstep(0.0, 0.055, ax)), delante);
+		float cuello = mix(base, 1.62, smoothstep(0.062, 0.088, ax));
+		r = reposo.y < cuello ? 1 : 0;
+	}
 	// línea del pelo dibujada por píxel: el reparto por vértices dejaba picos en la frente
 	if ((r == 0 || r == 5) && reposo.y > 1.56 && reposo.y < 1.9) {
 		float f = smoothstep(0.0, 0.07, reposo.z);

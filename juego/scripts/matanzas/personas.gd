@@ -68,7 +68,8 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 		n.position = Vector3(bp.x - ox, MtzDatos.alt(bp.x, bp.y) + 0.12, bp.y - oz) + Vector3(hacia.x, 0, hacia.y) * 0.23 + lado
 		n.rotation.y = atan2(hacia.x, hacia.y)
 		p["estado"] = "sentado"
-		_anim(p, "Sitting_Idle" if k % 2 == 0 else "Sitting_Talking", 1.0)
+		# sentados en descanso, con las manos en los muslos (Sitting_Talking deja las manos en el aire)
+		_anim(p, "Sitting_Idle", rng.randf_range(0.8, 1.1))
 		gente.append(p)
 	# dos parejas conversando junto al monumento
 	var sitios := [Vector2(-80.5, 26.0), Vector2(-97.0, 40.5)]
@@ -106,6 +107,8 @@ func _nueva(escena: PackedScene, shader: Shader) -> Dictionary:
 		mi.material_override = mat
 		mi.visibility_range_end = DIST + 10.0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for sk in n.find_children("*", "Skeleton3D", true, false):
+		sk.add_child(MtzProporciones.new())
 	var ap: AnimationPlayer = null
 	var lista := n.find_children("*", "AnimationPlayer", true, false)
 	if not lista.is_empty():
