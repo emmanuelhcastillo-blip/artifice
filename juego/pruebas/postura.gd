@@ -28,10 +28,10 @@ func _init() -> void:
 	var m: Node3D = (load(MtzCuerpos.ANIMS) as PackedScene).instantiate()
 	raiz.add_child(m)
 	await process_frame
-	print("UAL      ", _medir(m, "Idle", 0.3), " | walk ", _medir(m, "Walk", 0.2))
+	print("UAL      ", _medir(m, "Idle", 0.3), " | sit ", _medir(m, "Sitting_Idle", 0.3), " | sitT ", _medir(m, "Sitting_Talking", 0.3))
 	for nombre in ["hombre", "mujer", "vieja", "gorda", "nino", "nina", "viejo", "hombre2"]:
 		var n := MtzCuerpos.nuevo(nombre)
 		raiz.add_child(n)
 		await process_frame
-		print(nombre.rpad(8), " ", _medir(n, "Idle", 0.3), " | walk ", _medir(n, "Walk", 0.2))
+		print(nombre.rpad(8), " ", _medir(n, "Idle", 0.3), " | sit ", _medir(n, "Sitting_Idle", 0.3), " | sitT ", _medir(n, "Sitting_Talking", 0.3))
 	quit()

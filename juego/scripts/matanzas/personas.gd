@@ -358,6 +358,11 @@ func video_delante(p: Dictionary, metros: float) -> Array:
 	return [pos, dir]
 
 
+func video_banco_frente(p: Dictionary) -> Vector3:
+	var rot_a: float = _asientos[p["asiento"]]["rot"]
+	return Vector3(sin(rot_a), 0, cos(rot_a))
+
+
 func video_banco(p: Dictionary, cerca := Vector3.INF) -> Vector3:
 	var n: Node3D = p["nodo"]
 	var ref := n.position if cerca == Vector3.INF else to_local(cerca)
@@ -366,7 +371,17 @@ func video_banco(p: Dictionary, cerca := Vector3.INF) -> Vector3:
 	for i in _asientos.size():
 		if _asientos[i]["libre"]:
 			var d := (_asientos[i]["pos"] as Vector3).distance_to(ref)
-			if d < md and not _cruza_cesped(n.position, _asientos[i]["pos"]):
+			# solo bancos que dan la cara a quien llega: si no, se queda trabado detrás del respaldo
+			var rot_a: float = _asientos[i]["rot"]
+			var fwd := Vector3(sin(rot_a), 0, cos(rot_a))
+			var hacia_p := (n.position - (_asientos[i]["pos"] as Vector3))
+			hacia_p.y = 0.0
+			var ocupado := false   # alguien parado delante del banco (un grupo que conversa) lo tapa
+			for o in gente:
+				if o != p and o.get("estado", "") in ["habla", "bronca", "baila"] and (o["nodo"] as Node3D).position.distance_to(_asientos[i]["pos"]) < 2.0:
+					ocupado = true
+					break
+			if d < md and not ocupado and fwd.dot(hacia_p.normalized()) > 0.35 and not _cruza_cesped(n.position, _asientos[i]["pos"]):
 				md = d
 				mejor = i
 	if mejor < 0:
@@ -1187,8 +1202,6 @@ func _process(delta: float) -> void:
 				gl.text = frases[int(ciclo / 6.0) % frases.size()]
 		elif p.has("globo"):
 			(p["globo"] as Label3D).visible = false
-		if cerca and dist < 30.0 and _conducta(p, n, delta, dist):
-			continue
 		var ap: AnimationPlayer = p["anim"]
 		if ap:
 			# animación por niveles: las 16 personas más cercanas a ritmo completo; las demás
@@ -1204,6 +1217,10 @@ func _process(delta: float) -> void:
 					if float(p["acum"]) > 0.25:
 						ap.advance(float(p["acum"]))
 						p["acum"] = 0.0
+		# la animación por niveles va antes de la conducta: si no, quien va a un banco o descansa
+		# se quedaba congelado en la pose de caminar (de pie sobre el banco)
+		if cerca and dist < 30.0 and _conducta(p, n, delta, dist):
+			continue
 		if cerca and p["estado"] == "juega":
 			var t := _reloj
 			var ang: float = p["ang"] + t * 0.55

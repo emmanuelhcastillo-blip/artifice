@@ -509,6 +509,8 @@ func _capturas_matanzas(carpeta: String) -> void:
 		["R6-guaguas", Vector3(-134.0, 0, 46.0), Vector3(-138.6, 1.6, 31.0), 55.0],
 		["R7-piedra", Vector3(-70.0, 0, 64.0), Vector3(-63.0, 1.5, 74.5), 50.0],
 		["R8-velasco-persianas", Vector3(-57.0, 0, 7.0), Vector3(-62.0, 8.5, -14.0), 60.0],
+		["R10-paseo", Vector3(-62.0, 0, 31.6), Vector3(-72.0, 1.0, 31.6), 55.0],
+		["R11-paseo-b", Vector3(-62.0, 0, 35.4), Vector3(-72.0, 1.0, 35.4), 55.0],
 		["R9-humo", Vector3(-120.0, 0, 30.0), Vector3(-118.0, 0.8, 34.0), 55.0],
 		["R1-banco", Vector3(-73.8, 0, 64.3), Vector3(-76.5, 0.7, 59.9), 45.0],
 		["R2-carro-arbol", Vector3(-77.5, 0, 62.4), Vector3(-72.5, 1.0, 72.0), 55.0],
@@ -741,7 +743,7 @@ func _video() -> void:
 	if g == null:
 		return
 	# paseo ancho entre los dos canteros del este (12 m de losas): nadie pisa el césped
-	var c0 := Vector3(-62.0, 0, 33.5)
+	var c0 := Vector3(-67.5, 0, 33.5)   # al oeste de la fuente de Leda, que quedaba delante de la cámara
 	c0.y = MtzDatos.alt(c0.x, c0.z)
 	var fr := Vector3(-1.0, 0, 0.0)   # a lo largo del paseo, hacia la estatua
 	var la := fr.cross(Vector3.UP)
@@ -806,7 +808,11 @@ func _video() -> void:
 		# lo trae caminando por la plaza hasta el banco libre más cercano al rincón
 		tramo.call(w5, c0 + fr * 7.0 + la * 1.5, c0 + fr * 7.0 + la * 0.5)
 		var asiento: Vector3 = g.video_banco(w5, c0 + fr * 3.0)
-		var desde := asiento + (c0 - asiento).normalized() * 5.5
+		# la cámara delante del banco y un poco de lado: se le ve la cara al sentarse
+		var desde := asiento
+		if w5.has("asiento"):
+			var fb: Vector3 = g.video_banco_frente(w5)
+			desde = asiento + fb * 3.4 + fb.cross(Vector3.UP) * 1.2
 		var mira := asiento
 		t = 0.0
 		var pos := desde
@@ -814,8 +820,15 @@ func _video() -> void:
 			var dt := get_process_delta_time()
 			t += dt
 			var n5: Node3D = w5["nodo"]
-			if w5["estado"] == "descansa" and pos.distance_to(asiento) > 2.2:
-				pos = pos.move_toward(asiento, dt * 1.0)
+			if OS.get_environment("DEPURA") != "" and int(t * 2.0) != int((t - dt) * 2.0):
+				var sk5: Skeleton3D = n5.find_children("*", "Skeleton3D", true, false)[0]
+				var hb := sk5.find_bone("DEF-hips")
+				if hb < 0:
+					hb = sk5.find_bone("pelvis")
+				var hy: float = (sk5.global_transform * sk5.get_bone_global_pose(hb)).origin.y - n5.global_position.y if hb >= 0 else -1.0
+				print("[W5] t=%.1f estado=%s anim=%s cadera_sobre_suelo=%.2f nombre=%s tipo=%s sk=%s ap_actual=%s" % [t, w5["estado"], (w5["anim"] as AnimationPlayer).current_animation, hy, n5.name, w5.get("tipo", ""), sk5.get_path(), (w5["anim"] as AnimationPlayer).get_path()])
+			if w5["estado"] == "descansa" and pos.distance_to(asiento) > 2.4:
+				pos = pos.move_toward(asiento, dt * 0.4)
 			mira = mira.lerp(n5.global_position, minf(1.0, dt * 2.0))
 			camara.call(pos, mira, -0.15)
 			await get_tree().process_frame
