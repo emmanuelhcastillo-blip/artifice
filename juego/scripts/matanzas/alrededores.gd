@@ -654,7 +654,7 @@ static func _vida_callejon(raiz: Node3D, ox: float, oz: float) -> void:
 ## casa de los helados frente al parque de la Rueda. Devuelve true si la pared quedó hecha.
 static func pared(c: MtzCapa, p: Vector2, q: Vector2, nor: Vector3, base: float, h: float, ox: float, oz: float) -> bool:
 	var l := p.distance_to(q)
-	if l < 2.0 or nor.x < 0.7:
+	if l < 2.0 or (nor.x < 0.7 and nor.z > -0.7):
 		return false
 	var m := (p + q) * 0.5
 	var d := Vector3(q.x - p.x, 0, q.y - p.y) / l
@@ -666,9 +666,16 @@ static func pared(c: MtzCapa, p: Vector2, q: Vector2, nor: Vector3, base: float,
 	if m.x > 12.0 and m.x < 18.8 and m.y > 84.0 and m.y < 159.0:
 		_pared_callejon(c, o, d, nor, l, h)
 		return true
-	if absf(m.x - 56.0) < 0.8 and m.y > 141.0 and m.y < 158.0:
+	if absf(m.x - 56.0) < 0.8 and m.y > 141.0 and m.y < 158.0 and nor.x > 0.7:
 		_casa_helados(c, o, d, nor, l, h)
 		return true
+	if nor.z < -0.7 and absf(m.y - 166.3) < 1.0:
+		if m.x > 45.0 and m.x < 60.5:
+			_casa_rosada(c, o, d, nor, l, h)
+			return true
+		if m.x > 61.5 and m.x < 76.5:
+			_portal_verde(c, o, d, nor, l, h)
+			return true
 	return false
 
 
@@ -676,6 +683,10 @@ static func pared(c: MtzCapa, p: Vector2, q: Vector2, nor: Vector3, base: float,
 static func alto(cx: float, cz: float, h: float) -> float:
 	if cx > 45.0 and cx < 56.5 and cz > 142.0 and cz < 157.0:
 		return 8.2
+	if cx > 44.0 and cx < 61.0 and cz > 166.0 and cz < 186.0:
+		return 8.6
+	if cx > 60.0 and cx < 77.0 and cz > 166.0 and cz < 186.0:
+		return 9.4
 	return h
 
 
@@ -770,3 +781,66 @@ static func _casa_helados(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: flo
 	while tx < l:
 		MtzParque._caja(c, o, t, n, tx, tx + 0.11, h - 0.36, h - 0.24, 0.45, 0.62, Color(0.72, 0.34, 0.22))
 		tx += 0.2
+
+
+## Casa rosada de dos plantas al sur de la calle del Medio, frente al parque de la Rueda (fotos de
+## mayo de 2026): repello salmón, balcones de caja con antepecho macizo rosado oscuro, puertas y
+## ventanas de madera oscura.
+static func _casa_rosada(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float, h: float) -> void:
+	var rosa := Color(0.93, 0.66, 0.6)
+	var antepecho := Color(0.8, 0.42, 0.42)
+	var huecos: Array = []
+	var nb := maxi(2, int(l / 3.3))
+	var paso := l / nb
+	for k in nb:
+		var xc := (k + 0.5) * paso
+		huecos.append([xc - 0.6, xc + 0.6, 0.0, 2.9, false])
+		huecos.append([xc - 0.55, xc + 0.55, 4.5, 6.9, false])
+	MtzParque._muro(c, o, t, n, 0.0, l, -0.6, h, huecos, rosa)
+	MtzParque._caja(c, o, t, n, 0.0, l, -0.6, 0.7, 0.0, 0.05, rosa * 0.82)
+	for hh: Array in huecos:
+		var a: float = hh[0]
+		var b: float = hh[1]
+		var y0: float = hh[2]
+		var y1: float = hh[3]
+		MtzParque._hueco(c, o, t, n, hh, 0.3, rosa, MADERA)
+		MtzParque._marco(c, o, t, n, a, b, y0, y1, 0.14, 0.05, rosa * 1.06)
+		if y0 > 1.0:
+			# balcón de caja: losa, antepecho macizo al frente y a los lados
+			MtzParque._caja(c, o, t, n, a - 0.35, b + 0.35, 4.3, 4.45, 0.0, 0.75, Color(0.62, 0.6, 0.58))
+			MtzParque._caja(c, o, t, n, a - 0.35, b + 0.35, 4.45, 5.4, 0.66, 0.75, antepecho)
+			MtzParque._caja(c, o, t, n, a - 0.35, a - 0.26, 4.45, 5.4, 0.0, 0.75, antepecho)
+			MtzParque._caja(c, o, t, n, b + 0.26, b + 0.35, 4.45, 5.4, 0.0, 0.75, antepecho)
+			MtzParque._caja(c, o, t, n, a - 0.38, b + 0.38, 5.4, 5.47, 0.0, 0.79, antepecho * 1.1)
+	MtzParque._caja(c, o, t, n, 0.0, l, 3.75, 3.95, 0.0, 0.12, rosa * 1.05)
+	MtzParque._cornisa(c, o, t, n, 0.0, l, h - 0.6, 0.35, rosa * 1.04)
+
+
+## Edificio verde menta con portal de columnas en la esquina de Medio (fotos de mayo de 2026):
+## columnas lisas altas, entablamento, puertas altas oscuras detrás y escalón.
+static func _portal_verde(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float, h: float) -> void:
+	var menta := Color(0.62, 0.86, 0.76)
+	var blanco := Color(0.92, 0.93, 0.88)
+	var huecos: Array = []
+	var nb := maxi(2, int(l / 3.6))
+	var paso := l / nb
+	for k in nb:
+		var xc := (k + 0.5) * paso
+		huecos.append([xc - 0.75, xc + 0.75, 0.0, 4.2, false])
+	MtzParque._muro(c, o, t, n, 0.0, l, -0.6, h, huecos, Color(0.33, 0.46, 0.42))
+	for hh: Array in huecos:
+		MtzParque._hueco(c, o, t, n, hh, 0.35, menta, OSCURO * 1.3)
+		MtzParque._marco(c, o, t, n, hh[0], hh[1], 0.0, 4.2, 0.18, 0.07, blanco)
+	# escalón y piso del portal
+	MtzParque._caja(c, o, t, n, 0.0, l, -0.6, 0.18, 0.0, 2.4, Color(0.6, 0.6, 0.58))
+	# columnas lisas con basa y capitel, entre los vanos
+	for k in nb + 1:
+		var xc := k * paso
+		xc = clampf(xc, 0.35, l - 0.35)
+		MtzParque._columna(c, o, t, n, xc, 0.18, 6.0, 0.26, 2.0, Color(0.8, 0.95, 0.88))
+	# entablamento y cornisa sobre las columnas
+	MtzParque._caja(c, o, t, n, 0.0, l, 6.0, 6.9, 0.0, 2.35, menta * 1.05)
+	MtzParque._caja(c, o, t, n, 0.0, l, 6.9, h - 0.7, 0.0, 0.3, menta)
+	MtzParque._caja(c, o, t, n, 0.0, l, 6.9, 7.05, 0.0, 2.5, blanco)
+	MtzParque._caja(c, o, t, n, 0.0, l, 5.94, 6.0, 0.0, 2.35, Color(0.22, 0.3, 0.28))
+	MtzParque._cornisa(c, o, t, n, 0.0, l, h - 0.7, 0.4, blanco)
