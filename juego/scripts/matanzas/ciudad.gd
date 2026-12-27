@@ -151,6 +151,8 @@ func _montar(r: Dictionary) -> void:
 		raiz.add_child(mi)
 	if k == clave_de(Vector3(-88, 0, 32)):
 		MtzLibertad.montar(raiz, Vector3(r["ox"], 0, r["oz"]))
+	if k == clave_de(Vector3(48, 0, 120)):
+		MtzAlrededores.montar(raiz, Vector3(r["ox"], 0, r["oz"]))
 	tesela_lista.emit(k)
 
 

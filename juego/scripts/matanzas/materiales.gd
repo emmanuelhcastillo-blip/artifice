@@ -80,6 +80,10 @@ static func preparar() -> void:
 	plaza.shader = load("res://shaders/plaza.gdshader")
 	plaza.set_shader_parameter("modo", 2)   # losas grandes de hormigón como en el video
 	m["plaza"] = plaza
+	var laja := ShaderMaterial.new()
+	laja.shader = plaza.shader
+	laja.set_shader_parameter("modo", 3)
+	m["laja"] = laja
 	var sendero := ShaderMaterial.new()
 	sendero.shader = plaza.shader
 	sendero.set_shader_parameter("modo", 1)

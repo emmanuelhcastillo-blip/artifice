@@ -463,6 +463,12 @@ static func _edificios(r: Dictionary, edif: Array, ox: float, oz: float) -> void
 		# ni en el video de 2026; dibujadas como naves quedaban como una pared gris en el parque
 		if tipo == "roof" and anillo[0].distance_to(MtzFachadas.PARQUE) < 60.0:
 			continue
+		# la Catedral y lo que se modela entero en MtzAlrededores no lleva pared común
+		if MtzAlrededores.propio(str(e[2])):
+			MtzAlrededores.hacer(relieve, str(e[2]), ox, oz)
+			continue
+		if str(e[2]) == "" and MtzAlrededores.tapado(anillo):
+			continue
 		var spec := MtzFachadas.buscar(str(e[2]))
 		if not spec.is_empty():
 			h = float(spec["alto"])
@@ -589,7 +595,7 @@ static func _vegetacion(r: Dictionary, d: Dictionary, ox: float, oz: float, tx: 
 	for v in d.get("v", []):
 		var x := float(v[0]) * 0.1
 		var z := float(v[1]) * 0.1
-		if _en_libertad(x, z):
+		if _en_libertad(x, z) or MtzAlrededores.es_ceiba(x, z):
 			continue
 		var y := MtzDatos.alt(x, z)
 		if y < 0.3:
@@ -626,7 +632,7 @@ static func _vegetacion(r: Dictionary, d: Dictionary, ox: float, oz: float, tx: 
 		var cuantos := mini(int((mx.x - mn.x) * (mx.y - mn.y) * den), 260)
 		for k in cuantos:
 			var p := Vector2(rng.randf_range(mn.x, mx.x), rng.randf_range(mn.y, mx.y))
-			if not Geometry2D.is_point_in_polygon(p, anillo) or _en_libertad(p.x, p.y):
+			if not Geometry2D.is_point_in_polygon(p, anillo) or _en_libertad(p.x, p.y) or MtzAlrededores.sin_relleno(p.x, p.y):
 				continue
 			var y := MtzDatos.alt(p.x, p.y)
 			if y < 0.4:

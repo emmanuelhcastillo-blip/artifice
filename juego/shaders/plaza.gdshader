@@ -99,6 +99,33 @@ void fragment() {
 		jw = 0.018;
 		jo = 0.42;
 		lejos_max = 0.3;
+	} else if (modo == 3) {
+		// lajas irregulares de piedra gris oscura, como en el parque de la Rueda (fotos de 2026):
+		// celdas de Voronoi de unos 0,6 m; la junta es la distancia al borde de la celda
+		vec2 q = p / 0.5;
+		vec2 iq = floor(q);
+		vec2 fq = fract(q);
+		float d1 = 8.0;
+		float d2 = 8.0;
+		vec2 id1 = vec2(0.0);
+		for (int y = -1; y <= 1; y++) {
+			for (int x = -1; x <= 1; x++) {
+				vec2 g = vec2(float(x), float(y));
+				vec2 o = vec2(h21(iq + g), h21(iq + g + 17.0)) * 0.85 + 0.075;
+				float dd = length(g + o - fq);
+				if (dd < d1) { d2 = d1; d1 = dd; id1 = iq + g; } else if (dd < d2) { d2 = dd; }
+			}
+		}
+		d = (d2 - d1) * 0.5 * 0.5;
+		float r = h21(id1);
+		c = mix(vec3(0.27, 0.27, 0.27), vec3(0.42, 0.41, 0.39), r);
+		float g = ruido(p * 11.0) * 0.5 + ruido(p * 27.0) * 0.5;
+		c *= 0.88 + 0.2 * g;
+		c *= 1.0 - smoothstep(0.55, 0.85, ruido(p * 0.4 + 5.0)) * 0.18;
+		fw = fwidth(p.x) + fwidth(p.y);
+		jw = 0.022;
+		jo = 1.7;
+		lejos_max = 0.4;
 	} else {
 		// losas de 0,9 x 0,45 m a matajunta
 		vec2 q = p / vec2(0.9, 0.45);
