@@ -467,16 +467,26 @@ func _capturas_matanzas(carpeta: String) -> void:
 		["25-sala-white", Vector3(-86.5, 0, 5.0), Vector3(-87, 4, -11.6), 58.0],
 		["26-velasco", Vector3(-80.5, 0, -2.5), Vector3(-66, 2.6, -11.5), 62.0],
 		["27-louvre", Vector3(-101, 0, 59), Vector3(-104, 5, 79.5), 58.0],
+		["28-botica", Vector3(-111, 0, 66.5), Vector3(-121.5, 6.5, 79.0), 62.0],
 		["18-como-foto-palacio-esquina", Vector3(-53, 0, 83), Vector3(-34, 7, 60), 56.0],
 		["04-teatro-sauto", Vector3(318, 0, 178), Vector3(372, 6, 133)],
 		["05-puente-san-juan", Vector3(349, 0, 236), Vector3(356, 2, 280)],
 		["06-calle", Vector3(102, 0, 2.6), Vector3(0, 3, -1.5)],
 		["07-calle-2", Vector3(-152, 0, 155), Vector3(-255, 3, 150)],
 	]
+	# CAPT_SOLO=28,29 limita el recorrido a esas paradas (para comparar un edificio rápido)
+	var solo: Array = Array(OS.get_environment("CAPT_SOLO").split(",", false))
 	for p in paradas:
+		if not solo.is_empty() and not solo.any(func(pre): return String(p[0]).begins_with(pre)):
+			continue
 		var pos: Vector3 = p[1]
 		var mira: Vector3 = p[2]
 		pos.y = MtzDatos.alt(pos.x, pos.z) + 0.5
+		# quinta casilla: altura extra de la cámara (vista desde un balcón); sin física para que no caiga
+		var elevado: bool = p.size() > 4
+		if elevado:
+			pos.y += float(p[4])
+		jugador.set_physics_process(not elevado)
 		jugador.global_position = pos
 		jugador.velocity = Vector3.ZERO
 		var d := mira - pos
@@ -493,6 +503,10 @@ func _capturas_matanzas(carpeta: String) -> void:
 		await _esperar(0.3)
 		await _foto(carpeta + "/" + p[0] + ".png")
 		Ajustes.campo_vision = fov_antes
+	jugador.set_physics_process(true)
+	if not solo.is_empty():
+		get_tree().quit()
+		return
 	abrir_pausa()
 	abrir_mapa()
 	await _esperar(0.5)

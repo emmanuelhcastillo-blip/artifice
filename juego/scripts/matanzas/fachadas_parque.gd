@@ -32,6 +32,12 @@ static func hacer(capa: MtzCapa, cual: String, o: Vector3, t: Vector3, n: Vector
 			velasco(capa, o, t, n, l)
 		"louvre":
 			louvre(capa, o, t, n, l)
+		"botica":
+			botica(capa, o, t, n, l)
+		"salud":
+			salud(capa, o, t, n, l)
+		"severino":
+			san_severino(capa, o, t, n, l)
 		_:
 			return false
 	return true
@@ -652,6 +658,174 @@ static func louvre(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> 
 	_cornisa(c, o, t, n, 0.0, l, ha, 0.5, blanco)
 	_pared(c, o, t, n, 0.0, l, ha + 0.5, ha + 1.25, 0.0, ocre)
 	_caja(c, o, t, n, 0.0, l, ha + 1.25, ha + 1.4, -0.02, 0.12, blanco)
+
+
+## Botica francesa Triolet (Museo Farmacéutico), foto de Radio 26, marzo de 2025: planta baja de
+## piedra vista con cuatro arcos (montantes de abanico y puertas color marfil con rejilla de
+## agujeros; la de la izquierda abierta tras una cancela de hierro), entablamento de piedra,
+## planta alta crema con pilastras blancas, ventanas con montante calado y persianas de madera,
+## balcón corrido de hierro y pretil con balaustrada blanca.
+static func botica(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> void:
+	var piedra := Color(0.88, 0.8, 0.67)
+	var crema := Color(0.97, 0.87, 0.62)
+	var blanco := Color(0.97, 0.96, 0.92)
+	var marfil := Color(0.93, 0.88, 0.58)
+	var madera := Color(0.8, 0.63, 0.36)
+	var nb := maxi(3, int(round(l / 4.0)))
+	var bw := l / nb
+	var hb := 5.2
+	var ent := 0.9
+	var ha := hb + ent + 4.4
+	var bajo: Array = []
+	var alto: Array = []
+	for k in nb:
+		var xc := (k + 0.5) * bw
+		bajo.append([xc - 0.85, xc + 0.85, 0.35, 4.45, true])
+		alto.append([xc - 0.62, xc + 0.62, hb + ent + 0.15, hb + ent + 3.25, false])
+	_muro(c, o, t, n, 0.0, l, 0.0, hb, bajo, piedra)
+	# juntas de sillería
+	var y := 0.55
+	var fila := 0
+	while y < hb - 0.1:
+		_pared(c, o, t, n, 0.0, l, y, y + 0.025, 0.004, piedra * 0.84)
+		# sillares con manchas de piedra vieja, más oscuros o más claros
+		var x := fmod(fila * 0.47, 0.9)
+		while x < l - 0.9:
+			var v := 0.94 + 0.13 * sin(x * 7.3 + fila * 2.1)
+			var libre := true
+			for h: Array in bajo:
+				if x + 0.88 > h[0] - 0.2 and x < h[1] + 0.2 and y - 0.52 < h[3] + 0.2:
+					libre = false
+			if libre:
+				_pared(c, o, t, n, x, x + 0.88, y - 0.52, y - 0.03, 0.002, piedra * v)
+			x += 0.9
+		fila += 1
+		y += 0.55
+	_caja(c, o, t, n, 0.0, l, 0.0, 0.35, 0.0, 0.1, piedra * 0.9)
+	for k in nb + 1:
+		var xp := clampf(k * bw, 0.35, l - 0.35)
+		_caja(c, o, t, n, xp - 0.35, xp + 0.35, 0.0, hb, 0.0, 0.1, piedra * 1.03)
+	for k in nb:
+		var h: Array = bajo[k]
+		_hueco(c, o, t, n, h, 0.32, piedra, OSCURO, Color(0.2, 0.22, 0.24))
+		var r: float = (h[1] - h[0]) * 0.5
+		var ys: float = h[3] - r
+		_archivolta(c, o, t, n, (h[0] + h[1]) * 0.5, ys, r, r + 0.18, 0.06, piedra * 1.06)
+		if k == 0:
+			# puerta abierta con cancela de hierro
+			_reja(c, o, t, n, h[0] + 0.05, h[1] - 0.05, h[2], ys - h[2], -0.06, HIERRO, 0.16)
+		else:
+			_pared(c, o, t, n, h[0] + 0.04, h[1] - 0.04, h[2], ys - 0.05, -0.27, marfil)
+			var xc: float = (h[0] + h[1]) * 0.5
+			_pared(c, o, t, n, xc - 0.025, xc + 0.025, h[2], ys - 0.05, -0.26, marfil * 0.7)
+			var yy: float = h[2] + 0.3
+			while yy < ys - 0.2:
+				for xx: float in [h[0] + 0.24, h[0] + 0.5, h[0] + 0.76, h[1] - 0.76, h[1] - 0.5, h[1] - 0.24]:
+					MtzFachadas._disco(c, o + n * (-0.255), t, n, xx, yy, 0.105, Color(0.16, 0.14, 0.1), 10)
+				yy += 0.27
+	# entablamento de piedra
+	_caja(c, o, t, n, 0.0, l, hb, hb + ent, 0.0, 0.2, piedra * 1.04)
+	_cornisa(c, o, t, n, 0.0, l, hb + ent - 0.35, 0.5, piedra)
+	# planta alta
+	_muro(c, o, t, n, 0.0, l, hb + ent, ha, alto, crema)
+	for k in nb:
+		var h: Array = alto[k]
+		var yv: float = h[3] - 1.0
+		_hueco(c, o, t, n, h, 0.26, crema, OSCURO)
+		_celosia(c, o, t, n, h[0] + 0.04, h[1] - 0.04, yv, h[3] - yv - 0.04, -0.2, blanco)
+		_persiana(c, o, t, n, h[0] + 0.03, h[1] - 0.03, h[2], yv, -0.24, madera)
+		_marco(c, o, t, n, h[0], h[1], h[2], h[3], 0.18, 0.1, blanco)
+		_caja(c, o, t, n, h[0] - 0.35, h[1] + 0.35, h[3] + 0.3, h[3] + 0.48, 0.0, 0.26, blanco)
+		_caja(c, o, t, n, h[0] - 0.2, h[1] + 0.2, h[3] + 0.48, h[3] + 0.7, 0.0, 0.18, blanco * 0.97)
+	for k in nb + 1:
+		var xp := clampf(k * bw, 0.28, l - 0.28)
+		_caja(c, o, t, n, xp - 0.28, xp + 0.28, hb + ent, ha, 0.0, 0.14, blanco)
+	# balcón corrido
+	_caja(c, o, t, n, 0.0, l, hb + ent - 0.05, hb + ent + 0.12, 0.0, 1.0, piedra * 0.95)
+	_reja(c, o, t, n, 0.15, l - 0.15, hb + ent + 0.12, 1.05, 0.97, HIERRO, 0.12)
+	# cornisa y pretil con balaustrada
+	_cornisa(c, o, t, n, 0.0, l, ha, 0.55, blanco)
+	_balaustrada(c, o, t, n, 0.0, l, ha + 0.5, 1.0, 0.0, 0.24, blanco)
+	for k in nb + 1:
+		var xp := clampf(k * bw, 0.25, l - 0.25)
+		_caja(c, o, t, n, xp - 0.25, xp + 0.25, ha + 0.5, ha + 1.6, -0.02, 0.28, blanco)
+	_farol(c, o, t, n, 0.25, 3.4)
+
+
+## Dirección Provincial de Salud Pública, lado de Santa Teresa. Solo hay una foto actual y es de
+## lejos (Radio 26, septiembre de 2024): dos plantas altas azul claro, pilastras y marcos blancos,
+## vanos altos rectangulares, faja azul y pretil liso arriba. El detalle fino no se ve en la foto.
+static func salud(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> void:
+	var azul := Color(0.55, 0.76, 0.92)
+	var azul_osc := Color(0.24, 0.5, 0.78)
+	var blanco := Color(0.96, 0.96, 0.94)
+	var nb := maxi(3, int(round(l / 3.4)))
+	var bw := l / nb
+	var hb := 4.9
+	var ha := 9.4
+	var bajo: Array = []
+	var alto: Array = []
+	for k in nb:
+		var xc := (k + 0.5) * bw
+		bajo.append([xc - 0.65, xc + 0.65, 0.3, 3.9, false])
+		alto.append([xc - 0.6, xc + 0.6, hb + 0.55, hb + 3.5, false])
+	_muro(c, o, t, n, 0.0, l, 0.0, hb, bajo, azul)
+	_muro(c, o, t, n, 0.0, l, hb, ha, alto, blanco * 0.97)
+	_caja(c, o, t, n, 0.0, l, 0.0, 0.3, 0.0, 0.08, azul_osc)
+	for k in nb:
+		for pair in [[bajo[k], azul], [alto[k], blanco]]:
+			var h: Array = pair[0]
+			var muro: Color = pair[1]
+			_hueco(c, o, t, n, h, 0.25, muro, OSCURO)
+			_persiana(c, o, t, n, h[0] + 0.03, h[1] - 0.03, h[2], h[3] - 0.05, -0.24, Color(0.62, 0.8, 0.9))
+			_marco(c, o, t, n, h[0], h[1], h[2], h[3], 0.16, 0.08, blanco)
+		_reja(c, o, t, n, alto[k][0] - 0.1, alto[k][1] + 0.1, hb + 0.55, 0.9, 0.35, HIERRO, 0.12)
+		_caja(c, o, t, n, alto[k][0] - 0.2, alto[k][1] + 0.2, hb + 0.45, hb + 0.55, 0.0, 0.4, blanco)
+	for k in nb + 1:
+		var xp := clampf(k * bw, 0.25, l - 0.25)
+		_caja(c, o, t, n, xp - 0.25, xp + 0.25, 0.0, ha, 0.0, 0.12, blanco)
+	_cornisa(c, o, t, n, 0.0, l, hb - 0.15, 0.35, blanco)
+	_caja(c, o, t, n, 0.0, l, ha - 0.9, ha - 0.2, 0.0, 0.1, azul_osc)
+	_cornisa(c, o, t, n, 0.0, l, ha - 0.2, 0.4, blanco)
+	_pared(c, o, t, n, 0.0, l, ha + 0.3, ha + 1.1, 0.0, azul)
+	_caja(c, o, t, n, 0.0, l, ha + 1.1, ha + 1.22, -0.02, 0.1, blanco)
+
+
+## San Severino, esquina de Santa Teresa frente al parque (misma foto lejana de 2024): una planta
+## naranja con pretil de balaustrada, tres ventanas en arco con montante blanco en el centro y
+## una puerta alta a la derecha.
+static func san_severino(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> void:
+	var naranja := Color(0.93, 0.6, 0.25)
+	var crema := Color(0.95, 0.88, 0.72)
+	var blanco := Color(0.97, 0.96, 0.92)
+	var hb := 5.4
+	var huecos: Array = []
+	var xm := l * 0.5
+	for k in 3:
+		var xc := xm + (k - 1.4) * 2.0
+		huecos.append([xc - 0.7, xc + 0.7, 0.5, 4.3, true])
+	huecos.append([l - 2.0, l - 0.8, 0.0, 4.0, false])
+	_muro(c, o, t, n, 0.0, l, 0.0, hb, huecos, naranja)
+	for k in huecos.size():
+		var h: Array = huecos[k]
+		if h[4]:
+			_hueco(c, o, t, n, h, 0.28, naranja, OSCURO, Color(0.85, 0.86, 0.82))
+			var r: float = (h[1] - h[0]) * 0.5
+			_archivolta(c, o, t, n, (h[0] + h[1]) * 0.5, h[3] - r, r, r + 0.16, 0.05, crema)
+			_vidriera(c, o, t, n, h[0] + 0.04, h[1] - 0.04, h[2], h[3] - r - 0.05, -0.25, blanco)
+		else:
+			_hueco(c, o, t, n, h, 0.28, naranja, OSCURO)
+			_puerta(c, o, t, n, h[0] + 0.03, h[1] - 0.03, h[2], h[3] - 0.03, -0.26, Color(0.42, 0.25, 0.14))
+			_marco(c, o, t, n, h[0], h[1], h[2], h[3], 0.16, 0.08, crema)
+	for x: float in [0.3, xm - 3.7, xm + 2.5, l - 2.4, l - 0.3]:
+		var xp := clampf(x, 0.3, l - 0.3)
+		_caja(c, o, t, n, xp - 0.3, xp + 0.3, 0.0, hb, 0.0, 0.12, crema)
+	_caja(c, o, t, n, 0.0, l, 0.0, 0.5, 0.0, 0.1, naranja * 0.85)
+	_cornisa(c, o, t, n, 0.0, l, hb, 0.45, crema)
+	_balaustrada(c, o, t, n, 0.0, l, hb + 0.5, 0.95, 0.0, 0.25, crema)
+	for x: float in [0.3, xm - 3.7, xm + 2.5, l - 2.4, l - 0.3]:
+		var xp := clampf(x, 0.3, l - 0.3)
+		_caja(c, o, t, n, xp - 0.28, xp + 0.28, hb + 0.5, hb + 1.55, -0.02, 0.28, crema)
 
 
 ## Vitral del montante: abanico de colores sobre fondo claro con plomos de tinta, como los del

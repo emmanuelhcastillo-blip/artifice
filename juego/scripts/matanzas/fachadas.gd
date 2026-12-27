@@ -20,6 +20,9 @@ const SPEC := {
 	"Hotel Velazco": {"color": "f2ebcc", "alto": 12.4, "estilo": "colonial", "propia": "velasco"},
 	# ocre con pilastras blancas pareadas y balcón corrido de hierro (CubaMemorias, 2019)
 	"Hotel El Louvre": {"color": "e6b34d", "alto": 11.3, "estilo": "colonial", "propia": "louvre"},
+	# Botica Triolet: piedra vista abajo con cuatro arcos, crema arriba con balcón corrido y
+	# pretil de balaustrada (Radio 26, marzo de 2025)
+	"Museo Farmacéutico": {"color": "f5dc99", "alto": 12.0, "estilo": "colonial", "propia": "botica"},
 	# dos plantas con portales de arcos hacia el parque (estereoscopia de 1899)
 	# fotos propias de @vladimirmf en Hive, 28 nov. 2026 (solo como referencia de modelado):
 	# portal de arcos de medio punto en toda la planta baja, pilares crema con zócalo rojo y
