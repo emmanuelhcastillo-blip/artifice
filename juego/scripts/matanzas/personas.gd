@@ -427,11 +427,12 @@ func _globos_2d() -> void:
 		var tam := int(clampf(alto_pant * 0.034, 18.0, 44.0))   # unos 25 px en 720: grande en el teléfono
 		etq.add_theme_font_size_override("font_size", tam)
 		etq.text = gl.text
-		etq.custom_minimum_size = Vector2(0, 0)
+		# ancho del texto en una línea; si pasa de un tope, se parte en dos o tres líneas
+		var fuente := etq.get_theme_font("font")
+		var w_txt := fuente.get_string_size(gl.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+		var tope := alto_pant * 0.62
+		etq.custom_minimum_size = Vector2(minf(w_txt + 4.0, tope), 0)
 		c.size = Vector2.ZERO
-		c.reset_size()
-		var ancho := minf(etq.get_minimum_size().x + 28.0, alto_pant * 0.75)
-		etq.custom_minimum_size.x = ancho - 28.0
 		c.reset_size()
 		var sp := cam.unproject_position(punto)
 		c.position = sp - Vector2(c.size.x * 0.5, c.size.y + 6.0)

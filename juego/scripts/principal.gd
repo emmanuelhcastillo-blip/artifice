@@ -773,8 +773,8 @@ func _video() -> void:
 	usados.append(w1)
 	var w2 := g.video_caminante(c0, usados)
 	usados.append(w2)
-	tramo.call(w1, c0 + fr * 6.0 + la * 0.2, c0 - fr * 6.0 + la * 0.2)
-	tramo.call(w2, c0 + fr * 9.5 - la * 0.3, c0 - fr * 6.0 - la * 0.3)
+	tramo.call(w1, c0 + fr * 6.0 + la * 0.6, c0 - fr * 6.0 + la * 0.6)
+	tramo.call(w2, c0 + fr * 9.5 - la * 0.7, c0 - fr * 6.0 - la * 0.7)
 	for w: Dictionary in [w1, w2]:
 		w["vel"] = 1.05
 		g._anim(w, "Walk", 1.05 / 1.25)
