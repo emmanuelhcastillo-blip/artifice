@@ -226,6 +226,42 @@ static func _monumento(raiz: Node3D, ox: float, oz: float) -> void:
 	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.05, 1.05, ydado + 1.62, ydado + 1.72, -1.2, 0.9, granito)
 	var ytope := ydado + 1.72
 	_malla_capa(raiz, cap, _piedra())
+	# reja blanca de hierro alrededor de la plataforma: se puso en la remodelación de 2018 para
+	# proteger el conjunto (foto y nota de Girón, 4 sep. 2018); barrotes con punta de lanza,
+	# tres travesaños y postes gruesos; cierra también lo alto de las dos escaleras
+	var reja := MtzCapa.new()
+	var choque_reja := MtzCapa.new()
+	var blanco := Color(0.95, 0.95, 0.93)
+	var RR := 5.88
+	var yb := ALTO + 0.02
+	var HR := 1.15
+	var nseg := 96
+	for k in nseg:
+		var a0 := TAU * k / nseg
+		var a1 := TAU * (k + 1) / nseg
+		var p0 := o + Vector3(sin(a0), 0, cos(a0)) * RR
+		var p1 := o + Vector3(sin(a1), 0, cos(a1)) * RR
+		var tt := p1 - p0
+		var lseg := tt.length()
+		tt /= lseg
+		var nn := tt.cross(Vector3.UP)
+		for yy in [0.1, 0.92, HR - 0.05]:
+			MtzFachadas._caja(reja, p0, tt, nn, -0.01, lseg + 0.01, yb + yy, yb + yy + 0.05, -0.022, 0.022, blanco)
+		var nbar := maxi(1, roundi(lseg / 0.13))
+		for b in nbar:
+			var x := (b + 0.5) * lseg / nbar
+			MtzFachadas._caja(reja, p0, tt, nn, x - 0.011, x + 0.011, yb, yb + HR, -0.011, 0.011, blanco)
+			MtzFachadas._caja(reja, p0, tt, nn, x - 0.024, x + 0.024, yb + HR, yb + HR + 0.035, -0.018, 0.018, blanco)
+			MtzFachadas._caja(reja, p0, tt, nn, x - 0.01, x + 0.01, yb + HR + 0.035, yb + HR + 0.1, -0.01, 0.01, blanco)
+		if k % 4 == 0:
+			MtzFachadas._caja(reja, p0, tt, nn, -0.045, 0.045, yb - 0.02, yb + HR + 0.14, -0.045, 0.045, blanco)
+			MtzFachadas._caja(reja, p0, tt, nn, -0.06, 0.06, yb + HR + 0.14, yb + HR + 0.2, -0.06, 0.06, blanco)
+	_anillo_muro(choque_reja, o, RR - 0.04, RR + 0.04, ALTO, ALTO + 1.3, blanco)
+	var hierro := StandardMaterial3D.new()
+	hierro.vertex_color_use_as_albedo = true
+	hierro.roughness = 0.42
+	hierro.metallic = 0.25
+	_malla_capa(raiz, reja, hierro)
 	# césped y setos alrededor de la plataforma
 	var verde := MtzCapa.new()
 	_disco(verde, o, 6.0, 10.25, 0.14, Color(0.42, 0.78, 0.26))
@@ -280,6 +316,7 @@ static func _monumento(raiz: Node3D, ox: float, oz: float) -> void:
 	cs.position = o + Vector3(0, (ALTO - 0.4) * 0.5, 0)
 	cuerpo.add_child(cs)
 	var caras := cap.caras()
+	caras.append_array(choque_reja.caras())
 	var forma := ConcavePolygonShape3D.new()
 	forma.set_faces(caras)
 	var cs2 := CollisionShape3D.new()

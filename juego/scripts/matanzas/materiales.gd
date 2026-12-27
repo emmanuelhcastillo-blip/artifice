@@ -47,6 +47,7 @@ static func preparar() -> void:
 	fa.set_shader_parameter("t_gastado", _t("yeso_roto", "color"))
 	fa.set_shader_parameter("t_persiana", _t("persiana", "color"))
 	fa.set_shader_parameter("n_persiana", _t("persiana", "normal"))
+	fa.set_shader_parameter("t_piedra_ladrillo", _t("piedra_ladrillo", "color"))
 	m["fachada"] = fa
 
 	var ag := ShaderMaterial.new()

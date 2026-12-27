@@ -26,3 +26,8 @@ Todo lo de abajo tiene licencia CC0 (dominio público) salvo que se diga otra co
 
 - Estatuas de Martí y la Libertad: maniquíes de **Quaternius** (Universal Animation Library, CC0 1.0), posados y vestidos en Godot para este juego. https://quaternius.com
 - Referencias usadas solo para modelar (no van dentro del juego): fotos de Wikimedia Commons de **Emmanuel Huybrechts** (2011, CC BY 2.0), **David Calas** vía Mapillary (2016, CC BY-SA 4.0) y la estereoscopia «Governor's Palace, Matanzas» de Strohmeyer & Wyman (1899, dominio público).
+
+## Fachadas variadas y reja del monumento (diciembre de 2026)
+
+- Texturas nuevas de **Poly Haven** (CC0 1.0): coral_fort_wall_02 (piedra coralina), castle_brick_02_red (ladrillo a la vista), distressed_painted_planks (puertas de tablones), concrete_wall_008 (paneles prefabricados).
+- Reja blanca del monumento a Martí modelada a partir de la foto y la nota de *Girón* «Parque de La Libertad: Una transformación necesaria en Matanzas» (4 de septiembre de 2018), usada solo como referencia, sin copiar la imagen al juego.

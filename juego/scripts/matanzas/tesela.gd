@@ -14,8 +14,10 @@ const CALLE_ACERA := ["primary", "secondary", "tertiary", "unclassified", "resid
 const IND := ["industrial", "warehouse", "storage_tank", "roof", "boathouse", "hangar", "shed", "garage"]
 
 ## Colores de pared de Matanzas: pasteles gastados (blanco hueso, verde agua, azul, rosa, ocre, salmón).
+## Más los colores fuertes que salen en las fotos de 2016 a 2024: azul añil, amarillo, verde, salmón, turquesa.
 const PARED := ["eee8d8", "f3f0e8", "c9dccd", "bfd3df", "e9cbb6", "e7d391", "dcaaa3", "aac5d6", "f0ddb0",
-	"d8e0c6", "e2c4c4", "cfd8d0", "f2e6c2", "b9d4cf"]
+	"d8e0c6", "e2c4c4", "cfd8d0", "f2e6c2", "b9d4cf", "6f9fd8", "eac04f", "8cc49d", "e89a7f", "86cfc8",
+	"f4b77a", "c4a9d6", "f0e06a", "9fc0e8", "e8b3c4"]
 const TECHO := ["9c978d", "86827a", "b0aa9e", "777570", "938676", "a8a294"]
 
 ## Mezcla del suelo por tipo de área: (hierba, tierra, pavimento, arena).
@@ -452,6 +454,23 @@ static func _edificios(r: Dictionary, edif: Array, ox: float, oz: float) -> void
 		cx /= nv
 		cz /= nv
 		var base := MtzDatos.alt(cx, cz)
+		# casi todos los edificios del mapa traen la altura por defecto (4,6 m o 7,5 m): se reparte
+		# como en la ciudad real, puntales altos y alguna casa de dos plantas en el centro,
+		# casas más bajas en los repartos, para que la línea de techos no sea una regla
+		if spec.is_empty() and not ind:
+			var hd := int(e[0])
+			var centro := Vector2(cx, cz).distance_to(MtzFachadas.PARQUE) < 950.0
+			var r1 := hash2(cx, cz, 12)
+			var r2 := hash2(cx, cz, 13)
+			if hd == 46:
+				if r1 < (0.14 if centro else 0.05):
+					h = 7.0 + r2 * 2.0
+				elif centro:
+					h = 4.3 + r2 * 2.0
+				else:
+					h = 3.3 + r2 * 1.4
+			elif hd == 75:
+				h = (10.0 + r2 * 3.5) if r1 < 0.22 else (6.4 + r2 * 2.6)
 		var y0 := minf(ymin, base) - 0.6
 		var top := base + h
 		var par := top + (0.15 if ind else 0.5)
