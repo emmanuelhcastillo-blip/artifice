@@ -22,6 +22,24 @@ var _rango_t := 0.0
 static var forzar_cuerpo := ""
 
 var gente: Array = []   # cada una: {nodo, anim, ruta, i, sentido, vel, estado}
+var _canteros: Array = []   # polígonos del césped (mundo xz): nadie lo cruza para ir a un banco
+var _ox := 0.0
+var _oz := 0.0
+
+
+## ¿El tramo recto (en coordenadas locales) pasa por algún cantero de césped?
+func _cruza_cesped(a: Vector3, b: Vector3) -> bool:
+	var l := a.distance_to(b)
+	var pasos := maxi(2, int(l / 0.3))
+	for k in pasos + 1:
+		var q := a.lerp(b, float(k) / pasos)
+		var w := Vector2(q.x + _ox, q.z + _oz)
+		for pol: PackedVector2Array in _canteros:
+			if Geometry2D.is_point_in_polygon(w, pol):
+				return true
+	return false
+
+
 # objetos inteligentes del parque: asientos libres en los bancos que los caminantes van tomando
 var _asientos: Array = []   # {pos: Vector3, rot: float, libre: bool}
 var _jugador: Node3D
@@ -98,6 +116,14 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 	# sentados en los bancos
 	var bancos: Array = d.get("bancos", [])
 	var centro := Vector2(-88.3, 32.2)
+	_ox = ox
+	_oz = oz
+	for cant in d.get("canteros", []):
+		var pol := PackedVector2Array()
+		for q in cant:
+			pol.append(Vector2(q[0], q[1]))
+		if pol.size() >= 3:
+			_canteros.append(pol)
 	for b: Array in bancos:
 		var bp0 := Vector2(b[0], b[1])
 		var h0 := Vector2(b[2], b[3]) if b.size() >= 4 else (centro - bp0).normalized()
@@ -194,7 +220,7 @@ func _conducta(p: Dictionary, n: Node3D, delta: float, dist: float) -> bool:
 					for i in _asientos.size():
 						if _asientos[i]["libre"]:
 							var dd := (_asientos[i]["pos"] as Vector3).distance_to(n.position)
-							if dd < md:
+							if dd < md and not _cruza_cesped(n.position, _asientos[i]["pos"]):
 								md = dd
 								mejor = i
 					if mejor >= 0:
@@ -338,7 +364,7 @@ func video_banco(p: Dictionary, cerca := Vector3.INF) -> Vector3:
 	for i in _asientos.size():
 		if _asientos[i]["libre"]:
 			var d := (_asientos[i]["pos"] as Vector3).distance_to(ref)
-			if d < md:
+			if d < md and not _cruza_cesped(n.position, _asientos[i]["pos"]):
 				md = d
 				mejor = i
 	if mejor < 0:
@@ -353,6 +379,68 @@ func video_banco(p: Dictionary, cerca := Vector3.INF) -> Vector3:
 static var _voz_libre := 0.0
 static var _reloj := 0.0   # tiempo de juego (no del reloj de la máquina): igual en el video a fotogramas fijos
 static var _ultima_frase := ""
+## Globos de diálogo en pantalla: caja blanca con borde de tinta y letra grande, encima de la
+## cabeza de quien habla. Se leen en el teléfono (las etiquetas 3D quedaban diminutas).
+var _capa_globos: CanvasLayer
+var _globos: Array = []
+func _globos_2d() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	if _capa_globos == null:
+		_capa_globos = CanvasLayer.new()
+		_capa_globos.name = "Globos"
+		_capa_globos.layer = 5
+		add_child(_capa_globos)
+	var usados := 0
+	var alto_pant := get_viewport().get_visible_rect().size.y
+	for p in gente:
+		if not p.has("globo"):
+			continue
+		var gl: Label3D = p["globo"]
+		if not gl.visible or gl.text == "":
+			continue
+		var punto := gl.global_position + Vector3(0, 0.25, 0)
+		if cam.is_position_behind(punto):
+			continue
+		if usados >= _globos.size():
+			var caja := PanelContainer.new()
+			var est := StyleBoxFlat.new()
+			est.bg_color = Color(1, 1, 0.97, 0.95)
+			est.border_color = Color(0.08, 0.06, 0.08)
+			est.set_border_width_all(3)
+			est.set_corner_radius_all(16)
+			est.content_margin_left = 14
+			est.content_margin_right = 14
+			est.content_margin_top = 6
+			est.content_margin_bottom = 8
+			caja.add_theme_stylebox_override("panel", est)
+			var et := Label.new()
+			et.add_theme_color_override("font_color", Color(0.08, 0.06, 0.08))
+			et.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			et.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			caja.add_child(et)
+			_capa_globos.add_child(caja)
+			_globos.append(caja)
+		var c: PanelContainer = _globos[usados]
+		var etq: Label = c.get_child(0)
+		var tam := int(clampf(alto_pant * 0.034, 18.0, 44.0))   # unos 25 px en 720: grande en el teléfono
+		etq.add_theme_font_size_override("font_size", tam)
+		etq.text = gl.text
+		etq.custom_minimum_size = Vector2(0, 0)
+		c.size = Vector2.ZERO
+		c.reset_size()
+		var ancho := minf(etq.get_minimum_size().x + 28.0, alto_pant * 0.75)
+		etq.custom_minimum_size.x = ancho - 28.0
+		c.reset_size()
+		var sp := cam.unproject_position(punto)
+		c.position = sp - Vector2(c.size.x * 0.5, c.size.y + 6.0)
+		c.visible = true
+		usados += 1
+	for k in range(usados, _globos.size()):
+		(_globos[k] as Control).visible = false
+
+
 func _decir(p: Dictionary, texto: String, tiempo: float) -> void:
 	var ahora := _reloj
 	if ahora < _voz_libre or texto == _ultima_frase:
@@ -383,6 +471,9 @@ func _hablar(p: Dictionary, frases: Array) -> void:
 	l.modulate = Color(1, 1, 1)
 	l.position = Vector3(0, 2.15, 0)
 	l.visible = false
+	# la etiqueta 3D solo guarda el estado; se ve como globo 2D con fondo (_globos_2d)
+	l.modulate = Color(1, 1, 1, 0)
+	l.outline_modulate = Color(0, 0, 0, 0)
 	l.no_depth_test = false
 	(p["nodo"] as Node3D).add_child(l)
 	p["globo"] = l
@@ -508,7 +599,16 @@ void fragment() {
 		mi.global_transform = Transform3D(Basis(ex, eje, ex.cross(eje).normalized()), (foco + pie) * 0.5)
 		mi.visibility_range_end = 30.0
 	# bola de espejos facetada que gira y destella
-	var bp := centro + hacia * 4.2 + Vector3(0, 2.6, 0)
+	var bp := centro + hacia * 2.8 + Vector3(0, 2.75, 0)
+	# luz cálida de la sala que le da volumen al público (una sola, de alcance corto)
+	var luz := OmniLight3D.new()
+	luz.light_color = Color(1.0, 0.62, 0.75)
+	luz.light_energy = 1.6
+	luz.omni_range = 7.5
+	luz.shadow_enabled = false
+	add_child(luz)
+	luz.global_position = centro + hacia * 2.2 + Vector3(0, 1.6, 0)
+	luz.visible = true
 	_bola_espejos = Node3D.new()
 	add_child(_bola_espejos)
 	_bola_espejos.global_position = bp
@@ -999,7 +1099,9 @@ func _anim(p: Dictionary, nombre: String, velocidad: float) -> void:
 	a.loop_mode = Animation.LOOP_LINEAR
 	var n: Node3D = p["nodo"]
 	var rig := n.get_node_or_null("Rig") as Node3D
-	if rig and n.has_meta("cadera"):
+	if rig and n.has_meta("sentado"):
+		rig.position = (n.get_meta("sentado") as Vector3) if nombre.begins_with("Sitting") else Vector3.ZERO
+	elif rig and n.has_meta("cadera"):
 		# sentado: la cadera queda en el asiento sea cual sea el largo de las piernas
 		# (en la pose de la UAL la cadera va a 0,54 m de alto y 0,33 m detrás de los pies)
 		var f: float = n.get_meta("cadera")
@@ -1035,6 +1137,7 @@ func _process(delta: float) -> void:
 		var bola: Node3D = _ruedas[3]["pelota"]
 		bola.position = de.position.lerp(a.position, f) + Vector3(0, absf(sin(f * PI)) * 0.25, 0)
 		bola.rotation.x = t * 8.0
+	_globos_2d()
 	if _bola_espejos:
 		_bola_espejos.rotate_y(delta * 0.8)
 		_motas.rotate_y(delta * 0.8)
@@ -1179,11 +1282,11 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 		sk.set_meta("gorro", true)
 		# sombrero de yarey
 		var yarey := Color(0.88, 0.8, 0.55)
-		_bola(cap, Vector3(0, 0.19, 0), Vector3(0.17, 0.008, 0.17), yarey, 1.0, 28)   # ala: un disco, no una tira
-		MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.31, 0), 0.115, 0.1, 18, yarey, yarey)
+		_bola(cap, Vector3(0, 0.19, 0), Vector3(0.145, 0.007, 0.15), yarey, 1.0, 28)   # ala: un disco, no una tira
+		MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.29, 0), 0.098, 0.088, 18, yarey, yarey)
 		# copa cerrada arriba (sin tapa parecía una corona)
-		_bola(cap, Vector3(0, 0.31, 0), Vector3(0.1, 0.014, 0.1), yarey, 1.0, 18)
-		MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.23, 0), 0.118, 0.118, 18, Color(0.25, 0.18, 0.12), Color(0.25, 0.18, 0.12))
+		_bola(cap, Vector3(0, 0.29, 0), Vector3(0.088, 0.013, 0.088), yarey, 1.0, 18)
+		MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.226, 0), 0.1, 0.098, 18, Color(0.25, 0.18, 0.12), Color(0.25, 0.18, 0.12))
 	var b := rng.randf()
 	if b < 0.25:
 		# mochila
@@ -1204,17 +1307,17 @@ func _accesorios_tipo(sk: Skeleton3D, cap: MtzCapa, pecho: MtzCapa, mujer: bool,
 			sk.set_meta("gorro", true)
 			if rng.randf() < 0.6:
 				var yarey := Color(0.88, 0.8, 0.55)
-				_bola(cap, Vector3(0, 0.19, 0), Vector3(0.17, 0.008, 0.17), yarey, 1.0, 28)   # ala: un disco, no una tira
-				MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.31, 0), 0.115, 0.1, 18, yarey, yarey)
+				_bola(cap, Vector3(0, 0.19, 0), Vector3(0.145, 0.007, 0.15), yarey, 1.0, 28)   # ala: un disco, no una tira
+				MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.29, 0), 0.098, 0.088, 18, yarey, yarey)
 				# copa cerrada arriba (sin tapa parecía una corona)
-				_bola(cap, Vector3(0, 0.31, 0), Vector3(0.1, 0.014, 0.1), yarey, 1.0, 18)
-				MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.23, 0), 0.118, 0.118, 18, Color(0.25, 0.18, 0.12), Color(0.25, 0.18, 0.12))
+				_bola(cap, Vector3(0, 0.29, 0), Vector3(0.088, 0.013, 0.088), yarey, 1.0, 18)
+				MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.226, 0), 0.1, 0.098, 18, Color(0.25, 0.18, 0.12), Color(0.25, 0.18, 0.12))
 			else:
 				# boina de paño: más ancha que la cabeza y caída hacia delante, tapa el pelo
 				var c := Color(0.35, 0.33, 0.3)
-				_bola(cap, Vector3(0, 0.155, 0.0), Vector3(0.125, 0.085, 0.13), c, 0.5, 16)
-				_bola(cap, Vector3(0, 0.2, 0.01), Vector3(0.115, 0.03, 0.12), c.lightened(0.05), 1.0, 16)
-				_bola(cap, Vector3(0, 0.16, 0.125), Vector3(0.095, 0.01, 0.075), c * 0.85, 1.0, 14)
+				_bola(cap, Vector3(0, 0.16, 0.0), Vector3(0.106, 0.07, 0.112), c, 0.5, 16)
+				_bola(cap, Vector3(0, 0.2, 0.012), Vector3(0.1, 0.026, 0.108), c.lightened(0.05), 1.0, 16)
+				_bola(cap, Vector3(0, 0.165, 0.112), Vector3(0.082, 0.009, 0.06), c * 0.85, 1.0, 14)
 			_baston(sk)
 		"dirigente":
 			# carpeta de documentos apretada contra el costado
@@ -1372,6 +1475,6 @@ func _pegar(sk: Skeleton3D, hueso: String, cap: MtzCapa) -> void:
 	if hueso == "DEF-head" and sk.has_meta("cabeza"):
 		# cada cuerpo tiene su cabeza: el sombrero baja a la coronilla y toma su ancho
 		var c: Array = sk.get_meta("cabeza")
-		mi.scale = Vector3(c[1], (c[1] + c[2]) * 0.5, c[2])
-		mi.position = Vector3(0, c[0] + 0.004 + 0.19 * (1.0 - mi.scale.y), c[3] - 0.018)   # el ala baja hasta la frente: la copa se encaja sobre el pelo
+		mi.scale = Vector3(c[1], (c[1] + c[2]) * 0.5, c[2]) * 0.92
+		mi.position = Vector3(0, c[0] - 0.012 + 0.19 * (1.0 - mi.scale.y), c[3] - 0.012)   # el ala baja hasta la frente: la copa se encaja sobre el pelo
 	at.add_child(mi)

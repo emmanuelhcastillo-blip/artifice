@@ -71,19 +71,46 @@ static func nuevo(nombre: String) -> Node3D:
 	var ap := AnimationPlayer.new()
 	ap.name = "AnimationPlayer"
 	n.add_child(ap)
-	ap.add_animation_library("", _biblioteca(nombre))
+	var sks := n.find_children("*", "Skeleton3D", true, false)
+	ap.add_animation_library("", _biblioteca(nombre, sks[0] if not sks.is_empty() else null))
+	if _sentado.has(nombre):
+		n.set_meta("sentado", _sentado[nombre])   # desplazamiento del Rig para que la cadera caiga en el asiento
 	return n
+static var _sentado := {}
 
 
-static func _biblioteca(nombre: String) -> AnimationLibrary:
+## Altura de la cadera y del arranque del muslo en reposo (espacio del esqueleto).
+static func _alturas(sk: Skeleton3D) -> Vector2:
+	var h := sk.find_bone("DEF-hips")
+	var t := sk.find_bone("DEF-thigh.L")
+	if h < 0 or t < 0:
+		return Vector2.ZERO
+	return Vector2(sk.get_bone_global_rest(h).origin.y, sk.get_bone_global_rest(t).origin.y)
+static var _ual := Vector2.ZERO
+
+
+static func _biblioteca(nombre: String, sk: Skeleton3D = null) -> AnimationLibrary:
 	if _bibliotecas.has(nombre):
 		return _bibliotecas[nombre]
 	if _base == null:
 		var m: Node = (load(ANIMS) as PackedScene).instantiate()
 		var ap: AnimationPlayer = m.find_children("*", "AnimationPlayer", true, false)[0]
 		_base = ap.get_animation_library("")
+		for usk in m.find_children("*", "Skeleton3D", true, false):
+			_ual = _alturas(usk)
 		m.free()
 	var f: float = float(tabla()[nombre]["cadera"]) / CADERA_UAL
+	# la cadera de las animaciones se lleva al largo de la pierna de este cuerpo, no a la altura de
+	# su pelvis: si no, los cuerpos con la pelvis más alta que el muslo quedan con las rodillas
+	# dobladas, como agachados
+	var cuerpo := _alturas(sk) if sk else Vector2.ZERO
+	var por_pierna := cuerpo.y > 0.1 and _ual.y > 0.1
+	var fp := cuerpo.y / _ual.y if por_pierna else f
+	var off_u := _ual.x - _ual.y
+	var off_c := cuerpo.x - cuerpo.y
+	if por_pierna:
+		var z_sent := (0.5415 - off_u) * fp + off_c
+		_sentado[nombre] = Vector3(0, 0.5415 - z_sent, 0.3315 * (1.0 - fp) * -1.0)
 	var lib := AnimationLibrary.new()
 	for an in _base.get_animation_list():
 		var a: Animation = _base.get_animation(an).duplicate(true)
@@ -93,7 +120,13 @@ static func _biblioteca(nombre: String) -> AnimationLibrary:
 				var hueso := str(a.track_get_path(i)).get_slice(":", 1)
 				if hueso == "DEF-hips" or hueso == "root":
 					for k in a.track_get_key_count(i):
-						a.track_set_key_value(i, k, (a.track_get_key_value(i, k) as Vector3) * f)
+						var v: Vector3 = a.track_get_key_value(i, k)
+						if por_pierna and hueso == "DEF-hips":
+							# z es la altura (la raíz va girada): muslo a escala, y encima el tramo cadera-muslo propio
+							v = Vector3(v.x * fp, v.y * fp, (v.z - off_u) * fp + off_c)
+						else:
+							v *= fp
+						a.track_set_key_value(i, k, v)
 				else:
 					# cada cuerpo tiene sus propios largos de hueso: solo giran
 					a.remove_track(i)

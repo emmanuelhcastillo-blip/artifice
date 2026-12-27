@@ -508,6 +508,8 @@ func _capturas_matanzas(carpeta: String) -> void:
 		["64-tarja", Vector3(-84.0, 0, -6.8), Vector3(-84.5, 0.4, -10.3), 45.0],
 		["R6-guaguas", Vector3(-134.0, 0, 46.0), Vector3(-138.6, 1.6, 31.0), 55.0],
 		["R7-piedra", Vector3(-70.0, 0, 64.0), Vector3(-63.0, 1.5, 74.5), 50.0],
+		["R8-velasco-persianas", Vector3(-57.0, 0, 7.0), Vector3(-62.0, 8.5, -14.0), 60.0],
+		["R9-humo", Vector3(-120.0, 0, 30.0), Vector3(-118.0, 0.8, 34.0), 55.0],
 		["R1-banco", Vector3(-73.8, 0, 64.3), Vector3(-76.5, 0.7, 59.9), 45.0],
 		["R2-carro-arbol", Vector3(-77.5, 0, 62.4), Vector3(-72.5, 1.0, 72.0), 55.0],
 		["R3-sentados-cerca", Vector3(-76.0, 0, 62.3), Vector3(-76.5, 0.7, 59.9), 38.0],
@@ -550,6 +552,29 @@ func _capturas_matanzas(carpeta: String) -> void:
 				if nd is Node3D:
 					(nd as Node3D).visible = false
 					nd.process_mode = Node.PROCESS_MODE_DISABLED
+		if String(p[0]).begins_with("R9-humo"):
+			# detrás y al lado del carro con humo más cercano, mirando su escape
+			var mejor: Node3D = null
+			var md := 1e9
+			for h in get_tree().root.find_children("Humo", "CPUParticles3D", true, false):
+				var dd0: float = (h as Node3D).global_position.distance_to(pos)
+				if dd0 < md and (h as CPUParticles3D).emitting:
+					md = dd0
+					mejor = h
+			if mejor:
+				await _esperar(0.2)
+				var car := mejor.get_parent() as Node3D
+				var fw := car.global_transform.basis.z.normalized()
+				var lado := fw.cross(Vector3.UP).normalized()
+				pos = mejor.global_position - fw * 4.5 + lado * 0.9
+				pos.y = MtzDatos.alt(pos.x, pos.z) + 0.5
+				jugador.set_physics_process(false)
+				jugador.global_position = pos
+				mira = mejor.global_position - fw * 0.8
+				mira.y = 0.6
+				var d2 := mira - pos
+				jugador.rotation.y = atan2(-d2.x, -d2.z)
+				await _esperar(0.25)
 		var mira_y := mira
 		mira_y.y = MtzDatos.alt(mira.x, mira.z) + mira.y
 		var dd := mira_y - (pos + Vector3(0, 1.6, 0))
@@ -599,7 +624,8 @@ func _esperar(s: float) -> void:
 func _foto(ruta: String) -> void:
 	if OS.get_environment("CAPT_SIN_HUD") != "":
 		for cl in get_tree().root.find_children("*", "CanvasLayer", true, false):
-			(cl as CanvasLayer).visible = false
+			if cl.name != "Globos":   # los globos de diálogo sí salen: son parte del mundo
+				(cl as CanvasLayer).visible = false
 		await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
@@ -777,7 +803,7 @@ func _video() -> void:
 	var w5 := g.video_caminante(c0, usados)
 	if not w5.is_empty():
 		# lo trae caminando por la plaza hasta el banco libre más cercano al rincón
-		tramo.call(w5, c0 + fr * 7.0 + la * 5.0, c0 + fr * 7.0 + la * 4.0)
+		tramo.call(w5, c0 + fr * 7.0 + la * 1.5, c0 + fr * 7.0 + la * 0.5)
 		var asiento: Vector3 = g.video_banco(w5, c0 + fr * 3.0)
 		var desde := asiento + (c0 - asiento).normalized() * 5.5
 		var mira := asiento
@@ -791,6 +817,42 @@ func _video() -> void:
 				pos = pos.move_toward(asiento, dt * 1.0)
 			mira = mira.lerp(n5.global_position, minf(1.0, dt * 2.0))
 			camara.call(pos, mira, -0.15)
+			await get_tree().process_frame
+	# --- toma 4 (6 s): dentro del Biscuit, la cámara avanza despacio hacia el escenario
+	var fov0: float = jugador.camara.fov
+	jugador.camara.fov = 68.0
+	t = 0.0
+	while t < 6.0:
+		var dt := get_process_delta_time()
+		t += dt
+		var pb := Vector3(-28.6 + t * 0.1, 0, -8.9 - t * 0.18)
+		camara.call(pb, Vector3(-28.0, 0, -16.0), 0.02)
+		await get_tree().process_frame
+	jugador.camara.fov = fov0
+	# --- toma 5 (6 s): detrás de un carro en la calle, con el humo del escape
+	var punto := Vector3(-120.0, 0, 30.0)
+	camara.call(punto, punto + Vector3(0, 0, 1), 0.0)
+	await _esperar(0.3)
+	var humo: Node3D = null
+	var md := 1e9
+	for h in get_tree().root.find_children("Humo", "CPUParticles3D", true, false):
+		var car0 := h.get_parent() as Node3D
+		if car0 and car0.name.contains("uagua"):
+			continue
+		var dd: float = (h as Node3D).global_position.distance_to(punto)
+		if dd < md:
+			md = dd
+			humo = h
+	if humo:
+		t = 0.0
+		while t < 6.0:
+			var dt := get_process_delta_time()
+			t += dt
+			var car := humo.get_parent() as Node3D
+			var fw := car.global_transform.basis.z.normalized()
+			var lado := fw.cross(Vector3.UP).normalized()
+			var pc := humo.global_position - fw * (4.0 + t * 0.6) + lado * 0.9
+			camara.call(pc, humo.global_position + fw * 2.0, -0.12)
 			await get_tree().process_frame
 	jugador.set_physics_process(true)
 	print("[VIDEO] hasta ", Engine.get_frames_drawn())

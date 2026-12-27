@@ -479,22 +479,22 @@ func _humo(largo: float, espeso: float, uso: float) -> CPUParticles3D:
 	var h := CPUParticles3D.new()
 	h.name = "Humo"
 	h.position = Vector3(0.45, 0.32, -largo * 0.5 - 0.05)
-	h.amount = 34
-	h.lifetime = 2.4
+	h.amount = 44
+	h.lifetime = 2.8
 	h.local_coords = false
 	h.direction = Vector3(0, 0.2, -1)
 	h.spread = 14.0
 	h.initial_velocity_min = 0.35
 	h.initial_velocity_max = 0.7
-	h.gravity = Vector3(0, 0.25, 0)
+	h.gravity = Vector3(0, 0.42, 0)
 	h.damping_min = 0.5
 	h.damping_max = 0.9
 	h.angle_min = 0.0
 	h.angle_max = 360.0
 	h.angular_velocity_min = -25.0
 	h.angular_velocity_max = 25.0
-	h.scale_amount_min = 0.3
-	h.scale_amount_max = 0.45
+	h.scale_amount_min = 0.38
+	h.scale_amount_max = 0.55
 	var crece := Curve.new()
 	crece.add_point(Vector2(0, 0.25))
 	crece.add_point(Vector2(0.4, 0.9))
@@ -503,11 +503,11 @@ func _humo(largo: float, espeso: float, uso: float) -> CPUParticles3D:
 	var g := Gradient.new()
 	var gris := lerpf(0.82, 0.42, clampf(uso * espeso * 1.3, 0.0, 1.0))
 	g.set_color(0, Color(gris * 0.9, gris * 0.9, gris * 0.92, 0.0))
-	g.add_point(0.12, Color(gris, gris, gris * 1.03, 0.32 * espeso + 0.14))
+	g.add_point(0.1, Color(gris, gris, gris * 1.03, 0.6 * espeso + 0.3))
 	g.set_color(g.get_point_count() - 1, Color(gris + 0.15, gris + 0.15, gris + 0.17, 0.0))
 	h.color_ramp = g
 	var q := QuadMesh.new()
-	q.size = Vector2(0.9, 0.9)
+	q.size = Vector2(1.15, 1.15)
 	if _mat_humo == null:
 		# humo de verdad: cada partícula es una nube con ruido, no un disco liso; giran y se funden
 		_mat_humo = ShaderMaterial.new()
@@ -529,7 +529,7 @@ void fragment() {
 	float r = length(q);
 	float n = texture(ruido, UV * 0.7 + vec2(semilla * 3.1, semilla * 1.7) + TIME * 0.03).r;
 	float n2 = texture(ruido, UV * 1.6 - vec2(semilla, TIME * 0.05)).r;
-	float nube = smoothstep(0.25, 0.85, n * 0.65 + n2 * 0.35 + (0.55 - r) * 0.9);
+	float nube = smoothstep(0.12, 0.7, n * 0.65 + n2 * 0.35 + (0.6 - r) * 0.9);
 	ALBEDO = COLOR.rgb * (0.85 + 0.25 * n2);
 	ALPHA = COLOR.a * nube * (1.0 - smoothstep(0.6, 1.0, r));
 }"""
