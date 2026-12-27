@@ -63,7 +63,7 @@ static func catedral(c: MtzCapa, ox: float, oz: float) -> void:
 	var t := Vector3(0, 0, -1)
 	var n := Vector3(1, 0, 0)
 	var ancho := SUR_Z - NORTE_Z
-	var torre := 8.8
+	var torre := 7.6
 	# nave: caja de repello con pilastras, ventanas altas y cornisa
 	MtzParque._caja(c, o, t, n, SUR_Z - NAVE_Z1, ancho, -0.8, ALTO_NAVE, -(FRENTE_X - NAVE_X0), -(FRENTE_X - NAVE_X1), REPELLO_LADO)
 	# cuerpo entre las torres, un poco hundido respecto a ellas
@@ -160,7 +160,8 @@ static func _torre(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: float, x1
 	var fuste := 16.4
 	MtzParque._caja(c, o, t, n, x0, x1, -0.8, fuste, -w, 0.0, PIEDRA)
 	MtzParque._caja(c, o, t, n, x0 - 0.18, x1 + 0.18, -0.8, 1.2, -w - 0.18, 0.18, PIEDRA_OSC)
-	MtzParque._caja(c, o, t, n, x0 - 0.1, x1 + 0.1, 7.6, 7.95, -w - 0.1, 0.1, PIEDRA * 1.04)
+	MtzParque._caja(c, o, t, n, x0 - 0.22, x1 + 0.22, 7.55, 8.0, -w - 0.22, 0.22, PIEDRA * 1.06)
+	MtzParque._caja(c, o, t, n, x0 - 0.12, x1 + 0.12, 8.0, 8.12, -w - 0.12, 0.12, PIEDRA_OSC)
 	# cuatro caras de la torre (marcos propios) para las ventanas y las juntas de sillería
 	var centro := o + t * (x0 + w * 0.5) + n * (-w * 0.5)
 	for k in 4:
@@ -172,13 +173,6 @@ static func _torre(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: float, x1
 		while y < fuste - 0.4:
 			MtzParque._pared(c, oc, tt, nn, 0.05, w - 0.05, y, y + 0.035, 0.004, PIEDRA_OSC * 0.9)
 			y += 0.62
-		# chorreones negros de la piedra, como en la foto: bajan desde la cornisa y la imposta
-		for j in 7:
-			var sx := fposmod(sin(float(j) * 12.9898 + float(k) * 78.233 + w) * 43758.5453, 1.0)
-			var sl := fposmod(sin(float(j) * 39.346 + float(k) * 11.135) * 24634.634, 1.0)
-			var xs := 0.3 + sx * (w - 0.9)
-			var arriba := fuste - 0.6 if j % 2 == 0 else 7.5
-			MtzParque._pared(c, oc, tt, nn, xs, xs + 0.25 + sl * 0.5, arriba - 2.0 - sl * 5.0, arriba, 0.008, PIEDRA_OSC * 0.72)
 		# recuadro bajo, ventanita enrejada y óculo
 		MtzParque._caja(c, oc, tt, nn, w * 0.5 - 0.75, w * 0.5 + 0.75, 3.3, 4.3, -0.1, 0.0, OSCURO)
 		MtzParque._marco(c, oc, tt, nn, w * 0.5 - 0.75, w * 0.5 + 0.75, 3.3, 4.3, 0.22, 0.12, PIEDRA * 1.04)
@@ -188,7 +182,7 @@ static func _torre(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: float, x1
 			x += 0.17
 		MtzParque._hueco(c, oc, tt, nn, [w * 0.5 - 0.55, w * 0.5 + 0.55, 11.3, 12.6, true], 0.25, PIEDRA, OSCURO)
 		MtzParque._archivolta(c, oc, tt, nn, w * 0.5, 12.05, 0.55, 0.78, 0.08, PIEDRA * 1.04)
-		MtzParque._cornisa(c, oc, tt, nn, -0.15, w + 0.15, fuste - 0.5, 0.45, PIEDRA)
+		MtzParque._cornisa(c, oc, tt, nn, -0.25, w + 0.25, fuste - 0.5, 0.7, PIEDRA)
 		# pináculos sobre las esquinas del fuste
 		_pinaculo(c, oc, tt, nn, 0.35, fuste, -0.35, 0.5, 1.5, PIEDRA)
 	# campanario: cuatro muros con un arco cada uno y el hueco oscuro detrás
@@ -379,11 +373,8 @@ static func montar(tesela: Node3D, origen: Vector3) -> void:
 		var p := cc + Vector3(cos(a) * r, 0.1 + rng.randf() * 0.4, sin(a) * r)
 		MtzParque._caja(cosas, p, Vector3(-sin(a), 0, cos(a)), Vector3(cos(a), 0, sin(a)), -g, g, -g * 0.6, g * 0.6, 0.0, 0.03, Color(0.62, 0.6, 0.55))
 	# tronco gris de la ceiba con aletones en la base
-	_tronco(cosas, cc + Vector3.UP * 0.45, 1.05, 0.6, 5.2, Color(0.4, 0.39, 0.36))
-	for k in 6:
-		var a := TAU * k / 6.0 + 0.4
-		var dir := Vector3(cos(a), 0, sin(a))
-		MtzParque._caja(cosas, cc + Vector3.UP * 0.45, dir.cross(Vector3.UP), dir, -0.13, 0.13, 0.0, 1.6 - k % 2 * 0.5, 0.4, 1.7, Color(0.38, 0.37, 0.34))
+	_tronco(cosas, cc + Vector3.UP * 0.45, 1.05, 0.62, 5.2, Color(0.3, 0.29, 0.27), 20)
+	_tronco(cosas, cc + Vector3.UP * 0.45, 1.25, 0.95, 0.7, Color(0.28, 0.27, 0.25), 20)
 	# rueda dentada de un ingenio, recostada al cantero (OSM «Rueda de la Ceiba»)
 	_rueda(cosas, RUEDA, cc, ox, oz)
 	# dos canteros redondos de césped con matas, como en la esquina de la foto
@@ -408,6 +399,7 @@ static func montar(tesela: Node3D, origen: Vector3) -> void:
 		_carrito(cosas, Vector2(19.55, z), colores[i % colores.size()], ox, oz, i)
 		z -= 3.6 + float(i % 3) * 0.5
 		i += 1
+	_vida_callejon(raiz, ox, oz)
 	var mp := MeshInstance3D.new()
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, piso.arrays())
@@ -483,14 +475,14 @@ static func _tronco(c: MtzCapa, base_c: Vector3, r0: float, r1: float, alto: flo
 
 ## Rueda dentada de hierro: llanta con dientes, cuatro rayos y maza, de pie y apoyada en el cantero.
 static func _rueda(c: MtzCapa, donde: Vector2, ceiba: Vector3, ox: float, oz: float) -> void:
-	var r := 0.95
+	var r := 1.35
 	var y := MtzDatos.alt(donde.x, donde.y) + 0.2
 	var fuera := (Vector3(donde.x - ox, 0, donde.y - oz) - Vector3(ceiba.x, 0, ceiba.z))
 	fuera.y = 0.0
 	fuera = fuera.normalized()
-	var cen := Vector3(ceiba.x, y, ceiba.z) + fuera * 2.62 + Vector3.UP * r
+	var cen := Vector3(ceiba.x, y, ceiba.z) + fuera * 2.05 + Vector3.UP * 0.93
 	var t := fuera.cross(Vector3.UP).normalized()
-	var inc := Basis(t, deg_to_rad(-11.0))
+	var inc := Basis(t, deg_to_rad(-52.0))
 	var n := inc * fuera
 	var up := inc * Vector3.UP
 	var g := 0.06
@@ -566,7 +558,7 @@ static func _carrito(c: MtzCapa, p: Vector2, col: Color, ox: float, oz: float, k
 	var t := Vector3(0, 0, 1)
 	var o0 := o - t * 0.8
 	var chapa := Color(0.72, 0.74, 0.76)
-	var zinc := Color(0.6, 0.62, 0.64)
+	var zinc := Color(0.5, 0.52, 0.55)
 	MtzParque._caja(c, o0, t, n, 0.0, 1.6, 0.25, 1.05, -0.5, 0.45, col)
 	MtzParque._caja(c, o0, t, n, -0.03, 1.63, 1.05, 1.1, -0.53, 0.5, chapa)
 	# cartel pintado en el frente
@@ -577,23 +569,204 @@ static func _carrito(c: MtzCapa, p: Vector2, col: Color, ox: float, oz: float, k
 	# ruedas
 	for x: float in [0.25, 1.35]:
 		MtzFachadas._disco(c, o0 + n * 0.47, t, n, x, 0.18, 0.17, Color(0.08, 0.08, 0.08), 10)
-	# postes y techo de zinc inclinado hacia atrás
+	# postes y techo de zinc curvo, gris y acanalado
 	for x: float in [0.0, 1.6]:
 		for d: float in [-0.5, 0.45]:
-			MtzParque._caja(c, o0, t, n, x - 0.025, x + 0.025, 1.1, 2.15 if d > 0.0 else 2.05, d - 0.025, d + 0.025, chapa)
-	var y0 := 2.05
-	var a := c.punto(o0 + t * -0.2 + n * -0.7 + Vector3.UP * y0, Vector3.UP, zinc, Vector2.ZERO)
-	var b := c.punto(o0 + t * 1.8 + n * -0.7 + Vector3.UP * y0, Vector3.UP, zinc, Vector2.ZERO)
-	var cc := c.punto(o0 + t * 1.8 + n * 0.75 + Vector3.UP * (y0 + 0.14), Vector3.UP, zinc * 1.05, Vector2.ZERO)
-	var d := c.punto(o0 + t * -0.2 + n * 0.75 + Vector3.UP * (y0 + 0.14), Vector3.UP, zinc * 1.05, Vector2.ZERO)
-	c.quad_n(a, b, cc, d, Vector3.UP)
-	var a2 := c.punto(o0 + t * -0.2 + n * -0.7 + Vector3.UP * (y0 - 0.02), Vector3.DOWN, zinc * 0.7, Vector2.ZERO)
-	var b2 := c.punto(o0 + t * 1.8 + n * -0.7 + Vector3.UP * (y0 - 0.02), Vector3.DOWN, zinc * 0.7, Vector2.ZERO)
-	var c2 := c.punto(o0 + t * 1.8 + n * 0.75 + Vector3.UP * (y0 + 0.12), Vector3.DOWN, zinc * 0.7, Vector2.ZERO)
-	var d2 := c.punto(o0 + t * -0.2 + n * 0.75 + Vector3.UP * (y0 + 0.12), Vector3.DOWN, zinc * 0.7, Vector2.ZERO)
-	c.quad_n(a2, b2, c2, d2, Vector3.DOWN)
-	# acanalado del zinc
-	var x := -0.15
-	while x < 1.8:
-		MtzParque._caja(c, o0, t, n, x, x + 0.03, y0 + 0.02, y0 + 0.06, -0.7, 0.75, zinc * 0.85)
-		x += 0.16
+			MtzParque._caja(c, o0, t, n, x - 0.025, x + 0.025, 1.1, 2.1, d - 0.025, d + 0.025, chapa)
+	var y0 := 2.08
+	var tira := 0.14
+	var x := -0.22
+	var j := 0
+	while x < 1.82:
+		var tono := zinc * (1.0 if j % 2 == 0 else 0.82)
+		var segs := 7
+		for sgi in segs:
+			var s0 := float(sgi) / segs
+			var s1 := float(sgi + 1) / segs
+			var d0 := lerpf(-0.75, 0.8, s0)
+			var d1 := lerpf(-0.75, 0.8, s1)
+			var h0 := y0 + 0.26 * sin(PI * s0)
+			var h1 := y0 + 0.26 * sin(PI * s1)
+			var nr := (Vector3.UP * (d1 - d0) - n * (h1 - h0)).normalized()
+			MtzFachadas._cara(c, o0 + t * x + n * d0 + Vector3.UP * h0, o0 + t * (x + tira) + n * d0 + Vector3.UP * h0,
+					o0 + t * (x + tira) + n * d1 + Vector3.UP * h1, o0 + t * x + n * d1 + Vector3.UP * h1, nr, tono)
+			MtzFachadas._cara(c, o0 + t * x + n * d0 + Vector3.UP * (h0 - 0.015), o0 + t * (x + tira) + n * d0 + Vector3.UP * (h0 - 0.015),
+					o0 + t * (x + tira) + n * d1 + Vector3.UP * (h1 - 0.015), o0 + t * x + n * d1 + Vector3.UP * (h1 - 0.015), -nr, zinc * 0.6)
+		x += tira
+		j += 1
+	# cartel de comida pintado a mano en el frente (sin marcas)
+	var carteles := [["PAN CON", "MINUTA"], ["PIZZAS"], ["REFRESCOS"], ["ROSITAS"], ["PAN CON", "LECHON"], ["BATIDOS"]]
+	var lineas: Array = carteles[k % carteles.size()]
+	MtzParque._caja(c, o0, t, n, 0.18, 1.42, 0.38, 1.0, 0.45, 0.47, Color(0.97, 0.95, 0.88))
+	var tinta: Color = [Color(0.75, 0.1, 0.1), Color(0.1, 0.25, 0.6), Color(0.1, 0.45, 0.2)][k % 3]
+	for li in lineas.size():
+		MtzParque._texto(c, o0, t, n, lineas[li], 0.8, 0.84 - li * 0.17, 0.12, 0.475, tinta)
+	# dibujito: pan, pizza, vaso o cucurucho
+	var dib := o0 + n * 0.478
+	match k % 4:
+		0:
+			MtzFachadas._disco(c, dib, t, n, 0.55, 0.5, 0.09, Color(0.85, 0.6, 0.3), 12)
+			MtzFachadas._disco(c, dib + n * 0.002, t, n, 0.55, 0.5, 0.05, Color(0.95, 0.85, 0.6), 12)
+		1:
+			MtzFachadas._disco(c, dib, t, n, 0.55, 0.5, 0.1, Color(0.95, 0.7, 0.25), 12)
+			for q: Vector2 in [Vector2(0.52, 0.53), Vector2(0.58, 0.48), Vector2(0.53, 0.46)]:
+				MtzFachadas._disco(c, dib + n * 0.002, t, n, q.x, q.y, 0.018, Color(0.8, 0.15, 0.1), 8)
+		2:
+			MtzParque._caja(c, o0, t, n, 0.5, 0.6, 0.42, 0.6, 0.478, 0.482, Color(0.3, 0.55, 0.9))
+		3:
+			MtzParque._caja(c, o0, t, n, 0.5, 0.6, 0.42, 0.56, 0.478, 0.482, Color(0.85, 0.15, 0.15))
+			MtzFachadas._disco(c, dib + n * 0.002, t, n, 0.55, 0.6, 0.06, Color(0.98, 0.97, 0.9), 10)
+
+
+## Motos parqueadas entre los carritos, una bici recostada a la pared y gente comprando
+## (en la foto de 14ymedio: motos entre los puestos, una bicicleta, gente de paso).
+static func _vida_callejon(raiz: Node3D, ox: float, oz: float) -> void:
+	var mc := MtzCarros.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3108
+	var mat := MtzMat.comic(null, 1.0, Color(1, 1, 1))
+	for m: Array in [[Vector2(19.2, 130.3), 0.25], [Vector2(19.0, 123.1), -0.3], [Vector2(19.1, 116.4), 0.2]]:
+		var q: Vector2 = m[0]
+		var mo := mc._vehiculo_chico("moto", [], rng, mat, false)
+		mo.position = Vector3(q.x - ox, MtzDatos.alt(q.x, q.y) + 0.12, q.y - oz)
+		mo.rotation = Vector3(0, PI + float(m[1]), 0.07)
+		raiz.add_child(mo)
+	var bi := mc._vehiculo_chico("bici", [], rng, mat, false)
+	bi.position = Vector3(16.95 - ox, MtzDatos.alt(16.95, 139.0) + 0.12, 139.0 - oz)
+	bi.rotation = Vector3(0, PI, -0.18)
+	raiz.add_child(bi)
+	mc.free()
+	# compradores delante de los carritos y vendedores detrás del mostrador
+	var gente := [[Vector2(18.25, 134.6), PI * 0.5, ""], [Vector2(18.1, 127.4), PI * 0.5, "viejo"], [Vector2(17.9, 121.0), PI * 0.62, ""],
+		[Vector2(20.55, 135.8), -PI * 0.5, ""], [Vector2(20.5, 120.4), -PI * 0.5, ""], [Vector2(17.6, 128.6), -PI * 0.15, ""]]
+	for k in gente.size():
+		var g: Array = gente[k]
+		var f := MtzPersonas.figura(str(g[2]), 900 + k * 37, "Idle_Talking" if k % 2 == 0 else "Idle")
+		if f == null:
+			continue
+		var q: Vector2 = g[0]
+		f.position = Vector3(q.x - ox, MtzDatos.alt(q.x, q.y) + 0.12, q.y - oz)
+		f.rotation.y = float(g[1])
+		raiz.add_child(f)
+
+
+## Paredes que se hacen aquí en lugar de la común: el lado oeste del callejón de la Sacristía y la
+## casa de los helados frente al parque de la Rueda. Devuelve true si la pared quedó hecha.
+static func pared(c: MtzCapa, p: Vector2, q: Vector2, nor: Vector3, base: float, h: float, ox: float, oz: float) -> bool:
+	var l := p.distance_to(q)
+	if l < 2.0 or nor.x < 0.7:
+		return false
+	var m := (p + q) * 0.5
+	var d := Vector3(q.x - p.x, 0, q.y - p.y) / l
+	var o := Vector3(p.x - ox, base, p.y - oz)
+	var derecha := (-nor).cross(Vector3.UP)
+	if d.dot(derecha) < 0.0:
+		o += d * l
+		d = -d
+	if m.x > 12.0 and m.x < 18.8 and m.y > 84.0 and m.y < 159.0:
+		_pared_callejon(c, o, d, nor, l, h)
+		return true
+	if absf(m.x - 56.0) < 0.8 and m.y > 141.0 and m.y < 158.0:
+		_casa_helados(c, o, d, nor, l, h)
+		return true
+	return false
+
+
+## Altura propia para las casas que se hacen aquí (la de los helados tiene dos plantas).
+static func alto(cx: float, cz: float, h: float) -> float:
+	if cx > 45.0 and cx < 56.5 and cz > 142.0 and cz < 157.0:
+		return 8.2
+	return h
+
+
+## Lado oeste del callejón (foto de 14ymedio): paredes blancas, zócalo gris, puertas altas con
+## rejas de hierro trabajadas y faroles de pared.
+static func _pared_callejon(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float, h: float) -> void:
+	var blanco := Color(0.94, 0.92, 0.87)
+	var huecos: Array = []
+	var paso := 3.6
+	var nb := maxi(1, int(l / paso))
+	var x0 := (l - nb * paso) * 0.5
+	for k in nb:
+		var xc := x0 + (k + 0.5) * paso
+		huecos.append([xc - 0.65, xc + 0.65, 0.0, 3.1, false])
+	MtzParque._muro(c, o, t, n, 0.0, l, -0.6, h, huecos, blanco)
+	MtzParque._caja(c, o, t, n, 0.0, l, -0.6, 0.85, 0.0, 0.06, Color(0.6, 0.6, 0.58))
+	for hh: Array in huecos:
+		var a: float = hh[0]
+		var b: float = hh[1]
+		MtzParque._hueco(c, o, t, n, hh, 0.35, blanco, MADERA * 1.4)
+		MtzParque._marco(c, o, t, n, a, b, 0.0, 3.1, 0.18, 0.08, blanco * 1.02)
+		# reja de hierro con barrotes y un arco de volutas arriba
+		var x := a + 0.06
+		while x < b - 0.04:
+			MtzParque._caja(c, o, t, n, x, x + 0.03, 0.0, 3.0, -0.12, -0.09, HIERRO)
+			x += 0.13
+		for yy: float in [0.9, 2.1, 2.95]:
+			MtzParque._caja(c, o, t, n, a, b, yy, yy + 0.04, -0.13, -0.09, HIERRO)
+		MtzFachadas._disco(c, o + n * -0.085, t, n, (a + b) * 0.5, 2.5, 0.22, HIERRO, 10)
+		MtzFachadas._disco(c, o + n * -0.08, t, n, (a + b) * 0.5, 2.5, 0.15, MADERA * 1.4, 10)
+		if h > 4.6:
+			# ventana alta con su marco en la planta de arriba
+			MtzParque._caja(c, o, t, n, a + 0.05, b - 0.05, 4.2, minf(h - 0.6, 6.0), -0.03, 0.0, OSCURO)
+			MtzParque._marco(c, o, t, n, a + 0.05, b - 0.05, 4.2, minf(h - 0.6, 6.0), 0.15, 0.07, blanco)
+	for k in nb - 1:
+		MtzParque._farol(c, o, t, n, x0 + (k + 1) * paso, 3.2)
+	MtzParque._cornisa(c, o, t, n, 0.0, l, h - 0.5, 0.4, blanco)
+
+
+## Casa de dos plantas frente al parque de la Rueda (fotos de mayo de 2026): repello crema, zócalo
+## rosado, puertas azules de cristales, letrero «HELADOS», balcón corrido de hierro con persianas
+## azules arriba y alero de tejas.
+static func _casa_helados(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float, h: float) -> void:
+	var crema := Color(0.95, 0.91, 0.8)
+	var azul := Color(0.16, 0.36, 0.66)
+	var rosa := Color(0.85, 0.42, 0.42)
+	var puertas: Array = []
+	var nb := maxi(2, int(l / 3.6))
+	var paso := l / nb
+	for k in nb:
+		var xc := (k + 0.5) * paso
+		puertas.append([xc - 0.75, xc + 0.75, 0.0, 3.0, false])
+	MtzParque._muro(c, o, t, n, 0.0, l, -0.6, h, puertas, crema)
+	MtzParque._caja(c, o, t, n, 0.0, l, -0.6, 0.85, 0.0, 0.05, rosa)
+	for k in nb:
+		var hh: Array = puertas[k]
+		var a: float = hh[0]
+		var b: float = hh[1]
+		MtzParque._hueco(c, o, t, n, hh, 0.3, crema, azul)
+		# hojas azules con cuarterones de cristal
+		var xm := (a + b) * 0.5
+		for s2: float in [0.0, 1.0]:
+			var p0 := a + 0.08 if s2 == 0.0 else xm + 0.04
+			var p1 := xm - 0.04 if s2 == 0.0 else b - 0.08
+			MtzParque._caja(c, o, t, n, p0, p1, 1.3, 2.8, -0.27, -0.25, Color(0.15, 0.2, 0.25))
+			for fy: float in [1.8, 2.3]:
+				MtzParque._caja(c, o, t, n, p0, p1, fy, fy + 0.05, -0.25, -0.23, azul * 1.1)
+			MtzParque._caja(c, o, t, n, xm - 0.02, xm + 0.02, 0.0, 3.0, -0.25, -0.22, azul * 0.7)
+		MtzParque._marco(c, o, t, n, a, b, 0.0, 3.0, 0.16, 0.06, crema * 1.02)
+		MtzParque._farol(c, o, t, n, b + 0.55, 2.6)
+		# arriba: puerta-ventana con persianas azules
+		MtzParque._caja(c, o, t, n, a + 0.1, b - 0.1, 4.6, 7.0, -0.04, 0.0, OSCURO)
+		MtzParque._persiana(c, o, t, n, a + 0.12, xm - 0.02, 4.6, 6.95, 0.0, azul)
+		MtzParque._persiana(c, o, t, n, xm + 0.02, b - 0.12, 4.6, 6.95, 0.0, azul)
+		MtzParque._marco(c, o, t, n, a + 0.1, b - 0.1, 4.6, 7.0, 0.16, 0.06, crema * 1.03)
+	# letrero de los helados sobre la primera puerta
+	var x1: float = puertas[0][0]
+	var x2: float = puertas[0][1]
+	MtzParque._caja(c, o, t, n, x1 - 0.1, x2 + 0.1, 2.75, 3.0, -0.27, -0.24, Color(0.12, 0.2, 0.3))
+	MtzParque._texto(c, o, t, n, "HELADOS", (x1 + x2) * 0.5, 2.8, 0.14, -0.235, Color(0.95, 0.85, 0.5))
+	# balcón corrido con losa gris, ménsulas y baranda de hierro
+	MtzParque._caja(c, o, t, n, 0.2, l - 0.2, 4.35, 4.55, 0.0, 0.85, Color(0.62, 0.62, 0.6))
+	MtzParque._reja(c, o, t, n, 0.25, l - 0.25, 4.55, 0.95, 0.82, HIERRO, 0.11)
+	var mx := 0.6
+	while mx < l - 0.4:
+		MtzParque._caja(c, o, t, n, mx - 0.07, mx + 0.07, 3.95, 4.35, 0.0, 0.55, Color(0.58, 0.58, 0.56))
+		mx += 1.4
+	# cornisa y alero de tejas criollas
+	MtzParque._cornisa(c, o, t, n, 0.0, l, h - 0.75, 0.35, crema)
+	MtzParque._caja(c, o, t, n, -0.1, l + 0.1, h - 0.3, h - 0.12, 0.0, 0.6, Color(0.66, 0.3, 0.2))
+	var tx := -0.05
+	while tx < l:
+		MtzParque._caja(c, o, t, n, tx, tx + 0.11, h - 0.36, h - 0.24, 0.45, 0.62, Color(0.72, 0.34, 0.22))
+		tx += 0.2

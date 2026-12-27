@@ -504,6 +504,8 @@ static func _edificios(r: Dictionary, edif: Array, ox: float, oz: float) -> void
 					h = 3.3 + r2 * 1.4
 			elif hd == 75:
 				h = (10.0 + r2 * 3.5) if r1 < 0.22 else (6.4 + r2 * 2.6)
+		if spec.is_empty():
+			h = MtzAlrededores.alto(cx, cz, h)
 		var y0 := minf(ymin, base) - 0.6
 		var top := base + h
 		var par := top + (0.15 if ind else 0.5)
@@ -541,6 +543,8 @@ static func _edificios(r: Dictionary, edif: Array, ox: float, oz: float) -> void
 			var propia := false
 			if not spec.is_empty():
 				propia = MtzFachadas.relieve(relieve, spec, p, q, nor, base, h, ox, oz)
+			else:
+				propia = MtzAlrededores.pared(relieve, p, q, nor, base, h, ox, oz)
 			if not propia:
 				muros.quad_n(a0, a1, b1, b0, nor)
 			# cara interior y remate del pretil, para que se vea sólido desde las lomas
