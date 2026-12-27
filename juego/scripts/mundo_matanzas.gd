@@ -57,7 +57,7 @@ func _cielo_y_luz() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.7, 0.71, 0.75)
 	env.ambient_light_sky_contribution = 0.0
-	env.ambient_light_energy = 0.72
+	env.ambient_light_energy = 0.84
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.12

@@ -1316,8 +1316,9 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 	if nuevo and corte == 4:
 		# afro: volumen redondo encima de la cabeza
 		var b0 := cap.v.size()
-		var ca := Vector3(0, 0.168, -0.032)
-		_bola(cap, ca, Vector3(0.124, 0.094, 0.116), oscuro, 1.0, 22)   # arriba y atrás: la cara queda libre
+		# redondo y bajo, abrazando la cabeza por los lados: con poca altura parecía una boina
+		var ca := Vector3(0, 0.148, -0.028)
+		_bola(cap, ca, Vector3(0.116, 0.108, 0.118), oscuro, 1.0, 22)   # arriba y atrás: la cara queda libre
 		# rizos: la superficie se ondula en motas, de lejos se distingue de un casco liso
 		for iv in range(b0, cap.v.size()):
 			var dv: Vector3 = (cap.v[iv] - ca).normalized()

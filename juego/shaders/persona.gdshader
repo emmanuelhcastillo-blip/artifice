@@ -151,7 +151,7 @@ void fragment() {
 				discard;
 			}
 			// degradado: solo queda el pelo de arriba; rapado: nada de cáscara
-			if (peinado == 3 || (peinado == 1 && reposo.y < 1.775 + 0.02 * smoothstep(-0.05, 0.08, reposo.z))) {
+			if (peinado == 3 || (peinado == 1 && reposo.y < 1.728 + 0.018 * smoothstep(-0.05, 0.08, reposo.z))) {
 				discard;
 			}
 			r = 5;

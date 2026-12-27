@@ -151,6 +151,17 @@ func _armar() -> void:
 	var p := _cuerpo(almendron_glb(ALMENDRON[2], Color(0.97, 0.96, 0.92), mat, [], 0.6, 3.0), Vector3(1.98, 1.48, 5.5))
 	add_child(p)
 	_poner(p, Vector2(-72.0, 75.7), Vector2(-1, 0))   # lado sur de Milanés, fuera del carril
+	# autos parqueados junto a la acera del Palacio de Gobierno (fotos del 28 nov. 2026)
+	var fila := [[13.5, 0], [20.5, 1], [33.5, 2], [40.5, 3], [57.5, 4]]
+	for f: Array in fila:
+		var j: int = f[1]
+		var auto: Node3D
+		if j % 2 == 0:
+			auto = _cuerpo(lada_glb(LADA[j % LADA.size()], [], 0.5, 11.0 + j), Vector3(1.62, 1.44, 4.2))
+		else:
+			auto = _cuerpo(almendron_glb(ALMENDRON[j % ALMENDRON.size()], Color(0.97, 0.96, 0.92), mat, [], 0.5, 5.0 + j), Vector3(1.98, 1.48, 5.5))
+		add_child(auto)
+		_poner(auto, Vector2(-35.9, float(f[0])), Vector2(0, 1 if j % 3 == 0 else -1))
 	# Lada parqueado en Santa Teresa, detrás de las guaguas
 	var lp := _cuerpo(lada_glb(LADA[1], [], 0.7, 7.0), Vector3(1.62, 1.44, 4.2))
 	add_child(lp)
