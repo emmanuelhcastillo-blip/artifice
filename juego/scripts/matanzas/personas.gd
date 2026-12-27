@@ -41,7 +41,7 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 		if pts.size() >= 2 and pts[0].distance_to(pts[pts.size() - 1]) > 6.0:
 			rutas.append(pts)
 	# caminantes
-	for k in mini(14, rutas.size() * 3):
+	for k in mini(20, rutas.size() * 3):
 		var ruta: PackedVector3Array = rutas[k % rutas.size()]
 		var p := _nueva(escena, shader)
 		var i := rng.randi_range(0, ruta.size() - 2)
@@ -88,8 +88,6 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 func _nueva(escena: PackedScene, shader: Shader) -> Dictionary:
 	var n: Node3D = escena.instantiate()
 	add_child(n)
-	var esc := rng.randf_range(0.9, 1.02)
-	n.scale = Vector3.ONE * esc
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	var mujer := rng.randf() < 0.5
@@ -107,8 +105,18 @@ func _nueva(escena: PackedScene, shader: Shader) -> Dictionary:
 		mi.material_override = mat
 		mi.visibility_range_end = DIST + 10.0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# cuerpos distintos: gente gruesa, delgada, alta, baja y algún niño
+	var nino := rng.randf() < 0.12
+	if nino:
+		n.scale = Vector3.ONE * rng.randf_range(0.6, 0.72)
+	else:
+		n.scale = Vector3.ONE * rng.randf_range(0.88, 1.05)
+	var ancho := rng.randf_range(0.9, 1.22) if not nino else 1.0
 	for sk in n.find_children("*", "Skeleton3D", true, false):
-		sk.add_child(MtzProporciones.new())
+		var prop := MtzProporciones.new()
+		prop.ancho = ancho
+		sk.add_child(prop)
+		_accesorios(sk as Skeleton3D, mujer, nino)
 	var ap: AnimationPlayer = null
 	var lista := n.find_children("*", "AnimationPlayer", true, false)
 	if not lista.is_empty():
@@ -187,3 +195,52 @@ func _process(delta: float) -> void:
 		if dir.length() > 0.01:
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(dir.x, dir.z), minf(1.0, delta * 6.0))
 		_sombra(p)
+
+
+## Gorra, sombrero de yarey, pelo largo, mochila o bolso, para que no todos parezcan iguales.
+func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool) -> void:
+	if sk == null:
+		return
+	var cap := MtzCapa.new()
+	var cap_espalda := MtzCapa.new()
+	var r := rng.randf()
+	var oscuro: Color = PELO[rng.randi() % 3]
+	if mujer and rng.randf() < 0.6:
+		# melena o cola de caballo por detrás de la cabeza
+		var largo := rng.randf_range(0.12, 0.26)
+		MtzFachadas._caja(cap, Vector3.ZERO, Vector3.RIGHT, Vector3.BACK, -0.085, 0.085, 0.04 - largo, 0.2, -0.13, -0.05, oscuro)
+		MtzFachadas._caja(cap, Vector3.ZERO, Vector3.RIGHT, Vector3.BACK, -0.1, 0.1, 0.12, 0.24, -0.11, 0.06, oscuro)
+	if r < 0.22:
+		# gorra con visera
+		var c: Color = ROPA[rng.randi() % ROPA.size()]
+		MtzFachadas._caja(cap, Vector3.ZERO, Vector3.RIGHT, Vector3.BACK, -0.105, 0.105, 0.17, 0.25, -0.1, 0.1, c)
+		MtzFachadas._caja(cap, Vector3.ZERO, Vector3.RIGHT, Vector3.BACK, -0.08, 0.08, 0.17, 0.19, 0.08, 0.2, c * 0.9)
+	elif r < 0.32 and not nino:
+		# sombrero de yarey
+		var yarey := Color(0.88, 0.8, 0.55)
+		MtzModelos._tubo(cap, Vector3(0, 0.18, 0), Vector3(0, 0.2, 0), 0.17, 0.17, 12, yarey, yarey)
+		MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.31, 0), 0.115, 0.1, 10, yarey, yarey)
+		MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.23, 0), 0.118, 0.118, 10, Color(0.25, 0.18, 0.12), Color(0.25, 0.18, 0.12))
+	var b := rng.randf()
+	if b < 0.25:
+		# mochila
+		var c: Color = [Color(0.15, 0.2, 0.35), Color(0.12, 0.12, 0.13), Color(0.6, 0.15, 0.15), Color(0.3, 0.45, 0.3)][rng.randi() % 4]
+		MtzFachadas._caja(cap_espalda, Vector3.ZERO, Vector3.RIGHT, Vector3.BACK, -0.15, 0.15, -0.05, 0.3, -0.28, -0.13, c)
+	_pegar(sk, "DEF-head", cap)
+	_pegar(sk, "DEF-spine.003", cap_espalda)
+
+
+func _pegar(sk: Skeleton3D, hueso: String, cap: MtzCapa) -> void:
+	if cap.vacia() or sk.find_bone(hueso) < 0:
+		return
+	var at := BoneAttachment3D.new()
+	at.bone_name = hueso
+	sk.add_child(at)
+	var mi := MeshInstance3D.new()
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cap.arrays())
+	mi.mesh = am
+	mi.material_override = MtzMat.comic(null, 1.0, Color(1, 1, 1))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = DIST + 10.0
+	at.add_child(mi)

@@ -15,6 +15,8 @@ const AJUSTES := {
 	"DEF-hand.R": Vector3(0.8, 0.8, 0.8),
 }
 var _huesos: Array = []
+## Más gruesa o más delgada de cuerpo (1 es el maniquí normal).
+var ancho := 1.0
 
 
 func _ready() -> void:
@@ -25,6 +27,11 @@ func _ready() -> void:
 		var i := sk.find_bone(nombre)
 		if i >= 0:
 			_huesos.append([i, AJUSTES[nombre]])
+	if absf(ancho - 1.0) > 0.01:
+		for nombre: String in ["DEF-spine.001", "DEF-spine.002", "DEF-hips"]:
+			var i := sk.find_bone(nombre)
+			if i >= 0:
+				_huesos.append([i, Vector3(ancho, 1.0, ancho)])
 
 
 func _process_modification() -> void:

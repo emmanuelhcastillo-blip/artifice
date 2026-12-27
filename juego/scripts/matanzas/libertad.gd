@@ -97,6 +97,8 @@ static func montar(raiz: Node3D, origen: Vector3) -> void:
 	_monumento(raiz, ox, oz)
 	# gente en el parque
 	MtzPersonas.montar(raiz, d, ox, oz)
+	# carros dando la vuelta al parque, guaguas paradas y baches
+	MtzCarros.montar(raiz, ox, oz)
 	# Leda y el cisne: pedestal bajo dentro de su fuente (sin foto de cerca todavía)
 	for e in d.get("estatuas", []):
 		if str(e.get("nombre", "")).begins_with("Leda"):
@@ -444,8 +446,9 @@ static func _piso(raiz: Node3D, borde: Array, ox: float, oz: float, canteros := 
 	mi.name = "PisoParque"
 
 
-## Canteros de césped del parque: el césped un poco alto, un bordillo blanco de hormigón y encima
-## una baranda baja de hierro negro en celosía, con un poste cada tramo. Los bancos quedan por
+
+## Canteros de césped del parque: césped verde apagado con zonas secas, un bordillo blanco ancho
+## y encima una baranda baja y fina de arcos cruzados, sin postes gruesos. Los bancos quedan por
 ## fuera, de espaldas a la baranda, como en el video.
 static func _canteros(raiz: Node3D, canteros: Array, ox: float, oz: float) -> void:
 	if canteros.is_empty():
@@ -454,32 +457,54 @@ static func _canteros(raiz: Node3D, canteros: Array, ox: float, oz: float) -> vo
 	var bordillo := MtzCapa.new()
 	var baranda := MtzCapa.new()
 	var choque := MtzCapa.new()
-	var blanco := Color(0.95, 0.94, 0.9)
+	var blanco := Color(0.98, 0.97, 0.94)
 	var negro := Color(0.07, 0.07, 0.075)
-	var HB := 0.24
-	var HR := 0.38
-	var VERDE := Color(0.66, 0.8, 0.36)
+	var HB := 0.26
+	var HR := 0.24
+	var VIVO := Color(0.55, 0.84, 0.34)
+	var SECO := Color(0.8, 0.8, 0.46)
 	for ct in canteros:
 		var poli := PackedVector2Array()
 		for q in ct:
 			poli.append(Vector2(q[0], q[1]))
 		if poli.size() > 3 and poli[0].distance_to(poli[poli.size() - 1]) < 0.01:
 			poli.remove_at(poli.size() - 1)
-		if Geometry2D.is_polygon_clockwise(poli):
-			poli.reverse()
 		var y := MtzDatos.alt(poli[0].x, poli[0].y)
+		var mn := poli[0]
+		var mx := poli[0]
 		for v in poli:
 			y = maxf(y, MtzDatos.alt(v.x, v.y))
-		# césped
+			mn = mn.min(v)
+			mx = mx.max(v)
+		# césped de fondo, de un tono medio, para los bordes
 		var idx := Geometry2D.triangulate_polygon(poli)
+		var medio := VIVO.lerp(SECO, 0.25)
 		for i in range(0, idx.size(), 3):
-			var a := poli[idx[i]]
-			var b := poli[idx[i + 1]]
-			var c := poli[idx[i + 2]]
-			var pa := verde.punto(Vector3(a.x - ox, y + HB - 0.04, a.y - oz), Vector3.UP, VERDE, Vector2(a.x, a.y))
-			var pb := verde.punto(Vector3(b.x - ox, y + HB - 0.04, b.y - oz), Vector3.UP, VERDE, Vector2(b.x, b.y))
-			var pc := verde.punto(Vector3(c.x - ox, y + HB - 0.04, c.y - oz), Vector3.UP, VERDE, Vector2(c.x, c.y))
-			verde.tri_n(pa, pb, pc, Vector3.UP)
+			var pts: Array = []
+			for k in 3:
+				var a := poli[idx[i + k]]
+				pts.append(verde.punto(Vector3(a.x - ox, y + HB - 0.06, a.y - oz), Vector3.UP, medio, Vector2(a.x, a.y)))
+			verde.tri_n(pts[0], pts[1], pts[2], Vector3.UP)
+		# encima, celdas de 1.2 m que van de verde a seco a manchas
+		var paso := 1.2
+		var x := mn.x
+		while x < mx.x:
+			var z := mn.y
+			while z < mx.y:
+				var cen := Vector2(x + paso * 0.5, z + paso * 0.5)
+				if Geometry2D.is_point_in_polygon(cen, poli) and Geometry2D.is_point_in_polygon(Vector2(x, z), poli) \
+						and Geometry2D.is_point_in_polygon(Vector2(x + paso, z + paso), poli) \
+						and Geometry2D.is_point_in_polygon(Vector2(x + paso, z), poli) \
+						and Geometry2D.is_point_in_polygon(Vector2(x, z + paso), poli):
+					var r := MtzTesela.hash2(floorf(x / 3.6), floorf(z / 3.6), 21) * 0.7 + MtzTesela.hash2(x, z, 22) * 0.3
+					var col := VIVO.lerp(SECO, clampf(r * 1.4 - 0.5, 0.0, 1.0))
+					var q0 := verde.punto(Vector3(x - ox, y + HB - 0.04, z - oz), Vector3.UP, col, Vector2(x, z))
+					var q1 := verde.punto(Vector3(x + paso - ox, y + HB - 0.04, z - oz), Vector3.UP, col, Vector2(x + paso, z))
+					var q2 := verde.punto(Vector3(x + paso - ox, y + HB - 0.04, z + paso - oz), Vector3.UP, col, Vector2(x + paso, z + paso))
+					var q3 := verde.punto(Vector3(x - ox, y + HB - 0.04, z + paso - oz), Vector3.UP, col, Vector2(x, z + paso))
+					verde.quad_n(q0, q1, q2, q3, Vector3.UP)
+				z += paso
+			x += paso
 		# bordillo y baranda por cada lado
 		var nv := poli.size()
 		for k in nv:
@@ -489,45 +514,38 @@ static func _canteros(raiz: Node3D, canteros: Array, ox: float, oz: float) -> vo
 			if l < 0.05:
 				continue
 			var t := Vector3(q.x - p.x, 0, q.y - p.y) / l
-			# normal hacia fuera (polígono en sentido antihorario visto desde arriba con z al sur)
 			var nn := Vector3(t.z, 0, -t.x)
 			var mid := (p + q) * 0.5
 			if Geometry2D.is_point_in_polygon(mid + Vector2(nn.x, nn.z) * 0.2, poli):
 				nn = -nn
 			var o := Vector3(p.x - ox, y, p.y - oz)
-			MtzFachadas._caja(bordillo, o, t, nn, -0.02, l + 0.02, -0.25, HB, -0.34, 0.0, blanco)
-			MtzFachadas._caja(choque, o, t, nn, 0.0, l, -0.25, HB + HR, -0.12, 0.0, blanco)
+			# bordillo blanco ancho: asoma 0.12 hacia el paseo y entra 0.36 en el cantero
+			MtzFachadas._caja(bordillo, o, t, nn, -0.02, l + 0.02, -0.25, HB, -0.36, 0.12, blanco)
+			MtzFachadas._caja(choque, o, t, nn, 0.0, l, -0.25, HB + HR, -0.2, 0.0, blanco)
 			var yb := HB
-			var dr := -0.1
-			# pasamanos y pletina baja
-			MtzFachadas._caja(baranda, o, t, nn, 0.0, l, yb + HR - 0.04, yb + HR, dr - 0.02, dr + 0.02, negro)
-			MtzFachadas._caja(baranda, o, t, nn, 0.0, l, yb + 0.03, yb + 0.06, dr - 0.015, dr + 0.015, negro)
-			# arcos de medio punto que se montan unos sobre otros, como en el video
-			var paso := 0.3
-			var nb := maxi(2, int(round(l / paso)))
-			var w := l / nb
-			var ra := w
-			for j in range(-1, nb):
-				var xc := (j + 1) * w
+			var dr := -0.2
+			# pasamanos fino y arcos cruzados continuos
+			MtzFachadas._caja(baranda, o, t, nn, 0.0, l, yb + HR - 0.022, yb + HR, dr - 0.011, dr + 0.011, negro)
+			var w := l / maxi(2, int(round(l / 0.22)))
+			var ra := w * 2.0
+			var xc := -w
+			while xc < l + w:
 				var prev := Vector3.ZERO
 				for m in 7:
 					var ang := PI * m / 6.0
 					var xx := clampf(xc - ra * cos(ang), 0.0, l)
-					var yy := yb + 0.06 + (HR - 0.12) * sin(ang)
+					var yy := yb + 0.01 + (HR - 0.03) * sin(ang)
 					var pt := o + t * xx + nn * dr + Vector3.UP * yy
 					if m > 0 and prev.distance_to(pt) > 0.01:
-						var dirv := (pt - prev).normalized()
-						var g := Vector3.UP.cross(nn).normalized() * 0.0 + (nn.cross(dirv)).normalized() * 0.012
+						var g := nn.cross((pt - prev).normalized()).normalized() * 0.008
 						MtzFachadas._cara(baranda, prev - g, pt - g, pt + g, prev + g, nn, negro)
 						MtzFachadas._cara(baranda, prev + g, pt + g, pt - g, prev - g, -nn, negro)
 					prev = pt
-			# postes en las esquinas y cada 2.4 m
-			var npost := maxi(1, int(ceil(l / 2.4)))
-			for j in npost:
-				var xp := j * l / npost
-				MtzFachadas._caja(baranda, o, t, nn, xp - 0.025, xp + 0.025, yb, yb + HR + 0.06, dr - 0.025, dr + 0.025, negro)
+				xc += w
+			# solo un poste fino en cada esquina
+			MtzFachadas._caja(baranda, o, t, nn, -0.012, 0.012, yb, yb + HR + 0.03, dr - 0.012, dr + 0.012, negro)
 	_malla_capa(raiz, verde, _cesped(), false)
-	_malla_capa(raiz, bordillo, _piedra(), false)
+	_malla_capa(raiz, bordillo, MtzMat.comic(null, 1.0, Color(1, 1, 1)), false)
 	_malla_capa(raiz, baranda, MtzMat.comic(null, 1.0, Color(1, 1, 1)), false)
 	var cuerpo := StaticBody3D.new()
 	raiz.add_child(cuerpo)

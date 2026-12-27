@@ -442,6 +442,10 @@ static func _edificios(r: Dictionary, edif: Array, ox: float, oz: float) -> void
 			continue
 		var h := maxf(2.6, float(e[0]) * 0.1)
 		var tipo := str(e[1])
+		# las cuatro tiras de "techo" de OSM en el borde oeste del parque no salen en ninguna foto
+		# ni en el video de 2026; dibujadas como naves quedaban como una pared gris en el parque
+		if tipo == "roof" and anillo[0].distance_to(MtzFachadas.PARQUE) < 60.0:
+			continue
 		var spec := MtzFachadas.buscar(str(e[2]))
 		if not spec.is_empty():
 			h = float(spec["alto"])

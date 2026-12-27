@@ -161,14 +161,31 @@ static func _tanque() -> MtzCapa:
 	return cap
 
 
-## Farol colonial de hierro del Parque de la Libertad.
+## Farol colonial de hierro del Parque de la Libertad: base torneada, fuste fino, farol que se
+## abre hacia arriba y remate de corona con puntas (video del parque, 27 dic. 2026).
 static func _farol() -> MtzCapa:
 	var cap := MtzCapa.new()
 	var hierro := Color(0.08, 0.1, 0.09)
 	var vidrio := Color(1.0, 0.93, 0.72)
-	_tubo(cap, Vector3.ZERO, Vector3(0, 0.5, 0), 0.2, 0.16, 8, hierro, hierro)
-	_tubo(cap, Vector3(0, 0.5, 0), Vector3(0, 3.4, 0), 0.07, 0.055, 8, hierro, hierro)
-	_tubo(cap, Vector3(0, 3.4, 0), Vector3(0, 3.55, 0), 0.12, 0.12, 8, hierro, hierro)
-	_tubo(cap, Vector3(0, 3.55, 0), Vector3(0, 4.15, 0), 0.17, 0.24, 6, vidrio, vidrio)
-	_tubo(cap, Vector3(0, 4.15, 0), Vector3(0, 4.45, 0), 0.27, 0.04, 6, hierro, hierro)
+	# base torneada
+	_tubo(cap, Vector3.ZERO, Vector3(0, 0.18, 0), 0.22, 0.2, 10, hierro, hierro)
+	_tubo(cap, Vector3(0, 0.18, 0), Vector3(0, 0.3, 0), 0.14, 0.13, 10, hierro, hierro)
+	_tubo(cap, Vector3(0, 0.3, 0), Vector3(0, 0.55, 0), 0.13, 0.16, 10, hierro, hierro)
+	_tubo(cap, Vector3(0, 0.55, 0), Vector3(0, 0.85, 0), 0.16, 0.08, 10, hierro, hierro)
+	_tubo(cap, Vector3(0, 0.85, 0), Vector3(0, 0.95, 0), 0.1, 0.1, 8, hierro, hierro)
+	# fuste
+	_tubo(cap, Vector3(0, 0.95, 0), Vector3(0, 3.35, 0), 0.065, 0.045, 8, hierro, hierro)
+	_tubo(cap, Vector3(0, 3.35, 0), Vector3(0, 3.48, 0), 0.1, 0.13, 8, hierro, hierro)
+	# farol
+	_tubo(cap, Vector3(0, 3.48, 0), Vector3(0, 3.56, 0), 0.13, 0.15, 6, hierro, hierro)
+	_tubo(cap, Vector3(0, 3.56, 0), Vector3(0, 4.12, 0), 0.15, 0.22, 6, vidrio, vidrio)
+	_tubo(cap, Vector3(0, 4.12, 0), Vector3(0, 4.2, 0), 0.25, 0.25, 6, hierro, hierro)
+	_tubo(cap, Vector3(0, 4.2, 0), Vector3(0, 4.42, 0), 0.25, 0.07, 6, hierro, hierro)
+	# corona: seis puntas alrededor y una en el centro
+	for k in 6:
+		var a := TAU * k / 6.0
+		var b := Vector3(sin(a) * 0.2, 4.2, cos(a) * 0.2)
+		_tubo(cap, b, b + Vector3(0, 0.16, 0), 0.018, 0.004, 4, hierro, hierro)
+	_tubo(cap, Vector3(0, 4.42, 0), Vector3(0, 4.5, 0), 0.05, 0.05, 6, hierro, hierro)
+	_tubo(cap, Vector3(0, 4.5, 0), Vector3(0, 4.68, 0), 0.04, 0.003, 6, hierro, hierro)
 	return cap

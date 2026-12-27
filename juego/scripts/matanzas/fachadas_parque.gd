@@ -942,7 +942,7 @@ static func _celosia(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: float, 
 
 const PCC_CREMA := Color(0.94, 0.87, 0.8)
 const PCC_AMARILLO := Color(0.93, 0.73, 0.3)
-const PCC_ROJO := Color(0.74, 0.16, 0.13)
+const PCC_ROJO := Color(0.82, 0.36, 0.22)
 const PCC_MARMOL := Color(0.8, 0.79, 0.76)
 const PCC_VIDRIO := Color(0.17, 0.2, 0.23)
 
@@ -976,14 +976,13 @@ static func pcc_esquina(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float
 	for h: Array in huecos:
 		_pcc_ventana(c, o, t, n, h[0], h[1], h[2], h[3], PCC_CREMA)
 	_pcc_franjas(c, o, t, n, l, hb, top)
-	for xp: float in [0.25, l - 0.25]:
-		_caja(c, o, t, n, xp - 0.25, xp + 0.25, hb, top, 0.0, 0.24, PCC_ROJO)
+	for xp: float in [0.09, l - 0.09]:
+		_caja(c, o, t, n, xp - 0.09, xp + 0.09, hb, top, 0.0, 0.2, PCC_ROJO)
 	var a := 0.7
 	var b := l - 0.7
 	var yc := hb + 0.95
-	_caja(c, o, t, n, a, b, yc, yc + 3.0, 0.22, 0.27, Color(0.9, 0.88, 0.84))
-	_pared(c, o, t, n, a, b, yc, yc + 0.12, 0.275, PCC_ROJO)
-	var fig := Color(0.13, 0.12, 0.12)
+	_caja(c, o, t, n, a, b, yc, yc + 3.0, 0.22, 0.27, Color(0.96, 0.95, 0.93))
+	var fig := Color(0.2, 0.19, 0.19)
 	MtzFachadas._disco(c, o + n * 0.28, t, n, xm, yc + 2.45, 0.24, fig, 12)
 	_pared(c, o, t, n, xm - 0.42, xm + 0.42, yc + 1.3, yc + 2.18, 0.28, fig)
 	_pared(c, o, t, n, xm - 0.32, xm + 0.32, yc + 0.25, yc + 1.32, 0.28, fig)
@@ -1027,8 +1026,11 @@ static func _pcc_ventana(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, a: floa
 
 ## Remate común de la sede: losa blanca volada arriba y franjas rojas en los forjados.
 static func _pcc_franjas(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float, hb: float, top: float) -> void:
-	_caja(c, o, t, n, 0.0, l, hb, hb + 0.85, 0.0, 0.2, PCC_ROJO)
-	_caja(c, o, t, n, 0.0, l, hb + 3.25, hb + 3.55, 0.0, 0.14, PCC_ROJO)
+	# losa entre soportales y primer piso: crema con dos filetes naranja rojizo
+	_caja(c, o, t, n, 0.0, l, hb, hb + 0.85, 0.0, 0.16, PCC_CREMA * 0.97)
+	_caja(c, o, t, n, 0.0, l, hb, hb + 0.14, 0.0, 0.2, PCC_ROJO)
+	_caja(c, o, t, n, 0.0, l, hb + 0.71, hb + 0.85, 0.0, 0.2, PCC_ROJO)
+	_caja(c, o, t, n, 0.0, l, hb + 3.33, hb + 3.47, 0.0, 0.14, PCC_ROJO)
 	_caja(c, o, t, n, -0.1, l + 0.1, top, top + 0.38, 0.0, 0.55, Color(0.97, 0.96, 0.93))
 	_caja(c, o, t, n, -0.1, l + 0.1, top - 0.03, top, 0.0, 0.5, TINTA)
 
@@ -1052,8 +1054,7 @@ static func pcc_santa_teresa(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: 
 	_pcc_franjas(c, o, t, n, l, hb, top)
 	_caja(c, o, t, n, 0.2, l - 0.6, hb + 3.55, hb + 3.65, 0.0, 0.7, Color(0.9, 0.88, 0.84))
 	_reja(c, o, t, n, 0.3, l - 0.7, hb + 3.65, 0.95, 0.66, HIERRO, 0.14)
-	_caja(c, o, t, n, l - 0.5, l, hb, top, 0.0, 0.22, PCC_ROJO)
-	_caja(c, o, t, n, 0.0, 0.25, hb, top, 0.0, 0.12, PCC_ROJO * 0.95)
+	_caja(c, o, t, n, l - 0.18, l, hb, top, 0.0, 0.2, PCC_ROJO)
 	# cartelito blanco con raya roja sobre el soportal, cerca de la esquina
 	_caja(c, o, t, n, l - 5.0, l - 1.6, hb + 0.1, hb + 0.75, 0.2, 0.26, Color(0.95, 0.94, 0.92))
 	_pared(c, o, t, n, l - 4.8, l - 1.8, hb + 0.33, hb + 0.52, 0.265, PCC_ROJO)
@@ -1077,8 +1078,7 @@ static func pcc_milanes(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float
 	for h: Array in huecos:
 		_pcc_ventana(c, o, t, n, h[0], h[1], h[2], h[3], PCC_AMARILLO)
 	_pcc_franjas(c, o, t, n, l, hb, top)
-	_caja(c, o, t, n, 0.0, 0.6, hb, top, 0.0, 0.22, PCC_ROJO)
-	_caja(c, o, t, n, l - 0.25, l, hb, top, 0.0, 0.12, PCC_ROJO * 0.95)
+	_caja(c, o, t, n, 0.0, 0.18, hb, top, 0.0, 0.2, PCC_ROJO)
 	# letrero: tablero blanco con letras rojas
 	_caja(c, o, t, n, 1.0, l - 0.6, hb + 0.12, hb + 0.73, 0.2, 0.25, Color(0.97, 0.96, 0.94))
 	_texto(c, o, t, n, "MATANCEROS EN VICTORIA", (1.0 + l - 0.6) * 0.5, hb + 0.24, 0.38, 0.255, PCC_ROJO)
@@ -1160,8 +1160,8 @@ static func esquina_noroeste(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: 
 		p2.append([xc - 0.58, xc + 0.58, h1 + 0.35, h1 + 2.9, false])
 	_muro_filas(c, o, t, n, 0.0, l, [0.0, hb, h1, ha], bajo + p1 + p2, blanco)
 	# zócalo rojo
-	_caja(c, o, t, n, 0.0, l, 0.0, 1.0, 0.0, 0.06, rojo)
-	_pared(c, o, t, n, 0.0, l, 1.0, 1.04, 0.062, TINTA)
+	_caja(c, o, t, n, 0.0, l, 0.0, 1.45, 0.0, 0.06, rojo)
+	_pared(c, o, t, n, 0.0, l, 1.45, 1.49, 0.062, TINTA)
 	for k in nb:
 		var h: Array = bajo[k]
 		_hueco(c, o, t, n, h, 0.3, blanco, OSCURO)
