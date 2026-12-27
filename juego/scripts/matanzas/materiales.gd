@@ -100,6 +100,18 @@ static func preparar() -> void:
 	# fachadas hechas a mano (las del parque): repello de verdad sobre el color, en coordenadas del
 	# mundo, con manchas de humedad y chorreones
 	# (el color compensa el tono medio de la textura, que es oscuro y pardo, para no ensuciar la pintura)
+	# sombras largas de los edificios alrededor del parque en el suelo (sol bajo de la tarde)
+	var tex_sombra: Texture2D = load("res://recursos/mundo/sombras_parque.png")
+	var rect_sombra := Vector4(-200.0, -60.0, 20.0, 140.0)
+	var fs := FileAccess.open("res://recursos/mundo/sombras_parque.json", FileAccess.READ)
+	if fs:
+		var j: Dictionary = JSON.parse_string(fs.get_as_text())
+		rect_sombra = Vector4(j["x0"], j["z0"], j["x1"], j["z1"])
+	for clave in ["plaza", "sendero", "acera", "asfalto"]:
+		var sm: ShaderMaterial = m[clave]
+		sm.set_shader_parameter("sombra_edif", tex_sombra)
+		sm.set_shader_parameter("sombra_rect", rect_sombra)
+		sm.set_shader_parameter("sombra_fuerza", 0.85)
 	var liso := comic(_t("yeso_blanco", "color"), 2.4, Color(2.6, 2.75, 3.3), true, true, 0.7)
 	liso.set_shader_parameter("manchas", 0.5)
 	m["liso"] = liso

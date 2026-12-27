@@ -61,9 +61,9 @@ func _cielo_y_luz() -> void:
 	env.sky = cielo
 	# Luz ambiente de color fijo: en algunos teléfonos la del cielo llega en cero y las paredes en sombra salían negras.
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.66, 0.71, 0.8)
+	env.ambient_light_color = Color(0.6, 0.67, 0.84)
 	env.ambient_light_sky_contribution = 0.0
-	env.ambient_light_energy = 0.8
+	env.ambient_light_energy = 0.72
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.12
@@ -86,9 +86,10 @@ func _cielo_y_luz() -> void:
 	entorno.environment = env
 	add_child(entorno)
 	luz = DirectionalLight3D.new()
-	luz.rotation_degrees = Vector3(-58, -35, 0)
-	luz.light_color = Color(1.0, 0.95, 0.86)
-	luz.light_energy = 1.7
+	# sol bajo y cálido de la tarde, como en el video del parque: sombras largas
+	luz.rotation_degrees = Vector3(-38, -35, 0)
+	luz.light_color = Color(1.0, 0.87, 0.7)
+	luz.light_energy = 1.8
 	luz.shadow_enabled = true
 	luz.shadow_blur = 1.2
 	luz.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS

@@ -97,6 +97,16 @@ static func _hueco(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, h: Array, e: 
 	MtzFachadas._lado(c, o, t, n, b, -e, 0.0, y0, ys, -1.0, muro * 0.8)
 	MtzFachadas._plano(c, o, t, n, a, b, -e, 0.0, y0, Vector3.UP, muro * 0.95)
 	_pared(c, o, t, n, a, b, y0, ys, -e, fondo)
+	# puertas de calle: hoja doble de madera con cuarterones dentro del hueco, en vez de un
+	# rectángulo negro; alguna se queda abierta (oscura), como en el video del parque
+	if fondo == OSCURO and y0 < 0.45 and ys - y0 > 1.7 and b - a < 2.6:
+		var w := o + t * xc
+		var hh := MtzTesela.hash2(w.x, w.z, 61)
+		if hh > 0.14:
+			var maderas := [Color(0.36, 0.24, 0.15), Color(0.47, 0.3, 0.17), Color(0.2, 0.36, 0.3), Color(0.32, 0.4, 0.48),
+					Color(0.42, 0.2, 0.14)]
+			var col: Color = maderas[int(MtzTesela.hash2(w.x, w.z, 62) * maderas.size()) % maderas.size()]
+			_puerta(c, o, t, n, a + 0.02, b - 0.02, y0, ys, -e + 0.03, col)
 	if arco:
 		MtzFachadas._arco(c, o, t, n, xc, r, ys, y1, e, muro)
 		var vid := abanico if abanico.a > 0.0 else fondo

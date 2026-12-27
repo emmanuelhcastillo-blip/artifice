@@ -4,8 +4,8 @@ extends RefCounted
 ## óvalos por grupo de objetos: casi no cuesta nada y se ve también en calidad mínima.
 ## El óvalo se corre hacia donde cae la luz del sol, según la altura de lo que lo proyecta.
 
-## Mismo ángulo que la luz del mundo (mundo_matanzas.gd: -58°, -35°).
-const SOL := Vector3(-58.0, -35.0, 0.0)
+## Mismo ángulo que la luz del mundo (mundo_matanzas.gd: -38°, -35°, sol de la tarde).
+const SOL := Vector3(-38.0, -35.0, 0.0)
 ## Con sombras reales encendidas, las de árboles y bancos se esconden para no doblar la sombra.
 static var estaticas_visibles := true
 static var _mat: ShaderMaterial

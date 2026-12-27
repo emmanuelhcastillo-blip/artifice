@@ -15,6 +15,20 @@ void vertex() {
 	pm = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
+
+// sombras largas de los edificios con el sol bajo de la tarde, horneadas en una imagen desde
+// la planta de cada edificio y su altura (herramientas: recursos/mundo/sombras_parque.png)
+uniform sampler2D sombra_edif : hint_default_black, filter_linear, repeat_disable;
+uniform vec4 sombra_rect = vec4(-200.0, -60.0, 20.0, 140.0);
+uniform float sombra_fuerza = 0.0;
+vec3 con_sombra_edif(vec3 c, vec2 xz) {
+	if (sombra_fuerza <= 0.0) { return c; }
+	vec2 uv = (xz - sombra_rect.xy) / (sombra_rect.zw - sombra_rect.xy);
+	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) { return c; }
+	float s = texture(sombra_edif, uv).r * sombra_fuerza;
+	return mix(c, c * vec3(0.56, 0.58, 0.72), s);
+}
+
 float h21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
@@ -99,7 +113,7 @@ void fragment() {
 	float lejos = smoothstep(0.02, 0.06, fw) * lejos_max;
 	float j = junta(d, jw, fw) * (1.0 - lejos);
 	c = mix(c, c * jo, j);
-	ALBEDO = c * COLOR.rgb;
+	ALBEDO = con_sombra_edif(c * COLOR.rgb, pm.xz);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

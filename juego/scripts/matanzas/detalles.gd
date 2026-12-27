@@ -32,6 +32,7 @@ static func montar(tesela: Node3D, parque: Node3D, d: Dictionary, ox: float, oz:
 		if pc.size() > 3 and pc[0].distance_to(pc[pc.size() - 1]) < 0.01:
 			pc.remove_at(pc.size() - 1)
 		canteros.append(pc)
+	_cruces(tesela, d.get("cruces", []), ox, oz)
 	_cuneta(tesela, manzana, rng, mat, ox, oz)
 	_piso(parque, manzana, canteros, rng, mat, ox, oz)
 	_canteros(parque, canteros, rng, ox, oz)
@@ -110,6 +111,35 @@ static func _basura(cap: MtzCapa, o: Vector3, rng: RandomNumberGenerator) -> voi
 		MtzModelos._caja(cap, o + Vector3(0, 0.008, 0), Vector3(0.09, 0.016, 0.055), Color(0.85, 0.82, 0.75))
 
 
+# ------------------------------------------------------------------ cruces
+
+## Donde se juntan dos calles las cintas de asfalto dejan un pico de tierra: un disco de asfalto
+## justo debajo de ellas lo tapa.
+static func _cruces(tesela: Node3D, cruces: Array, ox: float, oz: float) -> void:
+	# disco en anillos, un poco por encima de las cintas, para que ningún pico del terreno asome
+	var cap := MtzCapa.new()
+	for cr in cruces:
+		var c := Vector2(cr[0], cr[1])
+		var r: float = float(cr[2]) * 1.9   # hasta donde las cintas ya no dejan picos
+		var n := 28
+		var anillos := 5
+		var filas := []
+		for an in range(anillos + 1):
+			var rr := r * float(an) / anillos
+			var fila := []
+			for k in (1 if an == 0 else n):
+				var a := TAU * k / n
+				var q := c + Vector2(cos(a), sin(a)) * rr
+				fila.append(cap.punto(Vector3(q.x - ox, MtzDatos.alt(q.x, q.y) + 0.112, q.y - oz), Vector3.UP, Color(1, 1, 1), q * 0.5))
+			filas.append(fila)
+		for k in n:
+			cap.tri_n(filas[0][0], filas[1][k], filas[1][(k + 1) % n], Vector3.UP)
+		for an in range(1, anillos):
+			for k in n:
+				cap.quad_n(filas[an][k], filas[an][(k + 1) % n], filas[an + 1][(k + 1) % n], filas[an + 1][k], Vector3.UP)
+	_poner(tesela, cap, MtzMat.m["asfalto"], "CrucesAsfalto", 300.0)
+
+
 # ------------------------------------------------------------------ cuneta
 
 ## Contra el contén se junta lo que barre el agua: hojas secas, papeles, pomos y latas; y una
@@ -132,12 +162,14 @@ static func _cuneta(tesela: Node3D, manzana: PackedVector2Array, rng: RandomNumb
 			if _cerca(p):
 				# polvo y tierra contra el contén: tiras irregulares
 				var w := rng.randf_range(0.12, 0.35)
-				var lt := rng.randf_range(0.4, 1.2)
+				var lt := minf(rng.randf_range(0.4, 1.2), l - t)
+				if lt < 0.15:
+					break
 				var p0 := p + fuera * 0.01
 				var p1 := p0 + dir * lt
 				var y0 := MtzDatos.alt(p0.x, p0.y) + 0.137
 				var y1 := MtzDatos.alt(p1.x, p1.y) + 0.137
-				var cpolvo := Color(0.5, 0.45, 0.38).darkened(rng.randf() * 0.2)
+				var cpolvo := Color(0.56, 0.53, 0.48).darkened(rng.randf() * 0.12)
 				var i0 := polvo.punto(Vector3(p0.x - ox, y0, p0.y - oz), Vector3.UP, cpolvo, Vector2.ZERO)
 				var i1 := polvo.punto(Vector3(p1.x - ox, y1, p1.y - oz), Vector3.UP, cpolvo, Vector2.ZERO)
 				var e1 := p1 + fuera * w * rng.randf_range(0.5, 1.0)
@@ -221,16 +253,16 @@ static func _canteros(parque: Node3D, canteros: Array, rng: RandomNumberGenerato
 			mx = mx.max(v)
 			y = maxf(y, MtzDatos.alt(v.x, v.y))
 		var suelo := y + 0.22
-		# hierba: matas cada ~0,5 m, más altas y más secas en los bordes
-		var x := mn.x
-		while x < mx.x:
-			var z := mn.y
-			while z < mx.y:
-				var p := Vector2(x + rng.randf_range(-0.2, 0.2), z + rng.randf_range(-0.2, 0.2))
-				if _cerca(p) and Geometry2D.is_point_in_polygon(p, c):
-					_mata(hierba, Vector3(p.x - ox, suelo, p.y - oz), rng)
-				z += 0.5
-			x += 0.5
+		# hierba: matas sueltas al azar, de tamaños distintos, con zonas peladas donde la gente pisa
+		var area := (mx.x - mn.x) * (mx.y - mn.y)
+		for i in int(area * 3.2):
+			var p := Vector2(rng.randf_range(mn.x, mx.x), rng.randf_range(mn.y, mx.y))
+			if not _cerca(p) or not Geometry2D.is_point_in_polygon(p, c):
+				continue
+			var pelado := MtzTesela.hash2(floorf(p.x / 2.3), floorf(p.y / 2.3), 71) * 0.6 + MtzTesela.hash2(p.x * 0.7, p.y * 0.7, 72) * 0.4
+			if pelado < 0.38:
+				continue
+			_mata(hierba, Vector3(p.x - ox, suelo, p.y - oz), rng, rng.randf_range(0.5, 1.5))
 		# arbustos a lo largo de la baranda, 0,7 m hacia dentro
 		var n := c.size()
 		var cen := Vector2.ZERO
@@ -250,7 +282,7 @@ static func _canteros(parque: Node3D, canteros: Array, rng: RandomNumberGenerato
 			var t := 1.0
 			while t < l - 1.0:
 				var p := a + dir * t + dentro * 0.75
-				if _cerca(p) and rng.randf() < 0.7:
+				if false and _cerca(p):   # en el video no hay arbustos redondos en los canteros
 					var r := rng.randf_range(0.4, 0.65)
 					_arbusto(arbustos, Vector3(p.x - ox, suelo, p.y - oz), r, rng)
 					sombras.append([Vector3(p.x - ox, suelo + 0.01, p.y - oz), r * 1.1, r * 1.2, 0.9])
@@ -261,7 +293,7 @@ static func _canteros(parque: Node3D, canteros: Array, rng: RandomNumberGenerato
 		MtzSombras.lote(parque, sombras, 90.0)
 
 
-static func _mata(cap: MtzCapa, o: Vector3, rng: RandomNumberGenerator) -> void:
+static func _mata(cap: MtzCapa, o: Vector3, rng: RandomNumberGenerator, escala := 1.0) -> void:
 	var seco := rng.randf()
 	var base := Color(0.32, 0.52, 0.18).lerp(Color(0.7, 0.66, 0.35), seco * seco)
 	var hojas := rng.randi_range(5, 8)
@@ -269,8 +301,8 @@ static func _mata(cap: MtzCapa, o: Vector3, rng: RandomNumberGenerator) -> void:
 		var a := TAU * k / hojas + rng.randf_range(-0.3, 0.3)
 		var dir := Vector3(cos(a), 0, sin(a))
 		var lado := Vector3(-dir.z, 0, dir.x)
-		var alto := rng.randf_range(0.1, 0.24)
-		var incl := rng.randf_range(0.03, 0.12)
+		var alto := rng.randf_range(0.08, 0.22) * escala
+		var incl := rng.randf_range(0.03, 0.12) * escala
 		var w := 0.012
 		var col := base.darkened(rng.randf() * 0.25)
 		var punta := o + dir * incl + Vector3(0, alto, 0)

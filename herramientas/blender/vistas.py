@@ -7,6 +7,7 @@ import bpy
 from mathutils import Vector
 
 glb, out = sys.argv[1], sys.argv[2]
+K = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0   # lejanía de la cámara (2 para la guagua)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=glb)
 esc = bpy.context.scene
@@ -38,8 +39,9 @@ esc.collection.objects.link(co)
 esc.camera = co
 # glTF importado: Y arriba pasa otra vez a Z; el frente del carro mira a +Y
 for nombre, pos in (("frente", (0, 9, 1.0)), ("lado", (9.5, 0, 1.0)), ("tres_cuartos", (6.5, 7.0, 2.0))):
+    pos = (pos[0] * K, pos[1] * K, pos[2] * (1 + (K - 1) * 0.6))
     co.location = pos
-    d = Vector((0, 0, 0.75)) - Vector(pos)
+    d = Vector((0, 0, 0.75 * (1 + (K - 1) * 0.9))) - Vector(pos)
     co.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
     esc.render.filepath = f"{out}/{nombre}.png"
     bpy.ops.render.render(write_still=True)

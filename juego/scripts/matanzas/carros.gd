@@ -32,7 +32,13 @@ const R_RUEDA := 0.36
 const COL_PIEZA := {"vidrio": Color(0.12, 0.17, 0.22, 0.7), "cromo": Color(0.9, 0.91, 0.94, 1.0),
 		"goma": Color(0.07, 0.07, 0.08, 0.0), "banda_blanca": Color(0.95, 0.95, 0.92, 0.1),
 		"faro": Color(1.0, 0.97, 0.85, 0.6), "piloto": Color(0.86, 0.1, 0.08, 0.5),
-		"oscuro": Color(0.05, 0.05, 0.055, 0.0)}
+		"oscuro": Color(0.05, 0.05, 0.055, 0.0), "ambar": Color(0.95, 0.58, 0.1, 0.5),
+		"acero": Color(0.6, 0.61, 0.63, 0.55), "azul": Color(0.12, 0.32, 0.78, 0.35),
+		"rojo": Color(0.86, 0.14, 0.12, 0.35), "gris_bajo": Color(0.36, 0.37, 0.39, 0.1)}
+const GLB_GUAGUA := "res://recursos/modelos/carros/guagua.glb"
+const GLB_GUAGUA_LEJOS := "res://recursos/modelos/carros/guagua_lejos.glb"
+const GLB_LADA := "res://recursos/modelos/carros/lada.glb"
+const GLB_LADA_LEJOS := "res://recursos/modelos/carros/lada_lejos.glb"
 const OXIDO := Color(0.5, 0.26, 0.14)
 static var _mat_carro: ShaderMaterial
 static var _mat_sombra: ShaderMaterial
@@ -77,19 +83,25 @@ func _armar() -> void:
 		var largo := 5.5 if almendron else 4.2
 		var ruedas: Array = []
 		var uso := 0.0 if rng.randf() < 0.3 else rng.randf_range(0.25, 0.9)
-		var vis: Node3D = almendron_glb(col, techo, mat, ruedas, uso, rng.randf() * 10.0) if almendron else _malla_capa(_lada(col), mat)
+		var vis: Node3D = almendron_glb(col, techo, mat, ruedas, uso, rng.randf() * 10.0) if almendron else lada_glb(col, ruedas, uso, rng.randf() * 10.0)
 		var cuerpo := _cuerpo(vis, Vector3(1.98 if almendron else 1.62, 1.48, largo))
 		add_child(cuerpo)
-		carros.append({"cuerpo": cuerpo, "s": _total * k / n + rng.randf() * 3.0, "largo": largo, "ruedas": ruedas})
+		carros.append({"cuerpo": cuerpo, "s": _total * k / n + rng.randf() * 3.0, "largo": largo, "ruedas": ruedas,
+				"radio": R_RUEDA if almendron else 0.3})
 	# guaguas paradas junto al parque en Santa Teresa, de frente al norte
 	for z: float in [24.0, 37.5]:
-		var g := _cuerpo(_malla_capa(_guagua(), mat), Vector3(2.5, 3.2, 11.0))
+		var blanco := Color(0.95, 0.95, 0.93)
+		var g := _cuerpo(modelo_glb(GLB_GUAGUA, GLB_GUAGUA_LEJOS, blanco, blanco, [], 0.35, z), Vector3(2.5, 3.2, 11.0))
 		add_child(g)
 		_poner(g, Vector2(-137.2, z), Vector2(0, -1))
 	# almendrón parqueado en Milanés, pegado a la acera del parque
 	var p := _cuerpo(almendron_glb(ALMENDRON[2], Color(0.97, 0.96, 0.92), mat, [], 0.6, 3.0), Vector3(1.98, 1.48, 5.5))
 	add_child(p)
 	_poner(p, Vector2(-72.0, 72.0), Vector2(1, 0))
+	# Lada parqueado en Santa Teresa, detrás de las guaguas
+	var lp := _cuerpo(lada_glb(LADA[1], [], 0.7, 7.0), Vector3(1.62, 1.44, 4.2))
+	add_child(lp)
+	_poner(lp, Vector2(-137.4, 50.0), Vector2(0, -1))
 	_baches(rng, mat)
 
 
@@ -187,10 +199,18 @@ static func material_carro() -> ShaderMaterial:
 
 
 static func almendron_glb(col: Color, techo: Color, _mat: Material, ruedas: Array, uso := 0.0, semilla := 0.0) -> Node3D:
+	return modelo_glb(GLB_ALMENDRON, GLB_ALMENDRON_LEJOS, col, techo, ruedas, uso, semilla)
+
+
+static func lada_glb(col: Color, ruedas: Array, uso := 0.0, semilla := 0.0) -> Node3D:
+	return modelo_glb(GLB_LADA, GLB_LADA_LEJOS, col, col, ruedas, uso, semilla)
+
+
+static func modelo_glb(glb: String, glb_lejos: String, col: Color, techo: Color, ruedas: Array, uso := 0.0, semilla := 0.0) -> Node3D:
 	var pivote := Node3D.new()
-	pivote.name = "Almendron"
+	pivote.name = glb.get_file().get_basename().capitalize()
 	pivote.rotation.y = PI   # el glTF mira a -Z; los carros del juego miran a +Z
-	for par: Array in [[GLB_ALMENDRON, 0.0, CERCA], [GLB_ALMENDRON_LEJOS, CERCA, 220.0]]:
+	for par: Array in [[glb, 0.0, CERCA], [glb_lejos, CERCA, 220.0]]:
 		var ruta: String = par[0]
 		var piezas := _piezas(ruta)
 		for nom: String in piezas:
@@ -207,7 +227,7 @@ static func almendron_glb(col: Color, techo: Color, _mat: Material, ruedas: Arra
 			mi.visibility_range_begin = par[1]
 			mi.visibility_range_end = par[2]
 			pivote.add_child(mi)
-			if ruta == GLB_ALMENDRON and nom.begins_with("rueda"):
+			if ruta == glb and nom.begins_with("rueda"):
 				ruedas.append(mi)
 	return pivote
 
@@ -279,7 +299,7 @@ func _physics_process(delta: float) -> void:
 			v = 0.0
 		c["s"] = float(c["s"]) + v * delta
 		for r_mi: Node3D in c["ruedas"]:
-			r_mi.rotation.x -= v * delta / R_RUEDA
+			r_mi.rotation.x -= v * delta / float(c["radio"])
 		var e := _en(float(c["s"]))
 		var p: Vector2 = e[0]
 		var d: Vector2 = e[1]
@@ -550,15 +570,15 @@ func _baches(rng: RandomNumberGenerator, mat: Material) -> void:
 func _hoyo(cap: MtzCapa, q: Vector2, r: float, sem: float, rng: RandomNumberGenerator) -> void:
 	var y := MtzDatos.alt(q.x, q.y)
 	var n := 22
-	var prof := rng.randf_range(0.07, 0.11)
+	var prof := rng.randf_range(0.1, 0.12)
 	var top := y + 0.13
 	var fondo := top - prof
-	var asf := Color(0.42, 0.42, 0.43)
-	var base := Color(0.46, 0.4, 0.33)
-	var tierra := Color(0.3, 0.26, 0.21)
+	var asf := Color(0.5, 0.5, 0.52)
+	var base := Color(0.55, 0.53, 0.5)
+	var tierra := Color(0.2, 0.19, 0.18)
 	var agua := rng.randf() < 0.35
-	var anillos := [[1.08, top + 0.004, asf], [0.98, top - 0.012, asf * 0.8], [0.9, top - prof * 0.55, base],
-			[0.72, fondo, tierra]]
+	var anillos := [[1.1, top + 0.003, asf], [1.0, top + 0.012, asf * 1.08], [0.97, top - 0.03, asf * 0.55],
+			[0.88, top - prof * 0.6, base * 0.7], [0.72, fondo, tierra]]
 	var o := Vector3(q.x - _ox, 0, q.y - _oz)
 	var ids: Array = []
 	for an: Array in anillos:
@@ -583,7 +603,7 @@ func _hoyo(cap: MtzCapa, q: Vector2, r: float, sem: float, rng: RandomNumberGene
 	# fondo
 	var cen := cap.punto(o + Vector3(0, fondo - 0.005, 0), Vector3.UP, tierra * 0.85, Vector2.ZERO)
 	for k in n:
-		cap.tri_n(cen, ids[3][k], ids[3][(k + 1) % n], Vector3.UP)
+		cap.tri_n(cen, ids[4][k], ids[4][(k + 1) % n], Vector3.UP)
 	if agua:
 		var ag := Color(0.2, 0.26, 0.32)
 		var c2 := cap.punto(o + Vector3(0, fondo + 0.02, 0), Vector3.UP, ag, Vector2.ZERO)
@@ -594,7 +614,17 @@ func _hoyo(cap: MtzCapa, q: Vector2, r: float, sem: float, rng: RandomNumberGene
 		for k in n:
 			cap.tri_n(c2, fila2[k], fila2[(k + 1) % n], Vector3.UP)
 	# piedras sueltas en el fondo y trozos de asfalto en el borde
-	for k in rng.randi_range(5, 10):
+	# grietas que salen del borde
+	for k in rng.randi_range(3, 6):
+		var a := rng.randf() * TAU
+		var p0 := o + Vector3(cos(a) * r, top + 0.006, sin(a) * r)
+		var largo := rng.randf_range(0.3, 0.9)
+		var p1 := p0 + Vector3(cos(a + rng.randf_range(-0.4, 0.4)) * largo, 0, sin(a + rng.randf_range(-0.4, 0.4)) * largo)
+		var lado := Vector3(-(p1 - p0).z, 0, (p1 - p0).x).normalized() * 0.012
+		var g := Color(0.16, 0.16, 0.17)
+		cap.quad_n(cap.punto(p0 - lado, Vector3.UP, g, Vector2.ZERO), cap.punto(p1, Vector3.UP, g, Vector2.ZERO),
+				cap.punto(p1, Vector3.UP, g, Vector2.ZERO), cap.punto(p0 + lado, Vector3.UP, g, Vector2.ZERO), Vector3.UP)
+	for k in rng.randi_range(10, 18):
 		var a := rng.randf() * TAU
 		var d := rng.randf() * r * (0.7 if k % 3 else 1.15)
 		var hh := fondo + 0.012 if d < r * 0.75 else top + 0.005
