@@ -72,7 +72,7 @@ static func preparar() -> void:
 	m["asfalto"].shader = load("res://shaders/asfalto.gdshader")
 	for k in guardados:
 		m["asfalto"].set_shader_parameter(k, guardados[k])
-	m["asfalto"].set_shader_parameter("color", Color(1.1, 1.1, 1.13))
+	m["asfalto"].set_shader_parameter("color", Color(0.72, 0.72, 0.74))
 	m["adoquin"] = _std("adoquin", 2.56)
 	m["adoquin"].set_shader_parameter("color", Color(1.04, 1.08, 1.18))
 	m["tierra"] = _std("tierra", 4.0)

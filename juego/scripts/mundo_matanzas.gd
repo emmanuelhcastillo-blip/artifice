@@ -73,7 +73,7 @@ func _cielo_y_luz() -> void:
 	env.glow_intensity = 0.3
 	env.glow_bloom = 0.03
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.18
+	env.adjustment_saturation = 1.06
 	env.adjustment_contrast = 1.06
 	_env = env
 	entorno = WorldEnvironment.new()
@@ -82,7 +82,7 @@ func _cielo_y_luz() -> void:
 	luz = DirectionalLight3D.new()
 	# sol bajo y cálido de la tarde, como en el video del parque: sombras largas
 	luz.rotation_degrees = Vector3(-38, -35, 0)
-	luz.light_color = Color(1.0, 0.87, 0.7)
+	luz.light_color = Color(1.0, 0.965, 0.92)
 	luz.light_energy = 1.8
 	luz.shadow_enabled = true
 	luz.shadow_blur = 1.2
