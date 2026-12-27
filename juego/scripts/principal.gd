@@ -458,6 +458,7 @@ func _capturas_matanzas(carpeta: String) -> void:
 		["15-palacio-gobierno", Vector3(-55, 0, 36), Vector3(-15, 5, 36)],
 		["16-reja-monumento", Vector3(-91.0, 0, 42.5), Vector3(-88.3, 1.6, 33.0), 55.0],
 		["17-como-foto-palacio-frente", Vector3(-90, 0, 18), Vector3(-32, 5.5, 44), 52.0],
+		["19-gente", Vector3(-86.5, 0, 31.0), Vector3(-80.5, 1.2, 26.0), 55.0],
 		["18-como-foto-palacio-esquina", Vector3(-53, 0, 83), Vector3(-34, 7, 60), 56.0],
 		["04-teatro-sauto", Vector3(318, 0, 178), Vector3(372, 6, 133)],
 		["05-puente-san-juan", Vector3(349, 0, 236), Vector3(356, 2, 280)],

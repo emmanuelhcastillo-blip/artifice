@@ -45,3 +45,11 @@ Todo lo de abajo tiene licencia CC0 (dominio público) salvo que se diga otra co
 - Luz en dos tonos con sombra fría (`shaders/comic.gdshaderinc`), escrita para este juego siguiendo la
   idea de luz por bandas en `light()` de la plantilla `toon.gdshader` de haxqer/godot-skill (licencia MIT).
 - Filetes de tinta de puertas, ventanas, cornisas y arcos dibujados en el propio sombreador de fachadas.
+
+## Personas del parque
+
+- Maniquí y animaciones: «Universal Animation Library» (versión gratuita) de Quaternius, licencia CC0 1.0,
+  tomada del espejo en GitHub J-Ponzo/gltf-universal-animation-library. Archivo en
+  `recursos/modelos/personas/` con su licencia al lado.
+- La ropa, la piel y el pelo se pintan por partes del cuerpo en `shaders/persona.gdshader`; las partes se
+  marcaron en el modelo con un script propio (color de vértice según el hueso principal).

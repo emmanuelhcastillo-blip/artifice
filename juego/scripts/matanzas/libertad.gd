@@ -76,6 +76,8 @@ static func montar(raiz: Node3D, origen: Vector3) -> void:
 	_piso(raiz, d.get("plaza", {}).get("borde", []), ox, oz)
 	# monumento a Martí y la Libertad (Salvatore Buemi, 1909), según OSM y fotos de 2011
 	_monumento(raiz, ox, oz)
+	# gente en el parque
+	MtzPersonas.montar(raiz, d, ox, oz)
 	# Leda y el cisne: pedestal bajo dentro de su fuente (sin foto de cerca todavía)
 	for e in d.get("estatuas", []):
 		if str(e.get("nombre", "")).begins_with("Leda"):
