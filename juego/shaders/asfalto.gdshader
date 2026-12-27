@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/luz_horneada.gdshaderinc"
 // Material común en estilo cómic: textura opcional suavizada, color de vértice y color fijo,
 // coordenadas normales o del mundo (triplanar sencillo), luz de cómic de dos tonos.
 // Versión del asfalto: los baches de verdad se recortan aquí (discard) y debajo hay una malla
@@ -38,8 +39,8 @@ vec3 con_sombra_edif(vec3 c, vec2 xz) {
 	if (sombra_fuerza <= 0.0) { return c; }
 	vec2 uv = (xz - sombra_rect.xy) / (sombra_rect.zw - sombra_rect.xy);
 	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) { return c; }
-	float s = texture(sombra_edif, uv).r * sombra_fuerza;
-	return mix(c, c * vec3(0.56, 0.58, 0.72), s);
+	// r: sombra del sol; g: oclusión ambiental (pie de paredes, esquinas, bajo copas y portales)
+	return luz_suelo_aplicar(c, xz, texture(sombra_edif, uv).rgb, sombra_fuerza);
 }
 
 void fragment() {

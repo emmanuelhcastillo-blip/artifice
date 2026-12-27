@@ -112,6 +112,9 @@ static func preparar() -> void:
 		sm.set_shader_parameter("sombra_edif", tex_sombra)
 		sm.set_shader_parameter("sombra_rect", rect_sombra)
 		sm.set_shader_parameter("sombra_fuerza", 0.85)
+	# la misma luz horneada para el césped, los bancos y el pie de las paredes del parque
+	RenderingServer.global_shader_parameter_set("luz_rect", rect_sombra)
+	RenderingServer.global_shader_parameter_set("luz_fuerza", 0.85)
 	var liso := comic(_t("yeso_blanco", "color"), 2.4, Color(2.6, 2.75, 3.3), true, true, 0.7)
 	liso.set_shader_parameter("manchas", 0.5)
 	m["liso"] = liso

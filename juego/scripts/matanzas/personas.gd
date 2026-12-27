@@ -685,6 +685,8 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 		var yarey := Color(0.88, 0.8, 0.55)
 		MtzModelos._tubo(cap, Vector3(0, 0.18, 0), Vector3(0, 0.2, 0), 0.17, 0.17, 12, yarey, yarey)
 		MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.31, 0), 0.115, 0.1, 10, yarey, yarey)
+		# copa cerrada arriba (sin tapa parecía una corona)
+		_bola(cap, Vector3(0, 0.31, 0), Vector3(0.1, 0.014, 0.1), yarey)
 		MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.23, 0), 0.118, 0.118, 10, Color(0.25, 0.18, 0.12), Color(0.25, 0.18, 0.12))
 	var b := rng.randf()
 	if b < 0.25:
@@ -707,6 +709,8 @@ func _accesorios_tipo(sk: Skeleton3D, cap: MtzCapa, pecho: MtzCapa, mujer: bool,
 				var yarey := Color(0.88, 0.8, 0.55)
 				MtzModelos._tubo(cap, Vector3(0, 0.18, 0), Vector3(0, 0.2, 0), 0.17, 0.17, 12, yarey, yarey)
 				MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.31, 0), 0.115, 0.1, 10, yarey, yarey)
+				# copa cerrada arriba (sin tapa parecía una corona)
+				_bola(cap, Vector3(0, 0.31, 0), Vector3(0.1, 0.014, 0.1), yarey)
 				MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.23, 0), 0.118, 0.118, 10, Color(0.25, 0.18, 0.12), Color(0.25, 0.18, 0.12))
 			else:
 				var c := Color(0.35, 0.33, 0.3)

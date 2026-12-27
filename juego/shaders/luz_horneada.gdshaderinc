@@ -1,0 +1,47 @@
+// Luz horneada del parque (herramientas/hornear_luz.py): r = sombra del sol, g = oclusión
+// ambiental. En lo horizontal y bajo (césped, bancos, canteros) pone sombra y oclusión como en el
+// suelo; en las paredes oscurece el pie, donde se junta la pared con el suelo.
+global uniform sampler2D luz_suelo;
+global uniform vec4 luz_rect;
+global uniform float luz_fuerza;
+global uniform float luz_suelo_y;
+
+float luz_h21(vec2 q) {
+	return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float luz_ruido(vec2 q) {
+	vec2 i = floor(q);
+	vec2 f = fract(q);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(luz_h21(i), luz_h21(i + vec2(1.0, 0.0)), f.x), mix(luz_h21(i + vec2(0.0, 1.0)), luz_h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// sombra en el suelo con claros de sol bajo las copas (manchas de luz entre las hojas)
+vec3 luz_suelo_aplicar(vec3 c, vec2 xz, vec3 t, float fuerza) {
+	float claro = smoothstep(0.62, 0.78, luz_ruido(xz * 1.3) * 0.65 + luz_ruido(xz * 4.1) * 0.35);
+	float copa = smoothstep(0.25, 0.6, t.g);          // bajo copas y portales la sombra es entera
+	float s = t.r * (1.0 - claro * 0.7 * copa);
+	c = mix(c, c * vec3(0.62, 0.64, 0.76), s * fuerza);
+	return c * (1.0 - 0.38 * min(t.g, 0.75) * fuerza);
+}
+
+vec3 luz_horneada(vec3 c, vec3 p, vec3 n) {
+	if (luz_fuerza <= 0.0) {
+		return c;
+	}
+	float alto = p.y - luz_suelo_y;
+	bool pared = abs(n.y) < 0.5;
+	vec2 xz = p.xz + (pared ? normalize(n.xz + vec2(0.0001)) * 0.35 : vec2(0.0));
+	vec2 uv = (xz - luz_rect.xy) / (luz_rect.zw - luz_rect.xy);
+	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0 || alto > 3.0) {
+		return c;
+	}
+	vec3 t = texture(luz_suelo, uv).rgb;
+	if (!pared && n.y > 0.0 && alto < 1.2) {
+		c = luz_suelo_aplicar(c, p.xz, t, luz_fuerza);
+	} else if (pared) {
+		c *= 1.0 - 0.5 * t.g * (1.0 - smoothstep(0.0, 1.4, alto)) * luz_fuerza;
+	}
+	return c;
+}

@@ -61,3 +61,6 @@ No se exige atribución; se acredita igualmente. El texto legal CC0 está en el 
 - Botica francesa Triolet (Museo Farmacéutico): foto de Radio 26 (radio26.cu), marzo de 2025. Solo referencia de modelado, no se usa como textura.
 - Esquina de Milanés y Santa Teresa (sede del Partido, casa amarilla, edificio blanco de ventanas rojas) y canteros del Parque de la Libertad con su baranda baja: video «Cuba en 360 · Parque de la Libertad, Matanzas» que nos mandó Emmanuel el 27 dic. 2026. Solo referencia de modelado; no se usa ninguna imagen del video en el juego.
 - Almendrón (recursos/modelos/carros/): modelado desde cero con Blender 5.3 (bpy) en herramientas/blender/almendron.py. Referencia de forma únicamente, nunca como textura: foto «Classic cars are always available for rent outside the Selectum Family Resort in Varadero, Cuba» de Alex Mak Enemy en Flickr (feb. 2025, todos los derechos reservados).
+
+## Cuerpos de la gente
+- Malla base y proporciones de MakeHuman (makehumancommunity, datos CC0), generadas con MPFB2 (la herramienta es GPL y no va dentro del juego). Ropa, pelo y pesos de las piezas hechos con herramientas/blender/humanos.py.

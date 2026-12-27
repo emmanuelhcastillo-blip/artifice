@@ -86,11 +86,10 @@ static func montar(tesela: Node3D, origen: Vector3) -> void:
 	# sombras de contacto: árboles, bancos y faroles (las reales se apagan en el teléfono)
 	var sombras: Array = []
 	var suelo := 0.16
+	# las copas de laureles y palmas ya van horneadas en el suelo (herramientas/hornear_luz.py);
+	# aquí queda solo la sombra fina del tronco de la palma
 	for t: Transform3D in palmas:
-		sombras.append([t.origin + Vector3(0, suelo, 0), 2.4 * t.basis.get_scale().x, 9.0, 0.75])
-	for t: Transform3D in laureles:
-		var e := t.basis.get_scale().x
-		sombras.append([t.origin + Vector3(0, suelo, 0), 4.2 * e, 3.2 * e, 1.0])
+		sombras.append([t.origin + Vector3(0, suelo, 0), 0.5 * t.basis.get_scale().x, 9.0, 0.55])
 	for t: Transform3D in bancos:
 		sombras.append([t.origin + Vector3(0, suelo - 0.12, 0), 0.95, 0.5, 0.9])
 	for t: Transform3D in faroles:
@@ -410,7 +409,7 @@ static var _mat_cesped: ShaderMaterial
 
 static func _cesped() -> ShaderMaterial:
 	if _mat_cesped == null:
-		_mat_cesped = MtzMat.comic(load("res://recursos/texturas/hierba/color.jpg"), 2.8, Color.WHITE, true)
+		_mat_cesped = MtzMat.comic(load("res://recursos/texturas/hierba/color.jpg"), 2.8, Color(1.22, 1.32, 1.05), true)
 	return _mat_cesped
 
 

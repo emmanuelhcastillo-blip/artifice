@@ -47,3 +47,22 @@ lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
 limits/opengl/max_lights_per_object=2
 limits/opengl/max_renderable_lights=8
 environment/defaults/default_clear_color=Color(0.53, 0.7, 0.86, 1)
+
+[shader_globals]
+
+luz_suelo={
+"type": "sampler2D",
+"value": "res://recursos/mundo/sombras_parque.png"
+}
+luz_rect={
+"type": "vec4",
+"value": Vector4(-200, -60, 20, 140)
+}
+luz_fuerza={
+"type": "float",
+"value": 0.0
+}
+luz_suelo_y={
+"type": "float",
+"value": 12.86
+}

@@ -2,6 +2,7 @@ shader_type spatial;
 // Material común en estilo cómic: textura opcional suavizada, color de vértice y color fijo,
 // coordenadas normales o del mundo (triplanar sencillo), luz de cómic de dos tonos.
 #include "res://shaders/comic.gdshaderinc"
+#include "res://shaders/luz_horneada.gdshaderinc"
 
 uniform sampler2D textura : source_color, hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 color : source_color = vec4(1.0);
@@ -14,10 +15,12 @@ uniform float manchas : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 pm;
 varying vec3 nm;
+varying vec3 nw;
 
 void vertex() {
 	pm = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	nm = abs(normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz));
+	nw = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	nm = abs(nw);
 }
 
 float h21m(vec2 p) {
@@ -60,7 +63,7 @@ void fragment() {
 		// grano fino del repello
 		c *= 0.94 + 0.12 * ruidom(vec2(hz, y) * 18.0) * manchas;
 	}
-	ALBEDO = c;
+	ALBEDO = luz_horneada(c, pm, nw);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/luz_horneada.gdshaderinc"
 // Piso del Parque de la Libertad en estilo cómic, dibujado sin texturas:
 // modo 0: adoquín gris en cesta (como el que rodea los canteros en las fotos de nov. 2026)
 // modo 1: losas claras rosadas y crema en hileras (senderos)
@@ -25,8 +26,8 @@ vec3 con_sombra_edif(vec3 c, vec2 xz) {
 	if (sombra_fuerza <= 0.0) { return c; }
 	vec2 uv = (xz - sombra_rect.xy) / (sombra_rect.zw - sombra_rect.xy);
 	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) { return c; }
-	float s = texture(sombra_edif, uv).r * sombra_fuerza;
-	return mix(c, c * vec3(0.56, 0.58, 0.72), s);
+	// r: sombra del sol; g: oclusión ambiental (pie de paredes, esquinas, bajo copas y portales)
+	return luz_suelo_aplicar(c, xz, texture(sombra_edif, uv).rgb, sombra_fuerza);
 }
 
 float h21(vec2 p) {

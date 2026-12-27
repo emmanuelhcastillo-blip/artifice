@@ -505,6 +505,8 @@ func _capturas_matanzas(carpeta: String) -> void:
 		["R1-banco", Vector3(-73.8, 0, 64.3), Vector3(-76.5, 0.7, 59.9), 45.0],
 		["R2-carro-arbol", Vector3(-77.5, 0, 62.4), Vector3(-72.5, 1.0, 72.0), 55.0],
 		["R3-sentados-cerca", Vector3(-76.0, 0, 62.3), Vector3(-76.5, 0.7, 59.9), 38.0],
+		["R4-rincon-entero", Vector3(-75.8, 0, 55.8), Vector3(-74.0, 0.9, 70.0), 55.0],
+		["R5-nino", Vector3(-73.0, 0, 64.4), Vector3(-74.6, 1.0, 62.4), 40.0],
 		["43-cruce-arriba", Vector3(-136, 0, 80), Vector3(-139.5, 0, 72), 70.0, 9.0],
 		["33-cenital", Vector3(-118, 0, 52), Vector3(-142, 0, 72), 60.0, 28.0],
 		["18-como-foto-palacio-esquina", Vector3(-53, 0, 83), Vector3(-34, 7, 60), 56.0],
@@ -513,6 +515,12 @@ func _capturas_matanzas(carpeta: String) -> void:
 		["06-calle", Vector3(102, 0, 2.6), Vector3(0, 3, -1.5)],
 		["07-calle-2", Vector3(-152, 0, 155), Vector3(-255, 3, 150)],
 	]
+	if OS.get_environment("HORNEAR") != "":
+		jugador.global_position = Vector3(-90, MtzDatos.alt(-90, 40) + 0.5, 40)
+		await _esperar_ciudad()
+		await _hornear_alturas(OS.get_environment("HORNEAR"))
+		get_tree().quit()
+		return
 	# CAPT_SOLO=28,29 limita el recorrido a esas paradas (para comparar un edificio rápido)
 	var solo: Array = Array(OS.get_environment("CAPT_SOLO").split(",", false))
 	for p in paradas:
@@ -597,3 +605,79 @@ func _foto(ruta: String) -> void:
 				" objetos=", Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
 				" animados=", anims, " proceso_ms=", snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1),
 				" fisica_ms=", snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.1))
+
+## Hornear la luz del parque: saca dos mapas de alturas de todo lo que hay (vistos desde arriba y
+## desde abajo, sin gente ni tráfico) y el suelo; herramientas/hornear_luz.py hace con ellos las
+## sombras largas del sol, las de las copas de los árboles y la oclusión ambiental.
+func _hornear_alturas(carpeta: String) -> void:
+	DirAccess.make_dir_recursive_absolute(carpeta)
+	var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://recursos/mundo/sombras_parque.json"))
+	var x0: float = j["x0"]
+	var z0: float = j["z0"]
+	var x1: float = j["x1"]
+	var z1: float = j["z1"]
+	var ancho := int((x1 - x0) * 4.0)
+	var alto := int((z1 - z0) * 4.0)
+	# suelo a 1 m por píxel
+	var suelo := Image.create(int(x1 - x0) + 1, int(z1 - z0) + 1, false, Image.FORMAT_RF)
+	var f := FileAccess.open(carpeta + "/suelo.f32", FileAccess.WRITE)
+	for zi in suelo.get_height():
+		for xi in suelo.get_width():
+			var a := MtzDatos.alt(x0 + xi, z0 + zi)
+			suelo.set_pixel(xi, zi, Color(a, 0, 0))
+			f.store_float(a)
+	f.close()
+	var tex := ImageTexture.create_from_image(suelo)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/altura_hornear.gdshader")
+	mat.set_shader_parameter("suelo", tex)
+	# el píxel 0 del suelo está en x0; el último en x0 + ancho de la imagen - 1
+	mat.set_shader_parameter("rect", Vector4(x0 - 0.5, z0 - 0.5, x0 + suelo.get_width() - 0.5, z0 + suelo.get_height() - 0.5))
+	for nombre in ["Gente", "Trafico", "Vida"]:
+		for nd in get_tree().root.find_children(nombre, "", true, false):
+			if nd is Node3D:
+				(nd as Node3D).visible = false
+	for gi in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+		if gi is Label3D or gi is SpriteBase3D or gi is CPUParticles3D or gi is GPUParticles3D:
+			(gi as Node3D).visible = false
+			continue
+		var g := gi as GeometryInstance3D
+		g.material_override = mat
+		g.visibility_range_end = 0.0
+		g.visibility_range_begin = 0.0
+		g.lod_bias = 100.0
+	var vp := SubViewport.new()
+	vp.size = Vector2i(ancho, alto)
+	vp.world_3d = get_viewport().world_3d
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.msaa_3d = Viewport.MSAA_DISABLED
+	add_child(vp)
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.keep_aspect = Camera3D.KEEP_WIDTH
+	cam.size = x1 - x0
+	cam.near = 0.5
+	cam.far = 600.0
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color.BLACK
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	cam.environment = env
+	vp.add_child(cam)
+	var cx := (x0 + x1) * 0.5
+	var cz := (z0 + z1) * 0.5
+	for vista in [["arriba", 250.0, -90.0], ["abajo", -250.0, 90.0]]:
+		cam.global_position = Vector3(cx, vista[1], cz)
+		cam.rotation_degrees = Vector3(vista[2], 0, 0)
+		cam.current = true
+		for i in 6:
+			await RenderingServer.frame_post_draw
+		vp.get_texture().get_image().save_png(carpeta + "/" + vista[0] + ".png")
+		print("[HORNEAR] ", vista[0])
+	print("[HORNEAR] sol ", luz_sol_dir())
+
+
+func luz_sol_dir() -> Vector3:
+	for l in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
+		return (l as DirectionalLight3D).global_transform.basis.z   # hacia el sol
+	return Vector3.UP
