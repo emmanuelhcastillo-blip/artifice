@@ -33,6 +33,9 @@ varying flat vec4 tinte;
 varying flat vec2 pared;
 
 #include "res://shaders/comic.gdshaderinc"
+#include "res://shaders/luz_horneada.gdshaderinc"
+varying vec3 fpm;
+varying vec3 fnw;
 
 float h11(float n) { return fract(sin(n * 127.1 + 3.7) * 43758.5453); }
 
@@ -42,6 +45,8 @@ vec3 atlas(vec2 q, float mitad) {
 }
 
 void vertex() {
+	fpm = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	fnw = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	tinte = COLOR;
 	pared = UV2;
 }
@@ -140,14 +145,25 @@ void fragment() {
 			if (v > 0.6 && v < alto - 0.5) {
 				if (abs(bx) < 0.68 && fy > 0.9 && fy < 2.25) {
 					float k = floor(u / cw) + pisoN * 17.0;
-					c = mix(vec3(0.08, 0.1, 0.12), vec3(0.32, 0.4, 0.45), h11(k + semilla) * 0.6);
+					// vidrio con el cielo reflejado arriba y la habitación oscura abajo
+					c = mix(vec3(0.1, 0.12, 0.14), vec3(0.42, 0.52, 0.6), smoothstep(1.2, 2.2, fy) * (0.5 + 0.5 * h11(k + semilla)));
+					if (abs(bx) < 0.02 || abs(fy - 1.75) < 0.02) {
+						c = vec3(0.8, 0.8, 0.78);   // carpintería de la ventana
+					}
 					if (h11(k * 1.7 + semilla) < 0.35) {
 						c = pers * PUERTAS[int(h11(k + 3.0) * 7.99)] * 1.5;
 					}
+					ao = mix(0.5, 1.0, smoothstep(0.0, 0.22, 2.25 - fy)) * mix(0.72, 1.0, smoothstep(0.0, 0.08, bx + 0.68));
 					rug = 0.25;
 					en_vano = true;
 				} else if (abs(bx) < 0.82 && fy > 0.8 && fy < 2.35) {
 					c = moldura * 0.92;
+					tinta = max(tinta, linea(min(0.82 - abs(bx), min(fy - 0.8, 2.35 - fy)), w, fw));
+					if (fy < 0.9) {
+						c *= 1.08;   // repisa
+					}
+				} else if (abs(bx) < 0.82 && fy > 0.62 && fy < 0.8) {
+					c *= 0.7;    // sombra bajo la repisa
 				}
 			}
 		} else if (e1 < 0.7) {
@@ -194,10 +210,45 @@ void fragment() {
 					}
 				} else if (abs(bx) < 0.8 && fy > 1.1 && fy < 2.4) {
 					c = pers * PUERTAS[int(h11(k * 5.0 + pisoN) * 7.99)] * 1.5;
+					// hueco hundido: sombra del dintel arriba y de la jamba a un lado
+					ao = mix(0.5, 1.0, smoothstep(0.0, 0.3, 2.4 - fy)) * mix(0.7, 1.0, smoothstep(0.0, 0.1, bx + 0.8));
+					if (abs(bx) < 0.02) {
+						c *= 0.4;   // junta entre las dos hojas
+					}
 					en_vano = true;
+				} else if (abs(bx) < 0.94 && fy > 1.0 && fy < 2.54) {
+					// marco de moldura alrededor de la puerta del balcón, con su línea de tinta
+					c = moldura * yeso * 1.02;
+					tinta = max(tinta, linea(min(0.94 - abs(bx), 2.54 - fy), w, fw));
 				}
-			} else if (v <= 2.8 && abs(bx) < 1.0 && v > 0.1 && v < 2.5) {
-				c = vec3(0.1, 0.11, 0.12);
+				// la losa del balcón de arriba sombrea la pared justo debajo
+				if (fy > 2.4) {
+					c *= mix(1.0, 0.6, smoothstep(2.4, 2.8, fy));
+				}
+				if (fy < 0.05) {
+					c *= 0.78;   // canto de la losa
+				}
+			} else if (v <= 2.8 && abs(bx) < 1.14 && v > 0.1 && v < 2.64) {
+				float r = h11(k * 2.3 + semilla * 5.0);
+				if (abs(bx) > 1.0 || v > 2.5) {
+					// marco del local
+					c = moldura * yeso * 0.95;
+					tinta = max(tinta, linea(min(1.14 - abs(bx), 2.64 - v), w, fw));
+				} else if (r < 0.4) {
+					// cortina de hierro bajada
+					c = vec3(0.5, 0.52, 0.53) * (0.8 + 0.2 * step(0.45, fract(v / 0.09))) * mix(vec3(1.0), roto, 0.25);
+				} else if (r < 0.7) {
+					// local abierto: se ve el fondo, más oscuro arriba, el piso más claro y una vidriera
+					c = mix(vec3(0.36, 0.3, 0.24), vec3(0.09, 0.09, 0.1), smoothstep(0.1, 1.6, v));
+					if (v > 0.15 && v < 1.0 && abs(bx) > 0.35 && abs(bx) < 0.95) {
+						c = vec3(0.45, 0.55, 0.6) * (0.6 + 0.4 * smoothstep(0.15, 1.0, v));
+					}
+					ao = mix(0.55, 1.0, smoothstep(0.0, 0.4, 2.5 - v));
+				} else {
+					// puerta de persianas de madera
+					c = pers * PUERTAS[int(h11(k * 7.0 + semilla) * 7.99)] * 1.5;
+					ao = mix(0.55, 1.0, smoothstep(0.0, 0.3, 2.5 - v));
+				}
 				en_vano = true;
 			}
 		}
@@ -433,7 +484,9 @@ void fragment() {
 	}
 	c *= mix(0.8, 1.0, smoothstep(-0.2, 1.7, v));
 	c = mix(c, vec3(0.07, 0.06, 0.08), tinta * 0.9);
-	ALBEDO = c * ao;
+	// los blancos no se queman con el sol de mediodía: el canal más alto se queda en 0,84
+	c *= min(1.0, 0.84 / max(max(c.r, c.g), max(c.b, 0.001)));
+	ALBEDO = luz_horneada(c * ao, fpm, fnw);
 	NORMAL_MAP = en_vano ? npers : nfin;
 	ROUGHNESS = rug;
 	SPECULAR = 0.0;

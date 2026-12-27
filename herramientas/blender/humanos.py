@@ -206,6 +206,8 @@ def crear(nombre, p):
     if p.get("barriga"):
         _barriga(cuerpo, pose, p["barriga"])
     _piezas(cuerpo, pose, nombre)
+    for pl in cuerpo.data.polygons:
+        pl.use_smooth = True     # sin facetas: las caras no se parten en planos
     _pintar(cuerpo, pose)
     cuerpo.name = cuerpo.data.name = "Cuerpo"
     cuerpo.parent = arm
@@ -291,7 +293,9 @@ def _piezas(cuerpo, pose, nombre):
             t = tipo[viejo][grupo]
             off = t[2]
             if grupo == "pelo":
-                off *= 0.85 + 0.3 * abs(math.sin(viejo.co.x * 90.0) * math.cos(viejo.co.y * 70.0))
+                # mechones: bultos con ruido, más volumen arriba
+                from mathutils import noise
+                off *= 0.7 + 0.6 * (0.5 + 0.5 * noise.noise(viejo.co * 28.0)) + 0.25 * abs(noise.noise(viejo.co * 70.0))
             nuevo.co = viejo.co + viejo.normal * off
             nuevo[pz] = t[1]
     bm.to_mesh(me)

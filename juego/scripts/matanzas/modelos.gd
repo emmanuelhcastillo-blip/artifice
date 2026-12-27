@@ -78,7 +78,7 @@ static func _palma() -> MtzCapa:
 		var y1 := t1 * 9.6
 		var r0 := 0.33 + sin(t0 * PI * 0.8) * 0.05 - t0 * 0.09
 		var r1 := 0.33 + sin(t1 * PI * 0.8) * 0.05 - t1 * 0.09
-		_tubo(cap, Vector3(0, y0, 0) + curva * t0 * t0, Vector3(0, y1, 0) + curva * t1 * t1, r0, r1, 8, gris, gris, y0 / 3.0, y1 / 3.0)
+		_tubo(cap, Vector3(0, y0, 0) + curva * t0 * t0, Vector3(0, y1, 0) + curva * t1 * t1, r0, r1, 16, gris, gris, y0 / 3.0, y1 / 3.0)
 	var top := Vector3(0, 9.6, 0) + curva
 	_tubo(cap, top, top + Vector3(0, 1.9, 0), 0.26, 0.21, 8, verde, verde * 0.9, 0.0, 0.6)
 	var copa := top + Vector3(0, 1.9, 0)

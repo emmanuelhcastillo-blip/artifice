@@ -63,6 +63,7 @@ void fragment() {
 		// grano fino del repello
 		c *= 0.94 + 0.12 * ruidom(vec2(hz, y) * 18.0) * manchas;
 	}
+	c *= min(1.0, 0.84 / max(max(c.r, c.g), max(c.b, 0.001)));
 	ALBEDO = luz_horneada(c, pm, nw);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

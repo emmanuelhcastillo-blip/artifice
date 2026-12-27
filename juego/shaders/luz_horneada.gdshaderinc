@@ -31,16 +31,16 @@ vec3 luz_horneada(vec3 c, vec3 p, vec3 n) {
 		return c;
 	}
 	float alto = p.y - luz_suelo_y;
-	bool pared = abs(n.y) < 0.5;
-	vec2 xz = p.xz + (pared ? normalize(n.xz + vec2(0.0001)) * 0.35 : vec2(0.0));
+	bool vertical = abs(n.y) < 0.5;
+	vec2 xz = p.xz + (vertical ? normalize(n.xz + vec2(0.0001)) * 0.35 : vec2(0.0));
 	vec2 uv = (xz - luz_rect.xy) / (luz_rect.zw - luz_rect.xy);
 	if (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0 || alto > 3.0) {
 		return c;
 	}
 	vec3 t = texture(luz_suelo, uv).rgb;
-	if (!pared && n.y > 0.0 && alto < 1.2) {
+	if (!vertical && n.y > 0.0 && alto < 1.2) {
 		c = luz_suelo_aplicar(c, p.xz, t, luz_fuerza);
-	} else if (pared) {
+	} else if (vertical) {
 		c *= 1.0 - 0.5 * t.g * (1.0 - smoothstep(0.0, 1.4, alto)) * luz_fuerza;
 	}
 	return c;

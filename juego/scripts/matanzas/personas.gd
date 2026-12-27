@@ -5,7 +5,7 @@ extends Node3D
 ## ropa pintada por partes en el sombreador. Solo se animan las cercanas al jugador.
 
 const MODELO := "res://recursos/modelos/personas/persona.gltf"
-const PIELES := [Color(0.93, 0.76, 0.62), Color(0.82, 0.62, 0.46), Color(0.66, 0.45, 0.31),
+const PIELES := [Color(0.88, 0.66, 0.5), Color(0.78, 0.55, 0.39), Color(0.66, 0.45, 0.31),
 		Color(0.5, 0.33, 0.22), Color(0.36, 0.23, 0.15)]
 const ROPA := [Color(0.95, 0.95, 0.93), Color(0.15, 0.3, 0.6), Color(0.85, 0.2, 0.2),
 		Color(0.98, 0.8, 0.25), Color(0.3, 0.6, 0.4), Color(0.95, 0.55, 0.65), Color(0.25, 0.25, 0.28),
@@ -462,6 +462,7 @@ func _nueva(escena: PackedScene, shader: Shader, tipo := "") -> Dictionary:
 		var prop := MtzProporciones.new()
 		prop.ancho = ancho
 		sk.add_child(prop)
+		sk.set_meta("pelo", mat.get_shader_parameter("pelo"))
 		_accesorios(sk as Skeleton3D, mujer, nino, tipo)
 	var ap: AnimationPlayer = null
 	var lista := n.find_children("*", "AnimationPlayer", true, false)
@@ -664,8 +665,16 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 		_pegar(sk, "DEF-head", cap)
 		_pegar(sk, "DEF-spine.003", cap_espalda)
 		return
-	var oscuro: Color = PELO[rng.randi() % 3]
+	var oscuro: Color = sk.get_meta("pelo") if sk.has_meta("pelo") else PELO[rng.randi() % 3]
 	var nuevo := sk.has_meta("cabeza")   # cuerpo de MakeHuman: el pelo ya es una pieza modelada
+	if mujer and nuevo:
+		# peinados recogidos sobre el pelo modelado: moño alto, cola de caballo o suelto
+		var peinado := rng.randf()
+		if peinado < 0.3:
+			_bola(cap, Vector3(0, 0.19, -0.1), Vector3(0.055, 0.05, 0.05), oscuro)
+		elif peinado < 0.6:
+			_bola(cap, Vector3(0, 0.13, -0.125), Vector3(0.035, 0.03, 0.035), oscuro)
+			_bola(cap, Vector3(0, 0.03, -0.15), Vector3(0.038, 0.1, 0.035), oscuro)
 	if mujer and rng.randf() < 0.6 and not nuevo:
 		# melena o cola de caballo por detrás de la cabeza
 		var largo := rng.randf_range(0.12, 0.26)
@@ -683,11 +692,11 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 	elif r < 0.32 and not nino:
 		# sombrero de yarey
 		var yarey := Color(0.88, 0.8, 0.55)
-		MtzModelos._tubo(cap, Vector3(0, 0.18, 0), Vector3(0, 0.2, 0), 0.17, 0.17, 12, yarey, yarey)
-		MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.31, 0), 0.115, 0.1, 10, yarey, yarey)
+		_bola(cap, Vector3(0, 0.19, 0), Vector3(0.17, 0.008, 0.17), yarey, 1.0, 28)   # ala: un disco, no una tira
+		MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.31, 0), 0.115, 0.1, 18, yarey, yarey)
 		# copa cerrada arriba (sin tapa parecía una corona)
-		_bola(cap, Vector3(0, 0.31, 0), Vector3(0.1, 0.014, 0.1), yarey)
-		MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.23, 0), 0.118, 0.118, 10, Color(0.25, 0.18, 0.12), Color(0.25, 0.18, 0.12))
+		_bola(cap, Vector3(0, 0.31, 0), Vector3(0.1, 0.014, 0.1), yarey, 1.0, 18)
+		MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.23, 0), 0.118, 0.118, 18, Color(0.25, 0.18, 0.12), Color(0.25, 0.18, 0.12))
 	var b := rng.randf()
 	if b < 0.25:
 		# mochila
@@ -707,11 +716,11 @@ func _accesorios_tipo(sk: Skeleton3D, cap: MtzCapa, pecho: MtzCapa, mujer: bool,
 		"viejo":
 			if rng.randf() < 0.6:
 				var yarey := Color(0.88, 0.8, 0.55)
-				MtzModelos._tubo(cap, Vector3(0, 0.18, 0), Vector3(0, 0.2, 0), 0.17, 0.17, 12, yarey, yarey)
-				MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.31, 0), 0.115, 0.1, 10, yarey, yarey)
+				_bola(cap, Vector3(0, 0.19, 0), Vector3(0.17, 0.008, 0.17), yarey, 1.0, 28)   # ala: un disco, no una tira
+				MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.31, 0), 0.115, 0.1, 18, yarey, yarey)
 				# copa cerrada arriba (sin tapa parecía una corona)
-				_bola(cap, Vector3(0, 0.31, 0), Vector3(0.1, 0.014, 0.1), yarey)
-				MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.23, 0), 0.118, 0.118, 10, Color(0.25, 0.18, 0.12), Color(0.25, 0.18, 0.12))
+				_bola(cap, Vector3(0, 0.31, 0), Vector3(0.1, 0.014, 0.1), yarey, 1.0, 18)
+				MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.23, 0), 0.118, 0.118, 18, Color(0.25, 0.18, 0.12), Color(0.25, 0.18, 0.12))
 			else:
 				var c := Color(0.35, 0.33, 0.3)
 				_bola(cap, Vector3(0, 0.17, -0.005), Vector3(0.107, 0.075, 0.112), c, 0.5)
@@ -784,9 +793,8 @@ func _baston(sk: Skeleton3D) -> void:
 
 
 ## Elipsoide con normales suaves (corte: 1 entera, 0.5 solo la mitad de arriba).
-func _bola(cap: MtzCapa, c: Vector3, r: Vector3, col: Color, corte := 1.0) -> void:
+func _bola(cap: MtzCapa, c: Vector3, r: Vector3, col: Color, corte := 1.0, nk := 12) -> void:
 	var nl := 8
-	var nk := 12
 	var filas: Array = []
 	for j in nl + 1:
 		var phi := PI * corte * j / nl

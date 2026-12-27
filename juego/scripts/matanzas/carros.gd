@@ -41,6 +41,7 @@ const GLB_LADA := "res://recursos/modelos/carros/lada.glb"
 const GLB_LADA_LEJOS := "res://recursos/modelos/carros/lada_lejos.glb"
 const OXIDO := Color(0.5, 0.26, 0.14)
 static var _mat_carro: ShaderMaterial
+static var _mat_contacto: ShaderMaterial
 static var _mat_sombra: ShaderMaterial
 static var _piezas_cache := {}
 static var _mallas_cache := {}
@@ -396,11 +397,18 @@ func _cuerpo(vis: Node3D, caja: Vector3) -> AnimatableBody3D:
 	var media := caja.z * 0.28
 	var so := MtzSombras.lote(b, [[Vector3(0, 0.05, media), caja.x * 0.62, 0.9, 1.0],
 			[Vector3(0, 0.05, -media), caja.x * 0.62, 0.9, 1.0],
-			[Vector3(0, 0.05, 0), caja.x * 0.6, caja.y * 0.6, 0.8],
-			# franja muy oscura justo debajo: el carro se apoya en el suelo
-			[Vector3(0, 0.055, 0), caja.x * 0.5, 0.0, 1.0],
-			[Vector3(0, 0.055, media * 0.9), caja.x * 0.5, 0.0, 1.0],
-			[Vector3(0, 0.055, -media * 0.9), caja.x * 0.5, 0.0, 1.0]], 220.0, false)
+			[Vector3(0, 0.05, 0), caja.x * 0.6, caja.y * 0.6, 0.8]], 220.0, false)
+	# oclusión justo debajo: el bajo del carro oscurece el suelo y cada rueda lo pisa
+	var rx := caja.x * 0.4
+	var rz := caja.z * 0.33
+	var co := MtzSombras.contacto(b, [[Vector3(0, 0.056, 0), Vector3.BACK, caja.z * 0.5, caja.x * 0.5, 0.9],
+			[Vector3(rx, 0.058, rz), Vector3.BACK, 0.2, 0.1, 1.0], [Vector3(-rx, 0.058, rz), Vector3.BACK, 0.2, 0.1, 1.0],
+			[Vector3(rx, 0.058, -rz), Vector3.BACK, 0.2, 0.1, 1.0], [Vector3(-rx, 0.058, -rz), Vector3.BACK, 0.2, 0.1, 1.0]], 120.0, false)
+	if co:
+		if _mat_contacto == null:
+			_mat_contacto = MtzSombras.material().duplicate()
+			_mat_contacto.set_shader_parameter("fuerza", 0.8)
+		co.material_override = _mat_contacto
 	if so:
 		if _mat_sombra == null:
 			_mat_sombra = MtzSombras.material().duplicate()

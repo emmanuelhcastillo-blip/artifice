@@ -46,7 +46,11 @@ void fragment() {
 		}
 		c *= 0.7 + n * 0.55;
 	} else {
-		c *= 0.85 + ruido(vec2(UV.x * 6.0, UV.y * 40.0)) * 0.3;
+		// tronco liso de palma real: anillos finos y suaves, manchas grandes de humedad abajo,
+		// sin el ruido vertical que lo hacía parecer tela arrugada
+		float anillo = smoothstep(0.82, 0.95, fract(UV.y * 24.0)) * 0.12;
+		float mancha = ruido(vec2(UV.x * 2.0, UV.y * 1.5)) * 0.12;
+		c *= (0.95 - anillo - mancha) * mix(0.82, 1.0, smoothstep(0.0, 0.8, UV.y));
 	}
 	NORMAL = normalize(nv);
 	ALBEDO = c;

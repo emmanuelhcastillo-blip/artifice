@@ -95,6 +95,19 @@ static func montar(tesela: Node3D, origen: Vector3) -> void:
 	for t: Transform3D in faroles:
 		sombras.append([t.origin + Vector3(0, suelo - 0.12, 0), 0.35, 1.2, 0.6])
 	MtzSombras.lote(raiz, sombras, 200.0)
+	# oclusión pegada bajo cada banco: el asiento oscurece el suelo y las patas lo pisan
+	if banco_malla:
+		var bb := banco_malla.get_aabb()
+		var medio := maxf(bb.size.x, bb.size.z) * 0.5
+		var hondo := minf(bb.size.x, bb.size.z) * 0.5
+		var cont: Array = []
+		for t: Transform3D in bancos:
+			var eje := t.basis.x.normalized() if bb.size.x >= bb.size.z else t.basis.z.normalized()
+			var centro_b := t * (bb.get_center() * Vector3(1, 0, 1)) + Vector3(0, suelo - 0.11, 0)
+			cont.append([centro_b, eje, medio * 0.95, hondo * 0.9, 0.55])
+			for sx: float in [-0.8, 0.8]:
+				cont.append([centro_b + eje * medio * sx, eje, 0.07, hondo * 0.75, 0.9])
+		MtzSombras.contacto(raiz, cont, 90.0)
 	# piso de losas claras en todo el parque, menos los cuatro canteros de césped
 	var canteros: Array = d.get("canteros", [])
 	_piso(raiz, d.get("manzana", d.get("plaza", {}).get("borde", [])), ox, oz, canteros)
@@ -409,8 +422,61 @@ static var _mat_cesped: ShaderMaterial
 
 static func _cesped() -> ShaderMaterial:
 	if _mat_cesped == null:
-		_mat_cesped = MtzMat.comic(load("res://recursos/texturas/hierba/color.jpg"), 2.8, Color(1.22, 1.32, 1.05), true)
+		_mat_cesped = ShaderMaterial.new()
+		_mat_cesped.shader = load("res://shaders/cesped.gdshader")
 	return _mat_cesped
+
+
+## Matas de hierba sobre el césped: dos tarjetas cruzadas por mata, más tupidas cerca del borde.
+static func _matas(raiz: Node3D, poli: PackedVector2Array, y: float, ox: float, oz: float, semilla: int) -> void:
+	var cap := MtzCapa.new()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = semilla
+	var mn := poli[0]
+	var mx := poli[0]
+	for v in poli:
+		mn = mn.min(v)
+		mx = mx.max(v)
+	var area := absf(_area(poli))
+	var n := int(area * 1.1)
+	var hechas := 0
+	var intentos := 0
+	while hechas < n and intentos < n * 4:
+		intentos += 1
+		var pt := Vector2(rng.randf_range(mn.x, mx.x), rng.randf_range(mn.y, mx.y))
+		if not Geometry2D.is_point_in_polygon(pt, poli):
+			continue
+		hechas += 1
+		var alto := rng.randf_range(0.12, 0.3)
+		var ancho := rng.randf_range(0.18, 0.34)
+		var seco := rng.randf()
+		var col := Color(0.33, 0.5, 0.17).lerp(Color(0.62, 0.6, 0.3), seco * seco * 0.8)
+		col.a = rng.randf()
+		var ang := rng.randf() * PI
+		for k in 2:
+			var d := Vector3(cos(ang + k * PI * 0.5), 0, sin(ang + k * PI * 0.5)) * ancho * 0.5
+			var b := Vector3(pt.x - ox, y, pt.y - oz)
+			var i0 := cap.punto(b - d, Vector3.UP, col, Vector2(0, 0))
+			var i1 := cap.punto(b + d, Vector3.UP, col, Vector2(1, 0))
+			var i2 := cap.punto(b + d + Vector3(0, alto, 0), Vector3.UP, col, Vector2(1, 1))
+			var i3 := cap.punto(b - d + Vector3(0, alto, 0), Vector3.UP, col, Vector2(0, 1))
+			cap.tri(i0, i1, i2)
+			cap.tri(i0, i2, i3)
+	if hechas == 0:
+		return
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/matas.gdshader")
+	var mi := _malla_capa(raiz, cap, mat, false)
+	mi.visibility_range_end = 45.0
+
+
+static func _area(poli: PackedVector2Array) -> float:
+	var a := 0.0
+	for i in poli.size():
+		var p := poli[i]
+		var q := poli[(i + 1) % poli.size()]
+		a += p.x * q.y - q.x * p.y
+	return a * 0.5
 
 
 ## Losas claras sobre todo el parque, en celdas que siguen el relieve.
@@ -603,6 +669,7 @@ static func _canteros(raiz: Node3D, canteros: Array, ox: float, oz: float) -> vo
 					verde.quad_n(q0, q1, q2, q3, Vector3.UP)
 				z += paso
 			x += paso
+		_matas(raiz, poli, y + HB - 0.04, ox, oz, int(mn.x * 13.0 + mn.y * 7.0))
 		# bordillo y baranda por cada lado
 		var nv := poli.size()
 		for k in nv:

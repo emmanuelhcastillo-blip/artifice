@@ -73,6 +73,39 @@ static func lote(raiz: Node3D, lista: Array, hasta: float, estatica := true) -> 
 	return mi
 
 
+## Sombra de contacto pegada a lo que se apoya en el suelo (oclusión bajo bancos y carros):
+## rectángulos de esquinas redondas, oscuros en el centro, sin corrimiento del sol.
+## lista: cada elemento [centro: Vector3, eje del largo: Vector3, medio largo, medio ancho, fuerza].
+static func contacto(raiz: Node3D, lista: Array, hasta: float, estatica := true) -> MeshInstance3D:
+	if lista.is_empty():
+		return null
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for e: Array in lista:
+		var c: Vector3 = e[0]
+		var eje: Vector3 = (e[1] as Vector3).normalized()
+		var lado := Vector3(eje.z, 0, -eje.x)
+		var l: float = e[2]
+		var w: float = e[3]
+		var col := Color(0, 0, 1, float(e[4]))   # r = 0: rectángulo; g = 0: centro macizo
+		var esq := [c - eje * l - lado * w, c + eje * l - lado * w, c + eje * l + lado * w, c - eje * l + lado * w]
+		var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+		for k: int in [0, 1, 2, 0, 2, 3]:
+			st.set_color(col)
+			st.set_uv(uv[k])
+			st.set_normal(Vector3.UP)
+			st.add_vertex(esq[k])
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = material()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = hasta
+	if estatica:
+		mi.add_to_group("sombras_falsas")
+	raiz.add_child(mi)
+	return mi
+
+
 ## Sombra que sigue a una persona: va como hija de su nodo, a ras del suelo.
 static func persona(nodo: Node3D) -> MeshInstance3D:
 	var c := corrimiento()

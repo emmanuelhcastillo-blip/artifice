@@ -2,6 +2,7 @@ shader_type spatial;
 // Personas en estilo cómic sobre el maniquí CC0 de Quaternius: cada vértice trae en el color
 // la parte del cuerpo (piel, camisa, pantalón, pantorrilla, zapatos, pelo, antebrazo) y cada
 // persona pone sus propios colores.
+#define LUZ_SUAVE
 #include "res://shaders/comic.gdshaderinc"
 
 uniform vec4 piel : source_color = vec4(0.62, 0.42, 0.3, 1.0);
@@ -98,7 +99,14 @@ void fragment() {
 		float ax = abs(reposo.x);
 		if (pz == 0) {
 			// la piel de debajo toma el color de lo que la cubre, por si asoma en un pliegue
-			if (r == 1 && ax > (manga_larga ? 0.70 : 0.33)) {
+			if (r == 0 && reposo.y > 1.38 && reposo.y < 1.62 && ax < 0.2) {
+				// la piel del cuello que asoma por debajo del escote toma el color de la camisa
+				float delante = smoothstep(-0.02, 0.05, reposo.z);
+				float base = mix(1.505, 1.478 - 0.05 * (1.0 - smoothstep(0.0, 0.055, ax)), delante);
+				if (reposo.y < base - 0.07) {
+					r = 1;   // solo lo que de verdad queda bajo la camisa
+				}
+			} else if (r == 1 && ax > (manga_larga ? 0.70 : 0.33)) {
 				r = 0;
 			} else if (r == 2 && short && reposo.y < 0.56) {
 				r = 0;
@@ -107,7 +115,7 @@ void fragment() {
 			if (reposo.y > 1.38 && ax < 0.2) {
 				float delante = smoothstep(-0.02, 0.05, reposo.z);
 				float base = mix(1.505, 1.478 - 0.05 * (1.0 - smoothstep(0.0, 0.055, ax)), delante);
-				float cuello = mix(base, 1.62, smoothstep(0.062, 0.088, ax));
+				float cuello = mix(base, 1.56, smoothstep(0.095, 0.125, ax));   // cuello abierto, sin bufanda
 				if (reposo.y > cuello) {
 					discard;
 				}
@@ -125,7 +133,8 @@ void fragment() {
 			r = 4;
 		} else {
 			float f = smoothstep(0.0, 0.07, reposo.z);
-			float hl = mix(1.63 - 0.2 * pelo_largo + 0.006 * sin(reposo.x * 70.0), 1.722 + 0.005 * sin(reposo.x * 95.0), f);
+			float pico = abs(sin(reposo.x * 62.0)) * 0.016 + abs(sin(reposo.x * 23.0 + 1.3)) * 0.01;
+			float hl = mix(1.63 - 0.2 * pelo_largo + 0.008 * sin(reposo.x * 70.0), 1.712 + pico, f);
 			if (reposo.y < hl || (calvo && reposo.y > 1.79 && reposo.z > -0.07)) {
 				discard;
 			}
@@ -180,6 +189,19 @@ void fragment() {
 		c = zapatos.rgb;
 	} else if (r == 5) {
 		c = pelo.rgb;
+		if (piezas) {
+			// mechones: surcos que bajan desde la coronilla, un brillo en la parte alta y las
+			// puntas más oscuras; así el pelo deja de ser un casco liso
+			float ang = atan(reposo.x, reposo.z);
+			float mech = sin(ang * 46.0 + sin(reposo.y * 38.0) * 2.2 + sin(ang * 7.0) * 3.0);
+			float surco = smoothstep(0.35, 0.95, mech);
+			float oscuro = 1.0 - smoothstep(0.05, 0.3, max(pelo.r, max(pelo.g, pelo.b)));
+			c *= 1.0 - 0.28 * surco;
+			c += vec3(0.05, 0.05, 0.06) * (1.0 - surco) * oscuro;   // en el pelo negro se ven las hebras claras
+			float brillo = smoothstep(0.02, 0.0, abs(reposo.y - (1.775 + 0.01 * sin(ang * 5.0)))) * (1.0 - surco);
+			c = mix(c, c * 1.9 + vec3(0.06) + vec3(0.12, 0.13, 0.16) * oscuro, brillo * 0.55 * smoothstep(-0.05, 0.05, reposo.z + 0.03));
+			c *= mix(0.8, 1.0, smoothstep(1.6, 1.72, reposo.y));
+		}
 	} else if (r == 6) {
 		c = manga_larga ? camisa.rgb : piel.rgb;
 	}
