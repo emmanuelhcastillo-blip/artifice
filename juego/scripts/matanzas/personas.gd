@@ -24,7 +24,8 @@ static var forzar_cuerpo := ""
 var gente: Array = []   # cada una: {nodo, anim, ruta, i, sentido, vel, estado}
 var _revisa_cesped := OS.get_environment("REVISA_CESPED") != ""
 var _t_rev := 0.0
-var _canteros: Array = []   # polígonos del césped (mundo xz): nadie lo cruza para ir a un banco
+var _canteros: Array = []
+var _quietos: Array = []   # posiciones de quien está parado o sentado (se rehace cada medio segundo)   # polígonos del césped (mundo xz): nadie lo cruza para ir a un banco
 var _ox := 0.0
 var _oz := 0.0
 
@@ -211,6 +212,26 @@ func _conducta(p: Dictionary, n: Node3D, delta: float, dist: float) -> bool:
 				if float(p["calma"]) <= 0.0:
 					_decir(p, PERMISO[rng.randi() % PERMISO.size()], 2.5)
 					p["calma"] = 9.0
+			if meta_lat == 0.0:
+				# gente quieta en el camino (sentados, grupos que conversan): la rodea por el lado
+				# libre, sin pasarle por dentro ni pisar el césped
+				var derecha2 := Vector3(fr.z, 0, -fr.x)
+				var lat0 := float(p.get("lat", 0.0))
+				for qp: Vector3 in _quietos:
+					var v := qp - n.position
+					v.y = 0.0
+					var al := v.dot(fr)
+					if al < -0.3 or al > 2.2:
+						continue
+					var sl := v.dot(derecha2)
+					if absf(sl) > 0.75:
+						continue
+					var cand := lat0 + (-0.85 if sl > 0.0 else 0.85)
+					var punto_c := n.position + derecha2 * (cand - lat0) + fr * 0.8
+					if _cruza_cesped(n.position, punto_c):
+						cand = lat0 + (0.85 if sl > 0.0 else -0.85)
+					meta_lat = clampf(cand, -1.6, 1.6)
+					break
 			p["lat"] = move_toward(float(p.get("lat", 0.0)), meta_lat, delta * (1.8 if meta_lat != 0.0 else 0.8))
 			p["decide"] = float(p.get("decide", 10.0)) - delta
 			if float(p["decide"]) <= 0.0:
@@ -571,6 +592,11 @@ func _luces_cabaret() -> void:
 	var esc: Array = MtzParque.biscuit_escena
 	if esc.is_empty():
 		return
+	# música del show: se oye fuerte dentro y apenas desde la puerta
+	var cen_m: Vector3 = esc[0][0]
+	var mus := MtzSonido.fuente(self, "cabaret_biscuit", -3.0, 16.0)
+	if mus:
+		mus.global_position = cen_m + Vector3(0, 2.0, 0)
 	var cono_mat := ShaderMaterial.new()
 	var sh := Shader.new()
 	sh.code = """shader_type spatial;
@@ -727,6 +753,7 @@ func _escenas(escena: PackedScene, shader: Shader, ox: float, oz: float) -> void
 	var mesa := Vector2(-104.0, 62.0)
 	var y0 := MtzDatos.alt(mesa.x, mesa.y) + 0.12
 	var o := Vector3(mesa.x - ox, y0, mesa.y - oz)
+	MtzSonido.fuente(self, "domino", -6.0, 12.0, o + Vector3(0, 0.8, 0))
 	var madera := Color(0.5, 0.32, 0.18)
 	MtzModelos._caja(cap, o + Vector3(0, 0.74, 0), Vector3(0.82, 0.04, 0.82), madera)
 	for sx: float in [-0.36, 0.36]:
@@ -797,6 +824,7 @@ func _escenas(escena: PackedScene, shader: Shader, ox: float, oz: float) -> void
 	var rueda := Vector2(-68.0, 63.6)
 	var yb := MtzDatos.alt(rueda.x, rueda.y) + 0.12
 	var bo := Vector3(rueda.x - ox, yb, rueda.y - oz)
+	MtzSonido.fuente(self, "bocina_reparto", -2.0, 32.0, bo + Vector3(0, 0.6, 0))
 	# bocina de fiesta: caja alta con dos bajos, rejilla, aros de luz de colores, asa y el celular encima
 	var negro := Color(0.07, 0.07, 0.08)
 	MtzModelos._caja(cap, bo + Vector3(0, 0.4, 0), Vector3(0.44, 0.8, 0.38), negro)
@@ -1183,6 +1211,10 @@ func _process(delta: float) -> void:
 		orden.sort_custom(func(a, b): return (a["nodo"] as Node3D).global_position.distance_squared_to(yo) < (b["nodo"] as Node3D).global_position.distance_squared_to(yo))
 		for i in orden.size():
 			orden[i]["rango"] = i
+		_quietos.clear()
+		for q in gente:
+			if not (q.get("estado", "") in ["camina", "va_banco", "vuelve", "juega", "saluda"]):
+				_quietos.append((q["nodo"] as Node3D).position)
 	for p in gente:
 		var n: Node3D = p["nodo"]
 		var dist := n.global_position.distance_to(yo)
@@ -1283,7 +1315,13 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 	var corte: int = sk.get_meta("peinado", 0)
 	if nuevo and corte == 4:
 		# afro: volumen redondo encima de la cabeza
-		_bola(cap, Vector3(0, 0.168, -0.032), Vector3(0.124, 0.094, 0.116), oscuro, 1.0, 18)   # arriba y atrás: la cara queda libre
+		var b0 := cap.v.size()
+		var ca := Vector3(0, 0.168, -0.032)
+		_bola(cap, ca, Vector3(0.124, 0.094, 0.116), oscuro, 1.0, 22)   # arriba y atrás: la cara queda libre
+		# rizos: la superficie se ondula en motas, de lejos se distingue de un casco liso
+		for iv in range(b0, cap.v.size()):
+			var dv: Vector3 = (cap.v[iv] - ca).normalized()
+			cap.v[iv] += dv * 0.011 * sin(dv.x * 33.0) * sin(dv.y * 29.0 + 1.3) * sin(dv.z * 31.0 + 0.7)
 	elif nuevo and corte == 2 and mujer:
 		# trenzas que caen por la espalda
 		for tx: float in [-0.05, -0.017, 0.017, 0.05]:

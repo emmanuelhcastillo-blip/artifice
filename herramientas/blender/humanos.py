@@ -330,7 +330,9 @@ def _piezas(cuerpo, pose, nombre):
         h = dom(v)
         z = v.co.z
         t = []
-        if h.startswith("DEF-spine") or h == "DEF-neck" or (h == "DEF-hips" and z > cintura - 0.05):
+        if h.startswith("DEF-spine") or h == "DEF-neck" or (h == "DEF-hips" and z > cintura - 0.14):
+            # la camisa baja de sobra: el sombreador corta el bajo recto (a 0,93 m de reposo) y así
+            # el borde de la malla, que es dentado, nunca se ve
             t.append(("camisa", 1, 0.015))
         elif h.startswith(("DEF-shoulder", "DEF-upper_arm")):
             t.append(("camisa", 1, 0.011))
@@ -375,6 +377,15 @@ def _piezas(cuerpo, pose, nombre):
             nuevo[pz] = t[1]
             nuevos.append(nuevo)
         if grupo == "camisa":
+            # tela, no piel: se alisa el pecho y la barriga de la camisa para que no copie cada
+            # bulto del cuerpo (en las mujeres salía el pecho deformado) y luego se separa otra vez
+            cuello_z = pose["neck_01"][0].z
+            alisar = [v for v in nuevos if cintura - 0.1 < v.co.z < cuello_z - 0.09]
+            for _ in range(3):
+                bmesh.ops.smooth_vert(bm, verts=alisar, factor=0.45, use_axis_x=True, use_axis_y=True, use_axis_z=False)
+            bm.normal_update()
+            for v in alisar:
+                v.co += v.normal * 0.003
             borde = _escote(bm, nuevos, pose)
             _tira_cuello(bm, borde, pose, pz, cu)
         # la piel de debajo se mete un poco hacia dentro para no asomar en picos por la ropa

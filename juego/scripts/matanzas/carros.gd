@@ -89,8 +89,10 @@ func _armar() -> void:
 		add_child(cuerpo)
 		# humo del escape: más oscuro y más espeso en los almendrones viejos
 		cuerpo.add_child(_humo(largo, 0.75 if almendron else 0.45, uso))
+		# motor: ronco en los almendrones, más agudo en el Lada; se apaga de lejos
+		var mot := MtzSonido.fuente(cuerpo, "motor_almendron" if almendron else "motor_lada", -8.0, 26.0, Vector3(0, 0.6, largo * 0.35), true, false)
 		carros.append({"cuerpo": cuerpo, "s": _total * k / n + rng.randf() * 3.0, "largo": largo, "ruedas": ruedas,
-				"radio": R_RUEDA if almendron else 0.3})
+				"radio": R_RUEDA if almendron else 0.3, "motor": mot})
 	# bicis, motos eléctricas y triciclos eléctricos (el transporte de verdad en Matanzas hoy:
 	# CiberCuba, jun. 2026, sobre la subida de tarifas de los triciclos; mayo 2026, motos en la calle del Medio)
 	var chicos := [["triciclo", 4.2], ["moto", 7.5], ["bici", 4.0], ["moto", 7.0], ["triciclo", 4.4], ["bici", 3.6]]
@@ -143,6 +145,8 @@ func _armar() -> void:
 			mpas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mpas.visibility_range_end = 60.0
 			g.add_child(mpas)
+			# con el chofer dentro, el motor en marcha esperando
+			MtzSonido.fuente(g, "motor_guagua", -10.0, 22.0, Vector3(0, 0.8, 4.5))
 	# almendrón parqueado en Milanés, pegado a la acera de enfrente
 	var p := _cuerpo(almendron_glb(ALMENDRON[2], Color(0.97, 0.96, 0.92), mat, [], 0.6, 3.0), Vector3(1.98, 1.48, 5.5))
 	add_child(p)
@@ -342,16 +346,35 @@ func _vehiculo_chico(tipo: String, ruedas: Array, rng: RandomNumberGenerator, ma
 			var r := 0.27
 			var del := Vector3(0, r, 0.62)
 			var tra := Vector3(0, r, -0.58)
-			MtzVida.bola(cap, Vector3(0, 0.52, -0.2), Vector3(0.17, 0.2, 0.45), col)
-			MtzVida.bola(cap, Vector3(0, 0.62, 0.42), Vector3(0.2, 0.32, 0.12), col)
-			MtzModelos._caja(cap, Vector3(0, 0.33, 0.1), Vector3(0.24, 0.06, 0.5), negro)
-			MtzVida.bola(cap, Vector3(0, 0.76, -0.25), Vector3(0.15, 0.05, 0.33), negro)
-			MtzModelos._tubo(cap, Vector3(0, 0.95, 0.48), del, 0.025, 0.025, 6, metal, metal)
-			MtzModelos._tubo(cap, Vector3(-0.32, 1.0, 0.45), Vector3(0.32, 1.0, 0.45), 0.018, 0.018, 6, negro, negro)
-			MtzVida.bola(cap, Vector3(0, 0.88, 0.54), Vector3(0.09, 0.07, 0.05), Color(1.0, 0.98, 0.85))
-			MtzVida.bola(cap, Vector3(0, 0.62, -0.68), Vector3(0.07, 0.04, 0.03), Color(0.9, 0.1, 0.1))
+			# carenado trasero que cubre la batería, con su piloto rojo y la parrilla
+			MtzVida.bola(cap, Vector3(0, 0.56, -0.3), Vector3(0.16, 0.17, 0.4), col)
+			MtzModelos._caja(cap, Vector3(0, 0.44, -0.3), Vector3(0.3, 0.16, 0.62), col.darkened(0.12))
+			MtzVida.bola(cap, Vector3(0, 0.6, -0.69), Vector3(0.09, 0.035, 0.025), Color(0.95, 0.12, 0.1))
+			MtzModelos._caja(cap, Vector3(0, 0.75, -0.62), Vector3(0.26, 0.02, 0.22), negro)
+			# asiento largo de dos plazas, con escalón para el de atrás
+			MtzVida.bola(cap, Vector3(0, 0.76, -0.12), Vector3(0.15, 0.05, 0.2), negro)
+			MtzVida.bola(cap, Vector3(0, 0.79, -0.42), Vector3(0.14, 0.055, 0.18), negro)
+			# piso plano para los pies y escudo delantero con el faro
+			MtzModelos._caja(cap, Vector3(0, 0.3, 0.12), Vector3(0.3, 0.05, 0.46), negro)
+			MtzVida.bola(cap, Vector3(0, 0.62, 0.4), Vector3(0.19, 0.3, 0.07), col)
+			MtzVida.bola(cap, Vector3(0, 0.98, 0.47), Vector3(0.12, 0.08, 0.07), col.lightened(0.08))
+			MtzVida.bola(cap, Vector3(0, 0.99, 0.53), Vector3(0.07, 0.045, 0.02), Color(1.0, 0.98, 0.86))
+			MtzVida.bola(cap, Vector3(-0.1, 0.7, 0.47), Vector3(0.025, 0.02, 0.012), Color(1.0, 0.65, 0.1))
+			MtzVida.bola(cap, Vector3(0.1, 0.7, 0.47), Vector3(0.025, 0.02, 0.012), Color(1.0, 0.65, 0.1))
+			# horquilla doble, guardafango, manubrio con puños y espejos
+			for sx: float in [-0.06, 0.06]:
+				MtzModelos._tubo(cap, Vector3(sx, 0.9, 0.5), del + Vector3(sx, 0, 0), 0.018, 0.016, 6, metal, metal)
+			MtzVida.bola(cap, del + Vector3(0, 0.12, 0), Vector3(0.07, 0.05, 0.26), col, 0.5)
+			MtzModelos._tubo(cap, Vector3(-0.33, 1.03, 0.43), Vector3(0.33, 1.03, 0.43), 0.016, 0.016, 6, metal, metal)
+			for sx: float in [-0.33, 0.33]:
+				MtzModelos._tubo(cap, Vector3(sx * 0.82, 1.03, 0.43), Vector3(sx, 1.03, 0.43), 0.022, 0.022, 6, negro, negro)
+				MtzModelos._tubo(cap, Vector3(sx * 0.7, 1.03, 0.43), Vector3(sx * 0.85, 1.25, 0.4), 0.008, 0.008, 4, negro, negro)
+				MtzVida.bola(cap, Vector3(sx * 0.87, 1.27, 0.4), Vector3(0.045, 0.03, 0.012), negro)
+			# chapa y pata de apoyo
+			MtzModelos._caja(cap, Vector3(0, 0.5, -0.74), Vector3(0.16, 0.08, 0.01), Color(0.95, 0.93, 0.85))
+			MtzModelos._tubo(cap, Vector3(0.12, 0.3, -0.05), Vector3(0.2, 0.02, -0.1), 0.012, 0.012, 4, metal, metal)
 			for c: Vector3 in [del, tra]:
-				var w := _rueda_fina(r, 0.05, 5, mat)
+				var w := _rueda_fina(r, 0.06, 5, mat)
 				w.position = c
 				raiz.add_child(w)
 				ruedas.append(w)
@@ -578,6 +601,25 @@ func _physics_process(delta: float) -> void:
 			h.speed_scale = 1.0 + float(c["bocanada"]) * 1.5
 			h.emitting = b.global_position.distance_to(yo) < 45.0
 			c["v_antes"] = v
+		var mot: AudioStreamPlayer3D = c.get("motor")
+		if mot:
+			var oye := b.global_position.distance_to(yo) < 28.0
+			if oye and not mot.playing:
+				mot.play(randf() * 1.5)
+			elif not oye and mot.playing:
+				mot.stop()
+			mot.pitch_scale = lerpf(mot.pitch_scale, 0.85 if v == 0.0 else 1.12, minf(1.0, delta * 2.0))
+		# claxon: si alguien le tapa el paso más de un segundo, toca (y no vuelve a tocar en un rato)
+		if v == 0.0 and Vector2(yo_l.x + _ox, yo_l.z + _oz).distance_to(delante) < 2.6:
+			c["tapado"] = float(c.get("tapado", 0.0)) + delta
+			if float(c["tapado"]) > 1.2 and float(c.get("pito_t", 0.0)) <= 0.0:
+				var pito := MtzSonido.fuente(b, "claxon", -2.0, 40.0, Vector3(0, 0.8, 1.5), false, true)
+				if pito:
+					pito.finished.connect(pito.queue_free)
+				c["pito_t"] = 5.0
+		else:
+			c["tapado"] = 0.0
+		c["pito_t"] = maxf(0.0, float(c.get("pito_t", 0.0)) - delta)
 		c["s"] = float(c["s"]) + v * delta
 		for r_mi: Node3D in c["ruedas"]:
 			r_mi.rotation.x -= v * delta / float(c["radio"])

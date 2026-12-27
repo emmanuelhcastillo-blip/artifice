@@ -142,10 +142,10 @@ void fragment() {
 			float f = smoothstep(0.0, 0.07, reposo.z);
 			// flequillo en mechones de largo distinto, con puntas, y caído hacia un lado: no un tazón
 			float ang = atan(reposo.x, reposo.z);
-			float k = floor(ang * 16.0);
-			float largo = fract(sin(k * 12.9898 + 4.1) * 43758.5453);
-			float punta = 1.0 - abs(fract(ang * 16.0) - 0.5) * 2.0;
-			float pico = -largo * 0.032 * punta * punta + 0.012 + raya * reposo.x * 0.35;
+			// línea de nacimiento natural: curva suave, más alta en las sienes, con la raya a un
+			// lado; sin flecos en punta (parecía un tazón con flequillo recortado)
+			float sien = smoothstep(0.018, 0.058, abs(reposo.x));
+			float pico = 0.006 + 0.012 * sien + raya * reposo.x * 0.12 + 0.0025 * sin(reposo.x * 140.0);
 			float hl = mix(1.63 - 0.2 * pelo_largo + 0.008 * sin(reposo.x * 70.0), 1.712 + pico, f);
 			if (reposo.y < hl || (calvo && reposo.y > 1.79 && reposo.z > -0.07) || (gorro && reposo.y > 1.755)) {
 				discard;
@@ -226,12 +226,14 @@ void fragment() {
 			float raya_t = 1.0 - smoothstep(0.0, 0.035, min(fx, 1.0 - fx));
 			float oscuro = 1.0 - smoothstep(0.05, 0.3, max(pelo.r, max(pelo.g, pelo.b)));
 			float lado = smoothstep(-0.02, 0.06, reposo.y - 1.66);
-			c *= mix(0.86, 1.0, centro) * (0.97 + 0.06 * hh);
-			c *= 1.0 - 0.3 * raya_t * lado;
-			c += vec3(0.05, 0.05, 0.06) * centro * oscuro;
-			// una mancha de brillo por lóbulo, en la parte alta de delante
-			float brillo = smoothstep(0.025, 0.0, abs(reposo.y - (1.79 + 0.015 * hh))) * smoothstep(0.25, 0.6, centro);
-			c = mix(c, c * 1.6 + vec3(0.06) + vec3(0.12, 0.13, 0.16) * oscuro, brillo * 0.45 * smoothstep(-0.03, 0.06, reposo.z));
+			// mate: color plano por lóbulo, casi sin variación, y la línea de tinta solo arriba; sin
+			// brillo (con él el pelo negro parecía de plástico)
+			c *= mix(0.9, 1.0, centro) * (0.97 + 0.05 * hh);
+			c *= 1.0 - 0.18 * raya_t * lado;
+			c = max(c, vec3(0.055, 0.05, 0.048));   // el negro no llega a negro puro: se lee como pelo
+			// pelo rizo: grano de rizos pequeños en vez de superficie lisa
+			float rizo = fract(sin(dot(floor(vec2(ang * 40.0, reposo.y * 220.0)), vec2(12.9, 78.2))) * 43758.5);
+			c *= 0.93 + 0.1 * rizo;
 			c *= mix(0.8, 1.0, smoothstep(1.6, 1.72, reposo.y));
 		}
 	} else if (r == 6) {

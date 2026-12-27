@@ -70,7 +70,9 @@ static func _palma() -> MtzCapa:
 	var gris := Color(0.74, 0.72, 0.68, 1.0)
 	var verde := Color(0.34, 0.5, 0.26, 1.0)
 	var curva := Vector3(0.35, 0, 0.1)
-	var tramos := 9
+	# tronco de palma real: anillos finos marcados (las cicatrices de las pencas caídas), más
+	# oscuro y manchado abajo; de cerca ya no es un cilindro gris liso como una pared
+	var tramos := 40
 	for k in tramos:
 		var t0 := float(k) / tramos
 		var t1 := float(k + 1) / tramos
@@ -78,7 +80,12 @@ static func _palma() -> MtzCapa:
 		var y1 := t1 * 9.6
 		var r0 := 0.33 + sin(t0 * PI * 0.8) * 0.05 - t0 * 0.09
 		var r1 := 0.33 + sin(t1 * PI * 0.8) * 0.05 - t1 * 0.09
-		_tubo(cap, Vector3(0, y0, 0) + curva * t0 * t0, Vector3(0, y1, 0) + curva * t1 * t1, r0, r1, 16, gris, gris, y0 / 3.0, y1 / 3.0)
+		var base_c := gris.lerp(Color(0.5, 0.47, 0.42, 1.0), clampf(1.0 - y0 / 1.8, 0.0, 1.0) * 0.7)
+		var c0 := base_c * (0.8 if k % 2 == 0 else 1.0)
+		var c1 := base_c * (1.0 if k % 2 == 0 else 0.92)
+		c0.a = 1.0
+		c1.a = 1.0
+		_tubo(cap, Vector3(0, y0, 0) + curva * t0 * t0, Vector3(0, y1, 0) + curva * t1 * t1, r0, r1, 16, c0, c1, y0 / 3.0, y1 / 3.0)
 	var top := Vector3(0, 9.6, 0) + curva
 	_tubo(cap, top, top + Vector3(0, 1.9, 0), 0.26, 0.21, 8, verde, verde * 0.9, 0.0, 0.6)
 	var copa := top + Vector3(0, 1.9, 0)

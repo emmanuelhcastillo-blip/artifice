@@ -77,6 +77,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _ambiente and jugador:
+		var dp := Vector2(jugador.global_position.x + 88.0, jugador.global_position.z - 32.0).length()
+		_ambiente.volume_db = lerpf(-8.0, -30.0, clampf((dp - 60.0) / 160.0, 0.0, 1.0))
 	if not jugando and cam_menu.current:
 		_ang_menu += delta * 0.05
 		if mundo.has_method("camara_menu"):
@@ -89,6 +92,9 @@ func _process(delta: float) -> void:
 
 # ---------- flujo ----------
 
+var _ambiente: AudioStreamPlayer
+
+
 func jugar() -> void:
 	menu.visible = false
 	if jugador == null:
@@ -100,6 +106,14 @@ func jugar() -> void:
 		if mundo.has_method("seguir"):
 			mundo.seguir(jugador)
 		jugador.conectar_tactil(tactil)
+		# fondo del parque: ciudad lejana, murmullo y pájaros; baja al alejarse del parque
+		var amb := MtzSonido.flujo("ambiente_parque")
+		if amb:
+			_ambiente = AudioStreamPlayer.new()
+			_ambiente.stream = amb
+			_ambiente.volume_db = -8.0
+			add_child(_ambiente)
+			_ambiente.play()
 		if mundo.has_method("giro_inicio"):
 			minimapa.jugador = jugador
 			minimapa.visible = true
@@ -554,6 +568,21 @@ func _capturas_matanzas(carpeta: String) -> void:
 				if nd is Node3D:
 					(nd as Node3D).visible = false
 					nd.process_mode = Node.PROCESS_MODE_DISABLED
+		if OS.get_environment("DEPURA") != "" and String(p[0]).begins_with("R10"):
+			for dz: float in [33.0, 33.4, 33.8]:
+				var o := Vector3(-62.0, MtzDatos.alt(-62.0, dz) + 0.8, dz)
+				var q := PhysicsRayQueryParameters3D.create(o, o + Vector3(-6, 0, 0))
+				q.exclude = [jugador.get_rid()]
+				var hit := jugador.get_world_3d().direct_space_state.intersect_ray(q)
+				print("[RAYO] ", dz, " ", hit.get("position", "nada"), " ", (hit["collider"] as Node).get_path() if hit.has("collider") else "")
+			for mi in get_tree().root.find_children("*", "MeshInstance3D", true, false):
+				var m3 := mi as MeshInstance3D
+				var ab := m3.global_transform * m3.get_aabb()
+				if ab.has_point(Vector3(-64.9, MtzDatos.alt(-64.9, 33.4) + 1.0, 33.4)) and ab.size.length() < 30.0:
+					print("[MALLA] ", m3.get_path(), " ", ab, " meta=", m3.get_meta_list(), " vtx=", m3.mesh.surface_get_array_len(0) if m3.mesh else -1, " mat=", m3.material_override, " scr=", m3.get_script(), " padre_hijos=", m3.get_parent().get_child_count(), " idx=", m3.get_index())
+					var ar := m3.mesh.surface_get_arrays(0)
+					var cs: PackedColorArray = ar[Mesh.ARRAY_COLOR] if ar[Mesh.ARRAY_COLOR] != null else PackedColorArray()
+					print("[MALLA] color0=", cs[0] if cs.size() > 0 else "-")
 		if String(p[0]).begins_with("R9-humo"):
 			# detrás y al lado del carro con humo más cercano, mirando su escape
 			var mejor: Node3D = null
@@ -812,7 +841,7 @@ func _video() -> void:
 		var desde := asiento
 		if w5.has("asiento"):
 			var fb: Vector3 = g.video_banco_frente(w5)
-			desde = asiento + fb * 3.4 + fb.cross(Vector3.UP) * 1.2
+			desde = asiento + fb * 3.4 - fb.cross(Vector3.UP) * 1.2
 		var mira := asiento
 		t = 0.0
 		var pos := desde
@@ -870,3 +899,14 @@ func _video() -> void:
 			await get_tree().process_frame
 	jugador.set_physics_process(true)
 	print("[VIDEO] hasta ", Engine.get_frames_drawn())
+	# cifras para el teléfono, con la cámara de vuelta en la plaza
+	camara.call(c0, c0 + fr * 5.0, -0.05)
+	await _esperar(0.5)
+	print("[CIFRAS] dibujados=%d objetos=%d triangulos=%d nodos=%d mem_video_MB=%.0f mem_MB=%.0f sonidos=%d" % [
+		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+		Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
+		Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+		Performance.get_monitor(Performance.OBJECT_NODE_COUNT),
+		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
+		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+		get_tree().root.find_children("Sonido_*", "AudioStreamPlayer3D", true, false).filter(func(a): return a.playing).size()])

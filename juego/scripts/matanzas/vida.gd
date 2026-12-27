@@ -35,6 +35,9 @@ func _suelo(q: Vector2) -> float:
 	return MtzDatos.alt(q.x, q.y) + 0.12
 
 
+var _arrullos: Array = []
+
+
 func _armar() -> void:
 	rng.seed = 79083
 	var mat := MtzMat.comic(null, 1.0, Color(1, 1, 1))
@@ -61,6 +64,12 @@ func _armar() -> void:
 			_alas.set_instance_color(i, col.darkened(0.15))
 			_aves.append({"p": Vector3(p.x, _suelo(p), p.y), "base": c, "dir": rng.randf() * TAU, "estado": 0,
 					"t": rng.randf_range(0.5, 3.0), "vel": Vector3.ZERO, "aleteo": rng.randf() * TAU, "fase": rng.randf() * TAU})
+	# arrullo de cada bandada (se oye solo de cerca)
+	for c: Vector2 in BANDADAS:
+		var a := MtzSonido.fuente(self, "palomas", -9.0, 11.0, Vector3.ZERO)
+		if a:
+			a.set_meta("donde", Vector3(c.x, _suelo(c) + 0.2, c.y))
+			_arrullos.append(a)
 	for mm: MultiMesh in [_cuerpos, _alas]:
 		var mi := MultiMeshInstance3D.new()
 		mi.multimesh = mm
@@ -372,6 +381,10 @@ func _yo() -> Vector2:
 
 var _tiempo := 0.0
 func _process(delta: float) -> void:
+	for a: AudioStreamPlayer3D in _arrullos:
+		if a.has_meta("donde"):
+			a.global_position = a.get_meta("donde")
+			a.remove_meta("donde")
 	var yo := _yo()
 	_tiempo += delta
 	var tiempo := _tiempo   # tiempo de juego, igual en el video a fotogramas fijos

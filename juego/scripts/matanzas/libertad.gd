@@ -131,16 +131,8 @@ static func montar(tesela: Node3D, origen: Vector3) -> void:
 	MtzVida.montar(raiz, ox, oz)
 	# carros dando la vuelta al parque, guaguas paradas y baches
 	MtzCarros.montar(tesela, ox, oz)
-	# Leda y el cisne: pedestal bajo dentro de su fuente (sin foto de cerca todavía)
-	for e in d.get("estatuas", []):
-		if str(e.get("nombre", "")).begins_with("Leda"):
-			var x: float = e["x"]
-			var z: float = e["z"]
-			var y := MtzDatos.alt(x, z)
-			var cap := MtzCapa.new()
-			var o := Vector3(x - ox, y, z - oz)
-			MtzFachadas._caja(cap, o, Vector3.RIGHT, Vector3.BACK, -0.45, 0.45, 0.0, 1.1, -0.45, 0.45, Color(0.8, 0.77, 0.72))
-			_malla_capa(raiz, cap, _piedra())
+	# Leda y el cisne: el pedestal provisional era un bloque oscuro en medio del paseo; no se
+	# dibuja hasta modelarlo con fotos de cerca de hoy
 
 
 static func _primera_malla(ruta: String) -> Mesh:
