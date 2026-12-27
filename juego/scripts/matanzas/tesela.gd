@@ -308,6 +308,20 @@ static func _calles(r: Dictionary, d: Dictionary, ox: float, oz: float, urb: boo
 	r["postes"] = postes
 
 
+static var _manzana_parque := PackedVector2Array()
+
+
+static func _en_manzana_parque(p: Vector2) -> bool:
+	if _manzana_parque.is_empty():
+		for q in MtzDatos.libertad.get("manzana", []):
+			_manzana_parque.append(Vector2(q[0], q[1]))
+		if _manzana_parque.is_empty():
+			_manzana_parque.append(Vector2(1e9, 1e9))
+	if p.distance_to(MtzFachadas.PARQUE) > 90.0:
+		return false
+	return Geometry2D.is_point_in_polygon(p, _manzana_parque)
+
+
 static func _cerca_de_cruce(p: Vector2, cruces: Array) -> bool:
 	for c in cruces:
 		var dx: float = p.x - c.x
@@ -337,6 +351,9 @@ static func _aceras(cap: MtzCapa, pts: PackedVector2Array, w: float, ox: float, 
 			var ea := a + per * (hw + ancho)
 			var eb := b + per * (hw + ancho)
 			if _cerca_de_cruce(ia, cruces) or _cerca_de_cruce(ib, cruces) or _cerca_de_cruce((ea + eb) * 0.5, cruces):
+				continue
+			# del lado del Parque de la Libertad la acera la pone el parque, con su contén
+			if MtzTesela._en_manzana_parque((ia + ib + ea + eb) * 0.25):
 				continue
 			var yia := MtzDatos.alt(ia.x, ia.y)
 			var yib := MtzDatos.alt(ib.x, ib.y)

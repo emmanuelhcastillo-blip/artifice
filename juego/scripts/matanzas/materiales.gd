@@ -65,25 +65,42 @@ static func preparar() -> void:
 
 	# calles gris claro como en las fotos de 2026, sin el tono pardo de las texturas
 	m["asfalto"] = _std("asfalto", 4.0)
+	# mismo material con el recorte de los baches; se vuelven a poner los parámetros por si acaso
+	var guardados := {}
+	for k in ["textura", "color", "metros", "del_mundo", "color_vertice", "textura_fuerza"]:
+		guardados[k] = m["asfalto"].get_shader_parameter(k)
+	m["asfalto"].shader = load("res://shaders/asfalto.gdshader")
+	for k in guardados:
+		m["asfalto"].set_shader_parameter(k, guardados[k])
 	m["asfalto"].set_shader_parameter("color", Color(1.6, 1.62, 1.66))
 	m["adoquin"] = _std("adoquin", 2.56)
 	m["adoquin"].set_shader_parameter("color", Color(1.04, 1.08, 1.18))
 	m["tierra"] = _std("tierra", 4.0)
 	var plaza := ShaderMaterial.new()
 	plaza.shader = load("res://shaders/plaza.gdshader")
+	plaza.set_shader_parameter("modo", 2)   # losas grandes de hormigón como en el video
 	m["plaza"] = plaza
 	var sendero := ShaderMaterial.new()
 	sendero.shader = plaza.shader
 	sendero.set_shader_parameter("modo", 1)
+	sendero.set_shader_parameter("modo", 2)   # en el video los senderos son de las mismas losas grises
 	m["sendero"] = sendero
 	m["losa"] = _std("acera", 2.0)
-	m["acera"] = _std("acera", 2.0)
+	# aceras de las calles con las mismas losas de hormigón gastadas que el parque
+	var acera := ShaderMaterial.new()
+	acera.shader = plaza.shader
+	acera.set_shader_parameter("modo", 2)
+	m["acera"] = acera
 	m["puente"] = _std("acera", 4.0)
 	var via := _std("tierra", 2.0)
 	via.set_shader_parameter("color", Color(0.62, 0.58, 0.55))
 	m["via"] = via
 	m["azotea"] = _std("azotea", 4.0)
 
-	var liso := comic(null, 1.0, Color(0.8, 0.8, 0.8))
+	# fachadas hechas a mano (las del parque): repello de verdad sobre el color, en coordenadas del
+	# mundo, con manchas de humedad y chorreones
+	# (el color compensa el tono medio de la textura, que es oscuro y pardo, para no ensuciar la pintura)
+	var liso := comic(_t("yeso_blanco", "color"), 2.4, Color(2.6, 2.75, 3.3), true, true, 0.7)
+	liso.set_shader_parameter("manchas", 0.5)
 	m["liso"] = liso
 	listo = true

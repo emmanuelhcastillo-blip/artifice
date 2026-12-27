@@ -2,6 +2,8 @@ shader_type spatial;
 // Piso del Parque de la Libertad en estilo cómic, dibujado sin texturas:
 // modo 0: adoquín gris en cesta (como el que rodea los canteros en las fotos de nov. 2026)
 // modo 1: losas claras rosadas y crema en hileras (senderos)
+// modo 2: losas grandes de hormigón gris, gastadas, con manchas, grietas y juntas sucias, como en
+//         el video «Cuba en 360» del parque (dic. 2026); cada losa algo inclinada y de otro tono
 // Las juntas son líneas de tinta suaves que se desvanecen de lejos para que no tiemblen.
 #include "res://shaders/comic.gdshaderinc"
 
@@ -17,6 +19,13 @@ float h21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 }
 
+float ruido(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
 float junta(float d, float w, float fw) {
 	return 1.0 - smoothstep(w - fw, w + fw, d);
 }
@@ -26,6 +35,9 @@ void fragment() {
 	vec3 c;
 	float d;
 	float fw;
+	float jw = 0.012;
+	float jo = 0.55;
+	float lejos_max = 1.0;
 	if (modo == 0) {
 		// adoquines de 0,24 x 0,12 m en cesta: cada celda de 0,24 m lleva dos piezas
 		vec2 q = p / 0.12;
@@ -38,6 +50,40 @@ void fragment() {
 		float r = h21(pieza);
 		c = mix(vec3(0.66, 0.65, 0.63), vec3(0.74, 0.73, 0.7), r);
 		fw = fwidth(p.x) + fwidth(p.y);
+	} else if (modo == 2) {
+		// losas de 0,9 m en cuadrícula; de vez en cuando una partida en dos
+		vec2 q = p / 0.9;
+		vec2 id = floor(q);
+		vec2 f = fract(q);
+		float r = h21(id);
+		float rr = h21(id + 13.0);
+		d = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)) * 0.9;
+		if (rr < 0.18) {
+			d = min(d, abs(f.x - 0.5) * 0.9);
+		}
+		c = mix(vec3(0.6, 0.6, 0.58), vec3(0.74, 0.73, 0.7), r);
+		// grano del hormigón, manchas grandes de humedad y suciedad, desgaste
+		float g = ruido(p * 9.0) * 0.5 + ruido(p * 23.0) * 0.5;
+		float mancha = smoothstep(0.55, 0.85, ruido(p * 0.35 + 3.0)) * 0.22 + smoothstep(0.6, 0.9, ruido(p * 1.3 + 9.0)) * 0.12;
+		c *= 0.9 + 0.16 * g;
+		c *= 1.0 - mancha;
+		// grieta fina en algunas losas
+		if (rr > 0.86) {
+			vec2 a = vec2(h21(id + 3.0), 0.0);
+			vec2 b = vec2(h21(id + 5.0), 1.0);
+			vec2 pa = f - a;
+			vec2 ba = b - a;
+			float t = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+			float dg = length(pa - ba * t) + (ruido(f * 12.0 + id) - 0.5) * 0.03;
+			c *= 1.0 - (1.0 - smoothstep(0.004, 0.012, abs(dg))) * 0.45 * (1.0 - smoothstep(0.02, 0.05, fwidth(p.x) + fwidth(p.y)));
+		}
+		// cada losa algo inclinada: cambia un poco la luz entre losas vecinas
+		vec3 inc = vec3(h21(id + 21.0) - 0.5, 0.0, h21(id + 31.0) - 0.5) * 0.12;
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(inc, 0.0)).xyz);
+		fw = fwidth(p.x) + fwidth(p.y);
+		jw = 0.018;
+		jo = 0.42;
+		lejos_max = 0.3;
 	} else {
 		// losas de 0,9 x 0,45 m a matajunta
 		vec2 q = p / vec2(0.9, 0.45);
@@ -50,9 +96,9 @@ void fragment() {
 		fw = fwidth(p.x) + fwidth(p.y);
 	}
 	// la junta se ve de cerca y se funde con el color medio de lejos
-	float lejos = smoothstep(0.02, 0.06, fw);
-	float j = junta(d, 0.012, fw) * (1.0 - lejos);
-	c = mix(c, c * 0.55, j);
+	float lejos = smoothstep(0.02, 0.06, fw) * lejos_max;
+	float j = junta(d, jw, fw) * (1.0 - lejos);
+	c = mix(c, c * jo, j);
 	ALBEDO = c * COLOR.rgb;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

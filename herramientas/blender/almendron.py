@@ -69,7 +69,7 @@ def aplicar(o):
         bpy.ops.object.modifier_apply(modifier=m.name)
 
 
-def loft(nombre, estaciones, perfil, mat, cerrar=True):
+def loft(nombre, estaciones, perfil, mat, cerrar=True, mat_cara=None):
     """estaciones: lista de (y, parámetros); perfil(params) da la media sección (x>=0) de abajo
     al eje de arriba. Se refleja en x y se unen las secciones en un tubo con tapas."""
     bm = bmesh.new()
@@ -79,12 +79,15 @@ def loft(nombre, estaciones, perfil, mat, cerrar=True):
         pts = [(-x, z) for x, z in reversed(media)] + [(x, z) for x, z in media[1:-1]]
         anillos.append([bm.verts.new((x, y, z)) for x, z in pts])
     n = len(anillos[0])
-    for a, b in zip(anillos, anillos[1:]):
+    for j, (a, b) in enumerate(zip(anillos, anillos[1:])):
+        ym = (estaciones[j][0] + estaciones[j + 1][0]) / 2
         for k in range(n):
-            bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
+            f = bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
+            if mat_cara:
+                f.material_index = mat_cara(k, n, ym)
     if cerrar:
-        bm.faces.new(list(reversed(anillos[0])))
-        bm.faces.new(anillos[-1])
+        for f in (bm.faces.new(list(reversed(anillos[0]))), bm.faces.new(anillos[-1])):
+            f.material_index = 0
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new(nombre)
     bm.to_mesh(me)
@@ -114,18 +117,19 @@ def seccion_cuerpo(p):
 
 
 CUERPO = [
-    (-2.71, (0.80, 0.50, 0.84, 0.02)),
-    (-2.62, (0.93, 0.42, 0.95, 0.03)),
-    (-2.30, (0.965, 0.39, 0.99, 0.04)),
-    (-1.70, (0.975, 0.37, 1.0, 0.03)),
-    (-0.90, (0.98, 0.36, 0.99, 0.0)),
-    (0.20, (0.98, 0.36, 0.985, 0.0)),
-    (1.05, (0.975, 0.37, 0.985, 0.03)),
-    (1.70, (0.97, 0.38, 0.975, 0.06)),
-    (2.25, (0.955, 0.40, 0.95, 0.08)),
-    (2.55, (0.92, 0.43, 0.9, 0.1)),
-    (2.70, (0.84, 0.47, 0.82, 0.1)),
-    (2.74, (0.74, 0.50, 0.74, 0.08)),
+    (-2.72, (0.82, 0.46, 0.82, 0.02)),
+    (-2.64, (0.93, 0.38, 0.94, 0.03)),
+    (-2.30, (0.965, 0.34, 0.98, 0.04)),
+    (-1.70, (0.975, 0.32, 0.99, 0.03)),
+    (-0.90, (0.98, 0.31, 0.98, 0.0)),
+    (0.20, (0.98, 0.31, 0.975, 0.0)),
+    (1.05, (0.975, 0.32, 0.975, 0.03)),
+    (1.70, (0.97, 0.33, 0.97, 0.06)),
+    (2.25, (0.96, 0.35, 0.95, 0.08)),
+    (2.55, (0.94, 0.38, 0.92, 0.09)),
+    (2.68, (0.92, 0.41, 0.88, 0.09)),
+    (2.75, (0.88, 0.44, 0.84, 0.08)),
+    (2.78, (0.8, 0.47, 0.8, 0.07)),
 ]
 cuerpo = loft("carroceria", CUERPO, seccion_cuerpo, M_PINTURA)
 suavizar(cuerpo)
@@ -135,8 +139,8 @@ aplicar(cuerpo)
 EJES = (1.62, -1.58)
 R_RUEDA = 0.36
 for y in EJES:
-    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=R_RUEDA + 0.07, depth=2.4,
-                                        location=(0, y, R_RUEDA + 0.02), rotation=(0, math.pi / 2, 0))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=48, radius=R_RUEDA + 0.045, depth=2.4,
+                                        location=(0, y, R_RUEDA + 0.04), rotation=(0, math.pi / 2, 0))
     cil = bpy.context.active_object
     b = cuerpo.modifiers.new("paso", "BOOLEAN")
     b.operation = "DIFFERENCE"
@@ -147,8 +151,8 @@ for y in EJES:
 
 # hueco oscuro detrás de cada rueda (el interior del guardafangos)
 for y in EJES:
-    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=R_RUEDA + 0.06, depth=1.7,
-                                        location=(0, y, R_RUEDA + 0.02), rotation=(0, math.pi / 2, 0))
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=R_RUEDA + 0.035, depth=1.62,
+                                        location=(0, y, R_RUEDA + 0.04), rotation=(0, math.pi / 2, 0))
     h = bpy.context.active_object
     h.name = "paso_oscuro"
     h.data.materials.append(M_OSCURO)
@@ -169,7 +173,7 @@ def seccion_cabina(p):
     return [
         (0.0, zb),
         (hb, zb),
-        (hb * 0.97, zb + (zt - zb) * 0.35),
+        (hb * 0.975, zb + (zt - zb) * 0.14),
         (ht * 1.02, zt - 0.08),
         (ht * 0.9, zt - 0.02),
         (ht * 0.5, zt + 0.01),
@@ -178,30 +182,36 @@ def seccion_cabina(p):
 
 
 CABINA = [
-    (-1.32, (0.9, 0.86, 0.97, 1.0)),
-    (-1.12, (0.9, 0.8, 0.97, 1.3)),
-    (-0.88, (0.9, 0.78, 0.97, 1.45)),
-    (-0.3, (0.9, 0.79, 0.97, 1.48)),
-    (0.35, (0.9, 0.79, 0.97, 1.47)),
-    (0.62, (0.9, 0.79, 0.97, 1.43)),
-    (0.92, (0.91, 0.84, 0.97, 1.2)),
-    (1.1, (0.91, 0.88, 0.97, 0.99)),
+    (-1.32, (0.9, 0.86, 0.95, 1.0)),
+    (-1.12, (0.9, 0.8, 0.95, 1.3)),
+    (-0.88, (0.9, 0.78, 0.95, 1.45)),
+    (-0.24, (0.9, 0.79, 0.95, 1.48)),
+    (-0.08, (0.9, 0.79, 0.95, 1.48)),
+    (0.35, (0.9, 0.79, 0.95, 1.47)),
+    (0.62, (0.9, 0.79, 0.95, 1.43)),
+    (0.92, (0.91, 0.84, 0.95, 1.2)),
+    (1.1, (0.91, 0.88, 0.95, 0.99)),
 ]
-cabina = loft("cabina", CABINA, seccion_cabina, M_VIDRIO)
+
+
+def mat_cabina(k, n, ym):
+    # anillo de 12 puntos: 0-2 y 9-11 techo, 3 y 8 ventanillas, 4 y 7 franja bajo los cristales
+    techo = k in (0, 1, 2, 9, 10, 11)
+    lado = k in (3, 8)
+    if techo:
+        return 1 if -0.88 <= ym <= 0.62 else 0          # fuera de ese tramo: parabrisas y luneta
+    if lado:
+        paral = ym < -0.88 or -0.24 <= ym <= -0.08 or ym > 0.62
+        return 1 if paral else 0
+    return 1
+
+
+cabina = loft("cabina", CABINA, seccion_cabina, M_VIDRIO, mat_cara=mat_cabina)
 cabina.data.materials.append(M_TECHO)
 suavizar(cabina)
 aplicar(cabina)
 # techo del color del techo: caras que miran arriba; cristales: el resto
-BANDAS_PARAL = ((0.6, 0.8), (-0.24, -0.08), (-1.1, -0.9))
-for p in cabina.data.polygons:
-    c = p.center
-    techo = p.normal.z > 0.6 and c.z > 1.36
-    paral = abs(p.normal.x) > 0.35 and any(a <= c.y <= b for a, b in BANDAS_PARAL)
-    marco = c.z < 1.05 and abs(p.normal.x) > 0.5  # franja baja de la cabina, sobre la puerta
-    if techo or paral:
-        p.material_index = 1
-    elif marco:
-        p.material_index = 1
+
 
 # ------------------------------------------------------------------ cromados y detalles
 
@@ -252,39 +262,85 @@ for sgn, y in ((1, 2.8), (-1, -2.8)):
         bala.scale = (1, 1.5, 1.6)
         bala.data.materials.append(M_CROMO)
 
-# parrilla: marco y barras
-bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 2.73, 0.62))
-fondo = bpy.context.active_object
-fondo.scale = (1.3, 0.04, 0.2)
-fondo.data.materials.append(M_OSCURO)
-for z, alto in ((0.67, 0.035), (0.58, 0.05)):
-    tubo_curva("barra_parrilla", suave_xy([(-0.62, 2.74, z), (0.0, 2.77, z), (0.62, 2.74, z)], 8), alto / 2, M_CROMO)
-for x in (-0.26, 0.26):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=SEG_ESF, ring_count=SEG_ESF // 2, radius=0.06, location=(x, 2.79, 0.58))
-    bo = bpy.context.active_object
-    bo.scale = (1.3, 1, 1)
-    bo.data.materials.append(M_CROMO)
-bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 2.78, 0.62))
-em = bpy.context.active_object
-em.scale = (0.16, 0.03, 0.1)
-em.data.materials.append(M_CROMO)
-tubo_curva("marco_parrilla", [(-0.66, 2.75, 0.73), (0.66, 2.75, 0.73)], 0.025, M_CROMO)
-tubo_curva("marco_parrilla", [(-0.66, 2.75, 0.51), (0.66, 2.75, 0.51)], 0.02, M_CROMO)
+# boca de la parrilla y cuencas de los faros: se recortan en la carrocería
+def recortar(cortador):
+    b = cuerpo.modifiers.new("corte", "BOOLEAN")
+    b.operation = "DIFFERENCE"
+    b.object = cortador
+    b.solver = "EXACT"
+    aplicar(cuerpo)
+    bpy.data.objects.remove(cortador, do_unlink=True)
 
-# faros redondos con visera y aro de cromo, metidos en el guardafangos
-for x in (-0.74, 0.74):
-    bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.12, depth=0.06, location=(x, 2.69, 0.79), rotation=(math.pi / 2, 0, 0))
-    a = bpy.context.active_object
-    a.data.materials.append(M_CROMO)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=SEG_ESF, ring_count=SEG_ESF // 2, radius=0.1, location=(x, 2.71, 0.79))
+
+bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 2.85, 0.625))
+boca = bpy.context.active_object
+boca.scale = (1.16, 0.36, 0.22)
+bev = boca.modifiers.new("bisel", "BEVEL")
+bev.width = 0.08
+bev.segments = 4
+aplicar(boca)
+recortar(boca)
+FARO_X, FARO_Z = 0.69, 0.77
+for x in (-FARO_X, FARO_X):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.115, depth=0.24, location=(x, 2.86, FARO_Z), rotation=(math.pi / 2, 0, 0))
+    recortar(bpy.context.active_object)
+
+# fondo oscuro de la boca, barras horizontales, dientes y emblema
+bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 2.68, 0.625))
+fondo = bpy.context.active_object
+fondo.scale = (1.2, 0.03, 0.24)
+fondo.data.materials.append(M_OSCURO)
+for z, r in ((0.69, 0.02), (0.6, 0.026)):
+    tubo_curva("barra_parrilla", suave_xy([(-0.56, 2.71, z), (0.0, 2.73, z), (0.56, 2.71, z)], 8), r, M_CROMO)
+for k in range(11):
+    x = -0.45 + k * 0.09
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(x, 2.705, 0.555))
+    d = bpy.context.active_object
+    d.scale = (0.03, 0.04, 0.07)
+    d.data.materials.append(M_CROMO)
+for x in (-0.3, 0.3):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=SEG_ESF, ring_count=SEG_ESF // 2, radius=0.055, location=(x, 2.73, 0.6))
+    bo = bpy.context.active_object
+    bo.scale = (1.3, 0.8, 1)
+    bo.data.materials.append(M_CROMO)
+bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 2.74, 0.645))
+em = bpy.context.active_object
+em.scale = (0.2, 0.03, 0.08)
+em.data.materials.append(M_CROMO)
+# marco cromado de la boca (rectángulo redondeado)
+mx, mz0, mz1 = 0.6, 0.51, 0.74
+marco = [(-mx + 0.06, 2.74, mz1), (mx - 0.06, 2.74, mz1), (mx, 2.73, mz1 - 0.06), (mx, 2.73, mz0 + 0.05),
+         (mx - 0.06, 2.74, mz0), (-mx + 0.06, 2.74, mz0), (-mx, 2.73, mz0 + 0.05), (-mx, 2.73, mz1 - 0.06), (-mx + 0.06, 2.74, mz1)]
+tubo_curva("marco_parrilla", marco, 0.017, M_CROMO)
+
+# faros hundidos en el guardafangos con su aro de cromo
+for x in (-FARO_X, FARO_X):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=SEG_ESF, ring_count=SEG_ESF // 2, radius=0.1, location=(x, 2.725, FARO_Z))
     f = bpy.context.active_object
-    f.scale = (1, 0.45, 1)
+    f.scale = (1, 0.35, 1)
     f.data.materials.append(M_FARO)
-    # luces de posición bajo los faros
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(x * 0.85, 2.74, 0.58))
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.112, minor_radius=0.018, major_segments=SEG_RUEDA, minor_segments=8,
+                                     location=(x, 2.755, FARO_Z), rotation=(math.pi / 2, 0, 0))
+    bpy.context.active_object.data.materials.append(M_CROMO)
+    # luz de posición bajo el faro
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=SEG_ESF, ring_count=SEG_ESF // 2, radius=0.04, location=(x * 0.93, 2.74, 0.55))
     lp = bpy.context.active_object
-    lp.scale = (0.12, 0.02, 0.05)
+    lp.scale = (1.4, 0.5, 0.8)
     lp.data.materials.append(M_FARO)
+
+# placa delantera bajo el parachoques
+bpy.ops.mesh.primitive_cube_add(size=1, location=(0, 2.84, 0.37))
+pd = bpy.context.active_object
+pd.scale = (0.32, 0.012, 0.11)
+pd.data.materials.append(M_BLANCO)
+
+# limpiaparabrisas
+for x in (-0.38, 0.32):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(x, 1.02, 1.03))
+    lm = bpy.context.active_object
+    lm.scale = (0.42, 0.015, 0.012)
+    lm.rotation_euler = (0.55, 0, 0.12)
+    lm.data.materials.append(M_OSCURO)
 
 # pilotos traseros: cápsulas rojas con aro de cromo al final de los guardafangos (sin aletas)
 for sx in (-1, 1):
@@ -342,8 +398,8 @@ ch.scale = (0.32, 0.015, 0.15)
 ch.data.materials.append(M_BLANCO)
 
 # ------------------------------------------------------------------ ruedas (objetos aparte que giran)
-for nombre, x, y in (("rueda_DI", 0.86, EJES[0]), ("rueda_DD", -0.86, EJES[0]), ("rueda_TI", 0.86, EJES[1]),
-                     ("rueda_TD", -0.86, EJES[1])):
+for nombre, x, y in (("rueda_DI", 0.84, EJES[0]), ("rueda_DD", -0.84, EJES[0]), ("rueda_TI", 0.84, EJES[1]),
+                     ("rueda_TD", -0.84, EJES[1])):
     s = 1 if x > 0 else -1
     bm = bmesh.new()
     # goma: toro aplanado

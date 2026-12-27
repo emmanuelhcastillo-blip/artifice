@@ -9,6 +9,8 @@ uniform float metros = 1.0;
 uniform bool del_mundo = false;
 uniform bool color_vertice = true;
 uniform float textura_fuerza : hint_range(0.0, 1.0) = 0.45;
+// paredes viejas: manchas de humedad, chorreones bajo cornisas y suciedad abajo (0 = nada)
+uniform float manchas : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 pm;
 varying vec3 nm;
@@ -16,6 +18,17 @@ varying vec3 nm;
 void vertex() {
 	pm = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	nm = abs(normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz));
+}
+
+float h21m(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float ruidom(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21m(i), h21m(i + vec2(1.0, 0.0)), f.x), mix(h21m(i + vec2(0.0, 1.0)), h21m(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
 void fragment() {
@@ -35,6 +48,17 @@ void fragment() {
 	vec3 c = color.rgb * t;
 	if (color_vertice) {
 		c *= COLOR.rgb;
+	}
+	if (manchas > 0.0 && nm.y < 0.5) {
+		// coordenada horizontal a lo largo de la pared y altura del mundo
+		float hz = nm.x > nm.z ? pm.z : pm.x;
+		float y = pm.y;
+		float hum = smoothstep(0.5, 0.8, ruidom(vec2(hz * 0.35, y * 0.5)) * 0.65 + ruidom(vec2(hz * 1.4, y * 1.2)) * 0.35);
+		float chorreo = smoothstep(0.62, 0.9, ruidom(vec2(hz * 2.2, y * 0.12))) * smoothstep(0.2, 0.9, fract(y / 3.2));
+		vec3 sucio = c * vec3(0.72, 0.7, 0.66);
+		c = mix(c, sucio, clamp(hum * 0.55 + chorreo * 0.4, 0.0, 1.0) * manchas);
+		// grano fino del repello
+		c *= 0.94 + 0.12 * ruidom(vec2(hz, y) * 18.0) * manchas;
 	}
 	ALBEDO = c;
 	ROUGHNESS = 1.0;

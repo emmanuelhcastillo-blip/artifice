@@ -27,10 +27,15 @@ const GLB_ALMENDRON := "res://recursos/modelos/carros/almendron.glb"
 const GLB_ALMENDRON_LEJOS := "res://recursos/modelos/carros/almendron_lejos.glb"
 const CERCA := 40.0   # a partir de aquí se ve la versión ligera
 const R_RUEDA := 0.36
-## color de cada material del glTF; "pintura" y "techo" los pone cada carro
-const COL_PIEZA := {"vidrio": Color(0.14, 0.19, 0.24), "cromo": Color(0.88, 0.89, 0.92),
-		"goma": Color(0.07, 0.07, 0.08), "banda_blanca": Color(0.95, 0.95, 0.92),
-		"faro": Color(1.0, 0.97, 0.85), "piloto": Color(0.86, 0.1, 0.08), "oscuro": Color(0.05, 0.05, 0.055)}
+## color de cada material del glTF; "pintura" y "techo" los pone cada carro. El alfa es el brillo
+## que lee shaders/carro.gdshader (1 cromo, 0 mate).
+const COL_PIEZA := {"vidrio": Color(0.12, 0.17, 0.22, 0.7), "cromo": Color(0.9, 0.91, 0.94, 1.0),
+		"goma": Color(0.07, 0.07, 0.08, 0.0), "banda_blanca": Color(0.95, 0.95, 0.92, 0.1),
+		"faro": Color(1.0, 0.97, 0.85, 0.6), "piloto": Color(0.86, 0.1, 0.08, 0.5),
+		"oscuro": Color(0.05, 0.05, 0.055, 0.0)}
+const OXIDO := Color(0.5, 0.26, 0.14)
+static var _mat_carro: ShaderMaterial
+static var _mat_sombra: ShaderMaterial
 static var _piezas_cache := {}
 static var _mallas_cache := {}
 const VEL := 5.2
@@ -71,7 +76,8 @@ func _armar() -> void:
 		var techo := Color(0.97, 0.96, 0.92) if almendron and rng.randf() < 0.45 else col
 		var largo := 5.5 if almendron else 4.2
 		var ruedas: Array = []
-		var vis: Node3D = almendron_glb(col, techo, mat, ruedas) if almendron else _malla_capa(_lada(col), mat)
+		var uso := 0.0 if rng.randf() < 0.3 else rng.randf_range(0.25, 0.9)
+		var vis: Node3D = almendron_glb(col, techo, mat, ruedas, uso, rng.randf() * 10.0) if almendron else _malla_capa(_lada(col), mat)
 		var cuerpo := _cuerpo(vis, Vector3(1.98 if almendron else 1.62, 1.48, largo))
 		add_child(cuerpo)
 		carros.append({"cuerpo": cuerpo, "s": _total * k / n + rng.randf() * 3.0, "largo": largo, "ruedas": ruedas})
@@ -81,7 +87,7 @@ func _armar() -> void:
 		add_child(g)
 		_poner(g, Vector2(-137.2, z), Vector2(0, -1))
 	# almendrón parqueado en Milanés, pegado a la acera del parque
-	var p := _cuerpo(almendron_glb(ALMENDRON[2], Color(0.97, 0.96, 0.92), mat, []), Vector3(1.98, 1.48, 5.5))
+	var p := _cuerpo(almendron_glb(ALMENDRON[2], Color(0.97, 0.96, 0.92), mat, [], 0.6, 3.0), Vector3(1.98, 1.48, 5.5))
 	add_child(p)
 	_poner(p, Vector2(-72.0, 72.0), Vector2(1, 0))
 	_baches(rng, mat)
@@ -127,7 +133,7 @@ static func _piezas(ruta: String) -> Dictionary:
 
 
 ## Junta las superficies de una pieza en una sola, con el color de cada material en los vértices.
-static func _malla_pieza(sup: Array, pintura: Color, techo: Color) -> ArrayMesh:
+static func _malla_pieza(sup: Array, pintura: Color, techo: Color, uso := 0.0, semilla := 0.0) -> ArrayMesh:
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
@@ -135,13 +141,28 @@ static func _malla_pieza(sup: Array, pintura: Color, techo: Color) -> ArrayMesh:
 	for s: Array in sup:
 		var a: Array = s[0]
 		var nom: String = s[1]
-		var col: Color = pintura if nom.begins_with("pintura") else (techo if nom.begins_with("techo") else COL_PIEZA.get(nom.get_slice(".", 0), Color(0.5, 0.5, 0.5)))
+		var es_pintura := nom.begins_with("pintura") or nom.begins_with("techo")
+		var col: Color = pintura if nom.begins_with("pintura") else (techo if nom.begins_with("techo") else COL_PIEZA.get(nom.get_slice(".", 0), Color(0.5, 0.5, 0.5, 0.0)))
+		if es_pintura:
+			col.a = lerpf(0.42, 0.12, uso)   # pintura vieja: menos brillo
 		var base := v.size()
 		var sv: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 		v.append_array(sv)
 		n.append_array(a[Mesh.ARRAY_NORMAL])
 		for k in sv.size():
-			c.append(col)
+			var cv := col
+			if es_pintura and uso > 0.0:
+				# uso real: pintura desigual, polvo abajo y algo de óxido en los bajos
+				var q := sv[k]
+				var ruido := sin(q.x * 3.7 + semilla) * sin(q.z * 2.9 + semilla * 1.3) * sin(q.y * 5.1 + semilla * 0.7)
+				var parche := 0.5 + 0.5 * sin(q.z * 1.3 + semilla * 2.1) * sin(q.x * 2.2 + q.y * 3.0)
+				cv = Color(cv.r, cv.g, cv.b, cv.a).darkened(0.08 * uso * (ruido + 1.0)).lerp(cv.lightened(0.15), uso * parche * 0.35)
+				var bajo := clampf((0.62 - q.y) / 0.3, 0.0, 1.0)
+				cv = cv.lerp(Color(0.62, 0.58, 0.52), bajo * uso * 0.35)
+				if ruido > 0.55 - uso * 0.3 and q.y < 0.7:
+					cv = cv.lerp(OXIDO, uso * 0.75)
+				cv.a = col.a
+			c.append(cv)
 		var si: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 		for k in si.size():
 			idx.append(si[k] + base)
@@ -158,7 +179,14 @@ static func _malla_pieza(sup: Array, pintura: Color, techo: Color) -> ArrayMesh:
 
 ## Almendrón del glTF: versión detallada de cerca y ligera de lejos. Las ruedas de la versión
 ## detallada se devuelven en `ruedas` para hacerlas girar.
-static func almendron_glb(col: Color, techo: Color, mat: Material, ruedas: Array) -> Node3D:
+static func material_carro() -> ShaderMaterial:
+	if _mat_carro == null:
+		_mat_carro = ShaderMaterial.new()
+		_mat_carro.shader = load("res://shaders/carro.gdshader")
+	return _mat_carro
+
+
+static func almendron_glb(col: Color, techo: Color, _mat: Material, ruedas: Array, uso := 0.0, semilla := 0.0) -> Node3D:
 	var pivote := Node3D.new()
 	pivote.name = "Almendron"
 	pivote.rotation.y = PI   # el glTF mira a -Z; los carros del juego miran a +Z
@@ -166,14 +194,15 @@ static func almendron_glb(col: Color, techo: Color, mat: Material, ruedas: Array
 		var ruta: String = par[0]
 		var piezas := _piezas(ruta)
 		for nom: String in piezas:
-			var clave := "%s|%s|%s|%s" % [ruta, nom, col.to_html(), techo.to_html()]
+			var es_rueda := nom.begins_with("rueda")
+			var clave := "%s|%s|%s|%s|%.2f|%.1f" % [ruta, nom, col.to_html(), techo.to_html(), 0.0 if es_rueda else uso, 0.0 if es_rueda else semilla]
 			if not _mallas_cache.has(clave):
-				_mallas_cache[clave] = _malla_pieza(piezas[nom]["sup"], col, techo)
+				_mallas_cache[clave] = _malla_pieza(piezas[nom]["sup"], col, techo, 0.0 if es_rueda else uso, semilla)
 			var mi := MeshInstance3D.new()
 			mi.name = nom
 			mi.mesh = _mallas_cache[clave]
 			mi.transform = piezas[nom]["t"]
-			mi.material_override = mat
+			mi.material_override = material_carro()
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mi.visibility_range_begin = par[1]
 			mi.visibility_range_end = par[2]
@@ -195,9 +224,18 @@ func _cuerpo(vis: Node3D, caja: Vector3) -> AnimatableBody3D:
 	b.add_child(cs)
 	# sombra de contacto debajo: dos óvalos que se mueven con el carro
 	var media := caja.z * 0.28
-	MtzSombras.lote(b, [[Vector3(0, 0.05, media), caja.x * 0.62, 0.9, 1.0],
+	var so := MtzSombras.lote(b, [[Vector3(0, 0.05, media), caja.x * 0.62, 0.9, 1.0],
 			[Vector3(0, 0.05, -media), caja.x * 0.62, 0.9, 1.0],
-			[Vector3(0, 0.05, 0), caja.x * 0.6, caja.y * 0.6, 0.8]], 220.0, false)
+			[Vector3(0, 0.05, 0), caja.x * 0.6, caja.y * 0.6, 0.8],
+			# franja muy oscura justo debajo: el carro se apoya en el suelo
+			[Vector3(0, 0.055, 0), caja.x * 0.5, 0.0, 1.0],
+			[Vector3(0, 0.055, media * 0.9), caja.x * 0.5, 0.0, 1.0],
+			[Vector3(0, 0.055, -media * 0.9), caja.x * 0.5, 0.0, 1.0]], 220.0, false)
+	if so:
+		if _mat_sombra == null:
+			_mat_sombra = MtzSombras.material().duplicate()
+			_mat_sombra.set_shader_parameter("fuerza", 0.62)
+		so.material_override = _mat_sombra
 	return b
 
 
@@ -441,7 +479,14 @@ func _baches(rng: RandomNumberGenerator, mat: Material) -> void:
 	var cap := MtzCapa.new()
 	var hueco := Color(0.2, 0.2, 0.21)
 	var borde := Color(0.4, 0.39, 0.37)
-	var parche := Color(0.3, 0.3, 0.31)
+	var parche := Color(0.5, 0.5, 0.52)
+	var hoyos: Array = []
+	var hueco_cap := MtzCapa.new()
+	# baches fijos del tramo de prueba frente a la sede (Milanés y Santa Teresa)
+	for fijo: Vector4 in [Vector4(-117.5, 73.4, 0.6, 1.0), Vector4(-127.0, 74.8, 0.42, 2.5), Vector4(-140.2, 60.0, 0.5, 4.0),
+			Vector4(-109.0, 75.6, 0.35, 5.5)]:
+		hoyos.append(fijo)
+		_hoyo(hueco_cap, Vector2(fijo.x, fijo.y), fijo.z, fijo.w, rng)
 	var s := 3.0
 	while s < _total:
 		var e := _en(s)
@@ -451,14 +496,19 @@ func _baches(rng: RandomNumberGenerator, mat: Material) -> void:
 		var tipo := rng.randf()
 		var q := p + lado * rng.randf_range(-1.6, 1.6)
 		var y := MtzDatos.alt(q.x, q.y) + 0.135
-		if tipo < 0.5:
-			# bache: borde gastado y fondo oscuro
+		if tipo < 0.5 and hoyos.size() < 16:
+			# bache de verdad: el asfalto se recorta y debajo va el hueco con su borde roto
+			var r := rng.randf_range(0.3, 0.75)
+			var sem := rng.randf() * 6.28
+			hoyos.append(Vector4(q.x, q.y, r, sem))
+			_hoyo(hueco_cap, q, r, sem, rng)
+		elif tipo < 0.5:
 			var r := rng.randf_range(0.28, 0.7)
 			_mancha(cap, q, y, r * 1.25, d, rng, borde)
 			_mancha(cap, q, y + 0.004, r, d, rng, hueco)
 		elif tipo < 0.8:
-			var lx := rng.randf_range(0.8, 1.8)
-			var lz := rng.randf_range(1.2, 3.0)
+			var lx := rng.randf_range(0.6, 1.3)
+			var lz := rng.randf_range(0.9, 2.0)
 			var o := Vector3(q.x - _ox, y - 0.002, q.y - _oz)
 			var t3 := Vector3(lado.x, 0, lado.y)
 			var n3 := Vector3(d.x, 0, d.y)
@@ -468,6 +518,22 @@ func _baches(rng: RandomNumberGenerator, mat: Material) -> void:
 			var dd := cap.punto(o - t3 * lx * 0.5 + n3 * lz * 0.5, Vector3.UP, parche, Vector2.ZERO)
 			cap.quad_n(a, b, cc, dd, Vector3.UP)
 		s += rng.randf_range(5.0, 12.0)
+	var asf: ShaderMaterial = MtzMat.m.get("asfalto")
+	if asf and not hoyos.is_empty():
+		var arr := PackedVector4Array()
+		arr.resize(16)
+		for k in hoyos.size():
+			arr[k] = hoyos[k]
+		asf.set_shader_parameter("baches", arr)
+		asf.set_shader_parameter("n_baches", hoyos.size())
+		var mh := MeshInstance3D.new()
+		var amh := ArrayMesh.new()
+		amh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, hueco_cap.arrays())
+		mh.mesh = amh
+		mh.material_override = MtzMat.comic(null, 1.0, Color(1, 1, 1))
+		mh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mh.name = "Baches"
+		add_child(mh)
 	if cap.vacia():
 		return
 	var mi := MeshInstance3D.new()
@@ -477,6 +543,63 @@ func _baches(rng: RandomNumberGenerator, mat: Material) -> void:
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+
+
+## Hueco de un bache bajo el asfalto recortado: borde de asfalto roto que cae, paredes de
+## base de piedra, fondo de tierra y piedras sueltas, a veces con un charco.
+func _hoyo(cap: MtzCapa, q: Vector2, r: float, sem: float, rng: RandomNumberGenerator) -> void:
+	var y := MtzDatos.alt(q.x, q.y)
+	var n := 22
+	var prof := rng.randf_range(0.07, 0.11)
+	var top := y + 0.13
+	var fondo := top - prof
+	var asf := Color(0.42, 0.42, 0.43)
+	var base := Color(0.46, 0.4, 0.33)
+	var tierra := Color(0.3, 0.26, 0.21)
+	var agua := rng.randf() < 0.35
+	var anillos := [[1.08, top + 0.004, asf], [0.98, top - 0.012, asf * 0.8], [0.9, top - prof * 0.55, base],
+			[0.72, fondo, tierra]]
+	var o := Vector3(q.x - _ox, 0, q.y - _oz)
+	var ids: Array = []
+	for an: Array in anillos:
+		var fila := []
+		for k in n:
+			var a := TAU * k / n
+			var rr := r * (1.0 + 0.22 * sin(a * 3.0 + sem) + 0.12 * sin(a * 5.0 + sem * 2.3) + 0.06 * sin(a * 9.0 + sem * 4.1))
+			rr *= float(an[0]) * (1.0 + (rng.randf() - 0.5) * 0.06)
+			var p := o + Vector3(cos(a) * rr, float(an[1]) - y + y, sin(a) * rr)
+			var col: Color = an[2]
+			col = col.darkened(rng.randf() * 0.12)
+			fila.append(cap.punto(p, Vector3.UP, col, Vector2.ZERO))
+		ids.append(fila)
+	for f in anillos.size() - 1:
+		for k in n:
+			var a0: int = ids[f][k]
+			var a1: int = ids[f][(k + 1) % n]
+			var b1: int = ids[f + 1][(k + 1) % n]
+			var b0: int = ids[f + 1][k]
+			var nor := (cap.v[a0] - cap.v[b0]).normalized()
+			cap.quad_n(a0, a1, b1, b0, (Vector3(cap.v[b0].x - o.x, 0, cap.v[b0].z - o.z).normalized() * -0.6 + Vector3.UP).normalized() if nor.y > 0.0 else Vector3.UP)
+	# fondo
+	var cen := cap.punto(o + Vector3(0, fondo - 0.005, 0), Vector3.UP, tierra * 0.85, Vector2.ZERO)
+	for k in n:
+		cap.tri_n(cen, ids[3][k], ids[3][(k + 1) % n], Vector3.UP)
+	if agua:
+		var ag := Color(0.2, 0.26, 0.32)
+		var c2 := cap.punto(o + Vector3(0, fondo + 0.02, 0), Vector3.UP, ag, Vector2.ZERO)
+		var fila2 := []
+		for k in n:
+			var a := TAU * k / n
+			fila2.append(cap.punto(o + Vector3(cos(a) * r * 0.62, fondo + 0.02, sin(a) * r * 0.55), Vector3.UP, ag.lightened(0.1), Vector2.ZERO))
+		for k in n:
+			cap.tri_n(c2, fila2[k], fila2[(k + 1) % n], Vector3.UP)
+	# piedras sueltas en el fondo y trozos de asfalto en el borde
+	for k in rng.randi_range(5, 10):
+		var a := rng.randf() * TAU
+		var d := rng.randf() * r * (0.7 if k % 3 else 1.15)
+		var hh := fondo + 0.012 if d < r * 0.75 else top + 0.005
+		var t := rng.randf_range(0.025, 0.06)
+		MtzModelos._caja(cap, o + Vector3(cos(a) * d, hh, sin(a) * d), Vector3(t, t * 0.6, t * 0.8), (base if d < r * 0.75 else asf).darkened(rng.randf() * 0.2))
 
 
 func _mancha(cap: MtzCapa, q: Vector2, y: float, r: float, d: Vector2, rng: RandomNumberGenerator, col: Color) -> void:

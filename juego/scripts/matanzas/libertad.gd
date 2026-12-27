@@ -6,12 +6,21 @@ extends RefCounted
 const BANCO := "res://recursos/modelos/painted_wooden_bench/painted_wooden_bench.gltf"
 
 
-static func montar(raiz: Node3D, origen: Vector3) -> void:
+## El parque y su acera quedan a la altura de las aceras de la ciudad (0,22 m sobre el terreno),
+## 12 cm por encima de donde estaban: todo lo del parque cuelga de un nodo subido esa altura.
+const SUBIDA := 0.12
+
+
+static func montar(tesela: Node3D, origen: Vector3) -> void:
 	var d := MtzDatos.libertad
 	if d.is_empty():
 		return
 	var ox := origen.x
 	var oz := origen.z
+	var raiz := Node3D.new()
+	raiz.name = "ParqueLibertad"
+	raiz.position.y = SUBIDA
+	tesela.add_child(raiz)
 	var centro := Vector2(-88.3, 32.2)
 	# senderos de losa
 	var losa := MtzCapa.new()
@@ -89,7 +98,10 @@ static func montar(raiz: Node3D, origen: Vector3) -> void:
 	MtzSombras.lote(raiz, sombras, 200.0)
 	# piso de losas claras en todo el parque, menos los cuatro canteros de césped
 	var canteros: Array = d.get("canteros", [])
-	_piso(raiz, d.get("plaza", {}).get("borde", []), ox, oz, canteros)
+	_piso(raiz, d.get("manzana", d.get("plaza", {}).get("borde", [])), ox, oz, canteros)
+	_conten(tesela, d.get("manzana", []), ox, oz)
+	# tramo de prueba frente a la sede: basura, hojas, papeleras, hierba, arbustos y señales
+	MtzDetalles.montar(tesela, raiz, d, ox, oz)
 	# canteros: césped, bordillo blanco y baranda baja de hierro negro en celosía
 	# (video «Cuba en 360» del parque que mandó Emmanuel, 27 dic. 2026)
 	_canteros(raiz, canteros, ox, oz)
@@ -98,7 +110,7 @@ static func montar(raiz: Node3D, origen: Vector3) -> void:
 	# gente en el parque
 	MtzPersonas.montar(raiz, d, ox, oz)
 	# carros dando la vuelta al parque, guaguas paradas y baches
-	MtzCarros.montar(raiz, ox, oz)
+	MtzCarros.montar(tesela, ox, oz)
 	# Leda y el cisne: pedestal bajo dentro de su fuente (sin foto de cerca todavía)
 	for e in d.get("estatuas", []):
 		if str(e.get("nombre", "")).begins_with("Leda"):
@@ -432,18 +444,103 @@ static func _piso(raiz: Node3D, borde: Array, ox: float, oz: float, canteros := 
 					if Geometry2D.is_point_in_polygon(cel, ct):
 						libre = false
 						break
-			if libre:
+			var celda := PackedVector2Array([Vector2(x, z), Vector2(x + paso, z), Vector2(x + paso, z + paso), Vector2(x, z + paso)])
+			var dentro := 0
+			for q in celda:
+				if Geometry2D.is_point_in_polygon(q, poli):
+					dentro += 1
+			if libre and dentro == 4:
 				var a := cap.punto(Vector3(x - ox, MtzDatos.alt(x, z) + 0.1, z - oz), Vector3.UP, col, Vector2(x, z))
 				var b := cap.punto(Vector3(x + paso - ox, MtzDatos.alt(x + paso, z) + 0.1, z - oz), Vector3.UP, col, Vector2(x + paso, z))
 				var c := cap.punto(Vector3(x + paso - ox, MtzDatos.alt(x + paso, z + paso) + 0.1, z + paso - oz), Vector3.UP, col, Vector2(x + paso, z + paso))
 				var dd := cap.punto(Vector3(x - ox, MtzDatos.alt(x, z + paso) + 0.1, z + paso - oz), Vector3.UP, col, Vector2(x, z + paso))
 				cap.quad_n(a, b, c, dd, Vector3.UP)
+			elif dentro > 0 or Geometry2D.is_point_in_polygon(cel, poli) or _cruza(celda, poli):
+				# celda del borde: se recorta justo por el borde de la manzana, sin dientes
+				for trozo: PackedVector2Array in Geometry2D.intersect_polygons(celda, poli):
+					if Geometry2D.is_polygon_clockwise(trozo):
+						continue
+					var tri := Geometry2D.triangulate_polygon(trozo)
+					for k in range(0, tri.size(), 3):
+						var ids := []
+						for m in 3:
+							var q: Vector2 = trozo[tri[k + m]]
+							ids.append(cap.punto(Vector3(q.x - ox, MtzDatos.alt(q.x, q.y) + 0.1, q.y - oz), Vector3.UP, col, q))
+						cap.tri_n(ids[0], ids[1], ids[2], Vector3.UP)
 			z += paso
 		x += paso
 	if cap.vacia():
 		return
 	var mi := _malla_capa(raiz, cap, MtzMat.m["plaza"], false)
 	mi.name = "PisoParque"
+	# el piso se pisa: colisión con las mismas caras (sube con el parque)
+	var cuerpo := StaticBody3D.new()
+	cuerpo.name = "PisoParqueColision"
+	var cs := CollisionShape3D.new()
+	var forma := ConcavePolygonShape3D.new()
+	forma.set_faces(cap.caras())
+	cs.shape = forma
+	cuerpo.add_child(cs)
+	raiz.add_child(cuerpo)
+
+
+static func _cruza(celda: PackedVector2Array, poli: PackedVector2Array) -> bool:
+	for k in poli.size():
+		if Geometry2D.is_point_in_polygon(poli[k], celda):
+			return true
+	return false
+
+
+## Contén alrededor de la manzana del parque: cara de 13 cm hacia la calle, pintada de amarillo
+## con desconchones grises, y una piedra de borde clara encima (fotos del Palacio, nov. 2026).
+static func _conten(raiz: Node3D, manzana: Array, ox: float, oz: float) -> void:
+	if manzana.size() < 3:
+		return
+	var cap := MtzCapa.new()
+	var poli := PackedVector2Array()
+	for q in manzana:
+		poli.append(Vector2(q[0], q[1]))
+	if Geometry2D.is_polygon_clockwise(poli):
+		poli.reverse()
+	var n := poli.size()
+	var amarillo := Color(0.93, 0.76, 0.2)
+	var gris := Color(0.72, 0.71, 0.68)
+	var piedra := Color(0.88, 0.87, 0.83)
+	var arriba := 0.1 + SUBIDA + 0.005
+	for k in n:
+		var a := poli[k]
+		var b := poli[(k + 1) % n]
+		var l := a.distance_to(b)
+		if l < 0.05:
+			continue
+		var dir := (b - a) / l
+		var fuera := Vector2(dir.y, -dir.x)   # polígono antihorario: la calle queda a la derecha
+		var pasos := maxi(1, ceili(l / 0.8))
+		for t in pasos:
+			var p0 := a.lerp(b, float(t) / pasos)
+			var p1 := a.lerp(b, float(t + 1) / pasos)
+			var y0 := MtzDatos.alt(p0.x, p0.y)
+			var y1 := MtzDatos.alt(p1.x, p1.y)
+			var h := MtzTesela.hash2(p0.x, p0.y, 41)
+			var cara := amarillo if h > 0.18 else gris
+			cara = cara.darkened(0.06 * MtzTesela.hash2(p0.x, p0.y, 42))
+			var nf := Vector3(fuera.x, 0, fuera.y)
+			var q0 := cap.punto(Vector3(p0.x - ox, y0 + 0.06, p0.y - oz), nf, cara, Vector2.ZERO)
+			var q1 := cap.punto(Vector3(p1.x - ox, y1 + 0.06, p1.y - oz), nf, cara, Vector2.ZERO)
+			var q2 := cap.punto(Vector3(p1.x - ox, y1 + arriba, p1.y - oz), nf, cara, Vector2.ZERO)
+			var q3 := cap.punto(Vector3(p0.x - ox, y0 + arriba, p0.y - oz), nf, cara, Vector2.ZERO)
+			cap.quad_n(q0, q1, q2, q3, nf)
+			# piedra del borde: franja clara de 16 cm, una pieza por tramo, con su junta
+			var i0 := p0 - fuera * 0.16
+			var i1 := p1 - fuera * 0.16
+			var pc := piedra.darkened(0.08 * MtzTesela.hash2(p0.x, p0.y, 43))
+			var s0 := cap.punto(Vector3(p0.x - ox, y0 + arriba + 0.004, p0.y - oz), Vector3.UP, pc, Vector2.ZERO)
+			var s1 := cap.punto(Vector3(p1.x - ox, y1 + arriba + 0.004, p1.y - oz), Vector3.UP, pc, Vector2.ZERO)
+			var s2 := cap.punto(Vector3(i1.x - ox, y1 + arriba + 0.004, i1.y - oz), Vector3.UP, pc, Vector2.ZERO)
+			var s3 := cap.punto(Vector3(i0.x - ox, y0 + arriba + 0.004, i0.y - oz), Vector3.UP, pc, Vector2.ZERO)
+			cap.quad_n(s0, s3, s2, s1, Vector3.UP)
+	var mi := _malla_capa(raiz, cap, MtzMat.comic(null, 1.0, Color(1, 1, 1)), false)
+	mi.name = "ContenParque"
 
 
 
