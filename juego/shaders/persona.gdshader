@@ -11,6 +11,8 @@ uniform vec4 zapatos : source_color = vec4(0.12, 0.12, 0.12, 1.0);
 uniform vec4 pelo : source_color = vec4(0.08, 0.06, 0.05, 1.0);
 uniform bool short = false;      // pantorrilla al aire
 uniform bool manga_larga = false;
+uniform int estampado = 0;        // 0 lisa, 1 rayas, 2 cuadros, 3 rayas finas de pie, 4 lunares, 5 pullover con letrero
+uniform vec4 camisa2 : source_color = vec4(0.95, 0.95, 0.95, 1.0);
 
 // la parte del cuerpo va sin interpolar: entre dos partes no aparecen colores intermedios
 varying flat float parte;
@@ -99,8 +101,27 @@ void fragment() {
 		r = reposo.y > hl ? 5 : 0;
 	}
 	vec3 c = piel.rgb;
-	if (r == 1) {
+	if (r == 1 || (r == 6 && manga_larga)) {
 		c = camisa.rgb;
+		vec2 q = reposo.xy;
+		float m = 0.0;
+		if (estampado == 1) {
+			m = step(0.5, fract(q.y * 14.0));
+		} else if (estampado == 2) {
+			m = max(step(0.6, fract(q.y * 11.0)), step(0.6, fract((q.x + reposo.z) * 11.0))) * 0.7;
+		} else if (estampado == 3) {
+			m = step(0.78, fract((q.x + reposo.z * 0.5) * 30.0));
+		} else if (estampado == 4) {
+			vec2 g = fract(vec2(q.x * 18.0 + reposo.z * 18.0, q.y * 18.0)) - 0.5;
+			m = 1.0 - step(0.18, length(g));
+		} else if (estampado == 5) {
+			// franja de letrero en el pecho
+			m = step(1.24, q.y) * step(q.y, 1.32) * step(abs(q.x), 0.09) * step(0.0, reposo.z);
+		}
+		c = mix(c, camisa2.rgb, m);
+		if (r == 6) {
+			r = 1;
+		}
 	} else if (r == 2) {
 		c = pantalon.rgb;
 	} else if (r == 3) {

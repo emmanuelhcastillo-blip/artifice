@@ -83,6 +83,25 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 			p["estado"] = "habla"
 			_anim(p, "Idle_Talking" if lado > 0 else "Idle", rng.randf_range(0.9, 1.1))
 			gente.append(p)
+	# corrillo de cuatro en la esquina frente a la sede y dos esperando la guagua en Santa Teresa
+	var corros := [[Vector2(-127.5, 63.8), 4, 0.75], [Vector2(-134.6, 31.0), 2, 0.6]]
+	for cr: Array in corros:
+		var cen2: Vector2 = cr[0]
+		var cuantos: int = cr[1]
+		for i in cuantos:
+			var ang := TAU * i / cuantos + rng.randf_range(-0.25, 0.25)
+			var q := cen2 + Vector2(cos(ang), sin(ang)) * float(cr[2])
+			var p := _nueva(escena, shader)
+			var n: Node3D = p["nodo"]
+			n.position = Vector3(q.x - ox, MtzDatos.alt(q.x, q.y) + 0.12, q.y - oz)
+			var mira := (cen2 - q).normalized()
+			n.rotation.y = atan2(mira.x, mira.y)
+			p["estado"] = "habla"
+			_anim(p, "Idle_Talking" if i % 2 == 0 else "Idle", rng.randf_range(0.85, 1.15))
+			gente.append(p)
+
+
+var _ultima_camisa := -1
 
 
 func _nueva(escena: PackedScene, shader: Shader) -> Dictionary:
@@ -92,7 +111,15 @@ func _nueva(escena: PackedScene, shader: Shader) -> Dictionary:
 	mat.shader = shader
 	var mujer := rng.randf() < 0.5
 	mat.set_shader_parameter("piel", PIELES[rng.randi() % PIELES.size()])
-	mat.set_shader_parameter("camisa", ROPA[rng.randi() % ROPA.size()])
+	# camisas distintas seguidas: nunca el mismo color que la persona anterior
+	var ic := rng.randi() % ROPA.size()
+	if ic == _ultima_camisa:
+		ic = (ic + 1 + rng.randi() % (ROPA.size() - 1)) % ROPA.size()
+	_ultima_camisa = ic
+	mat.set_shader_parameter("camisa", ROPA[ic])
+	var est := rng.randi() % 9
+	mat.set_shader_parameter("estampado", est if est <= 5 else 0)
+	mat.set_shader_parameter("camisa2", ROPA[(ic + 3 + rng.randi() % 3) % ROPA.size()].lerp(Color.WHITE, 0.3))
 	mat.set_shader_parameter("pantalon", PANTALON[rng.randi() % PANTALON.size()])
 	mat.set_shader_parameter("pelo", PELO[rng.randi() % PELO.size()])
 	mat.set_shader_parameter("cejas_alto", rng.randf_range(-1.0, 1.0))
