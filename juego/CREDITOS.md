@@ -31,3 +31,17 @@ Todo lo de abajo tiene licencia CC0 (dominio público) salvo que se diga otra co
 
 - Texturas nuevas de **Poly Haven** (CC0 1.0): coral_fort_wall_02 (piedra coralina) y castle_brick_02_red (ladrillo a la vista), juntas en recursos/texturas/piedra_ladrillo. Las puertas de tablones y los paneles prefabricados se dibujan en el shader, sin textura.
 - Reja blanca del monumento a Martí modelada a partir de la foto y la nota de *Girón* «Parque de La Libertad: Una transformación necesaria en Matanzas» (4 de septiembre de 2018), usada solo como referencia, sin copiar la imagen al juego.
+
+## Palacio de Gobierno (fachada al Parque de la Libertad)
+
+- Modelado a mano en código (`scripts/matanzas/fachadas.gd`), sin texturas de fotos.
+- Referencia de modelado únicamente: fotos de @vladimirmf en Hive, «Matanzas en 100 miradas #27»,
+  publicadas el 28 de noviembre de 2026. No se copia ninguna foto dentro del juego.
+- Catálogo de fuentes de Emmanuel en su Drive («ARTÍFICE · Fototeca de Matanzas actual» y la carpeta
+  con la lista de 136 videos y sus miniaturas), usado solo para ver colores y proporciones.
+
+## Estilo cómic
+
+- Luz en dos tonos con sombra fría (`shaders/comic.gdshaderinc`), escrita para este juego siguiendo la
+  idea de luz por bandas en `light()` de la plantilla `toon.gdshader` de haxqer/godot-skill (licencia MIT).
+- Filetes de tinta de puertas, ventanas, cornisas y arcos dibujados en el propio sombreador de fachadas.

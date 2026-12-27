@@ -117,18 +117,12 @@ const C_MONU := Vector2(-88.25, 33.15)
 const MARTI := Vector2(-88.29, 32.23)
 const LIBERTAD := Vector2(-88.27, 35.09)
 const PED := Vector2(-88.28, 32.4)
-static var _mat_piedra: StandardMaterial3D
+static var _mat_piedra: ShaderMaterial
 
 
-static func _piedra() -> StandardMaterial3D:
+static func _piedra() -> ShaderMaterial:
 	if _mat_piedra == null:
-		_mat_piedra = StandardMaterial3D.new()
-		_mat_piedra.albedo_texture = load("res://recursos/texturas/acera/color.jpg")
-		_mat_piedra.vertex_color_use_as_albedo = true
-		_mat_piedra.uv1_triplanar = true
-		_mat_piedra.uv1_scale = Vector3.ONE * 0.5
-		_mat_piedra.roughness = 0.85
-		_mat_piedra.albedo_color = Color(1.3, 1.3, 1.3)
+		_mat_piedra = MtzMat.comic(load("res://recursos/texturas/acera/color.jpg"), 2.0, Color(1.05, 1.05, 1.05), true)
 	return _mat_piedra
 
 
@@ -182,14 +176,15 @@ static func _monumento(raiz: Node3D, ox: float, oz: float) -> void:
 		ys = maxf(ys, MtzDatos.alt(C_MONU.x + sin(a) * 6.0, C_MONU.y + cos(a) * 6.0))
 	var o := Vector3(C_MONU.x - ox, ys, C_MONU.y - oz)
 	var crema := Color(1.0, 0.96, 0.89)
-	var salmon := Color(0.95, 0.6, 0.48)
-	var terracota := Color(0.82, 0.36, 0.27)
+	var salmon := Color(0.93, 0.91, 0.86)  # escalones blancos (miniaturas de video 2025-2026)
+	var terracota := Color(0.86, 0.83, 0.76)  # bordillo claro, como en las fotos de 2023-2026
 	var losa := Color(0.95, 0.93, 0.9)
-	var granito := Color(0.9, 0.86, 0.8)
+	# piedra clara y cálida del pedestal (foto de Girón 2018): beige, no gris
+	var granito := Color(0.86, 0.76, 0.6)
 	var ALTO := 0.72
 	var cap := MtzCapa.new()
 	var huecos := [[0.0, 2.35], [PI, 2.35]]
-	# bordillo rojo del cantero de césped y plataforma redonda con escaleras al norte y al sur
+	# bordillo claro del cantero de césped y plataforma redonda con escaleras al norte y al sur
 	_anillo_muro(cap, o, 10.25, 10.45, -0.3, 0.24, terracota, huecos)
 	_anillo_muro(cap, o, 0.0, 6.0, -0.4, ALTO, crema, huecos)
 	_anillo_muro(cap, o, 5.75, 6.12, ALTO, ALTO + 0.1, crema * 1.03, huecos)
@@ -211,19 +206,19 @@ static func _monumento(raiz: Node3D, ox: float, oz: float) -> void:
 	# pedestal de granito: tres gradas, plinto, dado con el nombre y cornisa
 	var op := Vector3(PED.x - ox, ys + ALTO, PED.y - oz)
 	# medidas tomadas de las fotos: el pedestal alto (3,8 m) domina el parque y Martí mide 2,5 m
-	var gr := [[5.2, 7.2], [4.6, 6.6], [4.0, 6.0]]
+	var gr := [[4.4, 6.4], [3.7, 5.6], [3.0, 4.8]]
 	var y := 0.0
 	for g in gr:
 		var hx: float = g[0] * 0.5
 		var hz: float = g[1] * 0.5
 		MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -hx, hx, y, y + 0.3, 0.9 - hz, 0.9 + hz, granito * (0.97 + y * 0.04))
 		y += 0.3
-	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.35, 1.35, y, y + 1.1, -1.5, 1.2, granito)
-	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.47, 1.47, y + 1.1, y + 1.24, -1.62, 1.32, granito * 1.04)
+	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.05, 1.05, y, y + 1.1, -1.2, 0.95, granito)
+	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.17, 1.17, y + 1.1, y + 1.24, -1.32, 1.07, granito * 1.04)
 	var ydado := y + 1.24
-	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -0.98, 0.98, ydado, ydado + 1.45, -1.13, 0.83, granito * 0.98)
-	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.15, 1.15, ydado + 1.45, ydado + 1.62, -1.3, 1.0, granito * 1.05)
-	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -1.05, 1.05, ydado + 1.62, ydado + 1.72, -1.2, 0.9, granito)
+	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -0.74, 0.74, ydado, ydado + 1.45, -0.87, 0.6, granito * 0.98)
+	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -0.9, 0.9, ydado + 1.45, ydado + 1.62, -1.03, 0.76, granito * 1.05)
+	MtzFachadas._caja(cap, op, Vector3.RIGHT, Vector3.BACK, -0.8, 0.8, ydado + 1.62, ydado + 1.72, -0.93, 0.66, granito)
 	var ytope := ydado + 1.72
 	_malla_capa(raiz, cap, _piedra())
 	# reja blanca de hierro alrededor de la plataforma: se puso en la remodelación de 2018 para
@@ -234,7 +229,7 @@ static func _monumento(raiz: Node3D, ox: float, oz: float) -> void:
 	var blanco := Color(0.95, 0.95, 0.93)
 	var RR := 5.88
 	var yb := ALTO + 0.02
-	var HR := 1.15
+	var HR := 0.92
 	var nseg := 96
 	for k in nseg:
 		var a0 := TAU * k / nseg
@@ -257,10 +252,7 @@ static func _monumento(raiz: Node3D, ox: float, oz: float) -> void:
 			MtzFachadas._caja(reja, p0, tt, nn, -0.045, 0.045, yb - 0.02, yb + HR + 0.14, -0.045, 0.045, blanco)
 			MtzFachadas._caja(reja, p0, tt, nn, -0.06, 0.06, yb + HR + 0.14, yb + HR + 0.2, -0.06, 0.06, blanco)
 	_anillo_muro(choque_reja, o, RR - 0.04, RR + 0.04, ALTO, ALTO + 1.3, blanco)
-	var hierro := StandardMaterial3D.new()
-	hierro.vertex_color_use_as_albedo = true
-	hierro.roughness = 0.42
-	hierro.metallic = 0.25
+	var hierro := MtzMat.comic(null, 1.0, Color(0.92, 0.92, 0.92))
 	_malla_capa(raiz, reja, hierro)
 	# césped y setos alrededor de la plataforma
 	var verde := MtzCapa.new()
@@ -286,14 +278,11 @@ static func _monumento(raiz: Node3D, ox: float, oz: float) -> void:
 	nombre.outline_size = 0
 	nombre.shaded = true
 	nombre.double_sided = false
-	nombre.position = op + Vector3(0, ydado + 1.1, 0.835)
+	nombre.position = op + Vector3(0, ydado + 1.1, 0.605)
 	raiz.add_child(nombre)
 	# estatuas de bronce
-	var bronce := StandardMaterial3D.new()
-	bronce.albedo_color = Color(0.3, 0.36, 0.3)
-	bronce.metallic = 0.35
-	bronce.roughness = 0.5
-	var est := [["marti", MARTI, ys + ALTO + ytope, 2.5 / 2.25], ["libertad", LIBERTAD, ys + ALTO + 0.9, 2.4 / 2.1]]
+	var bronce := MtzMat.comic(null, 1.0, Color(0.34, 0.42, 0.35), false, false)
+	var est := [["marti", MARTI, ys + ALTO + ytope, 2.5 / 2.25], ["libertad", LIBERTAD, ys + ALTO + 1.15, 2.4 / 2.1]]
 	for e in est:
 		var ruta := "res://recursos/modelos/estatuas/estatua_%s.res" % e[0]
 		if not ResourceLoader.exists(ruta):
@@ -324,17 +313,12 @@ static func _monumento(raiz: Node3D, ox: float, oz: float) -> void:
 	cuerpo.add_child(cs2)
 
 
-static var _mat_cesped: StandardMaterial3D
+static var _mat_cesped: ShaderMaterial
 
 
-static func _cesped() -> StandardMaterial3D:
+static func _cesped() -> ShaderMaterial:
 	if _mat_cesped == null:
-		_mat_cesped = StandardMaterial3D.new()
-		_mat_cesped.albedo_texture = load("res://recursos/texturas/hierba/color.jpg")
-		_mat_cesped.vertex_color_use_as_albedo = true
-		_mat_cesped.uv1_triplanar = true
-		_mat_cesped.uv1_scale = Vector3.ONE * 0.35
-		_mat_cesped.roughness = 0.95
+		_mat_cesped = MtzMat.comic(load("res://recursos/texturas/hierba/color.jpg"), 2.8, Color.WHITE, true)
 	return _mat_cesped
 
 

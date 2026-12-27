@@ -12,17 +12,22 @@ static func _t(nombre: String, mapa: String) -> Texture2D:
 	return load(TEX + nombre + "/" + mapa + ".jpg")
 
 
-static func _std(nombre: String, metros: float, rugosidad := 1.0) -> StandardMaterial3D:
-	var s := StandardMaterial3D.new()
-	s.albedo_texture = _t(nombre, "color")
-	s.vertex_color_use_as_albedo = true
-	s.normal_enabled = true
-	s.normal_texture = _t(nombre, "normal")
-	s.roughness_texture = _t(nombre, "rugosidad")
-	s.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
-	s.roughness = rugosidad
-	s.uv1_scale = Vector3.ONE / metros
-	s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+static func _std(nombre: String, metros: float, _rugosidad := 1.0) -> ShaderMaterial:
+	return comic(_t(nombre, "color"), metros)
+
+
+## Material común en estilo cómic (ver shaders/comic_std.gdshader).
+static func comic(tex: Texture2D, metros := 1.0, col := Color.WHITE, del_mundo := false,
+		con_vertice := true, fuerza := 0.45) -> ShaderMaterial:
+	var s := ShaderMaterial.new()
+	s.shader = load("res://shaders/comic_std.gdshader")
+	if tex != null:
+		s.set_shader_parameter("textura", tex)
+	s.set_shader_parameter("color", col)
+	s.set_shader_parameter("metros", metros)
+	s.set_shader_parameter("del_mundo", del_mundo)
+	s.set_shader_parameter("color_vertice", con_vertice)
+	s.set_shader_parameter("textura_fuerza", fuerza)
 	return s
 
 
@@ -65,12 +70,10 @@ static func preparar() -> void:
 	m["acera"] = _std("acera", 2.0)
 	m["puente"] = _std("acera", 4.0)
 	var via := _std("tierra", 2.0)
-	via.albedo_color = Color(0.62, 0.58, 0.55)
+	via.set_shader_parameter("color", Color(0.62, 0.58, 0.55))
 	m["via"] = via
 	m["azotea"] = _std("azotea", 4.0)
 
-	var liso := StandardMaterial3D.new()
-	liso.vertex_color_use_as_albedo = true
-	liso.roughness = 0.75
+	var liso := comic(null, 1.0, Color(0.8, 0.8, 0.8))
 	m["liso"] = liso
 	listo = true

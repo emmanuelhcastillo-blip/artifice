@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled;
+#include "res://shaders/comic.gdshaderinc"
 // Palmas reales y árboles: hojas recortadas en el shader (sin texturas) y viento suave.
 // COLOR.a: 1 = tronco, 0 = penca de palma, 0.5 = racimo de hojas.
 varying float modo;

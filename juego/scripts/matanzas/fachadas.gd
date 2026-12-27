@@ -23,8 +23,12 @@ const SPEC := {
 	"Hotel Velazco": {"color": "eec35a", "alto": 11.5, "estilo": "colonial", "balcon": true,
 		"balaustrada": true, "cornisa": true, "persiana": "2f6b45"},
 	# dos plantas con portales de arcos hacia el parque (estereoscopia de 1899)
-	"Palacio de Gobierno": {"color": "ece7da", "alto": 11.0, "estilo": "colonial", "arcos": true,
-		"portales": true, "cornisa": true},
+	# fotos propias de @vladimirmf en Hive, 28 nov. 2026 (solo como referencia de modelado):
+	# portal de arcos de medio punto en toda la planta baja, pilares crema con zócalo rojo y
+	# almohadillado, paredes del portal ocre, ventanas altas con balcón de hierro arriba,
+	# cornisa con dentículos y frontón central con el reloj
+	"Palacio de Gobierno": {"color": "e9e3d3", "alto": 13.0, "estilo": "colonial",
+		"palacio": true},
 	# tres plantas de los años cincuenta, verde menta con marcos verdes y planta baja de mármol
 	# gris (foto 5980956413)
 	"PCC Provincial": {"color": "bfe2cf", "alto": 11.0, "estilo": "moderno", "cornisa": true},
@@ -36,17 +40,21 @@ static func buscar(nombre: String) -> Dictionary:
 
 
 ## Relieve 3D en las paredes que dan al parque: cornisa, balcón, balaustrada, pilastras, portales.
+## Devuelve true cuando la fachada entera se hizo aquí y la pared común no se dibuja.
 static func relieve(capa: MtzCapa, s: Dictionary, p: Vector2, q: Vector2, nor: Vector3,
-		base: float, h: float, ox: float, oz: float) -> void:
+		base: float, h: float, ox: float, oz: float) -> bool:
 	var l := p.distance_to(q)
 	if l < 5.0:
-		return
+		return false
 	var medio := (p + q) * 0.5
 	var hacia := (PARQUE - medio).normalized()
 	if Vector2(nor.x, nor.z).dot(hacia) < 0.35:
-		return
+		return false
 	var t := Vector3(q.x - p.x, 0, q.y - p.y) / l
 	var o := Vector3(p.x - ox, base, p.y - oz)
+	if s.get("palacio", false) and l > 30.0:
+		palacio(capa, o, t, nor, l, h)
+		return true
 	var blanco := Color(0.93, 0.91, 0.86)
 	var hierro := Color(0.08, 0.08, 0.085)
 	var hp := clampf(h * 0.45, 3.8, 6.0) if s["estilo"] == "colonial" else clampf(h * 0.52, 3.8, 4.8)
@@ -96,6 +104,8 @@ static func relieve(capa: MtzCapa, s: Dictionary, p: Vector2, q: Vector2, nor: V
 			_caja(capa, o, t, nor, x - 0.42, x + 0.42, 0.0, 0.4, 2.5, 3.34, blanco * 0.9)
 		_caja(capa, o, t, nor, 0.0, l, hp - 0.45, hp + 0.15, 0.0, 3.34, Color(s["color"]))
 
+	return false
+
 
 ## Caja alineada con la pared: de x0 a x1 a lo largo, de y0 a y1 en alto, de d0 a d1 hacia fuera.
 static func _caja(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: float, x1: float,
@@ -121,3 +131,235 @@ static func _cara(capa: MtzCapa, a: Vector3, b: Vector3, cc: Vector3, d: Vector3
 	var ic := capa.punto(cc, nor, col, Vector2.ZERO)
 	var id := capa.punto(d, nor, col, Vector2.ZERO)
 	capa.quad_n(ia, ib, ic, id, nor)
+
+
+const CREMA := Color(0.91, 0.885, 0.82)
+const OCRE := Color(0.9, 0.7, 0.36)
+const ROJO := Color(0.66, 0.2, 0.15)
+const MADERA := Color(0.33, 0.19, 0.12)
+const TINTA := Color(0.07, 0.06, 0.08)
+const HIERRO := Color(0.06, 0.06, 0.065)
+
+
+## Palacio de Gobierno: la fachada al parque completa, con el portal de arcos hueco de verdad.
+## x a lo largo de la pared, y desde la acera, d hacia el parque (el portal queda hacia dentro).
+static func palacio(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float, h: float) -> void:
+	var cw := 1.3                       # pilastra de esquina almohadillada
+	var nb := maxi(4, roundi((l - 2.0 * cw) / 5.2))
+	var bw := (l - 2.0 * cw) / nb
+	var r := bw * 0.34                  # radio del arco
+	var ys := 3.8                       # arranque de los arcos
+	var hp := 6.7                       # imposta entre plantas
+	var e := 0.75                       # grueso del muro del portal
+	var gd := 3.6                       # fondo del portal
+	var top := h + 0.5
+	# esquinas
+	for x0 in [0.0, l - cw]:
+		_caja(capa, o, t, n, x0, x0 + cw, 0.0, top, -e, 0.06, CREMA)
+		_caja(capa, o, t, n, x0, x0 + cw, 0.0, 1.0, 0.06, 0.09, ROJO)
+		var y := 1.45
+		while y < hp - 0.3:
+			_caja(capa, o, t, n, x0, x0 + cw, y, y + 0.05, 0.06, 0.08, CREMA * 0.8)
+			y += 0.55
+	# portal
+	_plano(capa, o, t, n, cw, l - cw, 0.0, -gd, 0.02, Vector3.UP, Color(0.6, 0.58, 0.54))       # piso
+	_plano(capa, o, t, n, cw, l - cw, -e, -gd, hp - 0.05, Vector3.DOWN, CREMA * 0.82)           # techo
+	_pared(capa, o, t, n, cw, l - cw, 0.0, hp, -gd, 1.0, OCRE)                                   # fondo
+	_lado(capa, o, t, n, cw, -e, -gd, 0.0, hp, 1.0, OCRE)
+	_lado(capa, o, t, n, l - cw, -e, -gd, 0.0, hp, -1.0, OCRE)
+	for k in nb:
+		var x0 := cw + bw * k
+		var x1 := x0 + bw
+		var xc := (x0 + x1) * 0.5
+		var xa := xc - r
+		var xb := xc + r
+		# medios pilares a cada lado del vano, hasta la imposta
+		for par in [[x0, xa], [xb, x1]]:
+			var a: float = par[0]
+			var b: float = par[1]
+			_pared(capa, o, t, n, a, b, 0.0, hp, 0.0, 1.0, CREMA)
+			_pared(capa, o, t, n, a, b, 0.0, ys, -e, -1.0, CREMA)
+			_caja(capa, o, t, n, a, b, 0.0, 1.05, 0.0, 0.03, ROJO)
+			var y := 1.5
+			while y < ys - 0.2:
+				_caja(capa, o, t, n, a, b, y, y + 0.045, 0.0, 0.02, CREMA * 0.8)
+				y += 0.5
+		_lado(capa, o, t, n, xa, 0.0, -e, 0.0, ys, 1.0, CREMA * 0.94)
+		_lado(capa, o, t, n, xb, 0.0, -e, 0.0, ys, -1.0, CREMA * 0.94)
+		_caja(capa, o, t, n, xa - 0.12, xa + 0.02, 0.0, 1.05, -e, 0.03, ROJO)
+		_caja(capa, o, t, n, xb - 0.02, xb + 0.12, 0.0, 1.05, -e, 0.03, ROJO)
+		# imposta del arco
+		_caja(capa, o, t, n, xa - 0.3, xa + 0.06, ys - 0.18, ys, -e - 0.05, 0.1, CREMA * 1.04)
+		_caja(capa, o, t, n, xb - 0.06, xb + 0.3, ys - 0.18, ys, -e - 0.05, 0.1, CREMA * 1.04)
+		_arco(capa, o, t, n, xc, r, ys, hp, e)
+		# clave
+		_caja(capa, o, t, n, xc - 0.22, xc + 0.22, ys + r - 0.05, ys + r + 0.55, 0.0, 0.07, CREMA * 1.03)
+		# puerta del fondo del portal con su marco
+		_caja(capa, o, t, n, xc - 0.8, xc + 0.8, 0.0, 3.2, -gd, -gd + 0.04, MADERA)
+		_caja(capa, o, t, n, xc - 0.98, xc + 0.98, 3.2, 3.42, -gd, -gd + 0.08, CREMA)
+		_caja(capa, o, t, n, xc - 0.98, xc - 0.8, 0.0, 3.2, -gd, -gd + 0.08, CREMA)
+		_caja(capa, o, t, n, xc + 0.8, xc + 0.98, 0.0, 3.2, -gd, -gd + 0.08, CREMA)
+		_caja(capa, o, t, n, xc - 0.02, xc + 0.02, 0.0, 3.2, -gd, -gd + 0.05, TINTA)
+		_caja(capa, o, t, n, x0, x1, 0.0, 0.9, -gd, -gd + 0.03, ROJO)
+		# ventana alta con balcón
+		_ventana(capa, o, t, n, xc, hp, h, k, nb)
+	# imposta corrida entre plantas
+	_caja(capa, o, t, n, 0.0, l, hp - 0.12, hp + 0.12, 0.0, 0.18, CREMA * 1.03)
+	_caja(capa, o, t, n, 0.0, l, hp - 0.14, hp - 0.11, 0.0, 0.19, TINTA)
+	# planta alta lisa hasta el pretil
+	_pared(capa, o, t, n, cw, l - cw, hp + 0.12, top, 0.0, 1.0, CREMA)
+	# cornisa con dentículos
+	_caja(capa, o, t, n, -0.1, l + 0.1, h - 0.6, h - 0.45, 0.0, 0.3, CREMA * 0.96)
+	var x := 0.1
+	while x < l - 0.1:
+		_caja(capa, o, t, n, x, x + 0.13, h - 0.45, h - 0.27, 0.0, 0.26, CREMA * 1.02)
+		x += 0.3
+	_caja(capa, o, t, n, -0.2, l + 0.2, h - 0.27, h - 0.05, 0.0, 0.5, CREMA)
+	_caja(capa, o, t, n, -0.2, l + 0.2, h - 0.31, h - 0.27, 0.0, 0.51, TINTA)
+	_caja(capa, o, t, n, -0.1, l + 0.1, h - 0.05, top, -0.2, 0.12, CREMA)
+	# frontón central con el reloj
+	var c := l * 0.5
+	var fw := minf(bw * 2.5, 13.0)
+	_caja(capa, o, t, n, c - fw * 0.5, c + fw * 0.5, top, top + 0.35, -0.3, 0.25, CREMA)
+	_fronton(capa, o, t, n, c, fw * 0.5, top + 0.35, 2.6, 0.2)
+	_disco(capa, o + n * 0.24, t, n, c, top + 1.3, 0.72, TINTA, 20)
+	_disco(capa, o + n * 0.26, t, n, c, top + 1.3, 0.63, Color(0.97, 0.96, 0.92), 20)
+	_caja(capa, o, t, n, c - 0.025, c + 0.025, top + 1.3, top + 1.78, 0.26, 0.28, TINTA)
+	_caja(capa, o, t, n, c - 0.025, c + 0.36, top + 1.28, top + 1.32, 0.26, 0.28, TINTA)
+	# remate sobre el vértice del frontón
+	_caja(capa, o, t, n, c - 0.55, c + 0.55, top + 2.85, top + 3.55, -0.25, 0.25, CREMA)
+	_caja(capa, o, t, n, c - 0.7, c + 0.7, top + 3.55, top + 3.7, -0.35, 0.35, CREMA * 0.95)
+	_caja(capa, o, t, n, c - 0.18, c + 0.18, top + 3.7, top + 4.05, -0.12, 0.12, CREMA)
+
+
+static func _ventana(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, xc: float, hp: float,
+		h: float, k: int, nb: int) -> void:
+	var y0 := hp + 0.25
+	var y1 := minf(h - 1.5, y0 + 3.7)
+	var w := 0.8
+	# hoja de madera con montantes y cristales arriba
+	_caja(capa, o, t, n, xc - w, xc + w, y0, y1, 0.0, 0.03, MADERA)
+	_caja(capa, o, t, n, xc - w + 0.12, xc + w - 0.12, y1 - 1.0, y1 - 0.12, 0.0, 0.035, Color(0.2, 0.24, 0.27))
+	_caja(capa, o, t, n, xc - 0.025, xc + 0.025, y0, y1, 0.0, 0.05, TINTA)
+	# marco y guardapolvo
+	_caja(capa, o, t, n, xc - w - 0.2, xc - w, y0, y1, 0.0, 0.08, CREMA * 1.04)
+	_caja(capa, o, t, n, xc + w, xc + w + 0.2, y0, y1, 0.0, 0.08, CREMA * 1.04)
+	_caja(capa, o, t, n, xc - w - 0.2, xc + w + 0.2, y1, y1 + 0.22, 0.0, 0.08, CREMA * 1.04)
+	_caja(capa, o, t, n, xc - w - 0.38, xc + w + 0.38, y1 + 0.32, y1 + 0.48, 0.0, 0.2, CREMA * 1.06)
+	_caja(capa, o, t, n, xc - w - 0.38, xc + w + 0.38, y1 + 0.3, y1 + 0.33, 0.0, 0.21, TINTA)
+	# balcón: losa sobre ménsulas y baranda de hierro; en las alas el balcón es corrido
+	var corrido := k < 3 or k >= nb - 3
+	var bx := 1.2
+	var y := hp + 0.12
+	_caja(capa, o, t, n, xc - bx, xc + bx, y, y + 0.14, 0.0, 0.7, CREMA * 0.98)
+	_caja(capa, o, t, n, xc - bx, xc + bx, y - 0.02, y, 0.0, 0.71, TINTA)
+	for mx in [xc - bx + 0.2, xc + bx - 0.3]:
+		_caja(capa, o, t, n, mx, mx + 0.1, y - 0.5, y, 0.0, 0.5, CREMA * 0.9)
+	var ry := y + 0.14
+	_caja(capa, o, t, n, xc - bx, xc + bx, ry + 0.95, ry + 1.0, 0.62, 0.68, HIERRO)
+	_caja(capa, o, t, n, xc - bx, xc + bx, ry + 0.08, ry + 0.12, 0.62, 0.68, HIERRO)
+	var xx := xc - bx
+	while xx <= xc + bx + 0.001:
+		_caja(capa, o, t, n, xx, xx + 0.025, ry, ry + 0.98, 0.63, 0.66, HIERRO)
+		xx += 0.13
+	for sx in [xc - bx, xc + bx - 0.03]:
+		_caja(capa, o, t, n, sx, sx + 0.03, ry, ry + 1.0, 0.0, 0.68, HIERRO)
+	if corrido:
+		# baranda que sigue hasta el vano vecino
+		var w2 := 5.2 * 0.5
+		_caja(capa, o, t, n, xc - w2, xc + w2, y, y + 0.14, 0.0, 0.7, CREMA * 0.98)
+		_caja(capa, o, t, n, xc - w2, xc + w2, ry + 0.95, ry + 1.0, 0.62, 0.68, HIERRO)
+		var zx := xc - w2
+		while zx <= xc + w2:
+			_caja(capa, o, t, n, zx, zx + 0.025, ry, ry + 0.98, 0.63, 0.66, HIERRO)
+			zx += 0.13
+
+
+## Plano horizontal (piso o techo) de x0 a x1 y de d0 a d1 a la altura y.
+static func _plano(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: float, x1: float,
+		d0: float, d1: float, y: float, cara: Vector3, col: Color) -> void:
+	var up := Vector3.UP * y
+	_cara(capa, o + t * x0 + n * d0 + up, o + t * x1 + n * d0 + up, o + t * x1 + n * d1 + up,
+			o + t * x0 + n * d1 + up, cara, col)
+
+
+## Pared paralela a la fachada a la profundidad d, mirando hacia +n (lado 1) o -n (lado -1).
+static func _pared(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: float, x1: float,
+		y0: float, y1: float, d: float, lado: float, col: Color) -> void:
+	var b := o + n * d
+	_cara(capa, b + t * x0 + Vector3.UP * y0, b + t * x0 + Vector3.UP * y1, b + t * x1 + Vector3.UP * y1,
+			b + t * x1 + Vector3.UP * y0, n * lado, col)
+
+
+## Pared perpendicular a la fachada en x, de d0 a d1, mirando hacia +t (lado 1) o -t.
+static func _lado(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x: float, d0: float, d1: float,
+		y0: float, y1: float, lado: float, col: Color) -> void:
+	var b := o + t * x
+	_cara(capa, b + n * d0 + Vector3.UP * y0, b + n * d0 + Vector3.UP * y1, b + n * d1 + Vector3.UP * y1,
+			b + n * d1 + Vector3.UP * y0, t * lado, col)
+
+
+## Muro sobre un arco de medio punto: enjutas delante y detrás, intradós y filete de tinta.
+static func _arco(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, xc: float, r: float, ys: float,
+		yt: float, e: float) -> void:
+	var seg := 14
+	for i in seg:
+		var a0 := PI - PI * i / seg
+		var a1 := PI - PI * (i + 1) / seg
+		var p0 := Vector2(xc + r * cos(a0), ys + r * sin(a0))
+		var p1 := Vector2(xc + r * cos(a1), ys + r * sin(a1))
+		for dd in [[0.0, 1.0], [-e, -1.0]]:
+			var d: float = dd[0]
+			var b := o + n * d
+			var nn: Vector3 = n * float(dd[1])
+			_cara(capa, b + t * p0.x + Vector3.UP * p0.y, b + t * p0.x + Vector3.UP * yt,
+					b + t * p1.x + Vector3.UP * yt, b + t * p1.x + Vector3.UP * p1.y, nn, CREMA if d == 0.0 else CREMA * 0.9)
+		# intradós: mira hacia el centro del arco
+		var am := (a0 + a1) * 0.5
+		var hacia := -(t * cos(am) + Vector3.UP * sin(am))
+		var q0 := o + t * p0.x + Vector3.UP * p0.y
+		var q1 := o + t * p1.x + Vector3.UP * p1.y
+		_cara(capa, q0, q1, q1 - n * e, q0 - n * e, hacia, CREMA * 0.86)
+		# filete de tinta en el borde del arco
+		var k0 := Vector2(xc + (r + 0.07) * cos(a0), ys + (r + 0.07) * sin(a0))
+		var k1 := Vector2(xc + (r + 0.07) * cos(a1), ys + (r + 0.07) * sin(a1))
+		var f := o + n * 0.012
+		_cara(capa, f + t * p0.x + Vector3.UP * p0.y, f + t * k0.x + Vector3.UP * k0.y,
+				f + t * k1.x + Vector3.UP * k1.y, f + t * p1.x + Vector3.UP * p1.y, n, TINTA)
+
+
+## Frontón triangular macizo sobre la cornisa.
+static func _fronton(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, c: float, hw: float, y0: float,
+		alto: float, d: float) -> void:
+	for dd in [[d, 1.0], [-0.3, -1.0]]:
+		var b := o + n * float(dd[0])
+		var a := capa.punto(b + t * (c - hw) + Vector3.UP * y0, n * float(dd[1]), CREMA, Vector2.ZERO)
+		var bb := capa.punto(b + t * c + Vector3.UP * (y0 + alto), n * float(dd[1]), CREMA, Vector2.ZERO)
+		var cc := capa.punto(b + t * (c + hw) + Vector3.UP * y0, n * float(dd[1]), CREMA, Vector2.ZERO)
+		capa.tri_n(a, bb, cc, n * float(dd[1]))
+	# vertientes y filete de tinta
+	for s: float in [-1.0, 1.0]:
+		var p0 := o + t * (c + s * hw) + Vector3.UP * y0
+		var p1 := o + t * c + Vector3.UP * (y0 + alto)
+		var lad := (p1 - p0).normalized()
+		var nn := lad.cross(n).normalized()
+		if nn.y < 0.0:
+			nn = -nn
+		_cara(capa, p0 + n * (d + 0.15) + nn * 0.2, p1 + n * (d + 0.15) + nn * 0.2, p1 - n * 0.3 + nn * 0.2,
+				p0 - n * 0.3 + nn * 0.2, nn, CREMA * 1.02)
+		_cara(capa, p0 + n * (d + 0.16), p1 + n * (d + 0.16), p1 + n * (d + 0.16) + nn * 0.2,
+				p0 + n * (d + 0.16) + nn * 0.2, n, CREMA * 0.95)
+		_cara(capa, p0 + n * (d + 0.165) + nn * 0.2, p1 + n * (d + 0.165) + nn * 0.2,
+				p1 + n * (d + 0.165) + nn * 0.26, p0 + n * (d + 0.165) + nn * 0.26, n, TINTA)
+
+
+static func _disco(capa: MtzCapa, o: Vector3, t: Vector3, nn: Vector3, xc: float, y: float, rr: float,
+		col: Color, seg: int) -> void:
+	var c0 := capa.punto(o + t * xc + Vector3.UP * y, nn, col, Vector2.ZERO)
+	var prev := -1
+	for i in seg + 1:
+		var a := TAU * i / seg
+		var id := capa.punto(o + t * (xc + rr * cos(a)) + Vector3.UP * (y + rr * sin(a)), nn, col, Vector2.ZERO)
+		if prev >= 0:
+			capa.tri_n(c0, prev, id, nn)
+		prev = id

@@ -23,7 +23,7 @@ const TECHO := ["9c978d", "86827a", "b0aa9e", "777570", "938676", "a8a294"]
 ## Mezcla del suelo por tipo de área: (hierba, tierra, pavimento, arena).
 const AREA := {
 	"parque": Color(0.85, 0.15, 0, 0), "hierba": Color(0.9, 0.1, 0, 0), "bosque": Color(1, 0, 0, 0),
-	"monte": Color(0.72, 0.28, 0, 0), "cultivo": Color(0.25, 0.75, 0, 0), "residencial": Color(0.3, 0.5, 0.2, 0),
+	"monte": Color(0.72, 0.28, 0, 0), "cultivo": Color(0.25, 0.75, 0, 0), "residencial": Color(0.12, 0.13, 0.75, 0),
 	"industrial": Color(0.05, 0.35, 0.6, 0), "comercial": Color(0, 0.3, 0.7, 0), "cementerio": Color(0.15, 0.2, 0.65, 0),
 	"playa": Color(0, 0, 0, 1), "humedal": Color(0.7, 0.3, 0, 0), "escuela": Color(0.3, 0.3, 0.4, 0),
 	"hospital": Color(0.2, 0.3, 0.5, 0), "parqueo": Color(0, 0.2, 0.8, 0), "plaza": Color(0, 0.05, 0.95, 0),
@@ -92,7 +92,7 @@ static func _terreno(r: Dictionary, d: Dictionary, ox: float, oz: float, urb: bo
 	var m := N + 1
 	var pesos := PackedColorArray()
 	pesos.resize(m * m)
-	pesos.fill(Color(0.1, 0.2, 0.7, 0) if urb else Color(0.8, 0.2, 0, 0))
+	pesos.fill(Color(0.05, 0.07, 0.88, 0) if urb else Color(0.8, 0.2, 0, 0))
 	for a in d.get("a", []):
 		var tipo: String = a[0]
 		if not AREA.has(tipo):
@@ -505,9 +505,11 @@ static func _edificios(r: Dictionary, edif: Array, ox: float, oz: float) -> void
 			var a1 := muros.punto(Vector3(p.x - ox, par, p.y - oz), nor, tinte, Vector2(0, par - base), t2)
 			var b1 := muros.punto(Vector3(q.x - ox, par, q.y - oz), nor, tinte, Vector2(l, par - base), t2)
 			var b0 := muros.punto(Vector3(q.x - ox, y0, q.y - oz), nor, tinte, Vector2(l, y0 - base), t2)
-			muros.quad_n(a0, a1, b1, b0, nor)
+			var propia := false
 			if not spec.is_empty():
-				MtzFachadas.relieve(relieve, spec, p, q, nor, base, h, ox, oz)
+				propia = MtzFachadas.relieve(relieve, spec, p, q, nor, base, h, ox, oz)
+			if not propia:
+				muros.quad_n(a0, a1, b1, b0, nor)
 			# cara interior y remate del pretil, para que se vea sólido desde las lomas
 			var adentro := Vector3(-nor.x, 0, -nor.z) * 0.22
 			var pi := Vector3(p.x - ox, 0, p.y - oz) + adentro
@@ -547,6 +549,7 @@ static func _edificios(r: Dictionary, edif: Array, ox: float, oz: float) -> void
 	r["relieve"] = relieve
 	var col := muros.caras()
 	col.append_array(techos.caras())
+	col.append_array(relieve.caras())
 	r["col_edificios"] = col
 	r["tanques"] = tanques
 

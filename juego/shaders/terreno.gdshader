@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/comic.gdshaderinc"
 // Suelo real de Matanzas: mezcla hierba, tierra, pavimento y arena según el área (color del vértice) y la pendiente.
 uniform sampler2D t_hierba : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D n_hierba : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -21,7 +22,8 @@ void fragment() {
 	vec4 w = peso;
 	float pend = 1.0 - normalize(nw).y;
 	float macro = texture(t_tierra, uv / 128.0).g;
-	w.g += smoothstep(0.18, 0.42, pend) * 2.5 + (macro - 0.45) * 0.6 * (w.r + w.g);
+	// en la ciudad la pendiente no destapa tierra: las lomas de Matanzas están pavimentadas
+	w.g += (smoothstep(0.18, 0.42, pend) * 2.5 + (macro - 0.45) * 0.6) * (w.r + w.g);
 	w = max(w, vec4(0.0));
 	w /= max(w.r + w.g + w.b + w.a, 0.001);
 	vec3 c = texture(t_hierba, uv / 8.0).rgb * w.r * vec3(0.95, 1.0, 0.85)

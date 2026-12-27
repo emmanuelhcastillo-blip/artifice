@@ -47,7 +47,7 @@ func _process(_d: float) -> void:
 func _cielo_y_luz() -> void:
 	# cielo de día claro, como en las fotos del parque: azul limpio arriba y blanco cálido en el horizonte
 	var cielo_mat := ProceduralSkyMaterial.new()
-	cielo_mat.sky_top_color = Color(0.24, 0.5, 0.9)
+	cielo_mat.sky_top_color = Color(0.16, 0.46, 0.95)
 	cielo_mat.sky_horizon_color = Color(0.74, 0.84, 0.95)
 	cielo_mat.sky_curve = 0.12
 	cielo_mat.ground_horizon_color = Color(0.74, 0.84, 0.95)
@@ -63,7 +63,7 @@ func _cielo_y_luz() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.66, 0.71, 0.8)
 	env.ambient_light_sky_contribution = 0.0
-	env.ambient_light_energy = 1.0
+	env.ambient_light_energy = 0.8
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.tonemap_exposure = 1.12
@@ -79,8 +79,8 @@ func _cielo_y_luz() -> void:
 	env.glow_intensity = 0.3
 	env.glow_bloom = 0.03
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.0
-	env.adjustment_contrast = 1.04
+	env.adjustment_saturation = 1.18
+	env.adjustment_contrast = 1.06
 	_env = env
 	entorno = WorldEnvironment.new()
 	entorno.environment = env

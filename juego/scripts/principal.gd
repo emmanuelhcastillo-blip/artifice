@@ -457,10 +457,12 @@ func _capturas_matanzas(carpeta: String) -> void:
 		["14-lado-norte", Vector3(-95, 0, 8), Vector3(-75, 6, -26)],
 		["15-palacio-gobierno", Vector3(-55, 0, 36), Vector3(-15, 5, 36)],
 		["16-reja-monumento", Vector3(-91.0, 0, 42.5), Vector3(-88.3, 1.6, 33.0), 55.0],
+		["17-como-foto-palacio-frente", Vector3(-90, 0, 18), Vector3(-32, 5.5, 44), 52.0],
+		["18-como-foto-palacio-esquina", Vector3(-53, 0, 83), Vector3(-34, 7, 60), 56.0],
 		["04-teatro-sauto", Vector3(318, 0, 178), Vector3(372, 6, 133)],
 		["05-puente-san-juan", Vector3(349, 0, 236), Vector3(356, 2, 280)],
-		["06-calle", Vector3(60, 0, 20), Vector3(160, 3, 18)],
-		["07-calle-2", Vector3(-200, 0, 150), Vector3(-200, 3, 50)],
+		["06-calle", Vector3(102, 0, 2.6), Vector3(0, 3, -1.5)],
+		["07-calle-2", Vector3(-152, 0, 155), Vector3(-255, 3, 150)],
 	]
 	for p in paradas:
 		var pos: Vector3 = p[1]

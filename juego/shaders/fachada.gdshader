@@ -32,6 +32,8 @@ const vec3 VIDRIOS[4] = vec3[4](vec3(0.85, 0.15, 0.12), vec3(0.15, 0.35, 0.85), 
 varying flat vec4 tinte;
 varying flat vec2 pared;
 
+#include "res://shaders/comic.gdshaderinc"
+
 float h11(float n) { return fract(sin(n * 127.1 + 3.7) * 43758.5453); }
 
 vec3 atlas(vec2 q, float mitad) {
@@ -84,8 +86,13 @@ void fragment() {
 	vec2 cuv = vec2(u, v) / 2.6 + semilla;
 	vec3 coral = atlas(cuv, 0.0) * vec3(1.08, 1.04, 0.95);
 
+	// estilo cómic: color plano con un poco de textura, y contornos de tinta (abajo)
+	yeso = mix(vec3(0.9), yeso, 0.4);
 	vec3 c = base * yeso * 1.12;
-	vec3 nfin = nm;
+	vec3 nfin = mix(vec3(0.5, 0.5, 1.0), nm, 0.35);
+	float fw = max(fwidth(u), fwidth(v));
+	float w = max(0.035, fw * 1.2);
+	float tinta = 0.0;
 	// ladrillo a la vista donde se cayó el repello: mucho más en unas casas que en otras
 	bool ladrillera = comun && e1 < 0.16 && alto < 9.5;
 	float umbral = ladrillera ? 0.38 : 0.5;
@@ -95,7 +102,7 @@ void fragment() {
 		c = mix(c, ladr * 1.05, hueco);
 		nfin = mix(nm, vec3(0.5, 0.5, 1.0), hueco * 0.5);
 	} else {
-		c = mix(c, roto * mix(vec3(1.0), base, 0.4), desg * 0.55);
+		c = mix(c, roto * mix(vec3(1.0), base, 0.4), desg * 0.3);
 	}
 	// casa de piedra coralina sin repellar (pocas)
 	bool piedra = comun && e1 >= 0.16 && e1 < 0.22 && alto < 9.5;
@@ -249,6 +256,9 @@ void fragment() {
 		if (dentro) {
 			en_vano = true;
 			float e = min(ow * 0.5 - ax, min(v - y0, y1 - v));
+			if (e < w * 1.3) {
+				tinta = 1.0;
+			}
 			ao = mix(0.5, 1.0, smoothstep(0.0, 0.14, e));
 			rug = 0.7;
 			if (vitral) {
@@ -262,8 +272,13 @@ void fragment() {
 					c = pc * 0.8;
 				}
 				rug = 0.2;
-			} else if (h11(k * 3.1 + floor(v / 3.5) * 5.3 + semilla * 7.0) < 0.14) {
-				c = vec3(0.06, 0.05, 0.045);
+			} else if (h11(k * 3.1 + floor(v / 3.5) * 5.3 + semilla * 7.0) < 0.1) {
+				// puerta abierta: se ve la sala, con el piso más claro y una pared del fondo
+				float fondo = smoothstep(y0, y0 + (y1 - y0) * 0.35, v);
+				c = mix(vec3(0.42, 0.34, 0.26), base * 0.55 + vec3(0.06), fondo);
+				if (abs(v - (y0 + (y1 - y0) * 0.35)) < w * 0.6) {
+					c *= 0.5;
+				}
 			} else if (baja && puerta && tipo == 1) {
 				// puerta de tablones de dos hojas con cuarterones
 				float tabla = floor(bx / 0.14);
@@ -311,6 +326,9 @@ void fragment() {
 			}
 		} else if (marco) {
 			c = mix(c, moldura * yeso, 0.75);
+			if (ow * 0.5 + 0.17 - ax < w || v > y1 + 0.2 - w) {
+				tinta = 1.0;
+			}
 		} else if (ax < ow * 0.5 + 0.32 && v > y1 + 0.2 && v < y1 + 0.34) {
 			c = moldura * yeso;
 		} else if (ax < ow * 0.5 + 0.32 && v > y1 + 0.34 && v < y1 + 0.42) {
@@ -356,6 +374,9 @@ void fragment() {
 		} else if (v < zh + 0.07 && !dentro) {
 			c *= 0.78;
 		}
+		if (abs(v - zh) < w * 0.6 && !dentro) {
+			tinta = 1.0;
+		}
 	}
 	if (!ind && v < alto + 4.0) {
 		bool baja_casa = comun && alto < 9.5;
@@ -396,8 +417,23 @@ void fragment() {
 		c *= 1.0 - 0.22 * hum;
 		c *= 1.0 - 0.08 * smoothstep(0.62, 0.85, chorreo) * smoothstep(alto - 1.4, alto - 0.6, v);
 	}
-	c *= mix(0.72, 1.0, smoothstep(-0.2, 1.7, v));
+	if (!ind && v < alto + 4.0) {
+		if (abs(v - (alto - 0.45)) < w * 0.6 || abs(v - (alto - 0.1)) < w * 0.6 || v > alto + 0.5 - w) {
+			tinta = 1.0;
+		}
+	} else if (ind && v < alto + 4.0 && v > alto + 0.15 - w) {
+		tinta = 1.0;
+	}
+	if (v < alto + 4.0 && largo >= 1.0 && (u < w || u > largo - w)) {
+		tinta = 1.0;
+	}
+	if (alto >= 9.5 && !colonial && !ind && v > 2.8 && v < alto - 0.5 && mod(v, 2.8) < w) {
+		tinta = 1.0;
+	}
+	c *= mix(0.8, 1.0, smoothstep(-0.2, 1.7, v));
+	c = mix(c, vec3(0.07, 0.06, 0.08), tinta * 0.9);
 	ALBEDO = c * ao;
 	NORMAL_MAP = en_vano ? npers : nfin;
 	ROUGHNESS = rug;
+	SPECULAR = 0.0;
 }
