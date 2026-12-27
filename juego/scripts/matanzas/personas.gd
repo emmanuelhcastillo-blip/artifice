@@ -41,17 +41,23 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 		if pts.size() >= 2 and pts[0].distance_to(pts[pts.size() - 1]) > 6.0:
 			rutas.append(pts)
 	# caminantes
-	for k in mini(20, rutas.size() * 3):
+	for k in mini(14, rutas.size() * 3):
 		var ruta: PackedVector3Array = rutas[k % rutas.size()]
-		var p := _nueva(escena, shader)
+		# entre los caminantes van viejos con bastón, un dirigente con su carpeta y un vagabundo
+		var tipo: String = {2: "viejo", 5: "dirigente", 8: "vagabundo", 11: "viejo"}.get(k, "")
+		var p := _nueva(escena, shader, tipo)
 		var i := rng.randi_range(0, ruta.size() - 2)
 		p["ruta"] = ruta
 		p["i"] = i
 		p["t"] = rng.randf()
 		p["sentido"] = 1 if rng.randf() < 0.5 else -1
 		p["vel"] = rng.randf_range(1.05, 1.4)
+		if tipo == "viejo" or tipo == "vagabundo":
+			p["vel"] = rng.randf_range(0.55, 0.75)
+		elif tipo == "dirigente":
+			p["vel"] = 0.8
 		p["estado"] = "camina"
-		_anim(p, "Walk" if rng.randf() < 0.8 else "Walk_Formal", p["vel"] / 1.25)
+		_anim(p, "Walk_Formal" if tipo == "dirigente" else ("Walk" if rng.randf() < 0.8 else "Walk_Formal"), p["vel"] / 1.25)
 		gente.append(p)
 	# sentados en los bancos
 	var bancos: Array = d.get("bancos", [])
@@ -100,16 +106,157 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 			_anim(p, "Idle_Talking" if i % 2 == 0 else "Idle", rng.randf_range(0.85, 1.15))
 			gente.append(p)
 
+	_escenas(escena, shader, ox, oz)
+
+
+func _poner_en(p: Dictionary, q: Vector2, mira: Vector2, ox: float, oz: float) -> void:
+	var n: Node3D = p["nodo"]
+	n.position = Vector3(q.x - ox, MtzDatos.alt(q.x, q.y) + 0.12, q.y - oz)
+	var d := (mira - q).normalized()
+	n.rotation.y = atan2(d.x, d.y)
+
+
+var _escena_raiz: Node3D
+var _bronca: Array = []
+var _ruedas: Array = []      # niños corriendo en círculo
+
+
+## Escenas de barrio: dominó de los viejos, la charla del dirigente que nadie oye, la rueda de
+## reparto con su bocina, una bronca con su público y niños jugando a la pelota.
+func _escenas(escena: PackedScene, shader: Shader, ox: float, oz: float) -> void:
+	var mat := MtzMat.comic(null, 1.0, Color(1, 1, 1))
+	var cap := MtzCapa.new()
+	# --- dominó: mesa de madera, cuatro taburetes y las fichas en cruz
+	var mesa := Vector2(-104.0, 62.0)
+	var y0 := MtzDatos.alt(mesa.x, mesa.y) + 0.12
+	var o := Vector3(mesa.x - ox, y0, mesa.y - oz)
+	var madera := Color(0.5, 0.32, 0.18)
+	MtzModelos._caja(cap, o + Vector3(0, 0.74, 0), Vector3(0.82, 0.04, 0.82), madera)
+	for sx: float in [-0.36, 0.36]:
+		for sz: float in [-0.36, 0.36]:
+			MtzModelos._caja(cap, o + Vector3(sx, 0.36, sz), Vector3(0.05, 0.72, 0.05), madera.darkened(0.2))
+	var fichas := [[0, 0, 0], [0.06, 0, 0], [-0.06, 0, 0], [0.12, 0, 0], [0, 0, 0.06], [0, 0, -0.06], [-0.12, 0, 0.03],
+			[0.18, 0, 0.04], [0.2, 0, -0.18], [-0.22, 0, -0.2]]
+	for f: Array in fichas:
+		MtzModelos._caja(cap, o + Vector3(f[0], 0.768, f[2]), Vector3(0.05, 0.012, 0.025), Color(0.96, 0.95, 0.9))
+		MtzModelos._caja(cap, o + Vector3(f[0], 0.775, f[2]), Vector3(0.004, 0.002, 0.024), Color(0.1, 0.1, 0.1))
+	for k in 4:
+		var ang := TAU * k / 4.0
+		var dir := Vector2(cos(ang), sin(ang))
+		# la pose sentada pone la cadera 0.33 m detrás de los pies: los pies van bajo la mesa
+		var pies := mesa + dir * 0.42
+		var cadera := mesa + dir * 0.75
+		var t := Vector3(cadera.x - ox, y0, cadera.y - oz)
+		MtzModelos._caja(cap, t + Vector3(0, 0.25, 0), Vector3(0.32, 0.04, 0.32), madera.lightened(0.1))
+		for lx: float in [-0.13, 0.13]:
+			for lz: float in [-0.13, 0.13]:
+				MtzModelos._caja(cap, t + Vector3(lx, 0.12, lz), Vector3(0.035, 0.24, 0.035), madera.darkened(0.25))
+		var p := _nueva(escena, shader, "viejo")
+		_poner_en(p, pies, mesa, ox, oz)
+		(p["nodo"] as Node3D).position.y -= 0.27   # el taburete es más bajo que un banco
+		p["estado"] = "sentado"
+		_anim(p, "Sitting_Talking" if k % 2 == 0 else "Sitting_Idle", rng.randf_range(0.8, 1.1))
+		gente.append(p)
+	# --- el dirigente da su charla frente a la sede; dos lo oyen sin ganas y uno mira el celular
+	var charla := Vector2(-124.5, 60.2)
+	var d1 := _nueva(escena, shader, "dirigente")
+	_poner_en(d1, charla, charla + Vector2(1, 0.3), ox, oz)
+	d1["estado"] = "habla"
+	_anim(d1, "Idle_Talking", 1.25)
+	gente.append(d1)
+	for k in 3:
+		var q := charla + Vector2(1.5, -0.9 + k * 0.9)
+		var p := _nueva(escena, shader, "viejo" if k == 1 else "")
+		_poner_en(p, q, charla + Vector2(0, rng.randf_range(-2.0, 2.0)) if k != 2 else q + Vector2(0, 1), ox, oz)
+		p["estado"] = "habla"
+		_anim(p, "Idle", rng.randf_range(0.7, 0.9))
+		gente.append(p)
+	# --- rueda de reparto alrededor de la bocina
+	var rueda := Vector2(-68.0, 63.6)
+	var yb := MtzDatos.alt(rueda.x, rueda.y) + 0.12
+	var bo := Vector3(rueda.x - ox, yb, rueda.y - oz)
+	MtzModelos._caja(cap, bo + Vector3(0, 0.25, 0), Vector3(0.36, 0.5, 0.3), Color(0.08, 0.08, 0.09))
+	for yy: float in [0.14, 0.36]:
+		MtzModelos._tubo(cap, bo + Vector3(0, yy, 0.15), bo + Vector3(0, yy, 0.165), 0.09, 0.06, 12, Color(0.2, 0.2, 0.22), Color(0.05, 0.05, 0.05))
+	MtzModelos._caja(cap, bo + Vector3(0, 0.49, 0.152), Vector3(0.3, 0.025, 0.01), Color(0.1, 0.95, 0.9))
+	MtzModelos._caja(cap, bo + Vector3(0, 0.01, 0.152), Vector3(0.3, 0.025, 0.01), Color(1.0, 0.2, 0.7))
+	MtzModelos._tubo(cap, bo + Vector3(-0.12, 0.5, 0), bo + Vector3(0.12, 0.5, 0), 0.015, 0.015, 5, Color(0.1, 0.1, 0.1), Color(0.1, 0.1, 0.1))
+	for k in 6:
+		var ang := TAU * k / 6.0 + 0.3
+		var q := rueda + Vector2(cos(ang), sin(ang)) * rng.randf_range(1.2, 1.6)
+		var p := _nueva(escena, shader, "repartero")
+		_poner_en(p, q, rueda, ox, oz)
+		p["estado"] = "baila"
+		_anim(p, "Dance" if k % 3 != 2 else "Idle_Talking", rng.randf_range(0.9, 1.15))
+		gente.append(p)
+	# --- bronca: dos discuten cara a cara, uno los separa y la gente hace rueda para mirar
+	var br := Vector2(-114.0, 34.2)
+	var a := _nueva(escena, shader, "")
+	var b := _nueva(escena, shader, "repartero")
+	_poner_en(a, br + Vector2(-0.5, 0), br + Vector2(1, 0), ox, oz)
+	_poner_en(b, br + Vector2(0.5, 0), br - Vector2(1, 0), ox, oz)
+	for p: Dictionary in [a, b]:
+		p["estado"] = "bronca"
+		_anim(p, "Idle_Talking", 1.7)
+		gente.append(p)
+	var sep := _nueva(escena, shader, "")
+	_poner_en(sep, br + Vector2(0, 0.55), br + Vector2(-1, 0.55), ox, oz)
+	sep["estado"] = "habla"
+	_anim(sep, "Push", 0.8)
+	gente.append(sep)
+	_bronca = [a, b, sep]
+	for k in 5:
+		var ang := PI * 0.15 + k * PI * 0.32
+		var q := br + Vector2(cos(ang), sin(ang)) * 2.6
+		var p := _nueva(escena, shader, "nino" if k == 2 else "")
+		_poner_en(p, q, br, ox, oz)
+		p["estado"] = "habla"
+		_anim(p, "Idle", rng.randf_range(0.8, 1.2))
+		gente.append(p)
+	# --- niños corriendo detrás de una pelota cerca de la fuente de Leda
+	var juego := Vector2(-78.0, 4.8)
+	var pelota := MeshInstance3D.new()
+	var pc := MtzCapa.new()
+	MtzVida.bola(pc, Vector3(0, 0.11, 0), Vector3(0.11, 0.11, 0.11), Color(0.95, 0.95, 0.95), 6, 10)
+	MtzVida.bola(pc, Vector3(0, 0.11, 0), Vector3(0.112, 0.03, 0.112), Color(0.1, 0.3, 0.8), 3, 10)
+	var pa := ArrayMesh.new()
+	pa.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, pc.arrays())
+	pelota.mesh = pa
+	pelota.material_override = mat
+	add_child(pelota)
+	for k in 3:
+		var p := _nueva(escena, shader, "nino")
+		p["estado"] = "juega"
+		p["centro"] = Vector3(juego.x - ox, MtzDatos.alt(juego.x, juego.y) + 0.12, juego.y - oz)
+		p["ang"] = TAU * k / 3.0
+		(p["nodo"] as Node3D).position = p["centro"]
+		_anim(p, "Jog_Fwd", 1.0)
+		gente.append(p)
+		_ruedas.append(p)
+	_ruedas.append({"pelota": pelota})
+	var mi := MeshInstance3D.new()
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cap.arrays())
+	mi.mesh = am
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	for p in gente:
+		if p.get("tipo", "") != "" and p["estado"] != "camina":
+			_sombra(p)
+
 
 var _ultima_camisa := -1
 
 
-func _nueva(escena: PackedScene, shader: Shader) -> Dictionary:
+func _nueva(escena: PackedScene, shader: Shader, tipo := "") -> Dictionary:
 	var n: Node3D = escena.instantiate()
 	add_child(n)
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
 	var mujer := rng.randf() < 0.5
+	if tipo == "dirigente" or tipo == "vagabundo":
+		mujer = false
 	mat.set_shader_parameter("piel", PIELES[rng.randi() % PIELES.size()])
 	# camisas distintas seguidas: nunca el mismo color que la persona anterior
 	var ic := rng.randi() % ROPA.size()
@@ -127,28 +274,86 @@ func _nueva(escena: PackedScene, shader: Shader) -> Dictionary:
 	mat.set_shader_parameter("zapatos", [Color(0.1, 0.1, 0.1), Color(0.9, 0.9, 0.88), Color(0.35, 0.22, 0.12)][rng.randi() % 3])
 	mat.set_shader_parameter("short", rng.randf() < (0.45 if mujer else 0.35))
 	mat.set_shader_parameter("manga_larga", rng.randf() < 0.15)
+	_vestir(mat, tipo, mujer)
 	for m in n.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
 		mi.material_override = mat
 		mi.visibility_range_end = DIST + 10.0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# cuerpos distintos: gente gruesa, delgada, alta, baja y algún niño
-	var nino := rng.randf() < 0.12
+	var nino := rng.randf() < 0.12 if tipo == "" else tipo == "nino"
 	if nino:
 		n.scale = Vector3.ONE * rng.randf_range(0.6, 0.72)
 	else:
 		n.scale = Vector3.ONE * rng.randf_range(0.88, 1.05)
 	var ancho := rng.randf_range(0.9, 1.22) if not nino else 1.0
+	if tipo == "dirigente":
+		ancho = rng.randf_range(1.42, 1.6)   # barriga de dirigente
+	elif tipo == "vagabundo":
+		ancho = 0.86
+	elif tipo == "viejo":
+		n.scale *= 0.95
 	for sk in n.find_children("*", "Skeleton3D", true, false):
 		var prop := MtzProporciones.new()
 		prop.ancho = ancho
 		sk.add_child(prop)
-		_accesorios(sk as Skeleton3D, mujer, nino)
+		_accesorios(sk as Skeleton3D, mujer, nino, tipo)
 	var ap: AnimationPlayer = null
 	var lista := n.find_children("*", "AnimationPlayer", true, false)
 	if not lista.is_empty():
 		ap = lista[0]
-	return {"nodo": n, "anim": ap, "sombra": MtzSombras.persona(n)}
+	return {"nodo": n, "anim": ap, "sombra": MtzSombras.persona(n), "tipo": tipo}
+
+
+## Ropa según quién es: el viejo de guayabera, el dirigente de camisa de cuadros metida en el
+## pantalón, el repartero de colores con tenis blancos, el vagabundo con la ropa gastada.
+func _vestir(mat: ShaderMaterial, tipo: String, mujer: bool) -> void:
+	match tipo:
+		"viejo":
+			mat.set_shader_parameter("pelo", PELO[3] if rng.randf() < 0.75 else PELO[0])
+			mat.set_shader_parameter("camisa", [Color(0.96, 0.94, 0.86), Color(0.92, 0.9, 0.95), Color(0.82, 0.88, 0.95)][rng.randi() % 3])
+			mat.set_shader_parameter("estampado", 0)
+			mat.set_shader_parameter("pantalon", [Color(0.72, 0.65, 0.5), Color(0.4, 0.42, 0.45), Color(0.3, 0.28, 0.25)][rng.randi() % 3])
+			mat.set_shader_parameter("short", false)
+			mat.set_shader_parameter("zapatos", Color(0.2, 0.13, 0.08))
+			mat.set_shader_parameter("sonrisa", rng.randf_range(0.0, 0.5))
+		"dirigente":
+			var base: Color = [Color(0.72, 0.82, 0.95), Color(0.9, 0.85, 0.7), Color(0.95, 0.78, 0.78), Color(0.75, 0.9, 0.78)][rng.randi() % 4]
+			mat.set_shader_parameter("camisa", base)
+			mat.set_shader_parameter("camisa2", base.darkened(0.45))
+			mat.set_shader_parameter("estampado", 2)
+			mat.set_shader_parameter("manga_larga", rng.randf() < 0.5)
+			mat.set_shader_parameter("pantalon", [Color(0.12, 0.12, 0.14), Color(0.25, 0.22, 0.2), Color(0.3, 0.3, 0.32)][rng.randi() % 3])
+			mat.set_shader_parameter("short", false)
+			mat.set_shader_parameter("zapatos", Color(0.08, 0.07, 0.07))
+			mat.set_shader_parameter("pelo", PELO[rng.randi() % 4])
+			mat.set_shader_parameter("sonrisa", 0.15)
+			mat.set_shader_parameter("cejas_alto", 1.0)
+		"repartero":
+			var viva: Color = [Color(1.0, 0.2, 0.55), Color(0.1, 0.85, 0.75), Color(0.98, 0.85, 0.1), Color(0.95, 0.95, 0.95), Color(0.1, 0.1, 0.12), Color(0.55, 0.25, 0.9)][rng.randi() % 6]
+			mat.set_shader_parameter("camisa", viva)
+			mat.set_shader_parameter("estampado", 5 if rng.randf() < 0.6 else 0)
+			mat.set_shader_parameter("camisa2", Color(0.95, 0.8, 0.2) if viva.v < 0.5 else Color(0.1, 0.1, 0.12))
+			mat.set_shader_parameter("manga_larga", false)
+			mat.set_shader_parameter("short", true)
+			mat.set_shader_parameter("pantalon", [Color(0.1, 0.1, 0.12), Color(0.15, 0.35, 0.7), Color(0.9, 0.9, 0.9), Color(0.75, 0.15, 0.2)][rng.randi() % 4])
+			mat.set_shader_parameter("zapatos", Color(0.97, 0.97, 0.97))
+			if mujer and rng.randf() < 0.6:
+				mat.set_shader_parameter("pelo", [Color(0.95, 0.45, 0.7), Color(0.95, 0.85, 0.45), Color(0.6, 0.3, 0.85)][rng.randi() % 3])
+			mat.set_shader_parameter("sonrisa", 0.9)
+		"vagabundo":
+			var gastada := (ROPA[rng.randi() % ROPA.size()] as Color).lerp(Color(0.45, 0.38, 0.28), 0.6).darkened(0.3)
+			mat.set_shader_parameter("camisa", gastada)
+			mat.set_shader_parameter("estampado", 0)
+			mat.set_shader_parameter("manga_larga", true)
+			mat.set_shader_parameter("short", false)
+			mat.set_shader_parameter("pantalon", Color(0.28, 0.24, 0.2))
+			mat.set_shader_parameter("zapatos", Color(0.2, 0.17, 0.14))
+			mat.set_shader_parameter("pelo", Color(0.5, 0.48, 0.45))
+			mat.set_shader_parameter("sonrisa", 0.3)
+		"nino":
+			mat.set_shader_parameter("short", true)
+			mat.set_shader_parameter("sonrisa", 1.0)
 
 
 ## Sombra de la persona en el suelo, corrida hacia donde cae la luz.
@@ -183,12 +388,35 @@ func _process(delta: float) -> void:
 	if cam == null:
 		return
 	var yo := cam.global_position
+	if not _ruedas.is_empty():
+		# la pelota rueda de un niño al otro
+		var t := Time.get_ticks_msec() * 0.001
+		var cual := int(t / 1.6) % 3
+		var de: Node3D = _ruedas[cual]["nodo"]
+		var a: Node3D = _ruedas[(cual + 1) % 3]["nodo"]
+		var f := fmod(t, 1.6) / 1.6
+		var bola: Node3D = _ruedas[3]["pelota"]
+		bola.position = de.position.lerp(a.position, f) + Vector3(0, absf(sin(f * PI)) * 0.25, 0)
+		bola.rotation.x = t * 8.0
+	for b: Array in _bastones:
+		var at: Node3D = b[0]
+		var mi: Node3D = b[1]
+		mi.global_transform = Transform3D(Basis(Vector3.UP, at.global_rotation.y), at.global_position)
 	for p in gente:
 		var n: Node3D = p["nodo"]
 		var cerca := n.global_position.distance_to(yo) < DIST
 		var ap: AnimationPlayer = p["anim"]
 		if ap:
 			ap.active = cerca
+		if cerca and p["estado"] == "juega":
+			var t := Time.get_ticks_msec() * 0.001
+			var ang: float = p["ang"] + t * 0.55
+			var cen: Vector3 = p["centro"]
+			var r := 2.6 + sin(t * 0.7 + float(p["ang"])) * 0.6
+			n.position = cen + Vector3(cos(ang) * r, 0, sin(ang) * r * 0.7)
+			n.rotation.y = atan2(-sin(ang), cos(ang) * 0.7)
+			_sombra(p)
+			continue
 		if not cerca or p["estado"] != "camina":
 			continue
 		var ruta: PackedVector3Array = p["ruta"]
@@ -225,12 +453,17 @@ func _process(delta: float) -> void:
 
 
 ## Gorra, sombrero de yarey, pelo largo, mochila o bolso, para que no todos parezcan iguales.
-func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool) -> void:
+func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 	if sk == null:
 		return
 	var cap := MtzCapa.new()
 	var cap_espalda := MtzCapa.new()
 	var r := rng.randf()
+	if tipo != "":
+		_accesorios_tipo(sk, cap, cap_espalda, mujer, tipo)
+		_pegar(sk, "DEF-head", cap)
+		_pegar(sk, "DEF-spine.003", cap_espalda)
+		return
 	var oscuro: Color = PELO[rng.randi() % 3]
 	if mujer and rng.randf() < 0.6:
 		# melena o cola de caballo por detrás de la cabeza
@@ -263,6 +496,74 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool) -> void:
 			MtzModelos._tubo(cap_espalda, Vector3(sx, 0.24, -0.13), Vector3(sx, 0.3, 0.02), 0.015, 0.015, 5, c * 0.7, c * 0.7)
 	_pegar(sk, "DEF-head", cap)
 	_pegar(sk, "DEF-spine.003", cap_espalda)
+
+
+func _accesorios_tipo(sk: Skeleton3D, cap: MtzCapa, pecho: MtzCapa, mujer: bool, tipo: String) -> void:
+	var oro := Color(0.95, 0.78, 0.3)
+	match tipo:
+		"viejo":
+			if rng.randf() < 0.6:
+				var yarey := Color(0.88, 0.8, 0.55)
+				MtzModelos._tubo(cap, Vector3(0, 0.18, 0), Vector3(0, 0.2, 0), 0.17, 0.17, 12, yarey, yarey)
+				MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.31, 0), 0.115, 0.1, 10, yarey, yarey)
+				MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.23, 0), 0.118, 0.118, 10, Color(0.25, 0.18, 0.12), Color(0.25, 0.18, 0.12))
+			else:
+				var c := Color(0.35, 0.33, 0.3)
+				_bola(cap, Vector3(0, 0.17, -0.005), Vector3(0.107, 0.075, 0.112), c, 0.5)
+				_bola(cap, Vector3(0, 0.172, 0.12), Vector3(0.088, 0.009, 0.075), c * 0.85)
+			_baston(sk)
+		"dirigente":
+			# carpeta de documentos apretada contra el costado
+			MtzModelos._caja(pecho, Vector3(0.21, 0.02, 0.02), Vector3(0.025, 0.3, 0.23), Color(0.55, 0.4, 0.22))
+			MtzModelos._caja(pecho, Vector3(0.222, 0.03, 0.02), Vector3(0.006, 0.27, 0.2), Color(0.95, 0.95, 0.9))
+			# bolígrafo en el bolsillo de la camisa
+			MtzModelos._tubo(pecho, Vector3(-0.07, 0.17, 0.115), Vector3(-0.07, 0.24, 0.115), 0.006, 0.006, 4, Color(0.1, 0.2, 0.6), Color(0.1, 0.2, 0.6))
+		"repartero":
+			# cadena dorada con medalla
+			var pts := [Vector3(-0.075, 0.3, -0.02), Vector3(-0.07, 0.25, 0.07), Vector3(-0.035, 0.19, 0.11), Vector3(0, 0.16, 0.12),
+					Vector3(0.035, 0.19, 0.11), Vector3(0.07, 0.25, 0.07), Vector3(0.075, 0.3, -0.02)]
+			for k in pts.size() - 1:
+				MtzModelos._tubo(pecho, pts[k], pts[k + 1], 0.009, 0.009, 5, oro, oro)
+			_bola(pecho, Vector3(0, 0.14, 0.125), Vector3(0.025, 0.03, 0.008), oro)
+			if rng.randf() < 0.55:
+				# gorra con la visera para atrás
+				var c: Color = [Color(0.1, 0.1, 0.12), Color(0.95, 0.95, 0.95), Color(0.85, 0.15, 0.2)][rng.randi() % 3]
+				_bola(cap, Vector3(0, 0.17, -0.005), Vector3(0.107, 0.08, 0.112), c, 0.5)
+				_bola(cap, Vector3(0, 0.175, -0.125), Vector3(0.085, 0.009, 0.07), c * 0.8)
+			elif mujer:
+				_bola(cap, Vector3(0, 0.15, -0.09), Vector3(0.1, 0.12, 0.07), Color(0.05, 0.04, 0.035))
+		"vagabundo":
+			# pelo largo y revuelto, y un saco lleno colgado a la espalda
+			_bola(cap, Vector3(0, 0.12, -0.07), Vector3(0.11, 0.13, 0.075), Color(0.5, 0.48, 0.45))
+			_bola(pecho, Vector3(0.05, 0.12, -0.22), Vector3(0.17, 0.2, 0.13), Color(0.62, 0.55, 0.42))
+			_bola(pecho, Vector3(-0.08, 0.02, -0.25), Vector3(0.1, 0.1, 0.09), Color(0.55, 0.5, 0.38))
+			MtzModelos._tubo(pecho, Vector3(0.05, 0.3, -0.12), Vector3(0.12, 0.3, 0.06), 0.02, 0.02, 5, Color(0.45, 0.4, 0.3), Color(0.45, 0.4, 0.3))
+
+
+var _bastones: Array = []
+
+
+## Bastón en la mano derecha: sigue a la mano pero siempre recto hacia el suelo.
+func _baston(sk: Skeleton3D) -> void:
+	var hueso := "DEF-hand.R"
+	if sk.find_bone(hueso) < 0:
+		return
+	var at := BoneAttachment3D.new()
+	at.bone_name = hueso
+	sk.add_child(at)
+	var cap := MtzCapa.new()
+	var madera := Color(0.35, 0.22, 0.12)
+	MtzModelos._tubo(cap, Vector3(0, 0.02, 0), Vector3(0, -0.86, 0), 0.014, 0.012, 6, madera, madera)
+	MtzModelos._tubo(cap, Vector3(0, 0.02, 0), Vector3(0, 0.03, 0.09), 0.015, 0.015, 6, madera, madera)
+	var mi := MeshInstance3D.new()
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cap.arrays())
+	mi.mesh = am
+	mi.material_override = MtzMat.comic(null, 1.0, Color(1, 1, 1))
+	mi.top_level = true
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	at.add_child(mi)
+	_bastones.append([at, mi])
 
 
 ## Elipsoide con normales suaves (corte: 1 entera, 0.5 solo la mitad de arriba).
