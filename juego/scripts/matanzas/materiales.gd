@@ -72,7 +72,7 @@ static func preparar() -> void:
 	m["asfalto"].shader = load("res://shaders/asfalto.gdshader")
 	for k in guardados:
 		m["asfalto"].set_shader_parameter(k, guardados[k])
-	m["asfalto"].set_shader_parameter("color", Color(1.6, 1.62, 1.66))
+	m["asfalto"].set_shader_parameter("color", Color(1.1, 1.1, 1.13))
 	m["adoquin"] = _std("adoquin", 2.56)
 	m["adoquin"].set_shader_parameter("color", Color(1.04, 1.08, 1.18))
 	m["tierra"] = _std("tierra", 4.0)
@@ -119,7 +119,7 @@ static func preparar() -> void:
 	# la misma luz horneada para el césped, los bancos y el pie de las paredes del parque
 	RenderingServer.global_shader_parameter_set("luz_rect", rect_sombra)
 	RenderingServer.global_shader_parameter_set("luz_fuerza", 0.85)
-	var liso := comic(_t("yeso_blanco", "color"), 2.4, Color(2.6, 2.75, 3.3), true, true, 0.7)
+	var liso := comic(_t("yeso_blanco", "color"), 2.4, Color(2.78, 2.76, 2.78), true, true, 0.7)
 	liso.set_shader_parameter("manchas", 0.8)
 	m["liso"] = liso
 	listo = true

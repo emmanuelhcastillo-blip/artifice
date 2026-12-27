@@ -46,14 +46,8 @@ func _process(_d: float) -> void:
 
 func _cielo_y_luz() -> void:
 	# cielo de día claro, como en las fotos del parque: azul limpio arriba y blanco cálido en el horizonte
-	var cielo_mat := ProceduralSkyMaterial.new()
-	cielo_mat.sky_top_color = Color(0.16, 0.46, 0.95)
-	cielo_mat.sky_horizon_color = Color(0.74, 0.84, 0.95)
-	cielo_mat.sky_curve = 0.12
-	cielo_mat.ground_horizon_color = Color(0.74, 0.84, 0.95)
-	cielo_mat.ground_bottom_color = Color(0.5, 0.52, 0.5)
-	cielo_mat.sun_angle_max = 18.0
-	cielo_mat.energy_multiplier = 1.15
+	var cielo_mat := ShaderMaterial.new()
+	cielo_mat.shader = load("res://shaders/cielo.gdshader")
 	var cielo := Sky.new()
 	cielo.sky_material = cielo_mat
 	var env := Environment.new()
@@ -61,7 +55,7 @@ func _cielo_y_luz() -> void:
 	env.sky = cielo
 	# Luz ambiente de color fijo: en algunos teléfonos la del cielo llega en cero y las paredes en sombra salían negras.
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.6, 0.67, 0.84)
+	env.ambient_light_color = Color(0.7, 0.71, 0.75)
 	env.ambient_light_sky_contribution = 0.0
 	env.ambient_light_energy = 0.72
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY

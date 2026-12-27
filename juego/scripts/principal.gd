@@ -529,19 +529,19 @@ func _capturas_matanzas(carpeta: String) -> void:
 		["A1-etecsa", Vector3(38.0, 0, 76.0), Vector3(38.0, 5.0, 55.0), 62.0],
 		["A2-catedral-fachada", Vector3(82.0, 0, 152.0), Vector3(74.0, 6.0, 110.0), 62.0],
 		["A3-parque-catedral", Vector3(10.0, 0, 76.0), Vector3(50.0, 1.5, 92.0), 62.0],
-		["A4-sacristia", Vector3(18.0, 0, 141.5), Vector3(18.6, 1.6, 95.0), 66.0],
+		["A4-sacristia", Vector3(16.6, 0, 141.0), Vector3(18.8, 1.4, 95.0), 72.0],
 		["A5-patio-colonial", Vector3(18.0, 0, 104.0), Vector3(0.0, 2.0, 101.0), 62.0],
 		["A6-epoca", Vector3(-38.0, 0, 110.0), Vector3(-17.0, 5.0, 101.0), 62.0],
 		["A7-milanes-este", Vector3(-46.0, 0, 72.0), Vector3(40.0, 4.0, 74.0), 60.0],
 		["A8-rueda", Vector3(70.0, 0, 158.0), Vector3(66.0, 2.0, 144.0), 62.0],
-		["C1-catedral-como-foto-01", Vector3(83.5, 0, 109.0), Vector3(75.0, 9.0, 124.0), 92.0],
-		["C2-catedral-como-foto-09", Vector3(86.0, 0, 146.0), Vector3(66.0, 8.0, 139.0), 85.0],
+		["C1-catedral-como-foto-01", Vector3(87.0, 0, 107.0), Vector3(72.0, 18.0, 124.0), 95.0],
+		["C2-catedral-como-foto-09", Vector3(86.5, 0, 142.0), Vector3(66.0, 9.0, 141.0), 84.0],
 		["C3-catedral-como-foto-10", Vector3(80.0, 0, 164.0), Vector3(62.0, 7.0, 136.0), 85.0],
 		["C5-catedral-frente", Vector3(85.5, 0, 122.0), Vector3(75.0, 7.0, 122.0), 80.0],
 		["C6-parque-catedral", Vector3(45.0, 0, 80.5), Vector3(52.0, 1.5, 96.0), 70.0],
-		["C7-rueda-cerca", Vector3(71.5, 0, 157.0), Vector3(67.5, 1.2, 150.0), 60.0],
-		["C8-medio-sur", Vector3(78.0, 0, 147.0), Vector3(55.0, 3.0, 168.0), 64.0],
-		["C9-torre-sur-cupula", Vector3(81.0, 0, 147.0), Vector3(73.0, 15.0, 137.0), 78.0],
+		["C7-rueda-cerca", Vector3(71.6, 0, 156.6), Vector3(67.8, 0.2, 150.8), 80.0],
+		["C8-medio-sur", Vector3(83.0, 0, 161.0), Vector3(62.0, 6.0, 141.0), 78.0],
+		["C9-torre-sur-cupula", Vector3(85.0, 0, 159.0), Vector3(72.0, 31.0, 138.0), 90.0],
 		["C4-catedral-alto", Vector3(100.0, 0, 92.0), Vector3(50.0, 6.0, 125.0), 60.0, 14.0],
 		["R1-banco", Vector3(-73.8, 0, 64.3), Vector3(-76.5, 0.7, 59.9), 45.0],
 		["R2-carro-arbol", Vector3(-77.5, 0, 62.4), Vector3(-72.5, 1.0, 72.0), 55.0],
@@ -627,6 +627,7 @@ func _capturas_matanzas(carpeta: String) -> void:
 		mira_y.y = MtzDatos.alt(mira.x, mira.z) + mira.y
 		var dd := mira_y - (pos + Vector3(0, 1.6, 0))
 		jugador.set("_cabeceo", atan2(dd.y, Vector2(dd.x, dd.z).length()))
+		jugador.cabeza.rotation.x = jugador.get("_cabeceo")
 		var fov_antes: float = Ajustes.campo_vision
 		if p.size() > 3:
 			Ajustes.campo_vision = p[3]
