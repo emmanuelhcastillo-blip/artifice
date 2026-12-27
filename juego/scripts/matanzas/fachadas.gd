@@ -18,6 +18,8 @@ const SPEC := {
 	"Salón de Conciertos José White": {"color": "f0ad38", "alto": 8.4, "estilo": "colonial", "propia": "white"},
 	# amarillo con persianas verdes y balaustradas (fotos 5978575312 y Liberty_park)
 	"Hotel Velazco": {"color": "f2ebcc", "alto": 12.4, "estilo": "colonial", "propia": "velasco"},
+	# cuadra de Contreras donde OpenStreetMap pone el Biscuit: solo se abre el local del Biscuit
+	"Policlínico José Luis Dubrocq (Contreras)": {"color": "ede6d1", "alto": 7.5, "estilo": "colonial", "propia": "biscuit", "propia_min": 0.3},
 	# ocre con pilastras blancas pareadas y balcón corrido de hierro (CubaMemorias, 2019)
 	"Hotel El Louvre": {"color": "e6b34d", "alto": 11.3, "estilo": "colonial", "propia": "louvre"},
 	# Botica Triolet: piedra vista abajo con cuatro arcos, crema arriba con balcón corrido y

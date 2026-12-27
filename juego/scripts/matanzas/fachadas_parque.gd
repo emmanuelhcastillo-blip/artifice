@@ -18,6 +18,9 @@ static var origen := Vector3.ZERO
 ## Sitios para sentar gente dentro del café del Velasco, en coordenadas del mundo:
 ## cada uno [posición de los pies, hacia dónde mira].
 static var cafe_sitios: Array = []
+## Biscuit: sillas del público y puntos del escenario, en coordenadas del mundo.
+static var biscuit_publico: Array = []
+static var biscuit_escena: Array = []
 
 
 ## Punto de entrada desde MtzFachadas.relieve(): ordena la pared para que x crezca hacia la
@@ -53,6 +56,8 @@ static func hacer(capa: MtzCapa, cual: String, o: Vector3, t: Vector3, n: Vector
 				pcc_milanes(capa, o, t, n, l)
 		"casa_amarilla":
 			casa_amarilla(capa, o, t, n, l)
+		"biscuit":
+			biscuit_cuadra(capa, o, t, n, l)
 		"esquina_noroeste":
 			esquina_noroeste(capa, o, t, n, l)
 		_:
@@ -627,6 +632,105 @@ static func _cafe_velasco(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, xa: fl
 				cafe_sitios.append([pies + origen + Vector3(0, -0.04, 0), -dir])
 
 
+## Cuadra de Contreras con el Biscuit (OpenStreetMap lo marca aquí como café; OnCuba, 2013, en
+## Contreras, con micrófono). Sin foto actual de la fachada ni del interior: la pared queda lisa
+## con puertas comunes y solo se abre el local del Biscuit, con su cabaret dentro (supuesto, a
+## partir de lo que contó Emmanuel: show de transformistas con público).
+static func biscuit_cuadra(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> void:
+	var pared := Color(0.93, 0.9, 0.82)
+	var hb := 4.2
+	var huecos: Array = []
+	var x := 6.6
+	while x < l - 2.0:
+		huecos.append([x, x + 1.3, 0.08, 2.9, false])
+		x += 3.4
+	var puerta := [1.8, 5.2, 0.08, 3.3, false]
+	huecos.append(puerta)
+	_muro(c, o, t, n, 0.0, l, 0.0, hb, huecos, pared)
+	for h: Array in huecos:
+		if h == puerta:
+			continue
+		_hueco(c, o, t, n, h, 0.3, pared, OSCURO)
+		_marco(c, o, t, n, h[0], h[1], h[2], h[3], 0.12, 0.06, Color(0.75, 0.72, 0.65))
+	_hueco(c, o, t, n, puerta, 0.35, pared, OSCURO, Color(0, 0, 0, 0), false)
+	_marco(c, o, t, n, puerta[0], puerta[1], puerta[2], puerta[3], 0.16, 0.08, Color(0.12, 0.1, 0.12))
+	# letrero BISCUIT encima de la puerta, en neón rosado sobre negro
+	_caja(c, o, t, n, puerta[0] - 0.3, puerta[1] + 0.3, 3.35, 4.0, 0.0, 0.08, Color(0.06, 0.05, 0.07))
+	_texto(c, o, t, n, "BISCUIT", (puerta[0] + puerta[1]) * 0.5, 3.47, 0.4, 0.1, Color(1.0, 0.35, 0.75))
+	_cornisa(c, o, t, n, 0.0, l, hb - 0.1, 0.35, pared * 0.95)
+	_cabaret(c, o, t, n, puerta[0] - 1.2, puerta[1] + 3.5)
+
+
+## Cabaret del Biscuit: escenario con telón rojo y luces de colores, bola de espejos, mesitas con
+## velas y sillas para el público.
+static func _cabaret(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, xa: float, xb: float) -> void:
+	var d0 := -0.35
+	var d1 := -9.0
+	var techo := 3.9
+	var negro := Color(0.06, 0.05, 0.08)
+	var morado := Color(0.22, 0.08, 0.3)
+	MtzFachadas._plano(c, o, t, n, xa, xb, d0, d1, 0.08, Vector3.UP, Color(0.12, 0.08, 0.1))
+	MtzFachadas._lado(c, o, t, n, xa, d0, d1, 0.08, techo, 1.0, morado)
+	MtzFachadas._lado(c, o, t, n, xb, d0, d1, 0.08, techo, -1.0, morado * 0.9)
+	MtzFachadas._plano(c, o, t, n, xa, xb, d0, d1, techo, Vector3.DOWN, negro)
+	_pared(c, o, t, n, xa, xb, 0.08, techo, d1, negro)
+	# escenario al fondo con telón rojo en pliegues y borde de bombillos
+	var de := d1 + 2.6
+	_caja(c, o, t, n, xa + 0.3, xb - 0.3, 0.08, 0.6, d1, de, Color(0.2, 0.12, 0.08))
+	var xp := xa + 0.3
+	var k := 0
+	while xp < xb - 0.31:
+		var col := Color(0.72, 0.06, 0.12) if k % 2 == 0 else Color(0.5, 0.03, 0.08)
+		_caja(c, o, t, n, xp, minf(xp + 0.25, xb - 0.3), 0.6, techo - 0.2, d1 + 0.02, d1 + 0.12 + (k % 2) * 0.06, col)
+		xp += 0.25
+		k += 1
+	_caja(c, o, t, n, xa + 0.3, xb - 0.3, techo - 0.55, techo - 0.15, de - 0.15, de, Color(0.72, 0.06, 0.12))
+	var xl := xa + 0.5
+	k = 0
+	while xl < xb - 0.4:
+		var col: Color = [Color(1, 0.9, 0.4), Color(1, 0.4, 0.8), Color(0.4, 0.9, 1)][k % 3]
+		_caja(c, o, t, n, xl, xl + 0.08, 0.5, 0.58, de - 0.01, de + 0.03, col)
+		xl += 0.35
+		k += 1
+	# manchas de luz de los focos sobre el escenario
+	var xm := (xa + xb) * 0.5
+	for f: Array in [[xm - 1.5, Color(1.0, 0.45, 0.85)], [xm, Color(1.0, 0.95, 0.6)], [xm + 1.5, Color(0.45, 0.85, 1.0)]]:
+		var cf := o + t * float(f[0]) + n * (d1 + 1.3) + Vector3.UP * 0.605
+		MtzModelos._tubo(c, cf, cf + Vector3.UP * 0.005, 0.7, 0.7, 16, f[1], f[1])
+		var foco := o + t * float(f[0]) + n * (d0 - 2.5) + Vector3.UP * (techo - 0.1)
+		MtzVida.bola(c, foco, Vector3(0.12, 0.12, 0.12), Color(0.15, 0.15, 0.15), 4, 6)
+		MtzVida.bola(c, foco + (cf - foco).normalized() * 0.1, Vector3(0.07, 0.07, 0.07), f[1], 3, 6)
+	# bola de espejos
+	var bola := o + t * xm + n * ((d0 + d1) * 0.5) + Vector3.UP * (techo - 0.6)
+	MtzModelos._tubo(c, bola + Vector3.UP * 0.6, bola + Vector3.UP * 0.25, 0.01, 0.01, 4, negro, negro)
+	MtzVida.bola(c, bola, Vector3(0.25, 0.25, 0.25), Color(0.85, 0.88, 0.95), 6, 10)
+	# mesitas con vela y sillas mirando al escenario
+	biscuit_publico.clear()
+	biscuit_escena.clear()
+	var hacia_escena := -n
+	for fila in 3:
+		var dm := d0 - 1.2 - fila * 1.5
+		var cols := 3
+		for m in cols:
+			var xt := xa + 0.9 + (m + 0.5) * (xb - xa - 1.8) / cols
+			var cm := o + t * xt + n * dm
+			MtzModelos._tubo(c, cm + Vector3.UP * 0.08, cm + Vector3.UP * 0.72, 0.025, 0.025, 5, negro, negro)
+			MtzModelos._tubo(c, cm + Vector3.UP * 0.72, cm + Vector3.UP * 0.75, 0.3, 0.3, 12, Color(0.85, 0.2, 0.35), Color(0.85, 0.2, 0.35))
+			MtzModelos._tubo(c, cm + Vector3.UP * 0.75, cm + Vector3.UP * 0.85, 0.025, 0.025, 6, Color(1, 0.95, 0.85), Color(1, 0.95, 0.85))
+			MtzVida.bola(c, cm + Vector3.UP * 0.88, Vector3(0.012, 0.025, 0.012), Color(1, 0.8, 0.2), 3, 5)
+			for lado: float in [-1.0, 1.0]:
+				var silla := cm + t * lado * 0.42 + n * 0.45
+				MtzModelos._caja(c, silla + Vector3.UP * 0.48, Vector3(0.36, 0.04, 0.36), negro)
+				MtzModelos._caja(c, silla + n * 0.17 + Vector3.UP * 0.75, Vector3(0.36, 0.5, 0.04) if absf(n.z) > 0.5 else Vector3(0.04, 0.5, 0.36), negro)
+				for lx: float in [-0.15, 0.15]:
+					for lz: float in [-0.15, 0.15]:
+						var px := silla + t * lx + n * lz
+						MtzModelos._tubo(c, px + Vector3.UP * 0.08, px + Vector3.UP * 0.48, 0.012, 0.012, 4, negro, negro)
+				biscuit_publico.append([silla + hacia_escena * 0.33 + origen + Vector3(0, -0.06, 0), hacia_escena])
+	for xe: float in [xm - 1.4, xm, xm + 1.4]:
+		biscuit_escena.append([o + t * xe + n * (d1 + 1.3) + Vector3.UP * 0.6 + origen, n])
+
+
 static func velasco(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> void:
 	var crema := Color(0.96, 0.9, 0.74)
 	var crema_alta := Color(0.95, 0.92, 0.8)
@@ -983,6 +1087,9 @@ const LETRAS := {
 	"P": [[0, 0, 0, 6], [0, 6, 4, 6], [4, 6, 4, 3], [4, 3, 0, 3]],
 	"S": [[4, 6, 0, 6], [0, 6, 0, 3], [0, 3, 4, 3], [4, 3, 4, 0], [4, 0, 0, 0]],
 	"T": [[0, 6, 4, 6], [2, 0, 2, 6]],
+	"B": [[0, 0, 0, 6], [0, 6, 3, 6], [3, 6, 3.6, 4.6], [3.6, 4.6, 3, 3], [0, 3, 3.2, 3], [3.2, 3, 4, 1.5], [4, 1.5, 3.2, 0], [3.2, 0, 0, 0]],
+	"U": [[0, 6, 0, 0], [0, 0, 4, 0], [4, 0, 4, 6]],
+	"K": [[0, 0, 0, 6], [0, 3, 4, 6], [1.2, 3.8, 4, 0]],
 }
 
 

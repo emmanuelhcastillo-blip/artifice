@@ -136,6 +136,34 @@ var _escena_raiz: Node3D
 var _escena: PackedScene
 var _shader: Shader
 var _cafe_listo := false
+var _biscuit_listo := false
+var _artistas := 0
+
+
+## El show del Biscuit: tres artistas transformistas bailando en el escenario como estrellas
+## del cabaret, y el público en las mesitas. Ningún niño dentro del local.
+func _llenar_biscuit() -> void:
+	_biscuit_listo = true
+	for e: Array in MtzParque.biscuit_escena:
+		var p := _nueva(_escena, _shader, "artista")
+		var n: Node3D = p["nodo"]
+		n.global_position = e[0]
+		var m: Vector3 = e[1]
+		n.rotation.y = atan2(m.x, m.z)
+		p["estado"] = "baila"
+		_anim(p, "Dance", rng.randf_range(0.95, 1.1))
+		gente.append(p)
+	for s: Array in MtzParque.biscuit_publico:
+		if rng.randf() > 0.7:
+			continue
+		var p := _nueva(_escena, _shader, "adulto")
+		var n: Node3D = p["nodo"]
+		n.global_position = s[0]
+		var m: Vector3 = s[1]
+		n.rotation.y = atan2(m.x, m.z)
+		p["estado"] = "sentado"
+		_anim(p, "Sitting_Talking" if rng.randf() < 0.4 else "Sitting_Idle", rng.randf_range(0.8, 1.1))
+		gente.append(p)
 
 
 ## Gente tomando café dentro del Velasco: se sienta cuando la fachada ya dejó marcadas las sillas.
@@ -390,6 +418,20 @@ func _vestir(mat: ShaderMaterial, tipo: String, mujer: bool) -> void:
 			mat.set_shader_parameter("zapatos", Color(0.2, 0.17, 0.14))
 			mat.set_shader_parameter("pelo", Color(0.5, 0.48, 0.45))
 			mat.set_shader_parameter("sonrisa", 0.3)
+		"artista":
+			# vestido largo de lentejuelas, tacones plateados y melena de color
+			var tela: Color = [Color(0.95, 0.15, 0.55), Color(0.55, 0.2, 0.9), Color(0.1, 0.75, 0.85), Color(0.95, 0.75, 0.15)][_artistas % 4]
+			_artistas += 1
+			mat.set_shader_parameter("camisa", tela)
+			mat.set_shader_parameter("camisa2", Color(1.0, 0.92, 0.6))
+			mat.set_shader_parameter("estampado", 4)
+			mat.set_shader_parameter("manga_larga", false)
+			mat.set_shader_parameter("short", false)
+			mat.set_shader_parameter("pantalon", tela.darkened(0.1))
+			mat.set_shader_parameter("zapatos", Color(0.85, 0.85, 0.9))
+			mat.set_shader_parameter("pelo", [Color(0.95, 0.85, 0.45), Color(0.08, 0.06, 0.05), Color(0.95, 0.45, 0.7)][rng.randi() % 3])
+			mat.set_shader_parameter("boca", Color(0.85, 0.08, 0.2))
+			mat.set_shader_parameter("sonrisa", 1.0)
 		"nino":
 			mat.set_shader_parameter("short", true)
 			mat.set_shader_parameter("sonrisa", 1.0)
@@ -425,6 +467,8 @@ func _process(delta: float) -> void:
 			_sombra(p)
 	if not _cafe_listo and not MtzParque.cafe_sitios.is_empty() and _escena != null:
 		_llenar_cafe()
+	if not _biscuit_listo and not MtzParque.biscuit_escena.is_empty() and _escena != null:
+		_llenar_biscuit()
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
@@ -573,6 +617,18 @@ func _accesorios_tipo(sk: Skeleton3D, cap: MtzCapa, pecho: MtzCapa, mujer: bool,
 				_bola(cap, Vector3(0, 0.175, -0.125), Vector3(0.085, 0.009, 0.07), c * 0.8)
 			elif mujer:
 				_bola(cap, Vector3(0, 0.15, -0.09), Vector3(0.1, 0.12, 0.07), Color(0.05, 0.04, 0.035))
+		"artista":
+			# melena larga, aretes y tocado de plumas
+			var pelo := Color(0.95, 0.85, 0.45)
+			_bola(cap, Vector3(0, 0.1, -0.07), Vector3(0.12, 0.17, 0.08), pelo.darkened(0.1))
+			for sx: float in [-0.095, 0.095]:
+				_bola(cap, Vector3(sx, 0.09, 0.02), Vector3(0.012, 0.02, 0.012), Color(1.0, 0.85, 0.3))
+			var plumas := [Color(1, 1, 1), Color(1.0, 0.4, 0.75), Color(1.0, 0.85, 0.3)]
+			for k in 7:
+				var ang := -0.9 + k * 0.3
+				var dir := Vector3(sin(ang), cos(ang), -0.15)
+				_bola(cap, Vector3(0, 0.22, -0.03) + dir * 0.17, Vector3(0.035, 0.16, 0.015).rotated(Vector3.FORWARD, 0.0) * Vector3(1, 1, 1), plumas[k % 3])
+			_bola(cap, Vector3(0, 0.23, 0.06), Vector3(0.11, 0.025, 0.04), Color(1.0, 0.85, 0.3))
 		"vagabundo":
 			# pelo largo y revuelto, y un saco lleno colgado a la espalda
 			_bola(cap, Vector3(0, 0.12, -0.07), Vector3(0.11, 0.13, 0.075), Color(0.5, 0.48, 0.45))
