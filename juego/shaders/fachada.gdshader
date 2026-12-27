@@ -366,7 +366,21 @@ void fragment() {
 				c = mix(c, roto * 0.6, 0.25);
 				rug = 0.45;
 			} else {
-				c = pers * pc * 1.7;
+				// persianas francesas: dos hojas con bastidor, travesaño y lamas que se leen de lejos,
+				// cada lama clara arriba y con su sombra abajo; pintura gastada en los bordes
+				float lama = fract(v / 0.075);
+				float luz_l = mix(0.62, 1.12, smoothstep(0.0, 0.55, lama)) * (1.0 - 0.45 * smoothstep(0.85, 1.0, lama));
+				c = pers * pc * 1.55 * luz_l;
+				float hoja = mod(ax, ow * 0.5);
+				float alto_p = y1 - y0;
+				bool bastidor = hoja < 0.06 || hoja > ow * 0.5 - 0.06 || v < y0 + 0.08 || v > y1 - 0.08 || abs(v - (y0 + alto_p * 0.42)) < 0.05;
+				if (bastidor) {
+					c = pc * 1.5 * (0.9 + 0.1 * roto.r);
+					if (abs(v - (y0 + alto_p * 0.42)) < 0.05 && v < y0 + alto_p * 0.42 - 0.03) {
+						c *= 0.7;
+					}
+				}
+				c = mix(c, roto * 0.9, smoothstep(0.62, 0.8, mancha) * 0.35);
 				if (ax < 0.022) {
 					c *= 0.35;
 				}

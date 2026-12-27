@@ -370,9 +370,11 @@ func _yo() -> Vector2:
 	return Vector2(l.x + _ox, l.z + _oz)
 
 
+var _tiempo := 0.0
 func _process(delta: float) -> void:
 	var yo := _yo()
-	var tiempo := Time.get_ticks_msec() * 0.001
+	_tiempo += delta
+	var tiempo := _tiempo   # tiempo de juego, igual en el video a fotogramas fijos
 	_palomas(delta, yo, tiempo)
 	_mover_perros(delta, yo, tiempo)
 	if _gato_cola:

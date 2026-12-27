@@ -121,7 +121,7 @@ def _cara(cuerpo, nombre):
     carga("head", rnd.choice(FORMAS), rnd.uniform(0.3, 0.7))
     carga("mouth", "mouth-angles-up", rnd.uniform(0.2, 0.6))
     # cejas y frente: el ceño cambia de una persona a otra, no todos con la misma frente
-    a = rnd.uniform(-0.9, 0.9)
+    a = rnd.uniform(-0.3, 0.9)   # casi todos con la ceja relajada, pocos con el ceño
     carga("eyebrows", "eyebrows-angle-up" if a > 0 else "eyebrows-angle-down", abs(a))
     t = rnd.uniform(-0.7, 0.9)
     carga("eyebrows", "eyebrows-trans-up" if t > 0 else "eyebrows-trans-down", abs(t))
@@ -243,10 +243,25 @@ def crear(nombre, p):
     bpy.data.objects.remove(rig, do_unlink=True)
     # reducir: un cuerpo para teléfono (unos 7000 triángulos)
     tris = sum(len(pl.vertices) - 2 for pl in cuerpo.data.polygons)
-    dec = cuerpo.modifiers.new("reducir", "DECIMATE")
-    dec.ratio = min(1.0, 4600.0 / tris)
+    import os
+    gi = cuerpo.vertex_groups["DEF-head"].index
+    antes_cab = sum(1 for v in cuerpo.data.vertices if any(g.group == gi and g.weight > 0.5 for g in v.groups))
+    # la cabeza se reduce la mitad que el cuerpo: nariz y boca sin planos marcados
+    r = min(1.0, 4600.0 / tris)
     bpy.context.view_layer.objects.active = cuerpo
-    bpy.ops.object.modifier_apply(modifier="reducir")
+    cuerpo.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for cabeza, ratio in ((False, r * 0.92), (True, min(1.0, r * 1.15))):
+        bpy.ops.mesh.select_all(action="DESELECT")
+        bpy.ops.object.mode_set(mode="OBJECT")
+        for pl in cuerpo.data.polygons:
+            en_cab = all(any(g.group == gi and g.weight > 0.5 for g in cuerpo.data.vertices[vi].groups) for vi in pl.vertices)
+            pl.select = en_cab == cabeza
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.decimate(ratio=ratio)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    despues_cab = sum(1 for v in cuerpo.data.vertices if any(g.group == gi and g.weight > 0.5 for g in v.groups))
+    print("CABEZA_VERTS", antes_cab, "->", despues_cab, "total", len(cuerpo.data.vertices))
     # colores: parte de ropa y posición de reposo normalizada al maniquí (para la cara)
     if p.get("barriga"):
         _barriga(cuerpo, pose, p["barriga"])

@@ -443,6 +443,10 @@ func _capturas_matanzas(carpeta: String) -> void:
 	Ajustes.cambiado.emit()
 	jugar()
 	await _esperar_ciudad()
+	if OS.get_environment("VIDEO") != "":
+		await _video()
+		get_tree().quit()
+		return
 	await _foto(carpeta + "/02-parque.png")
 	tactil.mover = Vector2(0, 1)
 	await _esperar(3.0)
@@ -502,6 +506,8 @@ func _capturas_matanzas(carpeta: String) -> void:
 		["62-gato", Vector3(-120.4, 0, 73.4), Vector3(-122.0, 0.2, 77.45), 40.0],
 		["63-basura", Vector3(-37.5, 0, 75.5), Vector3(-42.2, 0.5, 79.2), 50.0],
 		["64-tarja", Vector3(-84.0, 0, -6.8), Vector3(-84.5, 0.4, -10.3), 45.0],
+		["R6-guaguas", Vector3(-134.0, 0, 46.0), Vector3(-138.6, 1.6, 31.0), 55.0],
+		["R7-piedra", Vector3(-70.0, 0, 64.0), Vector3(-63.0, 1.5, 74.5), 50.0],
 		["R1-banco", Vector3(-73.8, 0, 64.3), Vector3(-76.5, 0.7, 59.9), 45.0],
 		["R2-carro-arbol", Vector3(-77.5, 0, 62.4), Vector3(-72.5, 1.0, 72.0), 55.0],
 		["R3-sentados-cerca", Vector3(-76.0, 0, 62.3), Vector3(-76.5, 0.7, 59.9), 38.0],
@@ -694,3 +700,57 @@ func luz_sol_dir() -> Vector3:
 	for l in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
 		return (l as DirectionalLight3D).global_transform.basis.z   # hacia el sol
 	return Vector3.UP
+
+
+## Video de prueba de la conducta de la gente (con --write-movie y --fixed-fps): el jugador camina
+## de frente hacia los caminantes, que se apartan y protestan; luego se acerca a los que están
+## parados o sentados, que se vuelven a hablarle, y al final mira el parque un rato.
+func _video() -> void:
+	MtzPersonas.demo = true
+	var g := get_tree().root.find_child("Gente", true, false)
+	if g == null:
+		return
+	var inicio := Vector3(-80.0, 0, 58.0)
+	inicio.y = MtzDatos.alt(inicio.x, inicio.z) + 0.5
+	jugador.global_position = inicio
+	jugador.velocity = Vector3.ZERO
+	await _esperar(1.5)
+	print("[VIDEO] desde ", Engine.get_frames_drawn())
+	var t := 0.0
+	var meta_n: Node3D = null
+	var reelegir := 0.0
+	var gente: Array = g.get("gente")
+	# 0-14 s: camina de frente hacia los caminantes (se apartan y protestan)
+	# 14-24 s: sigue con la vista a alguien que va a sentarse o ya descansa en un banco
+	# 24-36 s: mira a dos que se saludan, o a los que conversan de pie, que se vuelven a hablarle
+	while t < 36.0:
+		var dt := get_process_delta_time()
+		t += dt
+		reelegir -= dt
+		var yo := jugador.global_position
+		if reelegir <= 0.0 or meta_n == null:
+			reelegir = 1.5
+			var mejor := 1e9
+			var buscados: Array = ["camina"] if t < 14.0 else (["va_banco", "descansa", "vuelve"] if t < 24.0 else ["saluda", "habla"])
+			for p: Dictionary in gente:
+				if not (p["estado"] in buscados):
+					continue
+				var n: Node3D = p["nodo"]
+				var d := n.global_position.distance_to(yo)
+				if d > 1.0 and d < mejor and d < 25.0:
+					mejor = d
+					meta_n = n
+		var mover := Vector2.ZERO
+		if meta_n:
+			var a := meta_n.global_position - yo
+			a.y = 0.0
+			var hasta := 0.7 if t < 14.0 else 3.2
+			if a.length() > hasta:
+				mover = Vector2(0, 0.85)
+			var r := atan2(-a.x, -a.z)
+			jugador.rotation.y = lerp_angle(jugador.rotation.y, r, minf(1.0, dt * 2.0))
+		tactil.mover = mover
+		jugador.set("_cabeceo", -0.14)
+		await get_tree().process_frame
+	tactil.mover = Vector2.ZERO
+	print("[VIDEO] hasta ", Engine.get_frames_drawn())

@@ -702,10 +702,7 @@ static func _cabaret(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, xa: float, 
 		var foco := o + t * float(f[0]) + n * (d0 - 2.5) + Vector3.UP * (techo - 0.1)
 		MtzVida.bola(c, foco, Vector3(0.12, 0.12, 0.12), Color(0.15, 0.15, 0.15), 4, 6)
 		MtzVida.bola(c, foco + (cf - foco).normalized() * 0.1, Vector3(0.07, 0.07, 0.07), f[1], 3, 6)
-	# bola de espejos
-	var bola := o + t * xm + n * ((d0 + d1) * 0.5) + Vector3.UP * (techo - 0.6)
-	MtzModelos._tubo(c, bola + Vector3.UP * 0.6, bola + Vector3.UP * 0.25, 0.01, 0.01, 4, negro, negro)
-	MtzVida.bola(c, bola, Vector3(0.25, 0.25, 0.25), Color(0.85, 0.88, 0.95), 6, 10)
+	# la bola de espejos la pone la gente (MtzPersonas._luces_cabaret): gira y destella
 	# mesitas con vela y sillas mirando al escenario
 	biscuit_publico.clear()
 	biscuit_escena.clear()

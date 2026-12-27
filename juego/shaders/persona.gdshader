@@ -31,6 +31,7 @@ uniform float raya = 0.0;         // -1 / 1: el flequillo cae más de un lado
 uniform bool piezas = false;
 uniform float pelo_largo = 0.0;   // 0 corto; 1 por los hombros (mujeres)
 uniform bool calvo = false;       // coronilla sin pelo (algunos viejos)
+uniform bool gorro = false;       // lleva sombrero, boina o gorra: el pelo de arriba no asoma
 // corte: 0 normal, 1 degradado (lados rapados), 2 trenzas pegadas, 3 rapado entero, 4 afro
 uniform int peinado = 0;
 varying flat float pieza;         // 0 piel, 1 camisa, 2 pantalón, 4 zapato, 5 pelo
@@ -86,7 +87,8 @@ vec3 cara(vec3 c) {
 	c = mix(c, tinta, parpado);
 	// cejas: altura, grosor e inclinación propias de cada uno
 	float ce = cejas_alto * 0.004;
-	float incl = (sonrisa - 0.35) * 0.004 + ceja_angulo * 0.004;
+	// incl > 0 baja la ceja por dentro (ceño): casi todos la llevan relajada, más alta por dentro al sonreír
+	float incl = -(sonrisa - 0.35) * 0.003 + ceja_angulo * 0.003;
 	float ceja = trazo(p, vec2(0.016, 1.6815 + ce - incl * 0.5), vec2(0.047, 1.6825 + ce * 0.5 + incl), ceja_grosor);
 	c = mix(c, mix(pelo.rgb, tinta, 0.4), ceja);
 	// nariz: un trazo corto de sombra
@@ -145,7 +147,7 @@ void fragment() {
 			float punta = 1.0 - abs(fract(ang * 16.0) - 0.5) * 2.0;
 			float pico = -largo * 0.032 * punta * punta + 0.012 + raya * reposo.x * 0.35;
 			float hl = mix(1.63 - 0.2 * pelo_largo + 0.008 * sin(reposo.x * 70.0), 1.712 + pico, f);
-			if (reposo.y < hl || (calvo && reposo.y > 1.79 && reposo.z > -0.07)) {
+			if (reposo.y < hl || (calvo && reposo.y > 1.79 && reposo.z > -0.07) || (gorro && reposo.y > 1.755)) {
 				discard;
 			}
 			// degradado: solo queda el pelo de arriba; rapado: nada de cáscara

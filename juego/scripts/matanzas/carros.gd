@@ -112,11 +112,37 @@ func _armar() -> void:
 	_poner(mp, Vector2(-64.5, 76.2), Vector2(-0.4, 1))
 	# guaguas paradas junto al parque en Santa Teresa, de frente al norte
 	# guaguas paradas pegadas al contén del parque (borde de la calzada en x = -137,2)
-	for z: float in [24.0, 37.5]:
-		var blanco := Color(0.95, 0.95, 0.93)
-		var g := _cuerpo(modelo_glb(GLB_GUAGUA, GLB_GUAGUA_LEJOS, blanco, blanco, [], 0.35, z), Vector3(2.5, 3.2, 11.0))
+	# no son gemelas: una recién lavada y vacía, la otra con años de polvo y salitre, el chofer
+	# esperando y gente sentada dentro
+	for gi in 2:
+		var z: float = [24.0, 37.5][gi]
+		var blanco := Color(0.95, 0.95, 0.93) if gi == 0 else Color(0.88, 0.87, 0.82)
+		var g := _cuerpo(modelo_glb(GLB_GUAGUA, GLB_GUAGUA_LEJOS, blanco, blanco, [], 0.25 if gi == 0 else 0.9, z), Vector3(2.5, 3.2, 11.0))
 		add_child(g)
 		_poner(g, Vector2(-138.6, z), Vector2(0, -1))
+		if gi == 1:
+			var pas := MtzCapa.new()
+			var pieles := [Color(0.78, 0.55, 0.39), Color(0.55, 0.36, 0.24), Color(0.88, 0.66, 0.5), Color(0.4, 0.26, 0.17)]
+			var ropas := [Color(0.85, 0.2, 0.2), Color(0.15, 0.3, 0.6), Color(0.95, 0.95, 0.93), Color(0.95, 0.8, 0.15), Color(0.3, 0.6, 0.4)]
+			var sitios := [[0.75, 4.6, true], [-0.55, 2.4, false], [0.6, 1.0, false], [-0.6, -0.6, false], [0.55, -2.4, false], [-0.5, -3.9, false]]
+			for k in sitios.size():
+				var st: Array = sitios[k]
+				var q := Vector3(st[0], 0, st[1])
+				var piel: Color = pieles[k % pieles.size()]
+				MtzModelos._tubo(pas, q + Vector3(0, 1.3, 0), q + Vector3(0, 1.85, 0), 0.19, 0.16, 8, ropas[(k * 2) % ropas.size()], ropas[(k * 2) % ropas.size()])
+				MtzVida.bola(pas, q + Vector3(0, 2.0, 0.02), Vector3(0.1, 0.12, 0.11), piel, 5, 8)
+				MtzVida.bola(pas, q + Vector3(0, 2.07, -0.01), Vector3(0.105, 0.07, 0.11), Color(0.08, 0.06, 0.05), 4, 8)
+				if st[2]:
+					# el chofer con el brazo afuera de la ventanilla
+					MtzModelos._tubo(pas, q + Vector3(0.12, 1.75, 0), q + Vector3(0.55, 1.6, 0.1), 0.05, 0.045, 6, piel, piel)
+			var mpas := MeshInstance3D.new()
+			var am := ArrayMesh.new()
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, pas.arrays())
+			mpas.mesh = am
+			mpas.material_override = MtzMat.comic(null, 1.0, Color(1, 1, 1))
+			mpas.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mpas.visibility_range_end = 60.0
+			g.add_child(mpas)
 	# almendrón parqueado en Milanés, pegado a la acera de enfrente
 	var p := _cuerpo(almendron_glb(ALMENDRON[2], Color(0.97, 0.96, 0.92), mat, [], 0.6, 3.0), Vector3(1.98, 1.48, 5.5))
 	add_child(p)
@@ -445,7 +471,7 @@ func _en(s: float) -> Array:
 	return [a.lerp(b, t), (b - a).normalized()]
 
 
-static var _mat_humo: StandardMaterial3D
+static var _mat_humo: ShaderMaterial
 
 
 ## Penacho de humo detrás del carro. Partículas por CPU: funcionan igual en todos los teléfonos.
@@ -453,46 +479,70 @@ func _humo(largo: float, espeso: float, uso: float) -> CPUParticles3D:
 	var h := CPUParticles3D.new()
 	h.name = "Humo"
 	h.position = Vector3(0.45, 0.32, -largo * 0.5 - 0.05)
-	h.amount = 18
-	h.lifetime = 1.8
+	h.amount = 34
+	h.lifetime = 2.4
 	h.local_coords = false
-	h.direction = Vector3(0, 0.25, -1)
-	h.spread = 18.0
-	h.initial_velocity_min = 0.4
-	h.initial_velocity_max = 0.9
-	h.gravity = Vector3(0, 0.35, 0)
-	h.damping_min = 0.4
-	h.damping_max = 0.8
-	h.scale_amount_min = 0.25
-	h.scale_amount_max = 0.4
+	h.direction = Vector3(0, 0.2, -1)
+	h.spread = 14.0
+	h.initial_velocity_min = 0.35
+	h.initial_velocity_max = 0.7
+	h.gravity = Vector3(0, 0.25, 0)
+	h.damping_min = 0.5
+	h.damping_max = 0.9
+	h.angle_min = 0.0
+	h.angle_max = 360.0
+	h.angular_velocity_min = -25.0
+	h.angular_velocity_max = 25.0
+	h.scale_amount_min = 0.3
+	h.scale_amount_max = 0.45
 	var crece := Curve.new()
-	crece.add_point(Vector2(0, 0.35))
-	crece.add_point(Vector2(1, 1.6))
+	crece.add_point(Vector2(0, 0.25))
+	crece.add_point(Vector2(0.4, 0.9))
+	crece.add_point(Vector2(1, 2.2))
 	h.scale_amount_curve = crece
 	var g := Gradient.new()
 	var gris := lerpf(0.82, 0.42, clampf(uso * espeso * 1.3, 0.0, 1.0))
-	g.set_color(0, Color(gris, gris, gris * 1.03, 0.6 * espeso + 0.25))
-	g.set_color(1, Color(gris + 0.15, gris + 0.15, gris + 0.17, 0.0))
+	g.set_color(0, Color(gris * 0.9, gris * 0.9, gris * 0.92, 0.0))
+	g.add_point(0.12, Color(gris, gris, gris * 1.03, 0.32 * espeso + 0.14))
+	g.set_color(g.get_point_count() - 1, Color(gris + 0.15, gris + 0.15, gris + 0.17, 0.0))
 	h.color_ramp = g
 	var q := QuadMesh.new()
 	q.size = Vector2(0.9, 0.9)
 	if _mat_humo == null:
-		_mat_humo = StandardMaterial3D.new()
-		_mat_humo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_mat_humo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_mat_humo.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		_mat_humo.vertex_color_use_as_albedo = true
-		var gt := GradientTexture2D.new()
-		gt.fill = GradientTexture2D.FILL_RADIAL
-		gt.fill_from = Vector2(0.5, 0.5)
-		gt.fill_to = Vector2(1.0, 0.5)
-		var gg := Gradient.new()
-		gg.set_color(0, Color(1, 1, 1, 1))
-		gg.set_color(1, Color(1, 1, 1, 0))
-		gt.gradient = gg
-		gt.width = 64
-		gt.height = 64
-		_mat_humo.albedo_texture = gt
+		# humo de verdad: cada partícula es una nube con ruido, no un disco liso; giran y se funden
+		_mat_humo = ShaderMaterial.new()
+		var sh := Shader.new()
+		sh.code = """shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
+uniform sampler2D ruido : repeat_enable, filter_linear;
+varying float semilla;
+void vertex() {
+	float esc = length(MODEL_MATRIX[0].xyz);
+	mat4 m = mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	float a = INSTANCE_CUSTOM.x;
+	VERTEX.xy = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * VERTEX.xy;
+	MODELVIEW_MATRIX = VIEW_MATRIX * m * mat4(vec4(esc, 0, 0, 0), vec4(0, esc, 0, 0), vec4(0, 0, esc, 0), vec4(0, 0, 0, 1));
+	semilla = fract(float(INSTANCE_ID) * 0.6180339);
+}
+void fragment() {
+	vec2 q = UV * 2.0 - 1.0;
+	float r = length(q);
+	float n = texture(ruido, UV * 0.7 + vec2(semilla * 3.1, semilla * 1.7) + TIME * 0.03).r;
+	float n2 = texture(ruido, UV * 1.6 - vec2(semilla, TIME * 0.05)).r;
+	float nube = smoothstep(0.25, 0.85, n * 0.65 + n2 * 0.35 + (0.55 - r) * 0.9);
+	ALBEDO = COLOR.rgb * (0.85 + 0.25 * n2);
+	ALPHA = COLOR.a * nube * (1.0 - smoothstep(0.6, 1.0, r));
+}"""
+		_mat_humo.shader = sh
+		var nt := NoiseTexture2D.new()
+		nt.width = 128
+		nt.height = 128
+		nt.seamless = true
+		var fn := FastNoiseLite.new()
+		fn.frequency = 0.035
+		fn.fractal_octaves = 4
+		nt.noise = fn
+		_mat_humo.set_shader_parameter("ruido", nt)
 	q.material = _mat_humo
 	h.mesh = q
 	h.visibility_aabb = AABB(Vector3(-3, -1, -6), Vector3(6, 4, 8))

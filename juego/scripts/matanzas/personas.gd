@@ -36,6 +36,7 @@ const MATANCERO := ["Aquí al lado, en el Liceo, Failde estrenó el danzón en 1
 		"¡Este año los Cocodrilos sí ganan!", "¿Ya fuiste a las cuevas de Bellamar?", "Ciudad de los puentes: el San Juan y el Yumurí.",
 		"Los Muñequitos tocaron aquí cuando yo era chama.", "El Sauto es más bonito que cualquier teatro de La Habana."]
 var rng := RandomNumberGenerator.new()
+static var demo := false   # video de prueba: deciden más rápido y se saludan casi siempre
 
 
 static func montar(raiz: Node3D, d: Dictionary, ox: float, oz: float) -> void:
@@ -168,6 +169,8 @@ func _conducta(p: Dictionary, n: Node3D, delta: float, dist: float) -> bool:
 	var aj := jp - n.global_position
 	aj.y = 0.0
 	var dj := aj.length()
+	if _jugador and dj < 0.55 and dj > 0.001 and not est.begins_with("sent") and est != "descansa":
+		_jugador.global_position += aj / dj * (0.55 - dj)
 	p["calma"] = maxf(0.0, float(p.get("calma", 0.0)) - delta)
 	match est:
 		"camina":
@@ -183,9 +186,9 @@ func _conducta(p: Dictionary, n: Node3D, delta: float, dist: float) -> bool:
 			p["lat"] = move_toward(float(p.get("lat", 0.0)), meta_lat, delta * 1.6)
 			p["decide"] = float(p.get("decide", 10.0)) - delta
 			if float(p["decide"]) <= 0.0:
-				p["decide"] = rng.randf_range(10.0, 25.0)
+				p["decide"] = rng.randf_range(10.0, 25.0) if not demo else rng.randf_range(3.0, 8.0)
 				var tipo: String = p.get("tipo", "")
-				if tipo != "dirigente" and rng.randf() < 0.35:
+				if tipo != "dirigente" and rng.randf() < (0.35 if not demo else 0.6):
 					var mejor := -1
 					var md := 10.0
 					for i in _asientos.size():
@@ -204,10 +207,10 @@ func _conducta(p: Dictionary, n: Node3D, delta: float, dist: float) -> bool:
 					if o == p or o["estado"] != "camina" or float(o.get("calma", 0.0)) > 0.0:
 						continue
 					var on: Node3D = o["nodo"]
-					if on.position.distance_to(n.position) < 1.6:
+					if on.position.distance_to(n.position) < (1.6 if not demo else 2.4):
 						p["calma"] = 30.0
 						o["calma"] = 30.0
-						if rng.randf() < 0.45:
+						if rng.randf() < (0.45 if not demo else 0.9):
 							for par in [[p, o], [o, p]]:
 								var a: Dictionary = par[0]
 								a["estado"] = "saluda"
@@ -279,9 +282,19 @@ func _conducta(p: Dictionary, n: Node3D, delta: float, dist: float) -> bool:
 	return false
 
 
+static var _voz_libre := 0.0
+static var _reloj := 0.0   # tiempo de juego (no del reloj de la máquina): igual en el video a fotogramas fijos
+static var _ultima_frase := ""
 func _decir(p: Dictionary, texto: String, tiempo: float) -> void:
+	var ahora := _reloj
+	if ahora < _voz_libre or texto == _ultima_frase:
+		return   # ya está hablando alguien: no se pisan los globos
+	_voz_libre = ahora + tiempo + 0.4
+	_ultima_frase = texto
 	p["dice"] = texto
 	p["dice_t"] = tiempo
+	# mientras habla calla su frase de siempre
+	p["fase"] = float(p.get("fase", 0.0)) + 0.0
 
 
 func _globo(p: Dictionary) -> Label3D:
@@ -294,9 +307,10 @@ func _globo(p: Dictionary) -> Label3D:
 func _hablar(p: Dictionary, frases: Array) -> void:
 	var l := Label3D.new()
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.font_size = 44
-	l.pixel_size = 0.0055
-	l.outline_size = 14
+	l.font_size = 30
+	l.pixel_size = 0.0012
+	l.fixed_size = true    # mismo tamaño en pantalla de cerca y de lejos: no tapa la vista
+	l.outline_size = 10
 	l.outline_modulate = Color(0.05, 0.04, 0.05)
 	l.modulate = Color(1, 1, 1)
 	l.position = Vector3(0, 2.15, 0)
@@ -327,15 +341,38 @@ var _artistas := 0
 ## del cabaret, y el público en las mesitas. Ningún niño dentro del local.
 func _llenar_biscuit() -> void:
 	_biscuit_listo = true
+	var ka := 0
+	var poses := ["Dance", "Spell_Simple_Idle", "Dance"]
 	for e: Array in MtzParque.biscuit_escena:
 		var p := _nueva(_escena, _shader, "artista")
 		var n: Node3D = p["nodo"]
 		n.global_position = e[0]
 		var m: Vector3 = e[1]
-		n.rotation.y = atan2(m.x, m.z)
+		n.rotation.y = atan2(m.x, m.z) + [0.35, 0.0, -0.35][ka % 3]
 		p["estado"] = "baila"
-		_anim(p, "Dance", rng.randf_range(0.95, 1.1))
+		_anim(p, poses[ka % 3], [1.0, 0.8, 1.12][ka % 3])
 		gente.append(p)
+		var sk := n.find_child("*", true, false) as Skeleton3D
+		for c in n.find_children("*", "Skeleton3D", true, false):
+			sk = c
+		if sk:
+			# saya larga de lentejuelas hasta el suelo, abierta abajo
+			var tela: Color = [Color(0.95, 0.15, 0.55), Color(0.55, 0.2, 0.9), Color(0.1, 0.75, 0.85)][ka % 3]
+			var falda := MtzCapa.new()
+			MtzModelos._tubo(falda, Vector3(0, 0.08, 0.0), Vector3(0, -0.88, 0.02), 0.165, 0.4 + 0.06 * ka, 20, tela, tela.darkened(0.25))
+			for k in 20:
+				var ang := TAU * k / 20.0
+				var lr := 0.4 + 0.06 * ka
+				_bola(falda, Vector3(cos(ang) * lr * 0.95, -0.86, 0.02 + sin(ang) * lr * 0.95), Vector3(0.03, 0.012, 0.03), Color(1.0, 0.92, 0.6), 1.0, 6)
+			_pegar(sk, "DEF-hips", falda)
+			if ka == 1:
+				# la del centro canta: micrófono plateado en la mano
+				var mic := MtzCapa.new()
+				MtzModelos._tubo(mic, Vector3(0, 0.05, 0.0), Vector3(0, 0.2, 0.0), 0.012, 0.016, 8, Color(0.1, 0.1, 0.1), Color(0.2, 0.2, 0.2))
+				_bola(mic, Vector3(0, 0.22, 0.0), Vector3(0.03, 0.035, 0.03), Color(0.8, 0.82, 0.86), 1.0, 10)
+				_pegar(sk, "DEF-hand.R", mic)
+		ka += 1
+	_luces_cabaret()
 	for s: Array in MtzParque.biscuit_publico:
 		if rng.randf() > 0.7:
 			continue
@@ -347,6 +384,130 @@ func _llenar_biscuit() -> void:
 		p["estado"] = "sentado"
 		_anim(p, "Sitting_Talking" if rng.randf() < 0.4 else "Sitting_Idle", rng.randf_range(0.8, 1.1))
 		gente.append(p)
+
+
+## Conos de luz de los focos sobre cada artista (aditivos, sin escribir profundidad), la bola de
+## espejos que gira y destella, y motas de luz que barren las paredes.
+var _bola_espejos: Node3D
+var _motas: Node3D
+func _luces_cabaret() -> void:
+	var esc: Array = MtzParque.biscuit_escena
+	if esc.is_empty():
+		return
+	var cono_mat := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = """shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+uniform vec4 tinte : source_color = vec4(1.0);
+varying float h;
+void vertex() { h = UV.y; }
+void fragment() {
+	float borde = pow(1.0 - abs(dot(NORMAL, VIEW)), 1.5);
+	ALBEDO = tinte.rgb;
+	ALPHA = (0.5 - 0.32 * borde) * mix(0.35, 1.0, h) * tinte.a;
+}"""
+	cono_mat.shader = sh
+	var cols := [Color(1.0, 0.45, 0.85, 0.7), Color(1.0, 0.95, 0.65, 0.8), Color(0.45, 0.85, 1.0, 0.7)]
+	var centro := Vector3.ZERO
+	for e: Array in esc:
+		centro += e[0]
+	centro /= esc.size()
+	var hacia: Vector3 = esc[0][1]
+	for i in esc.size():
+		var pie: Vector3 = esc[i][0] + Vector3(0, -0.55, 0)
+		var foco := pie + hacia * 3.6 + Vector3(0, 3.7, 0)
+		var largo := foco.distance_to(pie)
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.06
+		cm.bottom_radius = 0.75
+		cm.height = largo
+		cm.radial_segments = 20
+		cm.rings = 1
+		cm.cap_top = false
+		cm.cap_bottom = false
+		var mi := MeshInstance3D.new()
+		mi.mesh = cm
+		var mat := cono_mat.duplicate() as ShaderMaterial
+		mat.set_shader_parameter("tinte", cols[i % 3])
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		var eje := (foco - pie).normalized()
+		var ex := eje.cross(Vector3.FORWARD)
+		if ex.length() < 0.1:
+			ex = eje.cross(Vector3.RIGHT)
+		ex = ex.normalized()
+		mi.global_transform = Transform3D(Basis(ex, eje, ex.cross(eje).normalized()), (foco + pie) * 0.5)
+		mi.visibility_range_end = 30.0
+	# bola de espejos facetada que gira y destella
+	var bp := centro + hacia * 4.2 + Vector3(0, 2.6, 0)
+	_bola_espejos = Node3D.new()
+	add_child(_bola_espejos)
+	_bola_espejos.global_position = bp
+	var sm := SphereMesh.new()
+	sm.radius = 0.26
+	sm.height = 0.52
+	sm.radial_segments = 14
+	sm.rings = 8
+	var bm := ShaderMaterial.new()
+	var sb := Shader.new()
+	sb.code = """shader_type spatial;
+render_mode unshaded;
+varying vec3 lp;
+void vertex() { lp = VERTEX; }
+void fragment() {
+	vec3 n = normalize(cross(dFdx(lp), dFdy(lp)));
+	vec2 celda = floor(vec2(atan(lp.z, lp.x) * 7.0, lp.y * 24.0));
+	float r = fract(sin(dot(celda, vec2(12.9898, 78.233))) * 43758.5453);
+	float destello = step(0.93, fract(r + TIME * 0.6));
+	vec3 c = mix(vec3(0.45, 0.47, 0.55), vec3(0.85, 0.88, 0.95), r);
+	ALBEDO = mix(c, vec3(1.6, 1.5, 1.3), destello);
+}"""
+	bm.shader = sb
+	var bmi := MeshInstance3D.new()
+	bmi.mesh = sm
+	bmi.material_override = bm
+	_bola_espejos.add_child(bmi)
+	# motas de luz: puntitos aditivos alrededor que giran con la bola
+	_motas = Node3D.new()
+	add_child(_motas)
+	_motas.global_position = bp
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.09, 0.09)
+	var mm := StandardMaterial3D.new()
+	mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mm.vertex_color_use_as_albedo = true
+	mm.albedo_color = Color(1.0, 1.0, 1.0, 0.9)
+	# mota redonda y suave, no un cuadrado
+	var gt := GradientTexture2D.new()
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	var gg := Gradient.new()
+	gg.set_color(0, Color(1, 1, 1, 1))
+	gg.add_point(0.35, Color(1, 1, 1, 0.6))
+	gg.set_color(gg.get_point_count() - 1, Color(1, 1, 1, 0))
+	gt.gradient = gg
+	mm.albedo_texture = gt
+	qm.material = mm
+	var mmesh := MultiMesh.new()
+	mmesh.transform_format = MultiMesh.TRANSFORM_3D
+	mmesh.use_colors = true
+	mmesh.mesh = qm
+	mmesh.instance_count = 60
+	for k in 60:
+		var u := rng.randf_range(-1.0, 1.0)
+		var a := rng.randf() * TAU
+		var dd := Vector3(sqrt(1.0 - u * u) * cos(a), u * 0.5 - 0.3, sqrt(1.0 - u * u) * sin(a))
+		mmesh.set_instance_transform(k, Transform3D(Basis(), dd * rng.randf_range(2.2, 3.4)))
+		mmesh.set_instance_color(k, [Color(1, 1, 1), Color(1.0, 0.6, 0.9), Color(0.6, 0.9, 1.0), Color(1.0, 0.9, 0.5)][k % 4])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mmesh
+	mmi.visibility_range_end = 25.0
+	_motas.add_child(mmi)
 
 
 ## Gente tomando café dentro del Velasco: se sienta cuando la fachada ya dejó marcadas las sillas.
@@ -628,9 +789,9 @@ func _nueva(escena: PackedScene, shader: Shader, tipo := "") -> Dictionary:
 	mat.set_shader_parameter("pelo", PELO[rng.randi() % PELO.size()])
 	mat.set_shader_parameter("cejas_alto", rng.randf_range(-1.0, 1.0))
 	mat.set_shader_parameter("sonrisa", rng.randf_range(0.1, 0.9))
-	mat.set_shader_parameter("ojos_abiertos", rng.randf_range(0.35, 1.0))
+	mat.set_shader_parameter("ojos_abiertos", rng.randf_range(0.6, 1.0))
 	mat.set_shader_parameter("ceja_grosor", rng.randf_range(0.0016, 0.0033))
-	mat.set_shader_parameter("ceja_angulo", rng.randf_range(-1.0, 1.0))
+	mat.set_shader_parameter("ceja_angulo", rng.randf_range(-1.0, 0.35))
 	mat.set_shader_parameter("raya", rng.randf_range(-1.0, 1.0))
 	mat.set_shader_parameter("zapatos", [Color(0.1, 0.1, 0.1), Color(0.9, 0.9, 0.88), Color(0.35, 0.22, 0.12)][rng.randi() % 3])
 	mat.set_shader_parameter("short", rng.randf() < (0.45 if mujer else 0.35))
@@ -678,6 +839,8 @@ func _nueva(escena: PackedScene, shader: Shader, tipo := "") -> Dictionary:
 		sk.set_meta("pelo", mat.get_shader_parameter("pelo"))
 		sk.set_meta("peinado", n.get_meta("peinado", 0))
 		_accesorios(sk as Skeleton3D, mujer, nino, tipo)
+		if sk.get_meta("gorro", false):
+			mat.set_shader_parameter("gorro", true)   # el pelo de arriba queda debajo del sombrero
 	var ap: AnimationPlayer = null
 	var lista := n.find_children("*", "AnimationPlayer", true, false)
 	if not lista.is_empty():
@@ -773,7 +936,7 @@ func _anim(p: Dictionary, nombre: String, velocidad: float) -> void:
 		# (en la pose de la UAL la cadera va a 0,54 m de alto y 0,33 m detrás de los pies)
 		var f: float = n.get_meta("cadera")
 		rig.position = Vector3(0, 0.54 * (1.0 - f), 0.33 * (f - 1.0)) if nombre.begins_with("Sitting") else Vector3.ZERO
-	ap.play(nombre, -1, velocidad)
+	ap.play(nombre, 0.3, velocidad)   # 0,3 s de mezcla: sin saltos al sentarse o pararse
 	ap.seek(rng.randf() * a.length, true)
 
 
@@ -781,6 +944,7 @@ var _sombras_listas := false
 
 
 func _process(delta: float) -> void:
+	_reloj += delta
 	if not _sombras_listas:
 		_sombras_listas = true
 		for p in gente:
@@ -795,7 +959,7 @@ func _process(delta: float) -> void:
 	var yo := cam.global_position
 	if not _ruedas.is_empty():
 		# la pelota rueda de un niño al otro
-		var t := Time.get_ticks_msec() * 0.001
+		var t := _reloj
 		var cual := int(t / 1.6) % 3
 		var de: Node3D = _ruedas[cual]["nodo"]
 		var a: Node3D = _ruedas[(cual + 1) % 3]["nodo"]
@@ -803,11 +967,14 @@ func _process(delta: float) -> void:
 		var bola: Node3D = _ruedas[3]["pelota"]
 		bola.position = de.position.lerp(a.position, f) + Vector3(0, absf(sin(f * PI)) * 0.25, 0)
 		bola.rotation.x = t * 8.0
+	if _bola_espejos:
+		_bola_espejos.rotate_y(delta * 0.8)
+		_motas.rotate_y(delta * 0.8)
 	for b: Array in _bastones:
 		var at: Node3D = b[0]
 		var mi: Node3D = b[1]
 		mi.global_transform = Transform3D(Basis(Vector3.UP, at.global_rotation.y), at.global_position)
-	var ahora := Time.get_ticks_msec() * 0.001
+	var ahora := _reloj
 	_rango_t -= delta
 	if _rango_t <= 0.0:
 		_rango_t = 0.5
@@ -829,7 +996,7 @@ func _process(delta: float) -> void:
 			var frases: Array = p["frases"]
 			var ciclo := ahora + float(p["fase"])
 			# habla 3,5 s de cada 6
-			gl.visible = dist < 9.0 and fmod(ciclo, 6.0) < 3.5
+			gl.visible = dist < 9.0 and fmod(ciclo, 6.0) < 3.5 and ahora > _voz_libre
 			if gl.visible:
 				gl.text = frases[int(ciclo / 6.0) % frases.size()]
 		elif p.has("globo"):
@@ -852,7 +1019,7 @@ func _process(delta: float) -> void:
 						ap.advance(float(p["acum"]))
 						p["acum"] = 0.0
 		if cerca and p["estado"] == "juega":
-			var t := Time.get_ticks_msec() * 0.001
+			var t := _reloj
 			var ang: float = p["ang"] + t * 0.55
 			var cen: Vector3 = p["centro"]
 			var r := 2.6 + sin(t * 0.7 + float(p["ang"])) * 0.6
@@ -941,6 +1108,7 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 		_bola(cap, Vector3(0, 0.17, -0.005), Vector3(0.107, 0.08, 0.112), c, 0.5)
 		_bola(cap, Vector3(0, 0.172, 0.12), Vector3(0.088, 0.009, 0.075), c * 0.85)
 	elif r < 0.32 and not nino and corte != 4:
+		sk.set_meta("gorro", true)
 		# sombrero de yarey
 		var yarey := Color(0.88, 0.8, 0.55)
 		_bola(cap, Vector3(0, 0.19, 0), Vector3(0.17, 0.008, 0.17), yarey, 1.0, 28)   # ala: un disco, no una tira
@@ -965,6 +1133,7 @@ func _accesorios_tipo(sk: Skeleton3D, cap: MtzCapa, pecho: MtzCapa, mujer: bool,
 	var oro := Color(0.95, 0.78, 0.3)
 	match tipo:
 		"viejo":
+			sk.set_meta("gorro", true)
 			if rng.randf() < 0.6:
 				var yarey := Color(0.88, 0.8, 0.55)
 				_bola(cap, Vector3(0, 0.19, 0), Vector3(0.17, 0.008, 0.17), yarey, 1.0, 28)   # ala: un disco, no una tira
@@ -973,9 +1142,11 @@ func _accesorios_tipo(sk: Skeleton3D, cap: MtzCapa, pecho: MtzCapa, mujer: bool,
 				_bola(cap, Vector3(0, 0.31, 0), Vector3(0.1, 0.014, 0.1), yarey, 1.0, 18)
 				MtzModelos._tubo(cap, Vector3(0, 0.2, 0), Vector3(0, 0.23, 0), 0.118, 0.118, 18, Color(0.25, 0.18, 0.12), Color(0.25, 0.18, 0.12))
 			else:
+				# boina de paño: más ancha que la cabeza y caída hacia delante, tapa el pelo
 				var c := Color(0.35, 0.33, 0.3)
-				_bola(cap, Vector3(0, 0.17, -0.005), Vector3(0.107, 0.075, 0.112), c, 0.5)
-				_bola(cap, Vector3(0, 0.172, 0.12), Vector3(0.088, 0.009, 0.075), c * 0.85)
+				_bola(cap, Vector3(0, 0.155, 0.0), Vector3(0.125, 0.085, 0.13), c, 0.5, 16)
+				_bola(cap, Vector3(0, 0.2, 0.01), Vector3(0.115, 0.03, 0.12), c.lightened(0.05), 1.0, 16)
+				_bola(cap, Vector3(0, 0.16, 0.125), Vector3(0.095, 0.01, 0.075), c * 0.85, 1.0, 14)
 			_baston(sk)
 		"dirigente":
 			# carpeta de documentos apretada contra el costado
@@ -991,6 +1162,7 @@ func _accesorios_tipo(sk: Skeleton3D, cap: MtzCapa, pecho: MtzCapa, mujer: bool,
 				MtzModelos._tubo(pecho, pts[k], pts[k + 1], 0.009, 0.009, 5, oro, oro)
 			_bola(pecho, Vector3(0, 0.14, 0.125), Vector3(0.025, 0.03, 0.008), oro)
 			if rng.randf() < 0.6:
+				sk.set_meta("gorro", true)
 				# gorra plana de visera recta, para atrás o de lado, con su botón arriba
 				var c: Color = [Color(0.1, 0.1, 0.12), Color(0.95, 0.95, 0.95), Color(0.85, 0.15, 0.2), Color(0.95, 0.8, 0.15)][rng.randi() % 4]
 				var giro := PI if rng.randf() < 0.6 else PI * 0.5
@@ -1017,12 +1189,45 @@ func _accesorios_tipo(sk: Skeleton3D, cap: MtzCapa, pecho: MtzCapa, mujer: bool,
 			_bola(cap, Vector3(0, 0.1, -0.07), Vector3(0.12, 0.17, 0.08), pelo.darkened(0.1))
 			for sx: float in [-0.095, 0.095]:
 				_bola(cap, Vector3(sx, 0.09, 0.02), Vector3(0.012, 0.02, 0.012), Color(1.0, 0.85, 0.3))
-			var plumas := [Color(1, 1, 1), Color(1.0, 0.4, 0.75), Color(1.0, 0.85, 0.3)]
-			for k in 7:
-				var ang := -0.9 + k * 0.3
-				var dir := Vector3(sin(ang), cos(ang), -0.15)
-				_bola(cap, Vector3(0, 0.22, -0.03) + dir * 0.17, Vector3(0.035, 0.16, 0.015).rotated(Vector3.FORWARD, 0.0) * Vector3(1, 1, 1), plumas[k % 3])
-			_bola(cap, Vector3(0, 0.23, 0.06), Vector3(0.11, 0.025, 0.04), Color(1.0, 0.85, 0.3))
+			# tocado distinto para cada artista: abanico de plumas, tiara alta o turbante con flor
+			var cual := (_artistas + 3) % 3
+			var plumas := [Color(1, 1, 1), Color(1.0, 0.4, 0.75), Color(1.0, 0.85, 0.3), Color(0.6, 0.35, 1.0)]
+			if cual == 0:
+				for k in 11:
+					var ang := -1.1 + k * 0.22
+					var dir := Vector3(sin(ang), cos(ang), -0.25).normalized()
+					var base := Vector3(0, 0.2, -0.02)
+					MtzModelos._tubo(cap, base, base + dir * 0.32, 0.012, 0.004, 6, plumas[k % 4], plumas[k % 4])
+					_bola(cap, base + dir * 0.3, Vector3(0.035, 0.06, 0.02), plumas[k % 4], 1.0, 10)
+				_bola(cap, Vector3(0, 0.2, 0.07), Vector3(0.1, 0.022, 0.03), Color(1.0, 0.85, 0.3), 1.0, 16)
+			elif cual == 1:
+				var plata := Color(0.85, 0.88, 0.95)
+				for k in 9:
+					var xk := -0.08 + k * 0.02
+					var alto := 0.05 + 0.06 * (1.0 - absf(xk) / 0.08)
+					MtzModelos._tubo(cap, Vector3(xk, 0.19, 0.07), Vector3(xk * 1.2, 0.19 + alto, 0.06), 0.006, 0.002, 4, plata, plata)
+					_bola(cap, Vector3(xk * 1.2, 0.19 + alto, 0.06), Vector3(0.008, 0.008, 0.008), [Color(0.4, 0.9, 1.0), Color(1.0, 0.4, 0.8)][k % 2])
+				for k in 5:
+					var ang := -0.5 + k * 0.25
+					var dir := Vector3(sin(ang), cos(ang), -0.6).normalized()
+					MtzModelos._tubo(cap, Vector3(0, 0.22, -0.05), Vector3(0, 0.22, -0.05) + dir * 0.45, 0.014, 0.004, 6, plumas[1], plumas[0])
+			else:
+				var tur := Color(0.1, 0.75, 0.7)
+				_bola(cap, Vector3(0, 0.17, -0.01), Vector3(0.125, 0.11, 0.13), tur, 1.0, 16)
+				_bola(cap, Vector3(0, 0.26, 0.0), Vector3(0.09, 0.06, 0.1), tur.lightened(0.2), 1.0, 14)
+				for k in 6:
+					var ang := TAU * k / 6.0
+					_bola(cap, Vector3(0.06 + cos(ang) * 0.035, 0.2 + sin(ang) * 0.035, 0.12), Vector3(0.028, 0.028, 0.012), Color(1.0, 0.3, 0.45), 1.0, 10)
+				_bola(cap, Vector3(0.06, 0.2, 0.13), Vector3(0.018, 0.018, 0.012), Color(1.0, 0.85, 0.3))
+			# boa de plumas sobre los hombros, con las puntas colgando delante
+			var boa: Color = plumas[(_artistas + 1) % 4]
+			for k in 14:
+				var ang := PI * 0.15 + (PI * 1.7) * k / 13.0
+				var q := Vector3(sin(ang) * 0.15, 0.3 - 0.02 * cos(ang), -cos(ang) * 0.11 + 0.01)
+				_bola(pecho, q, Vector3(0.045, 0.04, 0.045), boa, 1.0, 9)
+			for sx: float in [-0.08, 0.08]:
+				for k in 4:
+					_bola(pecho, Vector3(sx * (1.0 + k * 0.15), 0.24 - k * 0.09, 0.12 - k * 0.005), Vector3(0.04, 0.045, 0.035), boa, 1.0, 9)
 		"vagabundo":
 			# pelo largo y revuelto, y un saco lleno colgado a la espalda
 			_bola(cap, Vector3(0, 0.12, -0.07), Vector3(0.11, 0.13, 0.075), Color(0.5, 0.48, 0.45))
