@@ -13,7 +13,7 @@ static func preparar() -> void:
 	mallas["palma"] = _malla(_palma(), MtzMat.m["vegetacion"])
 	mallas["laurel"] = _malla(_copa(Vector3(3.3, 2.5, 3.3), 5.9, 3.4, 46, 0.0, 11), MtzMat.m["vegetacion"])
 	# laureles grandes de parque: copas anchas y altas que dan sombra, como en el Parque de la Libertad
-	mallas["laurel_parque"] = _malla(_copa(Vector3(5.6, 3.4, 5.6), 9.0, 5.2, 110, 0.0, 17), MtzMat.m["vegetacion"])
+	mallas["laurel_parque"] = _malla(_copa(Vector3(5.6, 3.4, 5.6), 9.0, 5.2, 260, 0.0, 17), MtzMat.m["vegetacion"])
 	mallas["flamboyan"] = _malla(_copa(Vector3(4.6, 1.5, 4.6), 5.0, 2.8, 50, 0.62, 23), MtzMat.m["vegetacion"])
 	mallas["poste"] = _malla(_poste(), MtzMat.m["liso"])
 	mallas["tanque"] = _malla(_tanque(), MtzMat.m["liso"])
@@ -120,14 +120,19 @@ static func _copa(radios: Vector3, centro_y: float, tronco: float, tarjetas: int
 	var centro := Vector3(0, centro_y, 0)
 	for k in tarjetas:
 		var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.6, 1), rng.randf_range(-1, 1)).normalized()
-		var p := centro + dir * radios * rng.randf_range(0.45, 0.95)
+		var hondo := rng.randf_range(0.45, 0.98)
+		var p := centro + dir * radios * hondo
 		var nor := ((p - centro) / radios).normalized()
-		var tam := rng.randf_range(2.0, 2.9)
+		# con más tarjetas, más pequeñas: la copa gana hojas y volumen sin crecer
+		var tam := rng.randf_range(2.0, 2.9) * clampf(sqrt(110.0 / tarjetas), 0.55, 1.0)
 		var a := nor.cross(Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)).normalized()).normalized()
 		if a.length() < 0.1:
 			a = Vector3.RIGHT
 		var b := nor.cross(a).normalized()
 		var col := Color(rng.randf_range(0.2, 0.3), rng.randf_range(0.37, 0.47), rng.randf_range(0.11, 0.17), 0.5)
+		# las hojas de dentro y de abajo quedan más oscuras: la copa se ve hueca y con volumen
+		var luz := lerpf(0.62, 1.08, smoothstep(0.45, 0.98, hondo)) * lerpf(0.8, 1.05, (dir.y + 0.6) / 1.6)
+		col = Color(col.r * luz, col.g * luz, col.b * luz, 0.5)
 		if rng.randf() < flor:
 			col = Color(rng.randf_range(0.72, 0.85), rng.randf_range(0.16, 0.28), rng.randf_range(0.05, 0.1), 0.5)
 		var h := tam * 0.5

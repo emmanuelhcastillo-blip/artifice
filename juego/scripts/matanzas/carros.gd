@@ -16,9 +16,9 @@ const LADA := [Color(0.95, 0.95, 0.93), Color(0.3, 0.45, 0.75), Color(0.82, 0.75
 		Color(0.55, 0.12, 0.14), Color(0.6, 0.62, 0.64)]
 ## Vuelta al parque por el carril de la derecha (x al este, z al sur), en metros del mundo.
 const VUELTA := [
-	Vector2(-50, 72.7), Vector2(-90, 72.7), Vector2(-118, 72.7), Vector2(-127, 71.6),
-	Vector2(-133.5, 68.0), Vector2(-137.6, 62.0), Vector2(-139.1, 52.0), Vector2(-139.1, 20.0),
-	Vector2(-139.1, 6.0), Vector2(-136.5, -1.0), Vector2(-131.0, -5.0), Vector2(-122.0, -6.8),
+	Vector2(-50, 72.7), Vector2(-90, 72.7), Vector2(-118, 72.7), Vector2(-128, 72.8),
+	Vector2(-135.5, 71.6), Vector2(-139.6, 67.5), Vector2(-141.0, 60.0), Vector2(-141.0, 20.0),
+	Vector2(-141.0, 6.0), Vector2(-138.6, -1.6), Vector2(-131.0, -5.0), Vector2(-122.0, -6.8),
 	Vector2(-107.0, -6.8), Vector2(-80.0, -5.2), Vector2(-56.0, -3.6), Vector2(-48.0, -2.0),
 	Vector2(-43.6, 2.5), Vector2(-42.0, 10.0), Vector2(-42.4, 40.0), Vector2(-42.6, 64.0),
 	Vector2(-44.5, 69.6), Vector2(-48.0, 72.2),
@@ -89,19 +89,20 @@ func _armar() -> void:
 		carros.append({"cuerpo": cuerpo, "s": _total * k / n + rng.randf() * 3.0, "largo": largo, "ruedas": ruedas,
 				"radio": R_RUEDA if almendron else 0.3})
 	# guaguas paradas junto al parque en Santa Teresa, de frente al norte
+	# guaguas paradas pegadas al contén del parque (borde de la calzada en x = -137,2)
 	for z: float in [24.0, 37.5]:
 		var blanco := Color(0.95, 0.95, 0.93)
 		var g := _cuerpo(modelo_glb(GLB_GUAGUA, GLB_GUAGUA_LEJOS, blanco, blanco, [], 0.35, z), Vector3(2.5, 3.2, 11.0))
 		add_child(g)
-		_poner(g, Vector2(-137.2, z), Vector2(0, -1))
-	# almendrón parqueado en Milanés, pegado a la acera del parque
+		_poner(g, Vector2(-138.6, z), Vector2(0, -1))
+	# almendrón parqueado en Milanés, pegado a la acera de enfrente
 	var p := _cuerpo(almendron_glb(ALMENDRON[2], Color(0.97, 0.96, 0.92), mat, [], 0.6, 3.0), Vector3(1.98, 1.48, 5.5))
 	add_child(p)
-	_poner(p, Vector2(-72.0, 72.0), Vector2(1, 0))
+	_poner(p, Vector2(-72.0, 75.7), Vector2(-1, 0))   # lado sur de Milanés, fuera del carril
 	# Lada parqueado en Santa Teresa, detrás de las guaguas
 	var lp := _cuerpo(lada_glb(LADA[1], [], 0.7, 7.0), Vector3(1.62, 1.44, 4.2))
 	add_child(lp)
-	_poner(lp, Vector2(-137.4, 50.0), Vector2(0, -1))
+	_poner(lp, Vector2(-138.2, 50.0), Vector2(0, -1))
 	_baches(rng, mat)
 
 
@@ -499,7 +500,7 @@ func _baches(rng: RandomNumberGenerator, mat: Material) -> void:
 	var cap := MtzCapa.new()
 	var hueco := Color(0.2, 0.2, 0.21)
 	var borde := Color(0.4, 0.39, 0.37)
-	var parche := Color(0.5, 0.5, 0.52)
+	var parche := Color(0.36, 0.36, 0.38)
 	var hoyos: Array = []
 	var hueco_cap := MtzCapa.new()
 	# baches fijos del tramo de prueba frente a la sede (Milanés y Santa Teresa)
@@ -527,16 +528,8 @@ func _baches(rng: RandomNumberGenerator, mat: Material) -> void:
 			_mancha(cap, q, y, r * 1.25, d, rng, borde)
 			_mancha(cap, q, y + 0.004, r, d, rng, hueco)
 		elif tipo < 0.8:
-			var lx := rng.randf_range(0.6, 1.3)
-			var lz := rng.randf_range(0.9, 2.0)
-			var o := Vector3(q.x - _ox, y - 0.002, q.y - _oz)
-			var t3 := Vector3(lado.x, 0, lado.y)
-			var n3 := Vector3(d.x, 0, d.y)
-			var a := cap.punto(o - t3 * lx * 0.5 - n3 * lz * 0.5, Vector3.UP, parche, Vector2.ZERO)
-			var b := cap.punto(o + t3 * lx * 0.5 - n3 * lz * 0.5, Vector3.UP, parche, Vector2.ZERO)
-			var cc := cap.punto(o + t3 * lx * 0.5 + n3 * lz * 0.5, Vector3.UP, parche, Vector2.ZERO)
-			var dd := cap.punto(o - t3 * lx * 0.5 + n3 * lz * 0.5, Vector3.UP, parche, Vector2.ZERO)
-			cap.quad_n(a, b, cc, dd, Vector3.UP)
+			# parche de asfalto más nuevo: mancha irregular algo más oscura, no un rectángulo
+			_mancha(cap, q, y - 0.002, rng.randf_range(0.6, 1.1), d, rng, parche)
 		s += rng.randf_range(5.0, 12.0)
 	var asf: ShaderMaterial = MtzMat.m.get("asfalto")
 	if asf and not hoyos.is_empty():
@@ -573,11 +566,11 @@ func _hoyo(cap: MtzCapa, q: Vector2, r: float, sem: float, rng: RandomNumberGene
 	var prof := rng.randf_range(0.1, 0.12)
 	var top := y + 0.13
 	var fondo := top - prof
-	var asf := Color(0.5, 0.5, 0.52)
-	var base := Color(0.55, 0.53, 0.5)
-	var tierra := Color(0.2, 0.19, 0.18)
+	var asf := Color(0.34, 0.34, 0.35)
+	var base := Color(0.3, 0.3, 0.3)
+	var tierra := Color(0.16, 0.155, 0.15)
 	var agua := rng.randf() < 0.35
-	var anillos := [[1.1, top + 0.003, asf], [1.0, top + 0.012, asf * 1.08], [0.97, top - 0.03, asf * 0.55],
+	var anillos := [[1.1, top + 0.002, asf * 1.05], [1.0, top + 0.01, asf], [0.97, top - 0.03, asf * 0.5],
 			[0.88, top - prof * 0.6, base * 0.7], [0.72, fondo, tierra]]
 	var o := Vector3(q.x - _ox, 0, q.y - _oz)
 	var ids: Array = []

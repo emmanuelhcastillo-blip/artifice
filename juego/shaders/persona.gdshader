@@ -133,6 +133,10 @@ void fragment() {
 	} else if (r == 6) {
 		c = manga_larga ? camisa.rgb : piel.rgb;
 	}
+	// r == 7: las manos, siempre piel, con un trazo de sombra entre los dedos
+	if (r == 7) {
+		c = piel.rgb * (0.92 + 0.08 * sin(reposo.z * 260.0));
+	}
 	if (r == 0) {
 		c = cara(c);
 	}

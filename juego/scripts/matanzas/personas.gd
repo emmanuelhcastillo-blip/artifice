@@ -235,13 +235,17 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool) -> void:
 	if mujer and rng.randf() < 0.6:
 		# melena o cola de caballo por detrás de la cabeza
 		var largo := rng.randf_range(0.12, 0.26)
-		MtzFachadas._caja(cap, Vector3.ZERO, Vector3.RIGHT, Vector3.BACK, -0.085, 0.085, 0.04 - largo, 0.2, -0.13, -0.05, oscuro)
-		MtzFachadas._caja(cap, Vector3.ZERO, Vector3.RIGHT, Vector3.BACK, -0.1, 0.1, 0.12, 0.24, -0.11, 0.06, oscuro)
+		# volumen redondo de pelo detrás de la cabeza, más largo o más corto
+		_bola(cap, Vector3(0, 0.15 - largo * 0.45, -0.075), Vector3(0.1, 0.07 + largo * 0.5, 0.068), oscuro)
+		if rng.randf() < 0.4:
+			# moño o cola recogida
+			_bola(cap, Vector3(0, 0.2, -0.13), Vector3(0.05, 0.05, 0.045), oscuro)
 	if r < 0.22:
 		# gorra con visera
 		var c: Color = ROPA[rng.randi() % ROPA.size()]
-		MtzFachadas._caja(cap, Vector3.ZERO, Vector3.RIGHT, Vector3.BACK, -0.105, 0.105, 0.17, 0.25, -0.1, 0.1, c)
-		MtzFachadas._caja(cap, Vector3.ZERO, Vector3.RIGHT, Vector3.BACK, -0.08, 0.08, 0.17, 0.19, 0.08, 0.2, c * 0.9)
+		# copa redonda y visera curva, no cajas
+		_bola(cap, Vector3(0, 0.17, -0.005), Vector3(0.107, 0.08, 0.112), c, 0.5)
+		_bola(cap, Vector3(0, 0.172, 0.12), Vector3(0.088, 0.009, 0.075), c * 0.85)
 	elif r < 0.32 and not nino:
 		# sombrero de yarey
 		var yarey := Color(0.88, 0.8, 0.55)
@@ -252,9 +256,40 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool) -> void:
 	if b < 0.25:
 		# mochila
 		var c: Color = [Color(0.15, 0.2, 0.35), Color(0.12, 0.12, 0.13), Color(0.6, 0.15, 0.15), Color(0.3, 0.45, 0.3)][rng.randi() % 4]
-		MtzFachadas._caja(cap_espalda, Vector3.ZERO, Vector3.RIGHT, Vector3.BACK, -0.15, 0.15, -0.05, 0.3, -0.28, -0.13, c)
+		# mochila redondeada, pegada a la espalda, con dos tirantes sobre los hombros
+		_bola(cap_espalda, Vector3(0, 0.1, -0.17), Vector3(0.13, 0.16, 0.065), c)
+		_bola(cap_espalda, Vector3(0, 0.05, -0.225), Vector3(0.09, 0.07, 0.03), c * 0.8)
+		for sx: float in [-0.08, 0.08]:
+			MtzModelos._tubo(cap_espalda, Vector3(sx, 0.24, -0.13), Vector3(sx, 0.3, 0.02), 0.015, 0.015, 5, c * 0.7, c * 0.7)
 	_pegar(sk, "DEF-head", cap)
 	_pegar(sk, "DEF-spine.003", cap_espalda)
+
+
+## Elipsoide con normales suaves (corte: 1 entera, 0.5 solo la mitad de arriba).
+func _bola(cap: MtzCapa, c: Vector3, r: Vector3, col: Color, corte := 1.0) -> void:
+	var nl := 8
+	var nk := 12
+	var filas: Array = []
+	for j in nl + 1:
+		var phi := PI * corte * j / nl
+		var fila: Array = []
+		for k in nk:
+			var th := TAU * k / nk
+			var u := Vector3(sin(phi) * cos(th), cos(phi), sin(phi) * sin(th))
+			fila.append(cap.punto(c + u * r, (u / r).normalized(), col, Vector2.ZERO))
+		filas.append(fila)
+	for j in nl:
+		for k in nk:
+			var a: int = filas[j][k]
+			var b: int = filas[j][(k + 1) % nk]
+			var d: int = filas[j + 1][(k + 1) % nk]
+			var e: int = filas[j + 1][k]
+			cap.tri(a, d, b)
+			cap.tri(a, e, d)
+	if corte < 1.0:
+		var cen := cap.punto(c + Vector3(0, cos(PI * corte) * r.y, 0), Vector3.DOWN, col * 0.6, Vector2.ZERO)
+		for k in nk:
+			cap.tri(cen, filas[nl][(k + 1) % nk], filas[nl][k])
 
 
 func _pegar(sk: Skeleton3D, hueso: String, cap: MtzCapa) -> void:

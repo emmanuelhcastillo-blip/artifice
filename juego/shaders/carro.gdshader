@@ -34,6 +34,6 @@ void light() {
 	if (b > 0.05) {
 		vec3 hv = normalize(LIGHT + VIEW);
 		float e = pow(clamp(dot(NORMAL, hv), 0.0, 1.0), mix(18.0, 90.0, b));
-		SPECULAR_LIGHT += smoothstep(0.45, 0.55, e) * b * LIGHT_COLOR * ATTENUATION * 0.9;
+		SPECULAR_LIGHT += smoothstep(0.4, 0.7, e) * b * LIGHT_COLOR * ATTENUATION * (b > 0.85 ? 0.9 : 0.3);
 	}
 }
