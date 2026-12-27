@@ -14,13 +14,78 @@ uniform bool manga_larga = false;
 
 // la parte del cuerpo va sin interpolar: entre dos partes no aparecen colores intermedios
 varying flat float parte;
+// posición de reposo del vértice (viene en el color g, b, a): con ella se dibuja la cara y la
+// cara se mueve con la cabeza porque va pegada a la piel, no a la pantalla
+varying vec3 reposo;
+uniform vec4 boca : source_color = vec4(0.45, 0.18, 0.16, 1.0);
+uniform float cejas_alto = 0.0;   // cada persona levanta o baja un poco las cejas
+uniform float sonrisa = 0.5;      // 0 seria, 1 sonriente
 
 void vertex() {
 	parte = floor(COLOR.r * 8.0);
+	reposo = vec3(COLOR.g * 0.3 - 0.15, COLOR.b * 0.45 + 1.45, COLOR.a * 0.3 - 0.15);
+}
+
+// 1 dentro de la elipse, con borde suavizado al tamaño del píxel
+float elipse(vec2 p, vec2 c, vec2 r) {
+	vec2 q = (p - c) / r;
+	float d = length(q) - 1.0;
+	float w = fwidth(d) + 0.0001;
+	return 1.0 - smoothstep(-w, w, d);
+}
+
+// trazo de grosor g a lo largo del segmento a-b
+float trazo(vec2 p, vec2 a, vec2 b, float g) {
+	vec2 pa = p - a;
+	vec2 ba = b - a;
+	float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+	float d = length(pa - ba * h) - g;
+	float w = fwidth(d) + 0.0001;
+	return 1.0 - smoothstep(-w, w, d);
+}
+
+// ojos, cejas, nariz y boca dibujados sobre la piel de la cara, en estilo de tinta
+vec3 cara(vec3 c) {
+	if (reposo.z < 0.055 || reposo.y < 1.555 || reposo.y > 1.715 || abs(reposo.x) > 0.075) {
+		return c;
+	}
+	vec2 p = vec2(abs(reposo.x), reposo.y);   // la cara es simétrica
+	vec3 tinta = vec3(0.07, 0.05, 0.05);
+	// blanco del ojo, iris oscuro y su brillo
+	float blanco = elipse(p, vec2(0.031, 1.656), vec2(0.0128, 0.0095));
+	float iris = elipse(p, vec2(0.029, 1.6555), vec2(0.0066, 0.0082));
+	float brillo = elipse(p, vec2(0.0272, 1.6585), vec2(0.0018, 0.0018));
+	c = mix(c, vec3(0.96, 0.95, 0.92), blanco);
+	c = mix(c, vec3(0.16, 0.1, 0.07), iris);
+	c = mix(c, vec3(1.0), brillo * iris);
+	// párpado: línea de tinta encima del ojo
+	float parpado = trazo(p, vec2(0.019, 1.6605), vec2(0.044, 1.6615), 0.0014) * step(1.6585, p.y);
+	c = mix(c, tinta, parpado);
+	// cejas
+	float ce = cejas_alto * 0.004;
+	float ceja = trazo(p, vec2(0.016, 1.6795 + ce), vec2(0.047, 1.6835 + ce * 0.5), 0.0026);
+	c = mix(c, mix(pelo.rgb, tinta, 0.4), ceja);
+	// nariz: un trazo corto de sombra
+	float nariz = trazo(vec2(reposo.x, reposo.y), vec2(0.004, 1.629), vec2(0.009, 1.613), 0.0016);
+	c = mix(c, c * 0.62, nariz);
+	// boca: arco, más curvo cuanto más sonríe
+	float ax = abs(reposo.x);
+	float curva = 1.586 + (ax * ax) * (8.0 * sonrisa);
+	float d = abs(reposo.y - curva) - 0.0019;
+	float w = fwidth(d) + 0.0001;
+	float labio = (1.0 - smoothstep(-w, w, d)) * (1.0 - smoothstep(0.018, 0.021, ax));
+	c = mix(c, mix(boca.rgb, tinta, 0.35), labio);
+	return c;
 }
 
 void fragment() {
 	int r = int(parte + 0.5);
+	// línea del pelo dibujada por píxel: el reparto por vértices dejaba picos en la frente
+	if ((r == 0 || r == 5) && reposo.y > 1.56 && reposo.y < 1.9) {
+		float f = smoothstep(0.0, 0.07, reposo.z);
+		float hl = mix(1.63, 1.722 + 0.005 * sin(reposo.x * 95.0), f);
+		r = reposo.y > hl ? 5 : 0;
+	}
 	vec3 c = piel.rgb;
 	if (r == 1) {
 		c = camisa.rgb;
@@ -34,6 +99,9 @@ void fragment() {
 		c = pelo.rgb;
 	} else if (r == 6) {
 		c = manga_larga ? camisa.rgb : piel.rgb;
+	}
+	if (r == 0) {
+		c = cara(c);
 	}
 	ALBEDO = c;
 	ROUGHNESS = 1.0;

@@ -41,6 +41,7 @@ static func cargar() -> void:
 	for p in ind["mar"]:
 		mar[p] = true
 	alturas = FileAccess.get_file_as_bytes(BASE + "relieve.f32").to_float32_array()
+	_aplanar_centro()
 	var l = JSON.parse_string(FileAccess.get_file_as_string(BASE + "lugares.json"))
 	if l is Array:
 		lugares = l
@@ -48,6 +49,30 @@ static func cargar() -> void:
 	if s is Dictionary:
 		libertad = s
 	listo = true
+
+
+## El Parque de la Libertad y sus cuatro manzanas son planos (Emmanuel, que vivió allí): el SRTM
+## de 30 m trae una loma de 2 m en la calle Milanés que no existe. Se deja plano a la altura del
+## parque y se funde con el relieve real en 50 m alrededor.
+static func _aplanar_centro() -> void:
+	var cota := 12.9
+	var x0 := -195.0
+	var x1 := 15.0
+	var z0 := -75.0
+	var z1 := 150.0
+	var fundido := 50.0
+	for j in NZ:
+		var z := Z0 + j * REJ
+		for i in NX:
+			var x := X0 + i * REJ
+			var dx := maxf(maxf(x0 - x, x - x1), 0.0)
+			var dz := maxf(maxf(z0 - z, z - z1), 0.0)
+			var d := sqrt(dx * dx + dz * dz)
+			if d >= fundido:
+				continue
+			var t := smoothstep(0.0, fundido, d)
+			var k := j * NX + i
+			alturas[k] = lerpf(cota, alturas[k], t)
 
 
 static func _h(i: int, j: int) -> float:

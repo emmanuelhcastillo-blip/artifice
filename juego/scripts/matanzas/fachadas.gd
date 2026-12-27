@@ -11,17 +11,15 @@ const PARQUE := Vector2(-88.2, 33.2)
 const SPEC := {
 	# antiguo Casino Español (hoy biblioteca Gener y Del Monte): piedra gris, arcos en las dos plantas,
 	# balcón corrido de hierro y ático ornamentado (foto 5981521230)
-	"Gener y del Monte": {"color": "bdb8ab", "alto": 13.5, "estilo": "colonial", "arcos": true,
-		"balcon": true, "cornisa": true, "atico": true},
+	"Gener y del Monte": {"color": "bdb8ab", "alto": 13.5, "estilo": "colonial", "propia": "gener"},
 	# azul con pilastras y marcos blancos, balcones de hierro (fotos 5978027741 y 5981521230)
-	"Empresa Eléctrica Matanzas": {"color": "3f79bd", "alto": 11.0, "estilo": "colonial",
-		"balcon": true, "cornisa": true, "pilastras": "f2f0ea"},
+	"Empresa Eléctrica Matanzas": {"color": "338fed", "alto": 12.2, "estilo": "colonial", "propia": "electrica"},
 	# Liceo: crema, ventanas altas en arco, balaustrada arriba (fotos 5978575312 y Liberty_park)
-	"Salón de Conciertos José White": {"color": "ece2c6", "alto": 10.0, "estilo": "colonial",
-		"arcos": true, "balaustrada": true, "cornisa": true},
+	"Salón de Conciertos José White": {"color": "f0ad38", "alto": 8.4, "estilo": "colonial", "propia": "white"},
 	# amarillo con persianas verdes y balaustradas (fotos 5978575312 y Liberty_park)
-	"Hotel Velazco": {"color": "eec35a", "alto": 11.5, "estilo": "colonial", "balcon": true,
-		"balaustrada": true, "cornisa": true, "persiana": "2f6b45"},
+	"Hotel Velazco": {"color": "f2ebcc", "alto": 12.4, "estilo": "colonial", "propia": "velasco"},
+	# ocre con pilastras blancas pareadas y balcón corrido de hierro (CubaMemorias, 2019)
+	"Hotel El Louvre": {"color": "e6b34d", "alto": 11.3, "estilo": "colonial", "propia": "louvre"},
 	# dos plantas con portales de arcos hacia el parque (estereoscopia de 1899)
 	# fotos propias de @vladimirmf en Hive, 28 nov. 2026 (solo como referencia de modelado):
 	# portal de arcos de medio punto en toda la planta baja, pilares crema con zócalo rojo y
@@ -55,6 +53,8 @@ static func relieve(capa: MtzCapa, s: Dictionary, p: Vector2, q: Vector2, nor: V
 			palacio_lado(capa, o, t, nor, l, h)
 			return true
 		return false
+	if s.has("propia") and l > 8.0 and Vector2(nor.x, nor.z).dot(hacia) > 0.7:
+		return MtzParque.hacer(capa, s["propia"], o, t, nor, l)
 	if s.get("palacio", false) and l > 30.0:
 		palacio(capa, o, t, nor, l, h)
 		return true
@@ -308,7 +308,7 @@ static func _lado(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x: float, d
 
 ## Muro sobre un arco de medio punto: enjutas delante y detrás, intradós y filete de tinta.
 static func _arco(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, xc: float, r: float, ys: float,
-		yt: float, e: float) -> void:
+		yt: float, e: float, col := CREMA) -> void:
 	var seg := 14
 	for i in seg:
 		var a0 := PI - PI * i / seg
@@ -320,13 +320,13 @@ static func _arco(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, xc: float, 
 			var b := o + n * d
 			var nn: Vector3 = n * float(dd[1])
 			_cara(capa, b + t * p0.x + Vector3.UP * p0.y, b + t * p0.x + Vector3.UP * yt,
-					b + t * p1.x + Vector3.UP * yt, b + t * p1.x + Vector3.UP * p1.y, nn, CREMA if d == 0.0 else CREMA * 0.9)
+					b + t * p1.x + Vector3.UP * yt, b + t * p1.x + Vector3.UP * p1.y, nn, col if d == 0.0 else col * 0.9)
 		# intradós: mira hacia el centro del arco
 		var am := (a0 + a1) * 0.5
 		var hacia := -(t * cos(am) + Vector3.UP * sin(am))
 		var q0 := o + t * p0.x + Vector3.UP * p0.y
 		var q1 := o + t * p1.x + Vector3.UP * p1.y
-		_cara(capa, q0, q1, q1 - n * e, q0 - n * e, hacia, CREMA * 0.86)
+		_cara(capa, q0, q1, q1 - n * e, q0 - n * e, hacia, col * 0.86)
 		# filete de tinta en el borde del arco
 		var k0 := Vector2(xc + (r + 0.07) * cos(a0), ys + (r + 0.07) * sin(a0))
 		var k1 := Vector2(xc + (r + 0.07) * cos(a1), ys + (r + 0.07) * sin(a1))

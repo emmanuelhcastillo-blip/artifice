@@ -49,3 +49,11 @@ No se exige atribución; se acredita igualmente. El texto legal CC0 está en el 
 - Cuerpos, ojos, cejas y peinados: **Quaternius — Universal Base Characters** (CC0 1.0), https://quaternius.itch.io/universal-base-characters
 - Animaciones (caminar, trotar, hablar, sentarse, conducir, disparar…): **Quaternius — Universal Animation Library** (CC0 1.0), https://quaternius.itch.io/universal-animation-library
 - Convertidos y simplificados con `tools/biblioteca/personas.js` (meshoptimizer, MIT) a `www/modelos3d/persona_h.m3d` y `persona_m.m3d`. La ropa se pinta por regiones del cuerpo en el juego.
+
+## Alrededores del Parque de la Libertad (referencias de modelado, no se usan como textura)
+- Biblioteca Gener y del Monte: foto de @vladimirmf en Hive, «Matanzas en 100 miradas #26», 21 nov. 2026.
+- Sala José White: foto de San Carlos de Matanzas publicada por CiberCuba, 18 abr. 2026.
+- Hotel Velasco: foto de Julio César Contreras en 14ymedio, 16 sep. 2026.
+- Hotel Louvre: foto de CubaMemorias, ago. 2019.
+- Empresa Eléctrica: borde de la foto de Gener (2026) y foto de E. Huybrechts, 2011 (CC BY 2.0).
+- Las caras, los bancos y las sombras de contacto son dibujo propio por código.

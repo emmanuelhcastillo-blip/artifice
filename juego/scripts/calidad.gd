@@ -11,7 +11,8 @@ const ESCALA_MINIMA := 0.6
 # nivel -> ajustes
 const NIVELES := [
 	{"escala": 0.62, "msaa": Viewport.MSAA_2X, "sombras": false, "dist_sombra": 0.0, "lejos": 120.0},
-	{"escala": 0.75, "msaa": Viewport.MSAA_2X, "sombras": true, "dist_sombra": 25.0, "lejos": 170.0},
+	# en el teléfono de Emmanuel las sombras reales bajaban de 21 a 12 FPS: en baja van las de contacto
+	{"escala": 0.75, "msaa": Viewport.MSAA_2X, "sombras": false, "dist_sombra": 0.0, "lejos": 170.0},
 	{"escala": 0.9, "msaa": Viewport.MSAA_2X, "sombras": true, "dist_sombra": 45.0, "lejos": 240.0},
 	{"escala": 1.0, "msaa": Viewport.MSAA_4X, "sombras": true, "dist_sombra": 70.0, "lejos": 320.0},
 ]

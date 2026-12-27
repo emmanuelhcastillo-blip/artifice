@@ -62,7 +62,10 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 		var hacia := (centro - bp).normalized()
 		var p := _nueva(escena, shader)
 		var n: Node3D = p["nodo"]
-		n.position = Vector3(bp.x - ox, MtzDatos.alt(bp.x, bp.y) + 0.12, bp.y - oz) + Vector3(hacia.x, 0, hacia.y) * 0.12
+		# la pose sentada deja la cadera 0.33 m detrás de los pies y a 0.54 m de altura: con la raíz
+		# 0.23 m delante del centro del banco, la cadera cae en el asiento y la espalda en el respaldo
+		var lado := Vector3(hacia.y, 0, -hacia.x) * (0.25 if k % 2 == 0 else -0.25)
+		n.position = Vector3(bp.x - ox, MtzDatos.alt(bp.x, bp.y) + 0.12, bp.y - oz) + Vector3(hacia.x, 0, hacia.y) * 0.23 + lado
 		n.rotation.y = atan2(hacia.x, hacia.y)
 		p["estado"] = "sentado"
 		_anim(p, "Sitting_Idle" if k % 2 == 0 else "Sitting_Talking", 1.0)
@@ -93,6 +96,8 @@ func _nueva(escena: PackedScene, shader: Shader) -> Dictionary:
 	mat.set_shader_parameter("camisa", ROPA[rng.randi() % ROPA.size()])
 	mat.set_shader_parameter("pantalon", PANTALON[rng.randi() % PANTALON.size()])
 	mat.set_shader_parameter("pelo", PELO[rng.randi() % PELO.size()])
+	mat.set_shader_parameter("cejas_alto", rng.randf_range(-1.0, 1.0))
+	mat.set_shader_parameter("sonrisa", rng.randf_range(0.1, 0.9))
 	mat.set_shader_parameter("zapatos", [Color(0.1, 0.1, 0.1), Color(0.9, 0.9, 0.88), Color(0.35, 0.22, 0.12)][rng.randi() % 3])
 	mat.set_shader_parameter("short", rng.randf() < (0.45 if mujer else 0.35))
 	mat.set_shader_parameter("manga_larga", rng.randf() < 0.15)
@@ -105,7 +110,17 @@ func _nueva(escena: PackedScene, shader: Shader) -> Dictionary:
 	var lista := n.find_children("*", "AnimationPlayer", true, false)
 	if not lista.is_empty():
 		ap = lista[0]
-	return {"nodo": n, "anim": ap}
+	return {"nodo": n, "anim": ap, "sombra": MtzSombras.persona(n)}
+
+
+## Sombra de la persona en el suelo, corrida hacia donde cae la luz.
+func _sombra(p: Dictionary, sube := 0.0) -> void:
+	var s: MeshInstance3D = p["sombra"]
+	var n: Node3D = p["nodo"]
+	var c := MtzSombras.corrimiento()
+	var giro := atan2(c.x, c.z)
+	var bas := Basis(Vector3.UP, giro) * Basis.from_scale(Vector3(0.62, 1.0, 1.1))
+	s.global_transform = Transform3D(bas, n.global_position + c * 0.42 + Vector3(0, 0.03 + sube, 0))
 
 
 func _anim(p: Dictionary, nombre: String, velocidad: float) -> void:
@@ -118,7 +133,14 @@ func _anim(p: Dictionary, nombre: String, velocidad: float) -> void:
 	ap.seek(rng.randf() * a.length, true)
 
 
+var _sombras_listas := false
+
+
 func _process(delta: float) -> void:
+	if not _sombras_listas:
+		_sombras_listas = true
+		for p in gente:
+			_sombra(p)
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
@@ -161,3 +183,4 @@ func _process(delta: float) -> void:
 		n.position = pos
 		if dir.length() > 0.01:
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(dir.x, dir.z), minf(1.0, delta * 6.0))
+		_sombra(p)

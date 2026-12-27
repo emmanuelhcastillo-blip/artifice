@@ -41,7 +41,8 @@ static func montar(raiz: Node3D, origen: Vector3) -> void:
 	for b in d.get("bancos", []):
 		var p := Vector2(b[0], b[1])
 		var hacia := (centro - p).normalized()
-		var bas := Basis(Vector3.UP, atan2(hacia.x, hacia.y))
+		# el modelo trae el asiento a 0.55 m; los bancos del parque lo tienen a unos 0.46 m
+		var bas := Basis(Vector3.UP, atan2(hacia.x, hacia.y)) * Basis.from_scale(Vector3(1.0, 0.85, 1.0))
 		bancos.append(Transform3D(bas, Vector3(p.x - ox, MtzDatos.alt(p.x, p.y) + 0.12, p.y - oz)))
 	if banco_malla:
 		# bancos pintados de verde, como los de las fotos de 2026
@@ -72,6 +73,19 @@ static func montar(raiz: Node3D, origen: Vector3) -> void:
 		laureles[i] = Transform3D(t.basis.scaled(Vector3(e, e, e)), t.origin)
 	_multi(raiz, MtzModelos.mallas["palma"], palmas, 320.0)
 	_multi(raiz, MtzModelos.mallas["laurel_parque"], laureles, 320.0)
+	# sombras de contacto: árboles, bancos y faroles (las reales se apagan en el teléfono)
+	var sombras: Array = []
+	var suelo := 0.16
+	for t: Transform3D in palmas:
+		sombras.append([t.origin + Vector3(0, suelo, 0), 2.4 * t.basis.get_scale().x, 9.0, 0.75])
+	for t: Transform3D in laureles:
+		var e := t.basis.get_scale().x
+		sombras.append([t.origin + Vector3(0, suelo, 0), 4.2 * e, 3.2 * e, 1.0])
+	for t: Transform3D in bancos:
+		sombras.append([t.origin + Vector3(0, suelo - 0.12, 0), 0.75, 0.5, 0.9])
+	for t: Transform3D in faroles:
+		sombras.append([t.origin + Vector3(0, suelo - 0.12, 0), 0.35, 1.2, 0.6])
+	MtzSombras.lote(raiz, sombras, 200.0)
 	# piso de losas claras en todo el parque
 	_piso(raiz, d.get("plaza", {}).get("borde", []), ox, oz)
 	# monumento a Martí y la Libertad (Salvatore Buemi, 1909), según OSM y fotos de 2011
