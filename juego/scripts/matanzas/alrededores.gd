@@ -63,7 +63,7 @@ static func catedral(c: MtzCapa, ox: float, oz: float) -> void:
 	var t := Vector3(0, 0, -1)
 	var n := Vector3(1, 0, 0)
 	var ancho := SUR_Z - NORTE_Z
-	var torre := 7.6
+	var torre := 6.4
 	# nave: caja de repello con pilastras, ventanas altas y cornisa
 	MtzParque._caja(c, o, t, n, SUR_Z - NAVE_Z1, ancho, -0.8, ALTO_NAVE, -(FRENTE_X - NAVE_X0), -(FRENTE_X - NAVE_X1), REPELLO_LADO)
 	# cuerpo entre las torres, un poco hundido respecto a ellas
@@ -108,8 +108,8 @@ static func _cuerpo_fachada(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: 
 		MtzParque._caja(c, o, t, n, float(h[0]) - 0.3, float(h[1]) + 0.3, -0.3, 0.32, d, d + 0.4, PIEDRA * 1.03)
 	# pilastras de piedra pareadas
 	for px: float in [x0 + 0.75, x0 + 5.3, xc - 2.6, xc + 2.6, x1 - 5.3, x1 - 0.75]:
-		MtzParque._caja(c, on, t, n, px - 0.42, px + 0.42, 0.0, y1, 0.0, 0.32, PIEDRA)
-		MtzParque._caja(c, on, t, n, px - 0.55, px + 0.55, 0.0, 1.0, 0.0, 0.42, PIEDRA_OSC)
+		MtzParque._caja(c, on, t, n, px - 0.34, px + 0.34, 0.0, y1, 0.0, 0.26, REPELLO * 0.9)
+		MtzParque._caja(c, on, t, n, px - 0.47, px + 0.47, 0.0, 1.2, 0.0, 0.4, PIEDRA)
 		MtzParque._caja(c, on, t, n, px - 0.55, px + 0.55, y1 - 0.9, y1 - 0.55, 0.0, 0.42, PIEDRA)
 	# ventanas con balcón y frontón quebrado encima de cada puerta
 	var ventanas := [[xc - 1.15, xc + 1.15, 7.0, 9.7], [x0 + 2.45, x0 + 3.75, 7.0, 8.9], [x1 - 3.75, x1 - 2.45, 7.0, 8.9]]
@@ -120,7 +120,7 @@ static func _cuerpo_fachada(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: 
 		MtzParque._persiana(c, on, t, n, a + 0.1, b - 0.1, float(v[2]), float(v[3]) - 0.1, -0.03, Color(0.25, 0.17, 0.12))
 		_marco_orejas(c, on, t, n, a, b, float(v[2]), float(v[3]), PIEDRA)
 		MtzParque._caja(c, on, t, n, a - 0.5, b + 0.5, float(v[2]) - 0.25, float(v[2]), 0.0, 0.7, PIEDRA)
-		MtzParque._reja(c, on, t, n, a - 0.4, b + 0.4, float(v[2]), 0.95, 0.66, HIERRO, 0.12)
+		MtzParque._balaustrada(c, on, t, n, a - 0.4, b + 0.4, float(v[2]), 0.85, 0.0, 0.62, PIEDRA * 1.05, 0.22)
 		MtzParque._caja(c, on, t, n, a - 0.55, b + 0.55, float(v[3]) + 0.28, float(v[3]) + 0.5, 0.0, 0.36, PIEDRA)
 		MtzParque._caja(c, on, t, n, a - 0.45, a + 0.25, float(v[3]) + 0.5, float(v[3]) + 0.95, 0.0, 0.3, PIEDRA)
 		MtzParque._caja(c, on, t, n, b - 0.25, b + 0.45, float(v[3]) + 0.5, float(v[3]) + 0.95, 0.0, 0.3, PIEDRA)
@@ -140,6 +140,11 @@ static func _cuerpo_fachada(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: 
 		var e := xc + s * 6.3
 		MtzParque._caja(c, on, t, n, minf(e, e - s * 0.9), maxf(e, e - s * 0.9), y1, y1 + 1.3, -0.5, 0.15, PIEDRA)
 		MtzParque._caja(c, on, t, n, minf(e - s * 0.9, e - s * 1.1), maxf(e - s * 0.9, e - s * 1.1), y1, y1 + 2.0, -0.5, 0.15, PIEDRA)
+	# frontón curvo que remata el ático (fotos de 2026)
+	MtzFachadas._medio_disco(c, on, t, n, xc, y1 + 3.3, 2.5, -0.6, 0.0, REPELLO, true)
+	MtzParque._archivolta(c, on, t, n, xc, y1 + 3.3, 2.5, 2.85, 0.28, PIEDRA)
+	MtzParque._caja(c, on, t, n, a0 - 0.2, a1 + 0.2, y1 + 3.15, y1 + 3.4, 0.0, 0.35, PIEDRA)
+	_pinaculo(c, on, t, n, xc, y1 + 3.3 + 2.85, 0.1, 0.4, 1.0, PIEDRA)
 	var hn := [xc - 0.8, xc + 0.8, y1 + 0.35, y1 + 2.9, true]
 	MtzParque._hueco(c, on, t, n, hn, 0.45, REPELLO, REPELLO * 0.6, Color(0, 0, 0, 0), true)
 	MtzParque._archivolta(c, on, t, n, xc, y1 + 2.1, 0.8, 1.1, 0.1, PIEDRA)
@@ -161,7 +166,7 @@ static func _cuerpo_fachada(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: 
 ## por cara y su campana; pináculos en las esquinas; remate escalonado con cruz.
 static func _torre(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: float, x1: float, base: float) -> void:
 	var w := x1 - x0
-	var fuste := 20.5
+	var fuste := 16.4
 	MtzParque._caja(c, o, t, n, x0, x1, -0.8, fuste, -w, 0.0, PIEDRA)
 	MtzParque._caja(c, o, t, n, x0 - 0.18, x1 + 0.18, -0.8, 1.2, -w - 0.18, 0.18, PIEDRA_OSC)
 	MtzParque._caja(c, o, t, n, x0 - 0.22, x1 + 0.22, 7.55, 8.0, -w - 0.22, 0.22, PIEDRA * 1.06)
@@ -185,29 +190,30 @@ static func _torre(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: float, x1
 		while x < w * 0.5 + 0.7:
 			MtzParque._caja(c, oc, tt, nn, x, x + 0.04, 3.3, 4.3, 0.0, 0.05, HIERRO)
 			x += 0.17
-		MtzParque._hueco(c, oc, tt, nn, [w * 0.5 - 0.55, w * 0.5 + 0.55, 15.2, 16.5, true], 0.25, PIEDRA, OSCURO)
-		MtzParque._archivolta(c, oc, tt, nn, w * 0.5, 15.95, 0.55, 0.78, 0.08, PIEDRA * 1.04)
+		MtzParque._hueco(c, oc, tt, nn, [w * 0.5 - 0.55, w * 0.5 + 0.55, 11.6, 12.9, true], 0.25, PIEDRA, OSCURO)
+		MtzParque._archivolta(c, oc, tt, nn, w * 0.5, 12.35, 0.55, 0.78, 0.08, PIEDRA * 1.04)
 		MtzParque._cornisa(c, oc, tt, nn, -0.25, w + 0.25, fuste - 0.5, 0.7, PIEDRA)
 		# pretil con balaustres en la terraza del fuste y pináculos en las esquinas
 		MtzParque._balaustrada(c, oc, tt, nn, 0.6, w - 0.6, fuste, 0.95, 0.1, 0.35, PIEDRA * 1.03, 0.28)
-		_pinaculo(c, oc, tt, nn, 0.35, fuste, -0.35, 0.5, 1.5, PIEDRA)
+		_pinaculo(c, oc, tt, nn, 0.05, fuste + 0.2, 0.1, 0.6, 3.0, PIEDRA)
 		# pilastras de esquina del fuste
 		MtzParque._caja(c, oc, tt, nn, -0.05, 0.55, 1.2, fuste - 0.5, 0.0, 0.1, PIEDRA * 1.03)
 		MtzParque._caja(c, oc, tt, nn, w - 0.55, w + 0.05, 1.2, fuste - 0.5, 0.0, 0.1, PIEDRA * 1.03)
-		# chorreras negras bajo las cornisas, como en las fotos de 2026
-		var sem := absi(int(oc.x * 13.0 + oc.z * 7.0 + k * 31))
-		for j in 14:
-			var hx := 0.6 + fmod(float(sem * (j + 3) * 97 % 1000) * 0.001 * (w - 1.2), w - 1.2)
-			var top: float = [fuste - 0.6, 13.4, 7.55][j % 3]
-			var lg := 1.2 + float((sem + j * 53) % 40) * 0.08
-			MtzParque._pared(c, oc, tt, nn, hx, hx + 0.05 + float(j % 3) * 0.04, top - lg, top, 0.012, Color(0.22, 0.22, 0.21, 3.0))
+		# chorreras: manchas irregulares que bajan desde cornisas y ventanas (fotos de 2026)
+		var rch := RandomNumberGenerator.new()
+		rch.seed = absi(int(oc.x * 13.0 + oc.z * 7.0)) + k * 101
+		var fuentes: Array = [[fuste - 0.6, 0.4, w - 0.4, 6], [13.4, 0.4, w - 0.4, 4], [7.55, 0.4, w - 0.4, 3],
+			[3.3, w * 0.5 - 0.7, w * 0.5 + 0.7, 2], [11.6, w * 0.5 - 0.5, w * 0.5 + 0.5, 2]]
+		for fu: Array in fuentes:
+			for j in int(fu[3]):
+				_chorrera(c, oc, tt, nn, rch.randf_range(fu[1], fu[2]), float(fu[0]), rch.randf_range(1.2, 4.5), rch.randf_range(0.18, 0.5), rch)
 		# luneta semicircular a media altura, como en la foto
 		MtzParque._caja(c, oc, tt, nn, w * 0.5 - 0.9, w * 0.5 + 0.9, 7.0, 7.15, 0.0, 0.18, PIEDRA * 1.05)
 	# campanario (foto de la torre sur, mayo 2026): dos arcos por cara con campana, pilastra
 	# central con hornacina, pilastras de esquina, cornisa volada y ático con pináculos
-	var m := 0.75
+	var m := w * 0.14
 	var b0 := fuste + 0.95
-	var b1 := b0 + 6.2
+	var b1 := b0 + 7.8
 	var wb := w - 2.0 * m
 	var cb := centro
 	MtzParque._caja(c, o, t, n, x0 + m + 0.6, x1 - m - 0.6, b0, b1, -w + m + 0.6, -m - 0.6, OSCURO)
@@ -244,24 +250,45 @@ static func _torre(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: float, x1
 		MtzParque._caja(c, oc, tt, nn, -0.25, wb + 0.25, b1 - 0.2, b1 + 0.05, 0.0, 0.42, PIEDRA * 1.03)
 		MtzParque._cornisa(c, oc, tt, nn, -0.45, wb + 0.45, b1 + 0.05, 0.62, PIEDRA)
 		MtzParque._caja(c, oc, tt, nn, -0.55, wb + 0.55, b1 + 0.62, b1 + 0.8, 0.0, 0.7, PIEDRA_OSC * 1.1)
-		_pinaculo(c, oc, tt, nn, 0.05, b1 + 0.8, -0.05, 0.55, 1.6, PIEDRA)
+		_pinaculo(c, oc, tt, nn, -0.25, b1 + 0.8, 0.35, 0.55, 1.9, PIEDRA)
 	# ático con volutas, tambor octogonal y cupulita de tejas con linterna
-	var r1 := wb - 1.4
+	var r1 := wb - 0.9
 	var ya := b1 + 0.8
-	MtzParque._caja(c, o, t, n, x0 + (w - r1) * 0.5, x1 - (w - r1) * 0.5, ya, ya + 1.3, -w + (w - r1) * 0.5, -(w - r1) * 0.5, PIEDRA)
+	MtzParque._caja(c, o, t, n, x0 + (w - r1) * 0.5, x1 - (w - r1) * 0.5, ya, ya + 1.9, -w + (w - r1) * 0.5, -(w - r1) * 0.5, PIEDRA)
 	for k in 4:
 		var nn := n.rotated(Vector3.UP, k * PI * 0.5)
 		var tt := (-nn).cross(Vector3.UP)
 		var oc := cb + nn * (r1 * 0.5) - tt * (r1 * 0.5)
-		MtzParque._cornisa(c, oc, tt, nn, -0.15, r1 + 0.15, ya + 1.3, 0.35, PIEDRA)
+		MtzParque._cornisa(c, oc, tt, nn, -0.15, r1 + 0.15, ya + 1.9, 0.35, PIEDRA)
 		MtzParque._caja(c, oc, tt, nn, r1 * 0.5 - 0.35, r1 * 0.5 + 0.35, ya + 0.3, ya + 1.0, -0.02, 0.0, OSCURO)
 		# voluta: cuña inclinada que baja del tambor al ático
 		for s: float in [-1.0, 1.0]:
 			var xv := r1 * 0.5 + s * (r1 * 0.5 - 0.35)
-			MtzParque._caja(c, oc, tt, nn, xv - 0.18, xv + 0.18, ya + 1.65, ya + 2.3, -0.5, 0.05, PIEDRA * 1.03)
-	var ct := cb + Vector3.UP * (ya + 1.65)
-	_cupulita(c, ct, r1 * 0.36, 1.5)
-	_cruz(c, o, t, n, x0 + w * 0.5, ya + 1.65 + 1.5 + r1 * 0.36 + 0.9, -w * 0.5)
+			MtzParque._caja(c, oc, tt, nn, xv - 0.18, xv + 0.18, ya + 2.25, ya + 2.9, -0.5, 0.05, PIEDRA * 1.03)
+	var ct := cb + Vector3.UP * (ya + 2.25)
+	_cupulita(c, ct, r1 * 0.42, 2.0)
+	_cruz(c, o, t, n, x0 + w * 0.5, ya + 2.25 + 2.0 + r1 * 0.42 + 0.9, -w * 0.5)
+
+
+## Chorrera de humedad: tiras apiladas que se van afinando y torciendo hacia abajo, gris oscuro.
+static func _chorrera(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x: float, top: float, largo: float, ancho: float, rng: RandomNumberGenerator) -> void:
+	var tramos := 5
+	var xc := x
+	var w0 := ancho
+	for i in tramos:
+		var f0 := float(i) / tramos
+		var f1 := float(i + 1) / tramos
+		var w1 := ancho * (1.0 - f1) * rng.randf_range(0.6, 1.1) + 0.03
+		var x1 := xc + rng.randf_range(-0.07, 0.07)
+		var y0 := top - largo * f0
+		var y1 := top - largo * f1
+		var tono := Color(0.2, 0.2, 0.19, 3.0) * (0.85 + 0.3 * f0)
+		tono.a = 3.0
+		var d := 0.008 + 0.001 * i
+		MtzFachadas._cara(c, o + t * (xc - w0 * 0.5) + n * d + Vector3.UP * y0, o + t * (x1 - w1 * 0.5) + n * d + Vector3.UP * y1,
+				o + t * (x1 + w1 * 0.5) + n * d + Vector3.UP * y1, o + t * (xc + w0 * 0.5) + n * d + Vector3.UP * y0, n, tono)
+		xc = x1
+		w0 = w1
 
 
 ## Campana: cono truncado de bronce verdoso con boca ancha.
@@ -511,7 +538,7 @@ static func montar(tesela: Node3D, origen: Vector3) -> void:
 		var oc := Vector3(19.4 - ox, MtzDatos.alt(19.4, z) + 0.12, z - oz)
 		for vi in range(ini, cosas.v.size()):
 			var dv: Vector3 = cosas.v[vi] - oc
-			cosas.v[vi] = oc + Vector3(dv.x * 1.25, dv.y * 1.12, dv.z * 1.3)
+			cosas.v[vi] = oc + Vector3(dv.x * 1.25, dv.y * 1.28, dv.z * 1.3)
 		z -= 3.9 + float(i % 3) * 0.4
 		i += 1
 	# adoquines rectangulares grises del callejón, en hiladas trabadas (foto de 14ymedio)
@@ -537,8 +564,10 @@ static func montar(tesela: Node3D, origen: Vector3) -> void:
 	MtzLibertad._malla_capa(raiz, cosas, MtzMat.m["liso"], true)
 	MtzLibertad._malla_capa(raiz, verde, MtzLibertad._cesped(), false)
 	# copa de la ceiba: la copa de laurel del parque, grande (15 m de alto y 20 de copa en OSM)
-	var tc := Transform3D(Basis(Vector3.UP, 0.7).scaled(Vector3(2.1, 1.05, 2.1)), cc + Vector3.UP * 0.3)
-	MtzLibertad._multi(raiz, MtzModelos.mallas["laurel_parque"], [tc], 400.0)
+	var tc := Transform3D(Basis(Vector3.UP, 0.7).scaled(Vector3(1.75, 1.3, 1.75)), cc + Vector3.UP * 0.3)
+	var tc2 := Transform3D(Basis(Vector3.UP, 2.6).scaled(Vector3(1.55, 1.2, 1.55)), cc + Vector3(0.8, 1.5, -0.6))
+	var tc3 := Transform3D(Basis(Vector3.UP, 4.4).scaled(Vector3(1.45, 1.15, 1.45)), cc + Vector3(-0.7, 2.2, 0.7))
+	MtzLibertad._multi(raiz, MtzModelos.mallas["laurel_parque"], [tc, tc2, tc3], 400.0)
 	var faroles: Array = []
 	for f: Vector2 in FAROLES_RUEDA:
 		faroles.append(Transform3D(Basis(), Vector3(f.x - ox, MtzDatos.alt(f.x, f.y) + 0.2, f.y - oz)))
@@ -1160,8 +1189,8 @@ static func _caseta(c: MtzCapa, p: Vector2, ox: float, oz: float) -> void:
 	var bl := Color(0.95, 0.95, 0.93)
 	for k in 6:
 		var col: Color = azul if k % 2 == 0 else bl
-		var x0 := -0.75 + k * 0.25
-		MtzParque._caja(c, o, t, n, x0, x0 + 0.25, 0.0, 1.2, -0.75, 0.75, col)
+		var d0 := -0.75 + k * 0.25
+		MtzParque._caja(c, o, t, n, -0.75, 0.75, 0.0, 1.2, d0, d0 + 0.25, col)
 	for xx: float in [-0.75, 0.7]:
 		for dd: float in [-0.75, 0.7]:
 			MtzParque._caja(c, o, t, n, xx, xx + 0.05, 1.2, 2.3, dd, dd + 0.05, Color(0.2, 0.5, 0.35))
