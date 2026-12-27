@@ -57,3 +57,5 @@ No se exige atribución; se acredita igualmente. El texto legal CC0 está en el 
 - Hotel Louvre: foto de CubaMemorias, ago. 2019.
 - Empresa Eléctrica: borde de la foto de Gener (2026) y foto de E. Huybrechts, 2011 (CC BY 2.0).
 - Las caras, los bancos y las sombras de contacto son dibujo propio por código.
+
+- Botica francesa Triolet (Museo Farmacéutico): foto de Radio 26 (radio26.cu), marzo de 2025. Solo referencia de modelado, no se usa como textura.
