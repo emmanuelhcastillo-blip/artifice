@@ -58,8 +58,11 @@ void fragment() {
 		float y = pm.y;
 		float hum = smoothstep(0.5, 0.8, ruidom(vec2(hz * 0.35, y * 0.5)) * 0.65 + ruidom(vec2(hz * 1.4, y * 1.2)) * 0.35);
 		float chorreo = smoothstep(0.62, 0.9, ruidom(vec2(hz * 2.2, y * 0.12))) * smoothstep(0.2, 0.9, fract(y / 3.2));
-		vec3 sucio = c * vec3(0.72, 0.7, 0.66);
-		c = mix(c, sucio, clamp(hum * 0.55 + chorreo * 0.4, 0.0, 1.0) * manchas);
+		// piedra vieja (alfa del vértice > 2): más negra y con chorreones más largos, como la Catedral
+		float viejo = (color_vertice && COLOR.a > 2.0) ? 1.0 : 0.0;
+		chorreo = max(chorreo, viejo * smoothstep(0.5, 0.85, ruidom(vec2(hz * 3.1, y * 0.08))));
+		vec3 sucio = c * mix(vec3(0.72, 0.7, 0.66), vec3(0.42, 0.42, 0.4), viejo);
+		c = mix(c, sucio, clamp((hum * 0.55 + chorreo * 0.4) * (1.0 + 0.7 * viejo), 0.0, 1.0) * manchas);
 		// grano fino del repello
 		c *= 0.94 + 0.12 * ruidom(vec2(hz, y) * 18.0) * manchas;
 		// desconchado: la pintura se cae a parches y deja ver el repello de debajo, con su borde oscuro

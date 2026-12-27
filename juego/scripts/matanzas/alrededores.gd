@@ -6,10 +6,10 @@ extends RefCounted
 ## y 14ymedio, 31 ago. 2026), usadas solo como referencia de modelado, nunca como textura.
 ## Todo va en coordenadas del mundo (+x este, +z sur) y se pasa a la tesela restando su origen.
 
-const PIEDRA := Color(0.6, 0.55, 0.45)
-const PIEDRA_OSC := Color(0.42, 0.39, 0.33)
-const REPELLO := Color(0.86, 0.7, 0.46)
-const REPELLO_LADO := Color(0.85, 0.75, 0.58)
+const PIEDRA := Color(0.56, 0.54, 0.49, 3.0)
+const PIEDRA_OSC := Color(0.39, 0.38, 0.34, 3.0)
+const REPELLO := Color(0.72, 0.63, 0.48, 3.0)
+const REPELLO_LADO := Color(0.74, 0.68, 0.56, 3.0)
 const MADERA := Color(0.17, 0.13, 0.1)
 const HIERRO := Color(0.06, 0.06, 0.065)
 const OSCURO := Color(0.07, 0.065, 0.07)
@@ -362,7 +362,8 @@ static func montar(tesela: Node3D, origen: Vector3) -> void:
 	var yc := MtzDatos.alt(CEIBA.x, CEIBA.y) + 0.2
 	var cc := Vector3(CEIBA.x - ox, yc, CEIBA.y - oz)
 	# cantero de la ceiba: muro bajo de piedras blancas irregulares, tierra y matas
-	_anillo(cosas, cc, 2.1, 2.45, 0.0, 0.6, Color(0.9, 0.87, 0.8), 18)
+	_anillo(cosas, cc, 2.1, 2.42, 0.0, 0.6, Color(0.36, 0.35, 0.32), 24)
+	_mamposteria(cosas, cc, 2.42, 0.0, 0.6)
 	_disco_h(cosas, cc + Vector3.UP * 0.45, 2.1, Color(0.24, 0.18, 0.13), 18)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1898
@@ -638,7 +639,10 @@ static func _vida_callejon(raiz: Node3D, ox: float, oz: float) -> void:
 	mc.free()
 	# compradores delante de los carritos y vendedores detrás del mostrador
 	var gente := [[Vector2(18.25, 134.6), PI * 0.5, ""], [Vector2(18.1, 127.4), PI * 0.5, "viejo"], [Vector2(17.9, 121.0), PI * 0.62, ""],
-		[Vector2(20.55, 135.8), -PI * 0.5, ""], [Vector2(20.5, 120.4), -PI * 0.5, ""], [Vector2(17.6, 128.6), -PI * 0.15, ""]]
+		[Vector2(20.55, 135.8), -PI * 0.5, ""], [Vector2(20.5, 120.4), -PI * 0.5, ""], [Vector2(17.6, 128.6), -PI * 0.15, ""],
+		[Vector2(18.3, 117.2), PI * 0.5, ""], [Vector2(17.4, 132.5), PI * 0.9, "viejo"], [Vector2(17.0, 124.6), 0.0, ""],
+		[Vector2(18.0, 112.8), PI * 0.45, ""], [Vector2(20.5, 128.0), -PI * 0.5, ""], [Vector2(16.8, 109.5), PI, ""],
+		[Vector2(17.9, 138.4), PI * 0.6, ""]]
 	for k in gente.size():
 		var g: Array = gente[k]
 		var f := MtzPersonas.figura(str(g[2]), 900 + k * 37, "Idle_Talking" if k % 2 == 0 else "Idle")
@@ -844,3 +848,46 @@ static func _portal_verde(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: flo
 	MtzParque._caja(c, o, t, n, 0.0, l, 6.9, 7.05, 0.0, 2.5, blanco)
 	MtzParque._caja(c, o, t, n, 0.0, l, 5.94, 6.0, 0.0, 2.35, Color(0.22, 0.3, 0.28))
 	MtzParque._cornisa(c, o, t, n, 0.0, l, h - 0.7, 0.4, blanco)
+
+
+## Muro bajo de mampostería: piedras irregulares blancuzcas, grises y beige con su junta oscura
+## (cantero de la ceiba en las fotos de mayo de 2026).
+static func _mamposteria(c: MtzCapa, cen: Vector3, r: float, y0: float, y1: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1899
+	var filas := 3
+	var alto := (y1 - y0) / filas
+	var tonos := [Color(0.88, 0.86, 0.8), Color(0.74, 0.72, 0.67), Color(0.82, 0.76, 0.64), Color(0.66, 0.65, 0.62), Color(0.92, 0.9, 0.85)]
+	for f in filas:
+		var a := rng.randf() * 0.3
+		while a < TAU - 0.05:
+			var ancho := rng.randf_range(0.28, 0.6) / r
+			var a1 := minf(a + ancho, TAU + 0.0)
+			var fy0 := y0 + f * alto + rng.randf_range(0.015, 0.035)
+			var fy1 := y0 + (f + 1) * alto - rng.randf_range(0.015, 0.035)
+			var sale := rng.randf_range(0.02, 0.06)
+			var col: Color = tonos[rng.randi() % tonos.size()] * rng.randf_range(0.9, 1.05)
+			col.a = 1.0
+			var b0 := a + 0.025 / r
+			var b1 := a1 - 0.025 / r
+			var pasos := maxi(1, int((b1 - b0) * r / 0.2))
+			for k in pasos:
+				var e0 := lerpf(b0, b1, float(k) / pasos)
+				var e1 := lerpf(b0, b1, float(k + 1) / pasos)
+				var u0 := Vector3(cos(e0), 0, sin(e0))
+				var u1 := Vector3(cos(e1), 0, sin(e1))
+				var nm := Vector3(cos((e0 + e1) * 0.5), 0, sin((e0 + e1) * 0.5))
+				MtzFachadas._cara(c, cen + u0 * (r + sale) + Vector3.UP * fy0, cen + u0 * (r + sale) + Vector3.UP * fy1,
+						cen + u1 * (r + sale) + Vector3.UP * fy1, cen + u1 * (r + sale) + Vector3.UP * fy0, nm, col)
+				MtzFachadas._cara(c, cen + u0 * r + Vector3.UP * fy1, cen + u0 * (r + sale) + Vector3.UP * fy1,
+						cen + u1 * (r + sale) + Vector3.UP * fy1, cen + u1 * r + Vector3.UP * fy1, Vector3.UP, col * 1.05)
+			# cantos de la piedra
+			var ua := Vector3(cos(b0), 0, sin(b0))
+			var ub := Vector3(cos(b1), 0, sin(b1))
+			var ta := Vector3(-sin(b0), 0, cos(b0))
+			MtzFachadas._cara(c, cen + ua * r + Vector3.UP * fy0, cen + ua * r + Vector3.UP * fy1, cen + ua * (r + sale) + Vector3.UP * fy1, cen + ua * (r + sale) + Vector3.UP * fy0, -ta, col * 0.8)
+			var tb := Vector3(-sin(b1), 0, cos(b1))
+			MtzFachadas._cara(c, cen + ub * (r + sale) + Vector3.UP * fy0, cen + ub * (r + sale) + Vector3.UP * fy1, cen + ub * r + Vector3.UP * fy1, cen + ub * r + Vector3.UP * fy0, tb, col * 0.8)
+			a = a1
+	# remate de piedra encima
+	_anillo(c, cen, 2.08, r + 0.08, y1, y1 + 0.07, Color(0.8, 0.78, 0.72), 24)
