@@ -22,10 +22,20 @@ varying vec3 reposo;
 uniform vec4 boca : source_color = vec4(0.45, 0.18, 0.16, 1.0);
 uniform float cejas_alto = 0.0;   // cada persona levanta o baja un poco las cejas
 uniform float sonrisa = 0.5;      // 0 seria, 1 sonriente
+// cuerpos de MakeHuman: cuello, cintura y pelo ya son piezas modeladas, no se dibujan por píxel
+uniform bool piezas = false;
+uniform float pelo_largo = 0.0;   // 0 corto; 1 por los hombros (mujeres)
+uniform bool calvo = false;       // coronilla sin pelo (algunos viejos)
+varying flat float pieza;         // 0 piel, 1 camisa, 2 pantalón, 4 zapato, 5 pelo
 
 void vertex() {
 	parte = floor(COLOR.r * 8.0);
 	reposo = vec3(COLOR.g * 0.3 - 0.15, UV2.x, UV2.y);
+	pieza = 0.0;
+	if (piezas) {
+		reposo.x = COLOR.g * 1.6 - 0.8;
+		pieza = floor(COLOR.a * 8.0);
+	}
 }
 
 // 1 dentro de la elipse, con borde suavizado al tamaño del píxel
@@ -69,25 +79,65 @@ vec3 cara(vec3 c) {
 	c = mix(c, mix(pelo.rgb, tinta, 0.4), ceja);
 	// nariz: un trazo corto de sombra
 	float nariz = trazo(vec2(reposo.x, reposo.y), vec2(0.004, 1.629), vec2(0.009, 1.613), 0.0016);
-	c = mix(c, c * 0.62, nariz);
+	c = mix(c, c * 0.62, nariz * (piezas ? 0.0 : 1.0));
 	// boca: arco, más curvo cuanto más sonríe
 	float ax = abs(reposo.x);
 	float curva = 1.586 + (ax * ax) * (8.0 * sonrisa);
 	float d = abs(reposo.y - curva) - 0.0019;
 	float w = fwidth(d) + 0.0001;
 	float labio = (1.0 - smoothstep(-w, w, d)) * (1.0 - smoothstep(0.018, 0.021, ax));
-	c = mix(c, mix(boca.rgb, tinta, 0.35), labio);
+	c = mix(c, mix(boca.rgb, tinta, 0.35), labio * (piezas ? 0.0 : 1.0));
 	return c;
 }
 
 void fragment() {
 	int r = int(parte + 0.5);
+	if (piezas) {
+		// cada cáscara se recorta por píxel: bordes rectos, sin dientes de triángulo
+		int pz = int(pieza + 0.5);
+		float ax = abs(reposo.x);
+		if (pz == 0) {
+			// la piel de debajo toma el color de lo que la cubre, por si asoma en un pliegue
+			if (r == 1 && ax > (manga_larga ? 0.70 : 0.33)) {
+				r = 0;
+			} else if (r == 2 && short && reposo.y < 0.56) {
+				r = 0;
+			}
+		} else if (pz == 1) {
+			if (reposo.y > 1.38 && ax < 0.2) {
+				float delante = smoothstep(-0.02, 0.05, reposo.z);
+				float base = mix(1.505, 1.478 - 0.05 * (1.0 - smoothstep(0.0, 0.055, ax)), delante);
+				float cuello = mix(base, 1.62, smoothstep(0.062, 0.088, ax));
+				if (reposo.y > cuello) {
+					discard;
+				}
+			}
+			if (ax > (manga_larga ? 0.70 : 0.33) || reposo.y < 0.93) {
+				discard;
+			}
+			r = 1;
+		} else if (pz == 2) {
+			if (reposo.y < (short ? 0.56 : 0.09)) {
+				discard;
+			}
+			r = 2;
+		} else if (pz == 4) {
+			r = 4;
+		} else {
+			float f = smoothstep(0.0, 0.07, reposo.z);
+			float hl = mix(1.63 - 0.2 * pelo_largo + 0.006 * sin(reposo.x * 70.0), 1.722 + 0.005 * sin(reposo.x * 95.0), f);
+			if (reposo.y < hl || (calvo && reposo.y > 1.79 && reposo.z > -0.07)) {
+				discard;
+			}
+			r = 5;
+		}
+	}
 	// borde de la camisa en la cintura, recto y sin picos
-	if ((r == 1 || r == 2) && reposo.y > 0.85 && reposo.y < 1.1 && abs(reposo.x) < 0.2) {
+	if (!piezas && (r == 1 || r == 2) && reposo.y > 0.85 && reposo.y < 1.1 && abs(reposo.x) < 0.2) {
 		r = reposo.y > 0.968 ? 1 : 2;
 	}
 	// cuello de la camisa dibujado por píxel: escote en V delante, más alto detrás y cubriendo hombros
-	if ((r == 0 || r == 1) && reposo.y > 1.38 && reposo.y < 1.6 && abs(reposo.x) < 0.2) {
+	if (!piezas && (r == 0 || r == 1) && reposo.y > 1.38 && reposo.y < 1.6 && abs(reposo.x) < 0.2) {
 		float ax = abs(reposo.x);
 		float delante = smoothstep(-0.02, 0.05, reposo.z);
 		float base = mix(1.505, 1.478 - 0.05 * (1.0 - smoothstep(0.0, 0.055, ax)), delante);
@@ -95,7 +145,7 @@ void fragment() {
 		r = reposo.y < cuello ? 1 : 0;
 	}
 	// línea del pelo dibujada por píxel: el reparto por vértices dejaba picos en la frente
-	if ((r == 0 || r == 5) && reposo.y > 1.56 && reposo.y < 1.9) {
+	if (!piezas && (r == 0 || r == 5) && reposo.y > 1.56 && reposo.y < 1.9) {
 		float f = smoothstep(0.0, 0.07, reposo.z);
 		float hl = mix(1.63, 1.722 + 0.005 * sin(reposo.x * 95.0), f);
 		r = reposo.y > hl ? 5 : 0;

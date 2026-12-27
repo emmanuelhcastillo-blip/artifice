@@ -502,6 +502,9 @@ func _capturas_matanzas(carpeta: String) -> void:
 		["62-gato", Vector3(-120.4, 0, 73.4), Vector3(-122.0, 0.2, 77.45), 40.0],
 		["63-basura", Vector3(-37.5, 0, 75.5), Vector3(-42.2, 0.5, 79.2), 50.0],
 		["64-tarja", Vector3(-84.0, 0, -6.8), Vector3(-84.5, 0.4, -10.3), 45.0],
+		["R1-banco", Vector3(-73.8, 0, 64.3), Vector3(-76.5, 0.7, 59.9), 45.0],
+		["R2-carro-arbol", Vector3(-77.5, 0, 62.4), Vector3(-72.5, 1.0, 72.0), 55.0],
+		["R3-sentados-cerca", Vector3(-76.0, 0, 62.3), Vector3(-76.5, 0.7, 59.9), 38.0],
 		["43-cruce-arriba", Vector3(-136, 0, 80), Vector3(-139.5, 0, 72), 70.0, 9.0],
 		["33-cenital", Vector3(-118, 0, 52), Vector3(-142, 0, 72), 60.0, 28.0],
 		["18-como-foto-palacio-esquina", Vector3(-53, 0, 83), Vector3(-34, 7, 60), 56.0],
@@ -528,6 +531,11 @@ func _capturas_matanzas(carpeta: String) -> void:
 		var d := mira - pos
 		jugador.rotation.y = atan2(-d.x, -d.z)
 		await _esperar_ciudad()
+		for nombre in OS.get_environment("COSTO_SIN").split(",", false):
+			for nd in get_tree().root.find_children(nombre, "", true, false):
+				if nd is Node3D:
+					(nd as Node3D).visible = false
+					nd.process_mode = Node.PROCESS_MODE_DISABLED
 		var mira_y := mira
 		mira_y.y = MtzDatos.alt(mira.x, mira.z) + mira.y
 		var dd := mira_y - (pos + Vector3(0, 1.6, 0))
@@ -580,3 +588,12 @@ func _foto(ruta: String) -> void:
 	if img:
 		img.save_png(ruta)
 		print("[ARTIFICE] captura ", ruta)
+		var anims := 0
+		for ap in get_tree().root.find_children("*", "AnimationPlayer", true, false):
+			if (ap as AnimationPlayer).active and (ap as AnimationPlayer).is_playing():
+				anims += 1
+		print("[COSTO] dibujos=", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				" triangulos=", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+				" objetos=", Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME),
+				" animados=", anims, " proceso_ms=", snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1),
+				" fisica_ms=", snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.1))

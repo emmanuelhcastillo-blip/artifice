@@ -1,0 +1,376 @@
+"""Cuerpos de la gente de ARTÍFICE desde MakeHuman (malla base y targets CC0, vía MPFB2).
+
+Cada cuerpo (hombre, mujer, viejo, vieja, gordo, gorda, niño, niña) sale con proporciones
+propias de MakeHuman, se pone en la pose T del maniquí de la Universal Animation Library
+(Quaternius, CC0) y se pesa a un esqueleto con los mismos huesos DEF-* y la misma orientación
+de cada hueso, así las animaciones de la UAL le sirven sin retargeting.
+
+Uso: /root/bvenv/bin/python humanos.py <persona.gltf UAL> <carpeta de salida> [nombre ...]
+"""
+import sys, math
+import bpy, bmesh, addon_utils
+from mathutils import Vector, Matrix
+
+UAL, SALIDA = sys.argv[1], sys.argv[2]
+SOLO = sys.argv[3:]
+
+CUERPOS = {
+    "hombre":  dict(gender=1.0, age=0.5, muscle=0.45, weight=0.5, height=0.5, race=(0.25, 0.45, 0.30)),
+    "hombre2": dict(gender=1.0, age=0.55, muscle=0.5, weight=0.42, height=0.6, race=(0.1, 0.3, 0.6)),
+    "mujer":   dict(gender=0.0, age=0.5, muscle=0.4, weight=0.5, height=0.45, cupsize=0.55, race=(0.25, 0.45, 0.30)),
+    "mujer2":  dict(gender=0.0, age=0.45, muscle=0.4, weight=0.6, height=0.5, cupsize=0.6, race=(0.1, 0.3, 0.6)),
+    "vieja":   dict(gender=0.0, age=0.9, muscle=0.3, weight=0.62, height=0.38, race=(0.2, 0.5, 0.3)),
+    "gordo":   dict(gender=1.0, age=0.65, muscle=0.3, weight=1.0, height=0.45, race=(0.15, 0.6, 0.25), barriga=0.075),
+    "gorda":   dict(gender=0.0, age=0.6, muscle=0.3, weight=0.95, height=0.4, cupsize=0.7, race=(0.15, 0.45, 0.4), barriga=0.045),
+    "viejo":   dict(gender=1.0, age=0.9, muscle=0.3, weight=0.45, height=0.42, race=(0.2, 0.6, 0.2), barriga=0.02),
+    "nino":    dict(gender=1.0, age=0.19, muscle=0.5, weight=0.5, height=0.5, race=(0.2, 0.5, 0.3)),
+    "nina":    dict(gender=0.0, age=0.19, muscle=0.5, weight=0.5, height=0.5, race=(0.2, 0.5, 0.3)),
+}
+
+MAPA = {"Root": "root", "pelvis": "DEF-hips", "spine_01": "DEF-spine.001", "spine_02": "DEF-spine.002",
+        "spine_03": "DEF-spine.003", "neck_01": "DEF-neck", "head": "DEF-head"}
+for lado, L in (("l", "L"), ("r", "R")):
+    MAPA.update({f"clavicle_{lado}": f"DEF-shoulder.{L}", f"upperarm_{lado}": f"DEF-upper_arm.{L}",
+                 f"lowerarm_{lado}": f"DEF-forearm.{L}", f"hand_{lado}": f"DEF-hand.{L}",
+                 f"thigh_{lado}": f"DEF-thigh.{L}", f"calf_{lado}": f"DEF-shin.{L}",
+                 f"foot_{lado}": f"DEF-foot.{L}", f"ball_{lado}": f"DEF-toe.{L}"})
+    for dedo in ("index", "middle", "ring", "pinky"):
+        for k in (1, 2, 3):
+            MAPA[f"{dedo}_0{k}_{lado}"] = f"DEF-f_{dedo}.0{k}.{L}"
+    for k in (1, 2, 3):
+        MAPA[f"thumb_0{k}_{lado}"] = f"DEF-thumb.0{k}.{L}"
+
+# parte de la ropa por hueso dominante (la lee persona.gdshader)
+def parte(hueso):
+    if hueso in ("DEF-head", "DEF-neck"):
+        return 0
+    if hueso.startswith("DEF-hand") or "f_" in hueso or "thumb" in hueso:
+        return 7
+    if hueso.startswith("DEF-forearm"):
+        return 6
+    if hueso.startswith(("DEF-spine", "DEF-shoulder", "DEF-upper_arm")):
+        return 1
+    if hueso.startswith(("DEF-hips", "DEF-thigh")) or hueso == "root":
+        return 2
+    if hueso.startswith("DEF-shin"):
+        return 3
+    return 4
+
+
+def gl(v):   # Blender (z arriba, -y delante) -> glTF (y arriba, z delante)
+    return Vector((v.x, v.z, -v.y))
+
+
+def ual():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=UAL)
+    arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
+    malla = [o for o in arm.children if o.type == "MESH"][0]
+    huesos = {}
+    for b in arm.data.bones:
+        huesos[b.name] = (arm.matrix_world @ b.head_local, arm.matrix_world @ b.tail_local)
+    # cabeza del maniquí: caja de los vértices que mueve sobre todo DEF-head
+    gi = malla.vertex_groups["DEF-head"].index
+    pts = [malla.matrix_world @ v.co for v in malla.data.vertices
+           if max(v.groups, key=lambda g: g.weight, default=None) is not None
+           and max(v.groups, key=lambda g: g.weight).group == gi]
+    caja = [Vector((min(p[i] for p in pts) for i in range(3))), Vector((max(p[i] for p in pts) for i in range(3)))]
+    return huesos, caja
+
+
+HUESOS_UAL, CABEZA_UAL = ual()
+bpy.ops.wm.read_factory_settings(use_empty=True)
+addon_utils.enable("bl_ext.user_default.mpfb", default_set=True)
+from bl_ext.user_default.mpfb.services.humanservice import HumanService
+from bl_ext.user_default.mpfb.services.targetservice import TargetService
+
+
+def crear(nombre, p):
+    global NOMBRE
+    NOMBRE = nombre
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    m = TargetService.get_default_macro_info_dict()
+    for k, v in p.items():
+        if k == "barriga":
+            continue
+        if k == "race":
+            m["race"] = {"asian": v[0], "caucasian": v[1], "african": v[2]}
+        else:
+            m[k] = v
+    cuerpo = HumanService.create_human(macro_detail_dict=m)
+    rig = HumanService.add_builtin_rig(cuerpo, "game_engine")
+    # fijar los targets en la malla
+    bpy.context.view_layer.objects.active = cuerpo
+    cuerpo.select_set(True)
+    if cuerpo.data.shape_keys:
+        cuerpo.shape_key_add(name="final", from_mix=True)
+        for sk in list(cuerpo.data.shape_keys.key_blocks):
+            if sk.name != "final":
+                cuerpo.shape_key_remove(sk)
+        cuerpo.shape_key_remove(cuerpo.data.shape_keys.key_blocks["final"])
+    # quitar ayudantes: solo queda el cuerpo
+    for mod in list(cuerpo.modifiers):
+        if mod.type == "MASK":
+            cuerpo.modifiers.remove(mod)
+    # puntos de la cara (ojos y boca) para dibujar los rasgos donde están los del cuerpo
+    marcas = {}
+    for gn in ("joint-l-eye", "joint-r-eye", "joint-mouth", "helper-l-eye"):
+        g = cuerpo.vertex_groups[gn]
+        pts = [cuerpo.matrix_world @ v.co for v in cuerpo.data.vertices if any(x.group == g.index for x in v.groups)]
+        marcas[gn] = (sum(pts, Vector()) / len(pts), max(-p.y for p in pts))
+    global MARCAS
+    MARCAS = marcas
+    gb = cuerpo.vertex_groups.get("body")
+    ojos = [cuerpo.vertex_groups[n].index for n in ("helper-l-eye", "helper-r-eye")]
+    bm = bmesh.new()
+    bm.from_mesh(cuerpo.data)
+    capa = bm.verts.layers.deform.verify()
+    fuera = [v for v in bm.verts if gb.index not in v[capa] and not any(o in v[capa] for o in ojos)]
+    bmesh.ops.delete(bm, geom=fuera, context="VERTS")
+    bm.to_mesh(cuerpo.data)
+    bm.free()
+    # pose T: cada hueso apunta donde apunta su gemelo en el maniquí
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="POSE")
+    orden = [b for b in rig.data.bones]
+    orden.sort(key=lambda b: len(b.parent_recursive))
+    for b in orden:
+        dn = MAPA.get(b.name)
+        if dn is None or dn not in HUESOS_UAL or dn == "root":
+            continue
+        # solo brazos, manos y piernas: el tronco queda como lo hizo MakeHuman
+        if not any(k in dn for k in ("shoulder", "upper_arm", "forearm", "hand", "f_", "thumb", "thigh", "shin")):
+            continue
+        h0, t0 = HUESOS_UAL[dn]
+        quiero = (t0 - h0).normalized()
+        pb = rig.pose.bones[b.name]
+        bpy.context.view_layer.update()
+        cab = rig.matrix_world @ pb.head
+        tengo = (rig.matrix_world @ pb.tail - cab).normalized()
+        q = tengo.rotation_difference(quiero)
+        pb.matrix = Matrix.Translation(pb.head) @ q.to_matrix().to_4x4() @ Matrix.Translation(-pb.head) @ pb.matrix
+    bpy.context.view_layer.update()
+    bpy.ops.object.mode_set(mode="OBJECT")
+    # hornear la pose en la malla y tomar las cabezas/colas de los huesos posados
+    bpy.context.view_layer.objects.active = cuerpo
+    for mod in cuerpo.modifiers:
+        if mod.type == "ARMATURE":
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+    pose = {}
+    for pb in rig.pose.bones:
+        pose[pb.name] = (rig.matrix_world @ pb.head, rig.matrix_world @ pb.tail)
+    # esqueleto del maniquí con las medidas de este cuerpo
+    bpy.ops.import_scene.gltf(filepath=UAL)
+    arm = [o for o in bpy.data.objects if o.type == "ARMATURE" and o != rig][0]
+    for o in list(arm.children):
+        bpy.data.objects.remove(o, do_unlink=True)
+    for o in [o for o in bpy.data.objects if o.type == "MESH" and o != cuerpo]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    inv = arm.matrix_world.inverted()
+    eb = arm.data.edit_bones
+    for mh, dn in MAPA.items():
+        if dn == "root" or mh not in pose or dn not in eb:
+            continue
+        e = eb[dn]
+        roll = e.roll
+        d = (e.tail - e.head).normalized()
+        h, t = pose[mh]
+        largo = max((t - h).length, 0.01)
+        e.use_connect = False
+        e.head = inv @ h
+        e.tail = e.head + d * largo
+        e.roll = roll
+    bpy.ops.object.mode_set(mode="OBJECT")
+    # pesos: grupos de MakeHuman con nombres DEF-*; los ojos van enteros con la cabeza
+    ojos_i = [cuerpo.vertex_groups[n].index for n in ("helper-l-eye", "helper-r-eye")]
+    vo = [v.index for v in cuerpo.data.vertices if any(g.group in ojos_i for g in v.groups)]
+    for g in list(cuerpo.vertex_groups):
+        if g.name in MAPA and MAPA[g.name] != "root":
+            g.name = MAPA[g.name]
+            if vo:
+                g.remove(vo)
+    cuerpo.vertex_groups["DEF-head"].add(vo, 1.0, "REPLACE")
+    for g in list(cuerpo.vertex_groups):
+        if not g.name.startswith("DEF-"):
+            cuerpo.vertex_groups.remove(g)
+    bpy.data.objects.remove(rig, do_unlink=True)
+    # reducir: un cuerpo para teléfono (unos 7000 triángulos)
+    tris = sum(len(pl.vertices) - 2 for pl in cuerpo.data.polygons)
+    dec = cuerpo.modifiers.new("reducir", "DECIMATE")
+    dec.ratio = min(1.0, 4600.0 / tris)
+    bpy.context.view_layer.objects.active = cuerpo
+    bpy.ops.object.modifier_apply(modifier="reducir")
+    # colores: parte de ropa y posición de reposo normalizada al maniquí (para la cara)
+    if p.get("barriga"):
+        _barriga(cuerpo, pose, p["barriga"])
+    _piezas(cuerpo, pose, nombre)
+    _pintar(cuerpo, pose)
+    cuerpo.name = cuerpo.data.name = "Cuerpo"
+    cuerpo.parent = arm
+    cuerpo.matrix_parent_inverse = arm.matrix_world.inverted()
+    am = cuerpo.modifiers.new("Armature", "ARMATURE")
+    am.object = arm
+    arm.name = "Rig"
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    arm.select_set(True)
+    cuerpo.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=f"{SALIDA}/{nombre}.glb", export_format="GLB", use_selection=True,
+                              export_animations=False, export_skins=True, export_attributes=True,
+                              export_vertex_color="ACTIVE", export_all_vertex_colors=True, export_yup=True)
+    print("CUERPO", nombre, len(cuerpo.data.polygons), "caras", "pelvis", round(pose["pelvis"][0].z, 3))
+
+
+def _barriga(cuerpo, pose, cuanto):
+    """Barriga redonda: empuja hacia delante la piel del vientre, más en el ombligo."""
+    me = cuerpo.data
+    me.calc_normals_split() if hasattr(me, "calc_normals_split") else None
+    centro = (pose["spine_01"][0] + pose["spine_02"][0]) * 0.5
+    for v in me.vertices:
+        d = v.co - centro
+        delante = max(0.0, -d.y)            # -y es delante
+        if delante <= 0.0:
+            continue
+        g = math.exp(-((d.z / 0.16) ** 2) - ((d.x / 0.2) ** 2))
+        v.co += v.normal * cuanto * g * min(1.0, delante / 0.08)
+
+
+def _piezas(cuerpo, pose, nombre):
+    """Ropa y pelo como cáscaras aparte sobre el cuerpo (camisa, pantalón, zapatos, pelo).
+    Cada cáscara es amplia y copia los pesos de la piel que cubre; el sombreador recorta por
+    píxel el cuello, las mangas, el bajo, el largo del pantalón y la línea del pelo."""
+    me = cuerpo.data
+    nombres = {g.index: g.name for g in cuerpo.vertex_groups}
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.normal_update()
+    capa = bm.verts.layers.deform.verify()
+    pz = bm.verts.layers.int.get("pieza") or bm.verts.layers.int.new("pieza")
+    def dom(v):
+        d = v[capa]
+        if not d:
+            return "root"
+        return nombres.get(max(d.items(), key=lambda kv: kv[1])[0], "root")
+    cintura = pose["pelvis"][0].z
+    ojo = MARCAS["joint-l-eye"][0]
+    centro_cab = pose["head"][0]
+    mujer = nombre in ("mujer", "mujer2", "vieja", "gorda", "nina")
+    tipo = {}
+    for v in bm.verts:
+        h = dom(v)
+        z = v.co.z
+        t = []
+        if h.startswith("DEF-spine") or h == "DEF-neck" or (h == "DEF-hips" and z > cintura - 0.05):
+            t.append(("camisa", 1, 0.015))
+        elif h.startswith(("DEF-shoulder", "DEF-upper_arm")):
+            t.append(("camisa", 1, 0.011))
+        elif h.startswith("DEF-forearm"):
+            t.append(("camisa", 1, 0.008))
+        if h == "DEF-hips" or h.startswith("DEF-thigh"):
+            t.append(("pantalon", 2, 0.010))
+        elif h.startswith("DEF-shin"):
+            t.append(("pantalon", 2, 0.008))
+        elif h.startswith(("DEF-foot", "DEF-toe")):
+            t.append(("zapato", 4, 0.009))
+        if h == "DEF-head" and z > ojo.z - 0.06:
+            t.append(("pelo", 5, 0.013 + 0.014 * max(0.0, min(1.0, (z - ojo.z) / 0.1))))
+        elif h == "DEF-neck" and v.co.y > centro_cab.y:
+            t.append(("pelo", 5, 0.012))
+        if t:
+            tipo[v] = {x[0]: x for x in t}
+    for grupo in ("camisa", "pantalon", "zapato", "pelo"):
+        caras = [f for f in bm.faces if all(grupo in tipo.get(v, {}) for v in f.verts)]
+        if not caras:
+            continue
+        r = bmesh.ops.duplicate(bm, geom=caras)
+        for viejo, nuevo in r["vert_map"].items():
+            if not isinstance(viejo, bmesh.types.BMVert) or viejo not in tipo or grupo not in tipo[viejo]:
+                continue
+            t = tipo[viejo][grupo]
+            off = t[2]
+            if grupo == "pelo":
+                off *= 0.85 + 0.3 * abs(math.sin(viejo.co.x * 90.0) * math.cos(viejo.co.y * 70.0))
+            nuevo.co = viejo.co + viejo.normal * off
+            nuevo[pz] = t[1]
+    bm.to_mesh(me)
+    bm.free()
+
+
+def _pintar(cuerpo, pose):
+    me = cuerpo.data
+    nombres = {g.index: g.name for g in cuerpo.vertex_groups}
+    # landmarks en glTF (y arriba)
+    def y(mh, i=0):
+        return gl(pose[mh][i]).y
+    ual_y = lambda dn: gl(HUESOS_UAL[dn][0]).y
+    marcas_mh = [0.0, y("calf_l"), y("pelvis"), y("upperarm_l"), y("neck_01")]
+    marcas_ual = [0.0, ual_y("DEF-shin.L"), ual_y("DEF-hips"), ual_y("DEF-upper_arm.L"), ual_y("DEF-neck")]
+    def tramo(v):
+        for k in range(len(marcas_mh) - 1):
+            if v <= marcas_mh[k + 1] or k == len(marcas_mh) - 2:
+                a, b = marcas_mh[k], marcas_mh[k + 1]
+                f = (v - a) / max(b - a, 1e-4)
+                return marcas_ual[k] + f * (marcas_ual[k + 1] - marcas_ual[k])
+    bx = [0.0, abs(gl(pose["upperarm_l"][0]).x), abs(gl(pose["lowerarm_l"][0]).x), abs(gl(pose["hand_l"][0]).x), 2.0]
+    ux = [0.0, abs(gl(HUESOS_UAL["DEF-upper_arm.L"][0]).x), abs(gl(HUESOS_UAL["DEF-forearm.L"][0]).x), abs(gl(HUESOS_UAL["DEF-hand.L"][0]).x)]
+    ux.append(ux[3] + (2.0 - bx[3]) * (ux[3] - ux[2]) / max(bx[3] - bx[2], 1e-3))
+    def tramo_x(v):
+        a = abs(v)
+        for k in range(4):
+            if a <= bx[k + 1] or k == 3:
+                f = (a - bx[k]) / max(bx[k + 1] - bx[k], 1e-4)
+                return math.copysign(ux[k] + f * (ux[k + 1] - ux[k]), v)
+    ancho = abs(gl(HUESOS_UAL["DEF-upper_arm.L"][0]).x) / max(abs(gl(pose["upperarm_l"][0]).x), 1e-3)
+    # caja de la cabeza de este cuerpo
+    dom = {}
+    for v in me.vertices:
+        g = max(v.groups, key=lambda g: g.weight, default=None)
+        dom[v.index] = nombres.get(g.group, "root") if g else "root"
+    cab = [gl(v.co) for v in me.vertices if dom[v.index] == "DEF-head"]
+    c0 = Vector((min(p[i] for p in cab) for i in range(3)))
+    c1 = Vector((max(p[i] for p in cab) for i in range(3)))
+    u0 = gl(CABEZA_UAL[0]); u1 = gl(CABEZA_UAL[1])
+    u_lo = Vector((min(u0[i], u1[i]) for i in range(3))); u_hi = Vector((max(u0[i], u1[i]) for i in range(3)))
+    hb = gl(pose["head"][0])
+    ub = gl(HUESOS_UAL["DEF-head"][0])
+    print("CABEZA", NOMBRE, "tope", round((c1.y - hb.y) - (u_hi.y - ub.y), 3), "ancho", round((c1.x - c0.x) / (u_hi.x - u_lo.x), 3),
+          "fondo", round((c1.z - c0.z) / (u_hi.z - u_lo.z), 3), "centro_z", round(((c0.z + c1.z) - (u_lo.z + u_hi.z)) / 2 - (hb.z - ub.z), 3))
+    # la cara: ojo a (0.031, 1.656) y boca a 1.586 como en el dibujo del shader
+    ojo = gl(MARCAS["joint-l-eye"][0])
+    boca = gl(MARCAS["joint-mouth"][0])
+    frente = MARCAS["helper-l-eye"][1]
+    sx = 0.031 / max(abs(ojo.x), 1e-3)
+    sy = (1.656 - 1.586) / max(ojo.y - boca.y, 1e-3)
+    ojo_z = u_hi.z - 0.012
+    for ca in list(me.color_attributes):
+        me.color_attributes.remove(ca)
+    if True:
+        me.color_attributes.new("Col", "FLOAT_COLOR", "CORNER")
+    col = me.color_attributes[0]
+    at = me.attributes.get("pieza")
+    piezas = [d.value for d in at.data] if at else None
+    if len(me.uv_layers) == 0:
+        me.uv_layers.new(name="UV0")
+    uv2 = me.uv_layers.new(name="UV2")
+    for poly in me.polygons:
+        for li in poly.loop_indices:
+            vi = me.loops[li].vertex_index
+            p = gl(me.vertices[vi].co)
+            h = dom[vi]
+            if h == "DEF-head":
+                q = Vector((p.x * sx, 1.656 + (p.y - ojo.y) * sy, ojo_z + (p.z - frente) * sy))
+            else:
+                q = Vector((p.x * ancho if abs(p.x) < bx[1] else tramo_x(p.x), tramo(p.y), p.z * ancho))
+            pz = piezas[vi] if piezas is not None else 0
+            r = (parte(h) + 0.5) / 8.0
+            # g: x de reposo de -0,8 a 0,8 m; a: la pieza (0 piel, 1 camisa, 2 pantalón, 4 zapato, 5 pelo)
+            col.data[li].color = (r, min(1, max(0, (q.x + 0.8) / 1.6)), 0.0, (pz + 0.5) / 8.0)
+            uv2.data[li].uv = (q.y, 1.0 - q.z)   # el exportador da la vuelta a la v
+
+
+for nombre, p in CUERPOS.items():
+    if SOLO and nombre not in SOLO:
+        continue
+    crear(nombre, p)

@@ -16,6 +16,9 @@ const PELO := [Color(0.05, 0.04, 0.035), Color(0.18, 0.11, 0.06), Color(0.35, 0.
 		Color(0.75, 0.75, 0.72)]
 const DIST := 75.0
 
+## para la vitrina de pruebas: obliga a un cuerpo concreto
+static var forzar_cuerpo := ""
+
 var gente: Array = []   # cada una: {nodo, anim, ruta, i, sentido, vel, estado}
 var rng := RandomNumberGenerator.new()
 
@@ -334,6 +337,23 @@ func _escenas(escena: PackedScene, shader: Shader, ox: float, oz: float) -> void
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+	# rincón de prueba: dos sentados en el banco frente a Milanés y un niño de pie
+	var rb := Vector2(-76.49, 59.85)
+	var rh := Vector2(-0.032, 0.999)
+	for k in 2:
+		var p := _nueva(escena, shader, "viejo" if k == 0 else "adulto")
+		var n: Node3D = p["nodo"]
+		var lado := Vector3(rh.y, 0, -rh.x) * (0.32 if k == 0 else -0.32)
+		n.position = Vector3(rb.x - ox, MtzDatos.alt(rb.x, rb.y) + 0.12, rb.y - oz) + Vector3(rh.x, 0, rh.y) * 0.23 + lado
+		n.rotation.y = atan2(rh.x, rh.y)
+		p["estado"] = "sentado"
+		_anim(p, "Sitting_Talking" if k == 0 else "Sitting_Idle", 1.0)
+		gente.append(p)
+	var nr := _nueva(escena, shader, "nino")
+	_poner_en(nr, Vector2(-74.6, 62.4), Vector2(-76.0, 60.5), ox, oz)
+	nr["estado"] = "habla"
+	_anim(nr, "Idle", 1.0)
+	gente.append(nr)
 	# la cola de la guagua en Santa Teresa: la guagua no llega nunca
 	var parada := Vector2(-135.0, 44.0)
 	for k in 6:
@@ -378,13 +398,22 @@ var _ultima_camisa := -1
 
 
 func _nueva(escena: PackedScene, shader: Shader, tipo := "") -> Dictionary:
-	var n: Node3D = escena.instantiate()
-	add_child(n)
-	var mat := ShaderMaterial.new()
-	mat.shader = shader
 	var mujer := rng.randf() < 0.5
 	if tipo == "dirigente" or tipo == "vagabundo":
 		mujer = false
+	elif tipo == "artista":
+		mujer = true
+	var nino := rng.randf() < 0.12 if tipo == "" else tipo == "nino"
+	var cuerpo := ""
+	var n: Node3D
+	if MtzCuerpos.hay():
+		cuerpo = MtzCuerpos.elegir(rng, tipo, mujer, nino) if forzar_cuerpo == "" else forzar_cuerpo
+		n = MtzCuerpos.nuevo(cuerpo)
+	else:
+		n = escena.instantiate()
+	add_child(n)
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
 	mat.set_shader_parameter("piel", PIELES[rng.randi() % PIELES.size()])
 	# camisas distintas seguidas: nunca el mismo color que la persona anterior
 	var ic := rng.randi() % ROPA.size()
@@ -403,23 +432,31 @@ func _nueva(escena: PackedScene, shader: Shader, tipo := "") -> Dictionary:
 	mat.set_shader_parameter("short", rng.randf() < (0.45 if mujer else 0.35))
 	mat.set_shader_parameter("manga_larga", rng.randf() < 0.15)
 	_vestir(mat, tipo, mujer)
+	mat.set_shader_parameter("piezas", cuerpo != "")
+	if cuerpo != "":
+		mat.set_shader_parameter("pelo_largo", rng.randf_range(0.35, 1.0) if mujer else 0.0)
+		mat.set_shader_parameter("calvo", cuerpo == "viejo" and rng.randf() < 0.5)
 	for m in n.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
 		mi.material_override = mat
 		mi.visibility_range_end = DIST + 10.0
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# cuerpos distintos: gente gruesa, delgada, alta, baja y algún niño
-	var nino := rng.randf() < 0.12 if tipo == "" else tipo == "nino"
-	if nino:
+	if cuerpo != "":
+		# los cuerpos de MakeHuman ya traen su talla; solo un poco de variedad
+		n.scale = Vector3.ONE * rng.randf_range(0.96, 1.04)
+	elif nino:
 		n.scale = Vector3.ONE * rng.randf_range(0.6, 0.72)
 	else:
 		n.scale = Vector3.ONE * rng.randf_range(0.88, 1.05)
 	var ancho := rng.randf_range(0.9, 1.22) if not nino else 1.0
-	if tipo == "dirigente":
+	if cuerpo != "":
+		ancho = 1.0
+	if cuerpo == "" and tipo == "dirigente":
 		ancho = rng.randf_range(1.42, 1.6)   # barriga de dirigente
-	elif tipo == "vagabundo":
+	elif cuerpo == "" and tipo == "vagabundo":
 		ancho = 0.86
-	elif tipo == "viejo":
+	elif tipo == "viejo" and cuerpo == "":
 		n.scale *= 0.95
 	for sk in n.find_children("*", "Skeleton3D", true, false):
 		var prop := MtzProporciones.new()
@@ -430,7 +467,7 @@ func _nueva(escena: PackedScene, shader: Shader, tipo := "") -> Dictionary:
 	var lista := n.find_children("*", "AnimationPlayer", true, false)
 	if not lista.is_empty():
 		ap = lista[0]
-	return {"nodo": n, "anim": ap, "sombra": MtzSombras.persona(n), "tipo": tipo}
+	return {"nodo": n, "anim": ap, "sombra": MtzSombras.persona(n), "tipo": tipo, "cuerpo": cuerpo}
 
 
 ## Ropa según quién es: el viejo de guayabera, el dirigente de camisa de cuadros metida en el
@@ -514,6 +551,13 @@ func _anim(p: Dictionary, nombre: String, velocidad: float) -> void:
 		return
 	var a := ap.get_animation(nombre)
 	a.loop_mode = Animation.LOOP_LINEAR
+	var n: Node3D = p["nodo"]
+	var rig := n.get_node_or_null("Rig") as Node3D
+	if rig and n.has_meta("cadera"):
+		# sentado: la cadera queda en el asiento sea cual sea el largo de las piernas
+		# (en la pose de la UAL la cadera va a 0,54 m de alto y 0,33 m detrás de los pies)
+		var f: float = n.get_meta("cadera")
+		rig.position = Vector3(0, 0.54 * (1.0 - f), 0.33 * (f - 1.0)) if nombre.begins_with("Sitting") else Vector3.ZERO
 	ap.play(nombre, -1, velocidad)
 	ap.seek(rng.randf() * a.length, true)
 
@@ -621,7 +665,8 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 		_pegar(sk, "DEF-spine.003", cap_espalda)
 		return
 	var oscuro: Color = PELO[rng.randi() % 3]
-	if mujer and rng.randf() < 0.6:
+	var nuevo := sk.has_meta("cabeza")   # cuerpo de MakeHuman: el pelo ya es una pieza modelada
+	if mujer and rng.randf() < 0.6 and not nuevo:
 		# melena o cola de caballo por detrás de la cabeza
 		var largo := rng.randf_range(0.12, 0.26)
 		# volumen redondo de pelo detrás de la cabeza, más largo o más corto
@@ -629,7 +674,7 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 		if rng.randf() < 0.4:
 			# moño o cola recogida
 			_bola(cap, Vector3(0, 0.2, -0.13), Vector3(0.05, 0.05, 0.045), oscuro)
-	if r < 0.22:
+	if r < 0.22 and not nuevo:
 		# gorra con visera
 		var c: Color = ROPA[rng.randi() % ROPA.size()]
 		# copa redonda y visera curva, no cajas
@@ -774,4 +819,9 @@ func _pegar(sk: Skeleton3D, hueso: String, cap: MtzCapa) -> void:
 	mi.material_override = MtzMat.comic(null, 1.0, Color(1, 1, 1))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.visibility_range_end = DIST + 10.0
+	if hueso == "DEF-head" and sk.has_meta("cabeza"):
+		# cada cuerpo tiene su cabeza: el sombrero baja a la coronilla y toma su ancho
+		var c: Array = sk.get_meta("cabeza")
+		mi.scale = Vector3(c[1], (c[1] + c[2]) * 0.5, c[2])
+		mi.position = Vector3(0, c[0] + 0.015 + 0.19 * (1.0 - mi.scale.y), c[3])
 	at.add_child(mi)
