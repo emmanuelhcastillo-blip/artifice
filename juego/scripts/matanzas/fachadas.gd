@@ -66,6 +66,7 @@ static func relieve(capa: MtzCapa, s: Dictionary, p: Vector2, q: Vector2, nor: V
 			return true
 		return false
 	if s.has("propia") and l > float(s.get("propia_l", 8.0)) and Vector2(nor.x, nor.z).dot(hacia) > float(s.get("propia_min", 0.7)):
+		MtzParque.origen = Vector3(ox, 0, oz)
 		return MtzParque.hacer(capa, s["propia"], o, t, nor, l)
 	if s.get("palacio", false) and l > 30.0:
 		palacio(capa, o, t, nor, l, h)

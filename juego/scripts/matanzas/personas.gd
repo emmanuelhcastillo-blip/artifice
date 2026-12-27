@@ -47,6 +47,8 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 	rng.seed = 1693
 	var escena: PackedScene = load(MODELO)
 	var shader: Shader = load("res://shaders/persona.gdshader")
+	_escena = escena
+	_shader = shader
 	var rutas: Array = []
 	for s in d.get("senderos", []):
 		var pts := PackedVector3Array()
@@ -131,6 +133,29 @@ func _poner_en(p: Dictionary, q: Vector2, mira: Vector2, ox: float, oz: float) -
 
 
 var _escena_raiz: Node3D
+var _escena: PackedScene
+var _shader: Shader
+var _cafe_listo := false
+
+
+## Gente tomando café dentro del Velasco: se sienta cuando la fachada ya dejó marcadas las sillas.
+func _llenar_cafe() -> void:
+	_cafe_listo = true
+	var sitios: Array = MtzParque.cafe_sitios
+	for k in sitios.size():
+		if rng.randf() > 0.6:
+			continue
+		var tipo := "viejo" if rng.randf() < 0.35 else ""
+		var p := _nueva(_escena, _shader, tipo)
+		var n: Node3D = p["nodo"]
+		var pos: Vector3 = sitios[k][0]
+		var mira: Vector3 = sitios[k][1]
+		n.global_position = pos
+		n.rotation.y = atan2(mira.x, mira.z)
+		p["estado"] = "sentado"
+		_anim(p, "Sitting_Talking" if rng.randf() < 0.5 else "Sitting_Idle", rng.randf_range(0.8, 1.1))
+		gente.append(p)
+		_sombra(p)
 var _bronca: Array = []
 var _ruedas: Array = []      # niños corriendo en círculo
 
@@ -398,6 +423,8 @@ func _process(delta: float) -> void:
 		_sombras_listas = true
 		for p in gente:
 			_sombra(p)
+	if not _cafe_listo and not MtzParque.cafe_sitios.is_empty() and _escena != null:
+		_llenar_cafe()
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return

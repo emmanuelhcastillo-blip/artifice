@@ -13,6 +13,12 @@ const TINTA := Color(0.07, 0.06, 0.08)
 const HIERRO := Color(0.06, 0.06, 0.065)
 const OSCURO := Color(0.09, 0.08, 0.075)
 
+## Origen de la tesela que se está armando (las fachadas van en coordenadas de la tesela).
+static var origen := Vector3.ZERO
+## Sitios para sentar gente dentro del café del Velasco, en coordenadas del mundo:
+## cada uno [posición de los pies, hacia dónde mira].
+static var cafe_sitios: Array = []
+
 
 ## Punto de entrada desde MtzFachadas.relieve(): ordena la pared para que x crezca hacia la
 ## derecha de quien la mira desde la calle y llama al edificio que toca.
@@ -84,7 +90,7 @@ static func _muro(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: float, x1:
 
 ## Hueco hundido: jambas, alféizar, fondo y, si es arco, enjutas y abanico de cristal.
 static func _hueco(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, h: Array, e: float, muro: Color,
-		fondo: Color, abanico := Color(0, 0, 0, 0)) -> void:
+		fondo: Color, abanico := Color(0, 0, 0, 0), con_fondo := true) -> void:
 	var a: float = h[0]
 	var b: float = h[1]
 	var y0: float = h[2]
@@ -96,7 +102,8 @@ static func _hueco(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, h: Array, e: 
 	MtzFachadas._lado(c, o, t, n, a, -e, 0.0, y0, ys, 1.0, muro * 0.86)
 	MtzFachadas._lado(c, o, t, n, b, -e, 0.0, y0, ys, -1.0, muro * 0.8)
 	MtzFachadas._plano(c, o, t, n, a, b, -e, 0.0, y0, Vector3.UP, muro * 0.95)
-	_pared(c, o, t, n, a, b, y0, ys, -e, fondo)
+	if con_fondo:
+		_pared(c, o, t, n, a, b, y0, ys, -e, fondo)
 	if arco:
 		MtzFachadas._arco(c, o, t, n, xc, r, ys, y1, e, muro)
 		var vid := abanico if abanico.a > 0.0 else fondo
@@ -528,6 +535,98 @@ static func sala_white(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float)
 
 ## Hotel Velasco: bajos crema con bandas y zócalo gris, vanos anchos con marcos y puertas
 ## verdes y letreros oscuros, faroles; arriba balaustrada blanca y ventanas de persianas verdes.
+## Sala del café del Hotel Velasco detrás de sus puertas: piso de mosaico, zócalo de madera,
+## barra con cafetera y botellas, ventiladores de techo y mesas redondas de mármol.
+## Sin foto actual del interior: armado como un café de hotel colonial cubano (supuesto).
+static func _cafe_velasco(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, xa: float, xb: float) -> void:
+	var d0 := -0.45
+	var d1 := -7.6
+	var techo := 4.5
+	var pared := Color(0.93, 0.88, 0.74)
+	var madera := Color(0.36, 0.21, 0.12)
+	var marmol := Color(0.93, 0.93, 0.9)
+	# piso de mosaico en damero con cenefa
+	var paso := 0.6
+	var x := xa
+	var i := 0
+	while x < xb - 0.001:
+		var d := d0
+		var j := 0
+		var x2 := minf(x + paso, xb)
+		while d > d1 + 0.001:
+			var d2 := maxf(d - paso, d1)
+			var borde := x - xa < paso or xb - x2 < 0.05 or d1 - d2 > -0.05 or d0 - d < 0.05
+			var col := Color(0.55, 0.22, 0.16) if borde else (Color(0.94, 0.92, 0.86) if (i + j) % 2 == 0 else Color(0.18, 0.17, 0.17))
+			MtzFachadas._plano(c, o, t, n, x, x2, d, d2, 0.08, Vector3.UP, col)
+			d = d2
+			j += 1
+		x = x2
+		i += 1
+	# paredes, zócalo, techo
+	_pared(c, o, t, n, xa, xb, 0.08, techo, d1, pared)
+	MtzFachadas._lado(c, o, t, n, xa, d0, d1, 0.08, techo, 1.0, pared * 0.92)
+	MtzFachadas._lado(c, o, t, n, xb, d0, d1, 0.08, techo, -1.0, pared * 0.88)
+	_pared(c, o, t, n, xa, xb, 0.08, 1.1, d1 + 0.02, madera)
+	MtzFachadas._lado(c, o, t, n, xa + 0.02, d0, d1, 0.08, 1.1, 1.0, madera * 0.9)
+	MtzFachadas._lado(c, o, t, n, xb - 0.02, d0, d1, 0.08, 1.1, -1.0, madera * 0.85)
+	MtzFachadas._plano(c, o, t, n, xa, xb, d0, d1, techo, Vector3.DOWN, Color(0.97, 0.96, 0.92))
+	# barra al fondo con cafetera, botellas y espejo
+	var bx0 := xa + (xb - xa) * 0.25
+	var bx1 := xb - 0.6
+	_caja(c, o, t, n, bx0, bx1, 0.08, 1.05, d1 + 0.6, d1 + 1.25, madera)
+	_caja(c, o, t, n, bx0 - 0.05, bx1 + 0.05, 1.05, 1.11, d1 + 0.55, d1 + 1.3, marmol)
+	_caja(c, o, t, n, bx0 + 0.6, bx0 + 1.2, 1.11, 1.55, d1 + 0.75, d1 + 1.1, Color(0.78, 0.78, 0.8))   # cafetera
+	_caja(c, o, t, n, bx0 + 0.7, bx0 + 1.1, 1.55, 1.62, d1 + 0.8, d1 + 1.05, Color(0.2, 0.2, 0.22))
+	_caja(c, o, t, n, bx0, bx1, 1.6, 2.7, d1 + 0.02, d1 + 0.05, Color(0.6, 0.68, 0.72))               # espejo
+	for fila: float in [1.75, 2.2]:
+		_caja(c, o, t, n, bx0, bx1, fila - 0.03, fila, d1 + 0.05, d1 + 0.35, madera)
+		var xb2 := bx0 + 0.15
+		var kk := 0
+		while xb2 < bx1 - 0.1:
+			var colb: Color = [Color(0.25, 0.45, 0.2), Color(0.55, 0.3, 0.12), Color(0.85, 0.8, 0.6), Color(0.2, 0.18, 0.15)][kk % 4]
+			_caja(c, o, t, n, xb2, xb2 + 0.08, fila, fila + 0.3, d1 + 0.12, d1 + 0.2, colb)
+			xb2 += 0.17
+			kk += 1
+	# ventiladores de techo
+	for xv: float in [xa + (xb - xa) * 0.3, xa + (xb - xa) * 0.7]:
+		var cv := o + t * xv + n * (d0 + d1) * 0.5 + Vector3.UP * (techo - 0.45)
+		MtzModelos._tubo(c, cv + Vector3.UP * 0.45, cv + Vector3.UP * 0.05, 0.015, 0.015, 5, Color(0.3, 0.3, 0.3), Color(0.3, 0.3, 0.3))
+		MtzModelos._caja(c, cv, Vector3(0.18, 0.1, 0.18), Color(0.85, 0.82, 0.75))
+		for a in 4:
+			var dir := t.rotated(Vector3.UP, a * PI * 0.5 + 0.3)
+			MtzModelos._caja(c, cv + dir * 0.45, Vector3(0.12, 0.015, 0.12) + Vector3(absf(dir.x), 0, absf(dir.z)) * 0.6, madera)
+	# mesas redondas de mármol con sillas de madera; los sitios quedan para sentar gente
+	cafe_sitios.clear()
+	var ancho := xb - xa
+	for fila in 2:
+		var dm := d0 - 1.8 - fila * 2.4
+		var nm := int(ancho / 2.6)
+		for m in nm:
+			var xm := xa + (m + 0.5) * ancho / nm
+			var cm := o + t * xm + n * dm
+			MtzModelos._tubo(c, cm + Vector3.UP * 0.08, cm + Vector3.UP * 0.74, 0.03, 0.03, 6, Color(0.15, 0.15, 0.15), Color(0.15, 0.15, 0.15))
+			MtzModelos._tubo(c, cm + Vector3.UP * 0.74, cm + Vector3.UP * 0.77, 0.36, 0.36, 14, marmol, marmol)
+			MtzModelos._tubo(c, cm + Vector3.UP * 0.08, cm + Vector3.UP * 0.1, 0.22, 0.22, 10, Color(0.15, 0.15, 0.15), Color(0.15, 0.15, 0.15))
+			# tazas de café en la mesa
+			MtzModelos._tubo(c, cm + t * 0.12 + Vector3.UP * 0.77, cm + t * 0.12 + Vector3.UP * 0.82, 0.03, 0.035, 6, Color(0.97, 0.97, 0.97), Color(0.97, 0.97, 0.97))
+			MtzModelos._tubo(c, cm - t * 0.1 + n * 0.1 + Vector3.UP * 0.77, cm - t * 0.1 + n * 0.1 + Vector3.UP * 0.82, 0.03, 0.035, 6, Color(0.97, 0.97, 0.97), Color(0.97, 0.97, 0.97))
+			for lado: float in [-1.0, 1.0]:
+				var dir := t * lado
+				var silla := cm + dir * 0.75
+				MtzModelos._caja(c, silla + Vector3.UP * 0.5, Vector3(0.4, 0.04, 0.4), madera)
+				for lx: float in [-0.17, 0.17]:
+					for lz: float in [-0.17, 0.17]:
+						var px := silla + t * lx + n * lz
+						MtzModelos._tubo(c, px + Vector3.UP * 0.08, px + Vector3.UP * 0.5, 0.015, 0.015, 4, madera, madera)
+				var resp := silla + dir * 0.19
+				MtzModelos._tubo(c, resp + n * 0.17 + Vector3.UP * 0.5, resp + n * 0.17 + Vector3.UP * 0.95, 0.015, 0.015, 4, madera, madera)
+				MtzModelos._tubo(c, resp - n * 0.17 + Vector3.UP * 0.5, resp - n * 0.17 + Vector3.UP * 0.95, 0.015, 0.015, 4, madera, madera)
+				MtzModelos._caja(c, resp + Vector3.UP * 0.88, Vector3(0.06, 0.12, 0.36).rotated(Vector3.UP, 0.0) if absf(t.x) > 0.5 else Vector3(0.36, 0.12, 0.06), madera)
+				# pies 0.33 m por delante de la cadera, que cae sobre el asiento
+				var pies := silla - dir * 0.33
+				cafe_sitios.append([pies + origen + Vector3(0, -0.04, 0), -dir])
+
+
 static func velasco(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) -> void:
 	var crema := Color(0.96, 0.9, 0.74)
 	var crema_alta := Color(0.95, 0.92, 0.8)
@@ -546,6 +645,7 @@ static func velasco(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) ->
 		huecos.append([x, x + w, 0.08, 4.55, false])
 		x += w + pi
 	_muro(c, o, t, n, 0.0, l, 0.0, hb, huecos, crema)
+	_cafe_velasco(c, o, t, n, huecos[1][0] - 0.3, l - 0.3)
 	# almohadillado: juntas horizontales sobre los pilares
 	var yj := 1.75
 	while yj < 4.4:
@@ -554,10 +654,19 @@ static func velasco(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) ->
 			var x1: float = huecos[k][0] - 0.22 if k < nv else l
 			_pared(c, o, t, n, x0, x1, yj, yj + 0.035, 0.006, crema * 0.78)
 		yj += 0.42
-	_caja(c, o, t, n, 0.0, l, 0.0, 1.35, 0.0, 0.07, gris)
+	# zócalo gris solo en los pilares: las puertas llegan al suelo
+	var xz := 0.0
+	for hz: Array in huecos:
+		_caja(c, o, t, n, xz, hz[0], 0.0, 1.35, 0.0, 0.07, gris)
+		xz = hz[1]
+	_caja(c, o, t, n, xz, l, 0.0, 1.35, 0.0, 0.07, gris)
 	for k in nv:
 		var h: Array = huecos[k]
-		_hueco(c, o, t, n, h, 1.6, crema, Color(0.11, 0.08, 0.07))
+		# la primera puerta es el hotel; las otras cuatro dan al café, abierto y con gente
+		if k == 0:
+			_hueco(c, o, t, n, h, 1.6, crema, Color(0.11, 0.08, 0.07))
+		else:
+			_hueco(c, o, t, n, h, 0.45, crema, Color(0.11, 0.08, 0.07), Color(0, 0, 0, 0), false)
 		_marco(c, o, t, n, h[0], h[1], h[2], h[3], 0.22, 0.1, verde)
 		# letrero oscuro en el montante, con borde verde
 		_caja(c, o, t, n, h[0], h[1], h[3] - 0.95, h[3], -0.05, 0.02, verde)
