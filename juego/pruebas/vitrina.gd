@@ -3,8 +3,8 @@ extends SceneTree
 ## juego. Uso: godot --path . --script res://pruebas/vitrina.gd -- --salida=/tmp/vit [--anim=Idle]
 var salida := "/tmp/vitrina"
 var anim := "Idle"
-var cuerpos := ["hombre", "hombre2", "mujer", "mujer2", "viejo", "vieja", "gordo", "gorda", "nino", "nina"]
-var tipos := {"viejo": "viejo", "gordo": "dirigente", "nino": "nino", "nina": "nino"}
+var cuerpos := ["hombre", "hombre2", "hombre3", "mujer", "mujer2", "mujer3", "viejo", "viejo2", "vieja", "vieja2", "gordo", "gorda", "nino", "nino2", "nina", "nina2"]
+var tipos := {"viejo": "viejo", "viejo2": "viejo", "gordo": "dirigente", "nino": "nino", "nina": "nino", "nino2": "nino", "nina2": "nino"}
 
 func _init():
 	for a in OS.get_cmdline_user_args():

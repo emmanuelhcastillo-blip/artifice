@@ -62,6 +62,16 @@ void fragment() {
 		c = mix(c, sucio, clamp(hum * 0.55 + chorreo * 0.4, 0.0, 1.0) * manchas);
 		// grano fino del repello
 		c *= 0.94 + 0.12 * ruidom(vec2(hz, y) * 18.0) * manchas;
+		// desconchado: la pintura se cae a parches y deja ver el repello de debajo, con su borde oscuro
+		float pz = ruidom(vec2(hz, y) * 0.9) * 0.6 + ruidom(vec2(hz, y) * 3.7) * 0.4;
+		float desc = smoothstep(0.7, 0.715, pz);
+		float borde = smoothstep(0.665, 0.7, pz) - desc;
+		c = mix(c, vec3(0.74, 0.7, 0.62) * (0.9 + 0.2 * ruidom(vec2(hz, y) * 9.0)), desc * manchas);
+		c *= 1.0 - 0.35 * borde * manchas;
+		// humedad que sube del suelo (alto sobre el suelo del parque)
+		float alto_s = y - luz_suelo_y;
+		float h_hum = 0.5 + 0.6 * ruidom(vec2(hz * 0.25, 1.7));
+		c = mix(c, c * vec3(0.62, 0.64, 0.57), (1.0 - smoothstep(h_hum - 0.3, h_hum, alto_s)) * 0.55 * manchas);
 	}
 	c *= min(1.0, 0.84 / max(max(c.r, c.g), max(c.b, 0.001)));
 	ALBEDO = luz_horneada(c, pm, nw);

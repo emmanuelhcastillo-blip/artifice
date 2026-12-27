@@ -14,7 +14,7 @@ void vertex() {
 void fragment() {
 	vec2 uv = (wp.xz - rect.xy) / (rect.zw - rect.xy);
 	float h = wp.y - texture(suelo, uv).r;
-	if (h < 0.5) {
+	if (h < 0.3) {
 		discard;
 	}
 	float v = clamp(h / 32.0, 0.0, 1.0);

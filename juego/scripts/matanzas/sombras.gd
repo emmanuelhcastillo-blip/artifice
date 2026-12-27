@@ -76,6 +76,10 @@ static func lote(raiz: Node3D, lista: Array, hasta: float, estatica := true) -> 
 ## Sombra de contacto pegada a lo que se apoya en el suelo (oclusión bajo bancos y carros):
 ## rectángulos de esquinas redondas, oscuros en el centro, sin corrimiento del sol.
 ## lista: cada elemento [centro: Vector3, eje del largo: Vector3, medio largo, medio ancho, fuerza].
+## Hacia dónde cae la sombra del sol en el suelo por cada metro de altura (sol de la tarde, 38°).
+const SOL_SUELO := Vector3(0.734, 0.0, -1.048)
+
+
 static func contacto(raiz: Node3D, lista: Array, hasta: float, estatica := true) -> MeshInstance3D:
 	if lista.is_empty():
 		return null
@@ -87,7 +91,7 @@ static func contacto(raiz: Node3D, lista: Array, hasta: float, estatica := true)
 		var lado := Vector3(eje.z, 0, -eje.x)
 		var l: float = e[2]
 		var w: float = e[3]
-		var col := Color(0, 0, 1, float(e[4]))   # r = 0: rectángulo; g = 0: centro macizo
+		var col := Color(0, 0, 1.0 if e.size() < 6 else 0.5, float(e[4]))   # r = 0: rectángulo; g = 0: centro macizo; b = 0,5: sombra del sol
 		var esq := [c - eje * l - lado * w, c + eje * l - lado * w, c + eje * l + lado * w, c - eje * l + lado * w]
 		var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 		for k: int in [0, 1, 2, 0, 2, 3]:

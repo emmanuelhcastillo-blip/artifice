@@ -49,7 +49,7 @@ for s in range(1, int(maxd / PX) + 1):
     sombra |= (Ts > 0) & (Bs <= h) & (Ts >= h)
 sombra = sombra.astype(np.float32)
 # penumbra: el borde de la sombra se ablanda
-sombra = ndimage.gaussian_filter(sombra, 1.2)
+sombra = ndimage.gaussian_filter(sombra, 0.8)
 
 # --- oclusión ambiental ---
 ao = np.zeros_like(T)

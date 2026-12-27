@@ -4,6 +4,13 @@ shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 
 uniform float fuerza = 0.42;
+global uniform sampler2D luz_suelo;
+global uniform vec4 luz_rect;
+varying vec3 wp;
+
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
 
 void fragment() {
 	vec2 q = UV * 2.0 - 1.0;
@@ -13,4 +20,10 @@ void fragment() {
 	float a = 1.0 - smoothstep(mix(0.62, 0.35, COLOR.g), 1.0, r);
 	ALBEDO = vec3(0.05, 0.07, 0.12);
 	ALPHA = a * a * fuerza * COLOR.a;
+	// color b < 1: sombra del sol proyectada; donde ya hay sombra horneada (copa, edificio) no se suma
+	if (COLOR.b < 0.99) {
+		vec2 uv = (wp.xz - luz_rect.xy) / (luz_rect.zw - luz_rect.xy);
+		float ya = (uv.x < 0.0 || uv.y < 0.0 || uv.x > 1.0 || uv.y > 1.0) ? 0.0 : texture(luz_suelo, uv).r;
+		ALPHA *= 1.0 - smoothstep(0.25, 0.7, ya);
+	}
 }

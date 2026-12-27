@@ -438,6 +438,15 @@ func _nueva(escena: PackedScene, shader: Shader, tipo := "") -> Dictionary:
 	if cuerpo != "":
 		mat.set_shader_parameter("pelo_largo", rng.randf_range(0.35, 1.0) if mujer else 0.0)
 		mat.set_shader_parameter("calvo", cuerpo == "viejo" and rng.randf() < 0.5)
+		# cortes de hoy en Matanzas: degradado, trenzas, rapado y afro, además del pelo normal
+		var pe := 0
+		var rp := rng.randf()
+		if mujer:
+			pe = 2 if rp < 0.18 else (4 if rp < 0.33 else 0)
+		elif cuerpo != "viejo":
+			pe = 1 if rp < 0.38 else (3 if rp < 0.52 else (2 if rp < 0.6 else (4 if rp < 0.66 else 0)))
+		mat.set_shader_parameter("peinado", pe)
+		n.set_meta("peinado", pe)
 	for m in n.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
 		mi.material_override = mat
@@ -465,6 +474,7 @@ func _nueva(escena: PackedScene, shader: Shader, tipo := "") -> Dictionary:
 		prop.ancho = ancho
 		sk.add_child(prop)
 		sk.set_meta("pelo", mat.get_shader_parameter("pelo"))
+		sk.set_meta("peinado", n.get_meta("peinado", 0))
 		_accesorios(sk as Skeleton3D, mujer, nino, tipo)
 	var ap: AnimationPlayer = null
 	var lista := n.find_children("*", "AnimationPlayer", true, false)
@@ -688,7 +698,15 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 		return
 	var oscuro: Color = sk.get_meta("pelo") if sk.has_meta("pelo") else PELO[rng.randi() % 3]
 	var nuevo := sk.has_meta("cabeza")   # cuerpo de MakeHuman: el pelo ya es una pieza modelada
-	if mujer and nuevo:
+	var corte: int = sk.get_meta("peinado", 0)
+	if nuevo and corte == 4:
+		# afro: volumen redondo encima de la cabeza
+		_bola(cap, Vector3(0, 0.135, -0.012), Vector3(0.128, 0.115, 0.135), oscuro, 1.0, 18)
+	elif nuevo and corte == 2 and mujer:
+		# trenzas que caen por la espalda
+		for tx: float in [-0.05, -0.017, 0.017, 0.05]:
+			MtzModelos._tubo(cap, Vector3(tx, 0.1, -0.095), Vector3(tx * 1.3, -0.16, -0.13), 0.013, 0.009, 6, oscuro, oscuro * 0.8)
+	if mujer and nuevo and corte == 0:
 		# peinados recogidos sobre el pelo modelado: moño alto, cola de caballo o suelto
 		var peinado := rng.randf()
 		if peinado < 0.3:
@@ -710,7 +728,7 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 		# copa redonda y visera curva, no cajas
 		_bola(cap, Vector3(0, 0.17, -0.005), Vector3(0.107, 0.08, 0.112), c, 0.5)
 		_bola(cap, Vector3(0, 0.172, 0.12), Vector3(0.088, 0.009, 0.075), c * 0.85)
-	elif r < 0.32 and not nino:
+	elif r < 0.32 and not nino and corte != 4:
 		# sombrero de yarey
 		var yarey := Color(0.88, 0.8, 0.55)
 		_bola(cap, Vector3(0, 0.19, 0), Vector3(0.17, 0.008, 0.17), yarey, 1.0, 28)   # ala: un disco, no una tira
@@ -856,5 +874,5 @@ func _pegar(sk: Skeleton3D, hueso: String, cap: MtzCapa) -> void:
 		# cada cuerpo tiene su cabeza: el sombrero baja a la coronilla y toma su ancho
 		var c: Array = sk.get_meta("cabeza")
 		mi.scale = Vector3(c[1], (c[1] + c[2]) * 0.5, c[2])
-		mi.position = Vector3(0, c[0] + 0.015 + 0.19 * (1.0 - mi.scale.y), c[3])
+		mi.position = Vector3(0, c[0] + 0.004 + 0.19 * (1.0 - mi.scale.y), c[3] - 0.018)   # el ala baja hasta la frente: la copa se encaja sobre el pelo
 	at.add_child(mi)

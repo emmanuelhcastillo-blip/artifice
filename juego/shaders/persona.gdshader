@@ -27,6 +27,8 @@ uniform float sonrisa = 0.5;      // 0 seria, 1 sonriente
 uniform bool piezas = false;
 uniform float pelo_largo = 0.0;   // 0 corto; 1 por los hombros (mujeres)
 uniform bool calvo = false;       // coronilla sin pelo (algunos viejos)
+// corte: 0 normal, 1 degradado (lados rapados), 2 trenzas pegadas, 3 rapado entero, 4 afro
+uniform int peinado = 0;
 varying flat float pieza;         // 0 piel, 1 camisa, 2 pantalón, 4 zapato, 5 pelo
 
 void vertex() {
@@ -76,7 +78,8 @@ vec3 cara(vec3 c) {
 	c = mix(c, tinta, parpado);
 	// cejas
 	float ce = cejas_alto * 0.004;
-	float ceja = trazo(p, vec2(0.016, 1.6795 + ce), vec2(0.047, 1.6835 + ce * 0.5), 0.0026);
+	float incl = (sonrisa - 0.35) * 0.006;   // serias con ceño, sonrientes con la ceja alta por dentro
+	float ceja = trazo(p, vec2(0.016, 1.6815 + ce + incl), vec2(0.047, 1.6825 + ce * 0.5 - incl * 0.5), 0.0026);
 	c = mix(c, mix(pelo.rgb, tinta, 0.4), ceja);
 	// nariz: un trazo corto de sombra
 	float nariz = trazo(vec2(reposo.x, reposo.y), vec2(0.004, 1.629), vec2(0.009, 1.613), 0.0016);
@@ -98,28 +101,22 @@ void fragment() {
 		int pz = int(pieza + 0.5);
 		float ax = abs(reposo.x);
 		if (pz == 0) {
-			// la piel de debajo toma el color de lo que la cubre, por si asoma en un pliegue
-			if (r == 0 && reposo.y > 1.38 && reposo.y < 1.62 && ax < 0.2) {
-				// la piel del cuello que asoma por debajo del escote toma el color de la camisa
-				float delante = smoothstep(-0.02, 0.05, reposo.z);
-				float base = mix(1.505, 1.478 - 0.05 * (1.0 - smoothstep(0.0, 0.055, ax)), delante);
-				if (reposo.y < base - 0.07) {
-					r = 1;   // solo lo que de verdad queda bajo la camisa
+			// cuero cabelludo de los rapados y degradados: piel con la sombra del pelo cortito
+			if (r == 0 && peinado != 0 && peinado != 4 && reposo.y > 1.6) {
+				float fz = smoothstep(0.0, 0.07, reposo.z);
+				float hl0 = mix(1.63, 1.712, fz);
+				if (reposo.y > hl0) {
+					r = 8;
 				}
-			} else if (r == 1 && ax > (manga_larga ? 0.70 : 0.33)) {
+			}
+			// la piel de debajo toma el color de lo que la cubre, por si asoma en un pliegue
+			if (r == 1 && ax > (manga_larga ? 0.70 : 0.33)) {
 				r = 0;
 			} else if (r == 2 && short && reposo.y < 0.56) {
 				r = 0;
 			}
 		} else if (pz == 1) {
-			if (reposo.y > 1.38 && ax < 0.2) {
-				float delante = smoothstep(-0.02, 0.05, reposo.z);
-				float base = mix(1.505, 1.478 - 0.05 * (1.0 - smoothstep(0.0, 0.055, ax)), delante);
-				float cuello = mix(base, 1.56, smoothstep(0.095, 0.125, ax));   // cuello abierto, sin bufanda
-				if (reposo.y > cuello) {
-					discard;
-				}
-			}
+			// el escote ya viene cortado en la malla (herramientas/blender/humanos.py)
 			if (ax > (manga_larga ? 0.70 : 0.33) || reposo.y < 0.93) {
 				discard;
 			}
@@ -136,6 +133,10 @@ void fragment() {
 			float pico = abs(sin(reposo.x * 62.0)) * 0.016 + abs(sin(reposo.x * 23.0 + 1.3)) * 0.01;
 			float hl = mix(1.63 - 0.2 * pelo_largo + 0.008 * sin(reposo.x * 70.0), 1.712 + pico, f);
 			if (reposo.y < hl || (calvo && reposo.y > 1.79 && reposo.z > -0.07)) {
+				discard;
+			}
+			// degradado: solo queda el pelo de arriba; rapado: nada de cáscara
+			if (peinado == 3 || (peinado == 1 && reposo.y < 1.775 + 0.02 * smoothstep(-0.05, 0.08, reposo.z))) {
 				discard;
 			}
 			r = 5;
@@ -204,6 +205,18 @@ void fragment() {
 		}
 	} else if (r == 6) {
 		c = manga_larga ? camisa.rgb : piel.rgb;
+	}
+	if (r == 8) {
+		// pelo al rape: piel moteada con el color del pelo
+		float punto = fract(sin(dot(floor(vec2(atan(reposo.x, reposo.z) * 60.0, reposo.y * 300.0)), vec2(12.9, 78.2))) * 43758.5);
+		c = mix(piel.rgb, pelo.rgb, 0.55 + 0.2 * punto);
+		r = 5;
+	}
+	if (r == 5 && peinado == 2) {
+		// trenzas pegadas: surcos de delante hacia atrás, con el cuero entre ellas
+		float carril = abs(fract(reposo.x * 38.0) - 0.5);
+		float tejido = fract(reposo.z * 60.0 + reposo.y * 30.0 + step(0.25, carril) * 0.5);
+		c = carril > 0.42 ? mix(piel.rgb, pelo.rgb, 0.4) : pelo.rgb * (0.7 + 0.5 * tejido);
 	}
 	// r == 7: las manos, siempre piel, con un trazo de sombra entre los dedos
 	if (r == 7) {

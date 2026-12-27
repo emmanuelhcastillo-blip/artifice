@@ -238,12 +238,21 @@ void fragment() {
 					// cortina de hierro bajada
 					c = vec3(0.5, 0.52, 0.53) * (0.8 + 0.2 * step(0.45, fract(v / 0.09))) * mix(vec3(1.0), roto, 0.25);
 				} else if (r < 0.7) {
-					// local abierto: se ve el fondo, más oscuro arriba, el piso más claro y una vidriera
-					c = mix(vec3(0.36, 0.3, 0.24), vec3(0.09, 0.09, 0.1), smoothstep(0.1, 1.6, v));
-					if (v > 0.15 && v < 1.0 && abs(bx) > 0.35 && abs(bx) < 0.95) {
-						c = vec3(0.45, 0.55, 0.6) * (0.6 + 0.4 * smoothstep(0.15, 1.0, v));
+					// local abierto (cafetería, mipyme): estantes con productos de colores, mostrador,
+					// tubo de luz en el techo y la pared del fondo pintada
+					c = mix(vec3(0.62, 0.6, 0.52), vec3(0.42, 0.44, 0.4), smoothstep(0.2, 2.4, v)) * mix(vec3(1.0), base, 0.3);
+					float est = fract((v - 1.1) / 0.32);
+					if (v > 1.1 && v < 2.25 && abs(bx) < 0.95) {
+						float prod = h11(floor(bx / 0.07) + floor(v / 0.32) * 13.0 + semilla * 3.0);
+						c = est < 0.12 ? vec3(0.3, 0.25, 0.2) : (prod > 0.35 ? VIDRIOS[int(prod * 3.99)] * 0.7 + 0.15 : c);
 					}
-					ao = mix(0.55, 1.0, smoothstep(0.0, 0.4, 2.5 - v));
+					if (v < 1.05 && abs(bx) < 0.85) {
+						c = vec3(0.55, 0.38, 0.24) * (0.85 + 0.15 * step(0.92, fract(v / 0.2)));   // mostrador
+					}
+					if (v > 2.32 && v < 2.38 && abs(bx) < 0.6) {
+						c = vec3(1.25, 1.25, 1.15);   // tubo de luz
+					}
+					ao = mix(0.62, 1.0, smoothstep(0.0, 0.4, 2.5 - v));
 				} else {
 					// puerta de persianas de madera
 					c = pers * PUERTAS[int(h11(k * 7.0 + semilla) * 7.99)] * 1.5;
@@ -484,6 +493,24 @@ void fragment() {
 	}
 	c *= mix(0.8, 1.0, smoothstep(-0.2, 1.7, v));
 	c = mix(c, vec3(0.07, 0.06, 0.08), tinta * 0.9);
+	// desgaste de Matanzas sobre cualquier pared: pintura desconchada con su borde, humedad que
+	// sube desde la acera con su línea de salitre, y más en unas casas que en otras
+	if (!en_vano && !ind && v < alto + 3.9) {
+		float viejo = 0.35 + 0.65 * h11(semilla * 97.0 + 8.0);
+		float pz = texture(t_gastado, vec2(u, v) / 3.4 + semilla * 9.0).r * 0.62 + texture(t_gastado, vec2(u, v) / 0.85 + semilla * 4.0).g * 0.38;
+		float umbral_d = 0.74 - 0.08 * viejo;
+		float desc = smoothstep(umbral_d, umbral_d + 0.015, pz);
+		float borde = smoothstep(umbral_d - 0.035, umbral_d, pz) - desc;
+		vec3 debajo = e4 > 0.55 ? ladr * 0.95 : mix(vec3(0.8, 0.76, 0.68), base, 0.25) * yeso;
+		c = mix(c, debajo, desc * 0.9);
+		c *= 1.0 - 0.38 * borde;
+		nfin = mix(nfin, vec3(0.5, 0.42, 0.95), borde * 0.6);   // el borde del desconchado tiene relieve
+		float h_hum = 0.45 + 0.8 * viejo * texture(t_gastado, vec2(u * 0.18 + semilla, 0.37)).g;
+		float hum = 1.0 - smoothstep(h_hum - 0.3, h_hum, v);
+		float salitre = smoothstep(0.05, 0.0, abs(v - h_hum + 0.04)) * 0.6;
+		c = mix(c, c * vec3(0.6, 0.62, 0.55), hum * 0.55 * viejo);
+		c = mix(c, c * 1.15 + vec3(0.04), salitre * viejo);
+	}
 	// los blancos no se queman con el sol de mediodía: el canal más alto se queda en 0,84
 	c *= min(1.0, 0.84 / max(max(c.r, c.g), max(c.b, 0.001)));
 	ALBEDO = luz_horneada(c * ao, fpm, fnw);

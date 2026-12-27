@@ -24,6 +24,12 @@ CUERPOS = {
     "gorda":   dict(gender=0.0, age=0.6, muscle=0.3, weight=0.95, height=0.4, cupsize=0.7, race=(0.15, 0.45, 0.4), barriga=0.045),
     "viejo":   dict(gender=1.0, age=0.9, muscle=0.3, weight=0.45, height=0.42, race=(0.2, 0.6, 0.2), barriga=0.02),
     "nino":    dict(gender=1.0, age=0.19, muscle=0.5, weight=0.5, height=0.5, race=(0.2, 0.5, 0.3)),
+    "nino2":   dict(gender=1.0, age=0.22, muscle=0.5, weight=0.55, height=0.6, race=(0.05, 0.2, 0.75)),
+    "nina2":   dict(gender=0.0, age=0.2, muscle=0.5, weight=0.45, height=0.55, race=(0.05, 0.35, 0.6)),
+    "hombre3": dict(gender=1.0, age=0.42, muscle=0.6, weight=0.62, height=0.38, race=(0.05, 0.15, 0.8)),
+    "mujer3":  dict(gender=0.0, age=0.4, muscle=0.45, weight=0.55, height=0.55, cupsize=0.5, race=(0.05, 0.15, 0.8)),
+    "viejo2":  dict(gender=1.0, age=0.85, muscle=0.35, weight=0.6, height=0.5, race=(0.05, 0.3, 0.65), barriga=0.03),
+    "vieja2":  dict(gender=0.0, age=0.86, muscle=0.3, weight=0.48, height=0.42, race=(0.1, 0.65, 0.25)),
     "nina":    dict(gender=0.0, age=0.19, muscle=0.5, weight=0.5, height=0.5, race=(0.2, 0.5, 0.3)),
 }
 
@@ -85,19 +91,51 @@ from bl_ext.user_default.mpfb.services.humanservice import HumanService
 from bl_ext.user_default.mpfb.services.targetservice import TargetService
 
 
+CARPETA_T = "/home/claude/looplj/mpfb2/src/mpfb/data/targets"
+PARES = [("nose", "nose-scale-horiz"), ("nose", "nose-scale-vert"), ("nose", "nose-hump"), ("nose", "nose-point-width"),
+         ("nose", "nose-flaring"), ("chin", "chin-width"), ("chin", "chin-prominent"), ("chin", "chin-height"),
+         ("mouth", "mouth-scale-horiz"), ("mouth", "mouth-lowerlip-volume"), ("mouth", "mouth-upperlip-volume"),
+         ("head", "head-scale-horiz"), ("head", "head-fat"), ("cheek", "l-cheek-bones"), ("cheek", "r-cheek-bones")]
+OJOS = ["eye-scale", "eye-trans", "eye-height2"]
+FORMAS = ["head-oval", "head-round", "head-square", "head-rectangular", "head-diamond", "head-triangular"]
+
+
+def _cara(cuerpo, nombre):
+    """Cada cuerpo con su cara: nariz, mentón, boca, pómulos, ojos y forma de la cabeza al azar
+    (semilla del nombre), y la comisura un poco hacia arriba para que no salgan todos serios."""
+    import random, os
+    rnd = random.Random(sum(map(ord, nombre)) * 7919)
+    def carga(carpeta, archivo, w):
+        ruta = os.path.join(CARPETA_T, carpeta, archivo + ".target.gz")
+        if os.path.exists(ruta) and abs(w) > 0.02:
+            TargetService.load_target(cuerpo, ruta, weight=w)
+    for carpeta, base in PARES:
+        v = rnd.uniform(-0.8, 0.8)
+        lados = ("decr", "incr") if os.path.exists(os.path.join(CARPETA_T, carpeta, base + "-incr.target.gz")) else ("in", "out")
+        carga(carpeta, f"{base}-{lados[1] if v > 0 else lados[0]}", abs(v))
+    for o in OJOS:
+        v = rnd.uniform(-0.7, 0.7)
+        par = {"eye-scale": ("decr", "incr"), "eye-trans": ("down", "up"), "eye-height2": ("decr", "incr")}[o]
+        for lado in ("l", "r"):
+            carga("eyes", f"{lado}-{o}-{par[1] if v > 0 else par[0]}", abs(v))
+    carga("head", rnd.choice(FORMAS), rnd.uniform(0.3, 0.7))
+    carga("mouth", "mouth-angles-up", rnd.uniform(0.2, 0.6))
+
+
 def crear(nombre, p):
     global NOMBRE
     NOMBRE = nombre
     bpy.ops.wm.read_factory_settings(use_empty=True)
     m = TargetService.get_default_macro_info_dict()
     for k, v in p.items():
-        if k == "barriga":
+        if k in ("barriga",):
             continue
         if k == "race":
             m["race"] = {"asian": v[0], "caucasian": v[1], "african": v[2]}
         else:
             m[k] = v
     cuerpo = HumanService.create_human(macro_detail_dict=m)
+    _cara(cuerpo, nombre)
     rig = HumanService.add_builtin_rig(cuerpo, "game_engine")
     # fijar los targets en la malla
     bpy.context.view_layer.objects.active = cuerpo
@@ -223,6 +261,11 @@ def crear(nombre, p):
                               export_animations=False, export_skins=True, export_attributes=True,
                               export_vertex_color="ACTIVE", export_all_vertex_colors=True, export_yup=True)
     print("CUERPO", nombre, len(cuerpo.data.polygons), "caras", "pelvis", round(pose["pelvis"][0].z, 3))
+    import json, os
+    ruta = f"{SALIDA}/cuerpos.json"
+    tabla = json.load(open(ruta)) if os.path.exists(ruta) else {}
+    tabla[nombre] = {"cadera": round(pose["pelvis"][0].z, 3), "cabeza": CABEZA_MEDIDA}
+    json.dump(tabla, open(ruta, "w"), indent=1, sort_keys=True)
 
 
 def _barriga(cuerpo, pose, cuanto):
@@ -287,6 +330,7 @@ def _piezas(cuerpo, pose, nombre):
         if not caras:
             continue
         r = bmesh.ops.duplicate(bm, geom=caras)
+        nuevos = []
         for viejo, nuevo in r["vert_map"].items():
             if not isinstance(viejo, bmesh.types.BMVert) or viejo not in tipo or grupo not in tipo[viejo]:
                 continue
@@ -298,8 +342,47 @@ def _piezas(cuerpo, pose, nombre):
                 off *= 0.7 + 0.6 * (0.5 + 0.5 * noise.noise(viejo.co * 28.0)) + 0.25 * abs(noise.noise(viejo.co * 70.0))
             nuevo.co = viejo.co + viejo.normal * off
             nuevo[pz] = t[1]
+            nuevos.append(nuevo)
+        if grupo == "camisa":
+            _escote(bm, nuevos, pose)
+        # la piel de debajo se mete un poco hacia dentro para no asomar en picos por la ropa
+        if grupo in ("camisa", "pantalon"):
+            linea = _linea_escote(pose)
+            for viejo in list(r["vert_map"].keys()):
+                if isinstance(viejo, bmesh.types.BMVert) and viejo.is_valid and viejo in tipo and grupo in tipo[viejo]:
+                    if grupo == "camisa" and viejo.co.z > linea(viejo.co) - 0.012:
+                        continue   # lo que queda al aire por encima del escote no se toca
+                    viejo.co -= viejo.normal * 0.009
     bm.to_mesh(me)
     bm.free()
+
+
+def _linea_escote(pose):
+    n = pose["neck_01"][0]
+    k = max(0.6, min(1.15, n.z / 1.48))   # los niños tienen el cuello y el pecho más chicos
+    def linea(co):
+        d = co - n
+        delante = max(0.0, min(1.0, -d.y / (0.07 * k)))
+        v = max(0.0, 1.0 - abs(d.x) / (0.075 * k))
+        hombro = max(0.0, min(1.0, (math.hypot(d.x, d.y) - 0.085 * k) / (0.05 * k)))
+        return n.z - 0.006 * k - 0.06 * k * delante * v * v + 0.05 * k * hombro
+    return linea
+
+
+def _escote(bm, verts, pose):
+    """Cuello de la camisa cortado en la malla: un borde liso alrededor del cuello, más bajo
+    delante en forma de V, en vez de los dientes de los triángulos."""
+    n = pose["neck_01"][0]
+    linea = _linea_escote(pose)
+    zona = set(v for v in verts if math.hypot(v.co.x - n.x, v.co.y - n.y) < 0.2 and v.co.z > n.z - 0.13)
+    arriba = set(v for v in zona if v.co.z > linea(v.co))
+    quitar = [f for f in bm.faces if f.verts and all(v in arriba for v in f.verts)]
+    bmesh.ops.delete(bm, geom=quitar, context="FACES_ONLY")
+    for v in arriba:
+        if v.is_valid and v.link_faces:
+            v.co.z = linea(v.co)
+    sueltos = [v for v in arriba if v.is_valid and not v.link_faces]
+    bmesh.ops.delete(bm, geom=sueltos, context="VERTS")
 
 
 def _pintar(cuerpo, pose):
@@ -339,6 +422,9 @@ def _pintar(cuerpo, pose):
     u_lo = Vector((min(u0[i], u1[i]) for i in range(3))); u_hi = Vector((max(u0[i], u1[i]) for i in range(3)))
     hb = gl(pose["head"][0])
     ub = gl(HUESOS_UAL["DEF-head"][0])
+    global CABEZA_MEDIDA
+    CABEZA_MEDIDA = [round((c1.y - hb.y) - (u_hi.y - ub.y), 3), round((c1.x - c0.x) / (u_hi.x - u_lo.x), 3),
+                     round((c1.z - c0.z) / (u_hi.z - u_lo.z), 3), round(((c0.z + c1.z) - (u_lo.z + u_hi.z)) / 2 - (hb.z - ub.z), 3)]
     print("CABEZA", NOMBRE, "tope", round((c1.y - hb.y) - (u_hi.y - ub.y), 3), "ancho", round((c1.x - c0.x) / (u_hi.x - u_lo.x), 3),
           "fondo", round((c1.z - c0.z) / (u_hi.z - u_lo.z), 3), "centro_z", round(((c0.z + c1.z) - (u_lo.z + u_hi.z)) / 2 - (hb.z - ub.z), 3))
     # la cara: ojo a (0.031, 1.656) y boca a 1.586 como en el dibujo del shader

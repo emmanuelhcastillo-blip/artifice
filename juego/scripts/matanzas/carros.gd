@@ -404,6 +404,15 @@ func _cuerpo(vis: Node3D, caja: Vector3) -> AnimatableBody3D:
 	var co := MtzSombras.contacto(b, [[Vector3(0, 0.056, 0), Vector3.BACK, caja.z * 0.5, caja.x * 0.5, 0.9],
 			[Vector3(rx, 0.058, rz), Vector3.BACK, 0.2, 0.1, 1.0], [Vector3(-rx, 0.058, rz), Vector3.BACK, 0.2, 0.1, 1.0],
 			[Vector3(rx, 0.058, -rz), Vector3.BACK, 0.2, 0.1, 1.0], [Vector3(-rx, 0.058, -rz), Vector3.BACK, 0.2, 0.1, 1.0]], 120.0, false)
+	# sombra dura del sol: la caja del carro proyectada en el suelo (se recoloca al girar)
+	var sol := MtzSombras.contacto(b, [[Vector3(0, 0.06, 0), Vector3.BACK, caja.z * 0.47, caja.x * 0.52, 0.85, true]], 160.0, false)
+	if sol:
+		sol.name = "SombraSol"
+		sol.set_meta("alto", caja.y * 0.45)
+		if _mat_contacto == null:
+			_mat_contacto = MtzSombras.material().duplicate()
+			_mat_contacto.set_shader_parameter("fuerza", 0.8)
+		sol.material_override = _mat_contacto
 	if co:
 		if _mat_contacto == null:
 			_mat_contacto = MtzSombras.material().duplicate()
@@ -418,9 +427,11 @@ func _cuerpo(vis: Node3D, caja: Vector3) -> AnimatableBody3D:
 
 
 func _poner(b: Node3D, p: Vector2, dir: Vector2) -> void:
+	b.add_to_group("parqueado")   # quieto: entra en la luz horneada del suelo
 	var y := MtzDatos.alt(p.x, p.y) + 0.12
 	b.position = Vector3(p.x - _ox, y, p.y - _oz)
 	b.rotation = Vector3(0, atan2(dir.x, dir.y), 0)
+	_sol(b)
 
 
 func _en(s: float) -> Array:
@@ -526,6 +537,14 @@ func _physics_process(delta: float) -> void:
 		var y := MtzDatos.alt(p.x, p.y) + 0.12
 		b.position = Vector3(p.x - _ox, y, p.y - _oz)
 		b.rotation.y = lerp_angle(b.rotation.y, atan2(d.x, d.y), minf(1.0, delta * 5.0))
+		_sol(b)
+
+
+static func _sol(b: Node3D) -> void:
+	var s := b.get_node_or_null("SombraSol") as Node3D
+	if s:
+		var off: Vector3 = MtzSombras.SOL_SUELO * float(s.get_meta("alto"))
+		s.position = Basis(Vector3.UP, b.rotation.y).inverse() * off
 
 
 # ---------------------------------------------------------------- modelos

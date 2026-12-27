@@ -591,6 +591,10 @@ func _esperar(s: float) -> void:
 
 
 func _foto(ruta: String) -> void:
+	if OS.get_environment("CAPT_SIN_HUD") != "":
+		for cl in get_tree().root.find_children("*", "CanvasLayer", true, false):
+			(cl as CanvasLayer).visible = false
+		await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	if img:
@@ -634,10 +638,18 @@ func _hornear_alturas(carpeta: String) -> void:
 	mat.set_shader_parameter("suelo", tex)
 	# el píxel 0 del suelo está en x0; el último en x0 + ancho de la imagen - 1
 	mat.set_shader_parameter("rect", Vector4(x0 - 0.5, z0 - 0.5, x0 + suelo.get_width() - 0.5, z0 + suelo.get_height() - 0.5))
-	for nombre in ["Gente", "Trafico", "Vida"]:
+	for nombre in ["Gente", "Vida"]:
 		for nd in get_tree().root.find_children(nombre, "", true, false):
 			if nd is Node3D:
 				(nd as Node3D).visible = false
+	# carros y bancos llevan su propia sombra dura del sol (MtzSombras.SOL_SUELO): fuera del horneado
+	for nd in get_tree().root.find_children("Trafico", "", true, false):
+		for h in nd.get_children():
+			if h is Node3D:
+				(h as Node3D).visible = false
+	for nd in get_tree().get_nodes_in_group("sin_hornear"):
+		if nd is Node3D:
+			(nd as Node3D).visible = false
 	for gi in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
 		if gi is Label3D or gi is SpriteBase3D or gi is CPUParticles3D or gi is GPUParticles3D:
 			(gi as Node3D).visible = false

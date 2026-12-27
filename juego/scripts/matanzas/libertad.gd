@@ -58,6 +58,8 @@ static func montar(tesela: Node3D, origen: Vector3) -> void:
 		# bancos pintados de verde, como los de las fotos de 2026
 		var mb := _multi(raiz, banco_malla, bancos, 120.0)
 		if mb:
+			mb.add_to_group("sin_hornear")
+		if mb:
 			mb.material_override = MtzMat.comic(null, 1.0, Color.WHITE, false, true)
 	# faroles
 	var faroles: Array = []
@@ -104,9 +106,13 @@ static func montar(tesela: Node3D, origen: Vector3) -> void:
 		for t: Transform3D in bancos:
 			var eje := t.basis.x.normalized() if bb.size.x >= bb.size.z else t.basis.z.normalized()
 			var centro_b := t * (bb.get_center() * Vector3(1, 0, 1)) + Vector3(0, suelo - 0.11, 0)
-			cont.append([centro_b, eje, medio * 0.95, hondo * 0.9, 0.55])
+			cont.append([centro_b, eje, medio * 0.95, hondo * 0.9, 0.7])
 			for sx: float in [-0.8, 0.8]:
 				cont.append([centro_b + eje * medio * sx, eje, 0.07, hondo * 0.75, 0.9])
+			# la sombra dura del sol: el asiento y el espaldar caen corridos hacia el nordeste
+			cont.append([centro_b + MtzSombras.SOL_SUELO * 0.45, eje, medio * 0.95, hondo * 0.75, 0.75, true])
+			var atras := -t.basis.z.normalized() * hondo * 0.8 if bb.size.x >= bb.size.z else -t.basis.x.normalized() * hondo * 0.8
+			cont.append([centro_b + atras + MtzSombras.SOL_SUELO * 0.72, eje, medio * 0.95, 0.12, 0.7, true])
 		MtzSombras.contacto(raiz, cont, 90.0)
 	# piso de losas claras en todo el parque, menos los cuatro canteros de césped
 	var canteros: Array = d.get("canteros", [])

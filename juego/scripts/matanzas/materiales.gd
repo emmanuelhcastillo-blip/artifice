@@ -116,6 +116,6 @@ static func preparar() -> void:
 	RenderingServer.global_shader_parameter_set("luz_rect", rect_sombra)
 	RenderingServer.global_shader_parameter_set("luz_fuerza", 0.85)
 	var liso := comic(_t("yeso_blanco", "color"), 2.4, Color(2.6, 2.75, 3.3), true, true, 0.7)
-	liso.set_shader_parameter("manchas", 0.5)
+	liso.set_shader_parameter("manchas", 0.8)
 	m["liso"] = liso
 	listo = true
