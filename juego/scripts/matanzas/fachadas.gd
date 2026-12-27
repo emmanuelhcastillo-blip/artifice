@@ -158,7 +158,7 @@ const MADERA := Color(0.33, 0.19, 0.12)
 ## Palacio de Gobierno (fotos del 28 nov. 2026): zócalo rojo vino y madera casi negra.
 const ROJO_PAL := Color(0.24, 0.055, 0.05)
 const MADERA_PAL := Color(0.07, 0.05, 0.035)
-const OCRE_PAL := Color(0.92, 0.8, 0.5)
+const OCRE_PAL := Color(0.29, 0.26, 0.19)
 const TINTA := Color(0.07, 0.06, 0.08)
 const HIERRO := Color(0.06, 0.06, 0.065)
 
@@ -184,8 +184,8 @@ static func palacio(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float,
 			_caja(capa, o, t, n, x0, x0 + cw, y, y + 0.05, 0.06, 0.08, CREMA * 0.8)
 			y += 0.55
 	# portal
-	_plano(capa, o, t, n, cw, l - cw, 0.0, -gd, 0.02, Vector3.UP, Color(0.6, 0.58, 0.54))       # piso
-	_plano(capa, o, t, n, cw, l - cw, -e, -gd, hp - 0.05, Vector3.DOWN, CREMA * 0.82)           # techo
+	_plano(capa, o, t, n, cw, l - cw, 0.0, -gd, 0.02, Vector3.UP, Color(0.17, 0.165, 0.155))       # piso
+	_plano(capa, o, t, n, cw, l - cw, -e, -gd, hp - 0.05, Vector3.DOWN, Color(0.2, 0.19, 0.17))           # techo
 	_pared(capa, o, t, n, cw, l - cw, 0.0, hp, -gd, 1.0, OCRE_PAL)                                   # fondo
 	_lado(capa, o, t, n, cw, -e, -gd, 0.0, hp, 1.0, OCRE_PAL)
 	_lado(capa, o, t, n, l - cw, -e, -gd, 0.0, hp, -1.0, OCRE_PAL)
@@ -200,14 +200,14 @@ static func palacio(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float,
 			var a: float = par[0]
 			var b: float = par[1]
 			_pared(capa, o, t, n, a, b, 0.0, hp, 0.0, 1.0, CREMA)
-			_pared(capa, o, t, n, a, b, 0.0, ys, -e, -1.0, CREMA)
+			_pared(capa, o, t, n, a, b, 0.0, ys, -e, -1.0, Color(0.26, 0.25, 0.235))
 			_caja(capa, o, t, n, a, b, 0.0, 1.05, 0.0, 0.03, ROJO_PAL)
 			var y := 1.5
 			while y < ys - 0.2:
 				_caja(capa, o, t, n, a, b, y, y + 0.045, 0.0, 0.02, CREMA * 0.8)
 				y += 0.5
-		_lado(capa, o, t, n, xa, 0.0, -e, 0.0, ys, 1.0, CREMA * 0.94)
-		_lado(capa, o, t, n, xb, 0.0, -e, 0.0, ys, -1.0, CREMA * 0.94)
+		_lado(capa, o, t, n, xa, 0.0, -e, 0.0, ys, 1.0, Color(0.27, 0.26, 0.245))
+		_lado(capa, o, t, n, xb, 0.0, -e, 0.0, ys, -1.0, Color(0.27, 0.26, 0.245))
 		_caja(capa, o, t, n, xa - 0.12, xa + 0.02, 0.0, 1.05, -e, 0.03, ROJO_PAL)
 		_caja(capa, o, t, n, xb - 0.02, xb + 0.12, 0.0, 1.05, -e, 0.03, ROJO_PAL)
 		# imposta del arco
@@ -217,7 +217,7 @@ static func palacio(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float,
 		# clave
 		_caja(capa, o, t, n, xc - 0.22, xc + 0.22, ys + r - 0.05, ys + r + 0.55, 0.0, 0.07, CREMA * 1.03)
 		# puerta del fondo del portal con su marco
-		_caja(capa, o, t, n, xc - 0.8, xc + 0.8, 0.0, 3.2, -gd, -gd + 0.04, MADERA_PAL)
+		_caja(capa, o, t, n, xc - 0.95, xc + 0.95, 0.0, 3.5, -gd, -gd + 0.04, MADERA_PAL)
 		_caja(capa, o, t, n, xc - 0.98, xc + 0.98, 3.2, 3.42, -gd, -gd + 0.08, CREMA)
 		_caja(capa, o, t, n, xc - 0.98, xc - 0.8, 0.0, 3.2, -gd, -gd + 0.08, CREMA)
 		_caja(capa, o, t, n, xc + 0.8, xc + 0.98, 0.0, 3.2, -gd, -gd + 0.08, CREMA)
@@ -349,13 +349,13 @@ static func _arco(capa: MtzCapa, o: Vector3, t: Vector3, n: Vector3, xc: float, 
 			var b := o + n * d
 			var nn: Vector3 = n * float(dd[1])
 			_cara(capa, b + t * p0.x + Vector3.UP * p0.y, b + t * p0.x + Vector3.UP * yt,
-					b + t * p1.x + Vector3.UP * yt, b + t * p1.x + Vector3.UP * p1.y, nn, col if d == 0.0 else col * 0.9)
+					b + t * p1.x + Vector3.UP * yt, b + t * p1.x + Vector3.UP * p1.y, nn, col if d == 0.0 else Color(0.26, 0.25, 0.235))
 		# intradós: mira hacia el centro del arco
 		var am := (a0 + a1) * 0.5
 		var hacia := -(t * cos(am) + Vector3.UP * sin(am))
 		var q0 := o + t * p0.x + Vector3.UP * p0.y
 		var q1 := o + t * p1.x + Vector3.UP * p1.y
-		_cara(capa, q0, q1, q1 - n * e, q0 - n * e, hacia, col * 0.86)
+		_cara(capa, q0, q1, q1 - n * e, q0 - n * e, hacia, Color(0.29, 0.28, 0.26))
 		# filete de tinta en el borde del arco
 		var k0 := Vector2(xc + (r + 0.07) * cos(a0), ys + (r + 0.07) * sin(a0))
 		var k1 := Vector2(xc + (r + 0.07) * cos(a1), ys + (r + 0.07) * sin(a1))

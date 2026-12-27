@@ -82,8 +82,13 @@ static func montar(tesela: Node3D, origen: Vector3) -> void:
 	for i in laureles.size():
 		var t: Transform3D = laureles[i]
 		var e := 0.85 + MtzTesela.hash2(t.origin.x, t.origin.z, 8) * 0.3
+		# el laurel grande frente al Palacio (foto del 28 nov. 2026): copa ancha, alta y tupida
 		laureles[i] = Transform3D(t.basis.scaled(Vector3(e, e, e)), t.origin)
 	_multi(raiz, MtzModelos.mallas["palma"], palmas, 320.0)
+	# el laurel grande del cantero frente al Palacio, como en la foto del 28 nov. 2026
+	var pg := Vector2(-58.8, 41.8)
+	if pg.x - ox > -200.0 and pg.x - ox < 200.0:
+		laureles.append(Transform3D(Basis(Vector3.UP, 2.2).scaled(Vector3(1.95, 1.75, 1.95)), Vector3(pg.x - ox, MtzDatos.alt(pg.x, pg.y), pg.y - oz)))
 	_multi(raiz, MtzModelos.mallas["laurel_parque"], laureles, 320.0)
 	# sombras de contacto: árboles, bancos y faroles (las reales se apagan en el teléfono)
 	var sombras: Array = []

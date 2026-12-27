@@ -113,7 +113,7 @@ static func _cuerpo_fachada(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: 
 		MtzParque._caja(c, on, t, n, px - 0.47, px + 0.47, 0.0, 1.2, 0.0, 0.4, PIEDRA)
 		MtzParque._caja(c, on, t, n, px - 0.55, px + 0.55, y1 - 0.9, y1 - 0.55, 0.0, 0.42, PIEDRA)
 	# ventanas con balcón y frontón quebrado encima de cada puerta
-	var ventanas := [[xc - 1.15, xc + 1.15, 7.0, 9.7], [x0 + 2.45, x0 + 3.75, 7.0, 8.9], [x1 - 3.75, x1 - 2.45, 7.0, 8.9]]
+	var ventanas := [[xc - 1.0, xc + 1.0, 7.1, 10.0], [x0 + 2.3, x0 + 3.9, 7.1, 9.6], [x1 - 3.9, x1 - 2.3, 7.1, 9.6]]
 	for v: Array in ventanas:
 		var a: float = v[0]
 		var b: float = v[1]
@@ -129,9 +129,23 @@ static func _cuerpo_fachada(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, x0: 
 		MtzParque._caja(c, on, t, n, a - 0.55, b + 0.55, float(v[3]) + 0.28, float(v[3]) + 0.5, 0.0, 0.36, PIEDRA)
 		MtzParque._caja(c, on, t, n, a - 0.45, a + 0.25, float(v[3]) + 0.5, float(v[3]) + 0.95, 0.0, 0.3, PIEDRA)
 		MtzParque._caja(c, on, t, n, b - 0.25, b + 0.45, float(v[3]) + 0.5, float(v[3]) + 0.95, 0.0, 0.3, PIEDRA)
+		# copete curvo sobre el dintel de la ventana, como en las fotos
+		MtzParque._archivolta(c, on, t, n, (a + b) * 0.5, float(v[3]) + 0.95, (b - a) * 0.42, (b - a) * 0.42 + 0.22, 0.3, PIEDRA * 1.04)
+		MtzParque._caja(c, on, t, n, (a + b) * 0.5 - 0.14, (a + b) * 0.5 + 0.14, float(v[3]) + 0.95, float(v[3]) + 1.35 + (b - a) * 0.3, 0.0, 0.32, PIEDRA * 1.06)
 		# ménsulas bajo el balcón
 		for mx: float in [a - 0.25, b + 0.25]:
 			MtzParque._caja(c, on, t, n, mx - 0.12, mx + 0.12, float(v[2]) - 0.75, float(v[2]) - 0.25, 0.0, 0.5, PIEDRA * 0.95)
+	# recuadros de moldura entre las pilastras de la planta alta
+	var bordes := [x0 + 0.75, x0 + 5.3, xc - 2.6, xc + 2.6, x1 - 5.3, x1 - 0.75]
+	for bi in bordes.size() - 1:
+		var pa: float = bordes[bi] + 0.6
+		var pb: float = bordes[bi + 1] - 0.6
+		if pb - pa < 0.8:
+			continue
+		for yy: Array in [[6.7, 6.9], [10.55, 10.75]]:
+			MtzParque._caja(c, on, t, n, pa, pb, yy[0], yy[1], 0.0, 0.08, REPELLO * 0.86)
+		MtzParque._caja(c, on, t, n, pa, pa + 0.12, 6.7, 10.75, 0.0, 0.08, REPELLO * 0.86)
+		MtzParque._caja(c, on, t, n, pb - 0.12, pb, 6.7, 10.75, 0.0, 0.08, REPELLO * 0.86)
 	# cornisa intermedia sobre las puertas, como en las fotos
 	MtzParque._caja(c, on, t, n, x0, x1, 6.15, 6.45, 0.0, 0.3, REPELLO * 0.86)
 	MtzParque._cornisa(c, on, t, n, x0, x1, 6.45, 0.35, REPELLO * 0.9)
@@ -483,6 +497,8 @@ static func _piramide(c: MtzCapa, base_c: Vector3, mitad: float, alto: float, co
 
 const CEIBA := Vector2(66.5, 149.7)
 const ANCHO_EXTRA := 2.0
+## Paredes blancas del callejón: van en su propia capa, con luz rebotada (en la foto se ven blancas a la sombra).
+static var capa_callejon := MtzCapa.new()
 const RUEDA := Vector2(68.0, 151.3)
 ## Parque de la Rueda (OSM 434297113) y parque de la Catedral (OSM 434297117).
 const P_RUEDA := [Vector2(56.3, 140.0), Vector2(76.2, 140.0), Vector2(76.0, 156.9), Vector2(55.9, 156.8)]
@@ -584,6 +600,11 @@ static func montar(tesela: Node3D, origen: Vector3) -> void:
 	mp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	raiz.add_child(mp)
 	MtzLibertad._malla_capa(raiz, cosas, MtzMat.m["liso"], true)
+	if capa_callejon.v.size() > 0:
+		var mc2: ShaderMaterial = MtzMat.m["liso"].duplicate()
+		mc2.set_shader_parameter("relleno", 0.75)
+		MtzLibertad._malla_capa(raiz, capa_callejon, mc2, true)
+		capa_callejon = MtzCapa.new()
 	MtzLibertad._malla_capa(raiz, verde, MtzLibertad._cesped(), false)
 	# copa de la ceiba: la copa de laurel del parque, grande (15 m de alto y 20 de copa en OSM)
 	var tc := Transform3D(Basis(Vector3.UP, 0.7).scaled(Vector3(1.75, 1.3, 1.75)), cc + Vector3.UP * 0.3)
@@ -896,7 +917,7 @@ static func pared(c: MtzCapa, p: Vector2, q: Vector2, nor: Vector3, base: float,
 		# en la foto el callejón es más ancho que el contorno del mapa: la pared se corre 2 m
 		# al oeste y el techo de la casa se cierra con un alero de repello
 		var o2 := o - nor * ANCHO_EXTRA
-		_pared_callejon(c, o2, d, nor, l, h)
+		_pared_callejon(capa_callejon, o2, d, nor, l, h)
 		MtzParque._caja(c, o2, d, nor, 0.0, l, h - 0.25, h + 0.05, 0.0, ANCHO_EXTRA + 0.05, Color(0.9, 0.88, 0.84))
 		for e: float in [0.0, l]:
 			MtzParque._caja(c, o2, d, nor, e - 0.02, e + 0.02, -0.6, h, 0.0, ANCHO_EXTRA, Color(0.9, 0.88, 0.84))

@@ -12,6 +12,8 @@ uniform bool color_vertice = true;
 uniform float textura_fuerza : hint_range(0.0, 1.0) = 0.45;
 // paredes viejas: manchas de humedad, chorreones bajo cornisas y suciedad abajo (0 = nada)
 uniform float manchas : hint_range(0.0, 1.0) = 0.0;
+// luz rebotada: paredes blancas que en las fotos siguen claras a la sombra (callejón de la Sacristía)
+uniform float relleno : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 pm;
 varying vec3 nm;
@@ -78,6 +80,7 @@ void fragment() {
 	}
 	c *= min(1.0, 0.84 / max(max(c.r, c.g), max(c.b, 0.001)));
 	ALBEDO = luz_horneada(c, pm, nw);
+	EMISSION = ALBEDO * relleno;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

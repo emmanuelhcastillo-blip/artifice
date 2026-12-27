@@ -1317,12 +1317,19 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 		# afro: volumen redondo encima de la cabeza
 		var b0 := cap.v.size()
 		# redondo y bajo, abrazando la cabeza por los lados: con poca altura parecía una boina
-		var ca := Vector3(0, 0.148, -0.028)
-		_bola(cap, ca, Vector3(0.116, 0.108, 0.118), oscuro, 1.0, 22)   # arriba y atrás: la cara queda libre
+		var ca := Vector3(0, 0.12, -0.03)
+		_bola(cap, ca, Vector3(0.108, 0.104, 0.112), oscuro, 1.0, 22)   # arriba y atrás: la cara queda libre
+		# por detrás baja hasta la nuca: sin esto el borde de abajo quedaba recto y se leía como boina
+		_bola(cap, Vector3(0, 0.065, -0.05), Vector3(0.1, 0.085, 0.092), oscuro, 1.0, 18)
 		# rizos: la superficie se ondula en motas, de lejos se distingue de un casco liso
 		for iv in range(b0, cap.v.size()):
 			var dv: Vector3 = (cap.v[iv] - ca).normalized()
-			cap.v[iv] += dv * 0.011 * sin(dv.x * 33.0) * sin(dv.y * 29.0 + 1.3) * sin(dv.z * 31.0 + 0.7)
+			cap.v[iv] += dv * 0.017 * sin(dv.x * 33.0) * sin(dv.y * 29.0 + 1.3) * sin(dv.z * 31.0 + 0.7)
+			# castaño muy oscuro con brillo arriba y motas: negro plano se leía como una boina
+			var moteado := 0.85 + 0.3 * absf(sin(dv.x * 41.0 + dv.z * 37.0))
+			var ca2: Color = oscuro.lerp(Color(0.2, 0.13, 0.09), 0.55) * (0.75 + 0.45 * maxf(dv.y, 0.0)) * moteado
+			ca2.a = cap.c[iv].a
+			cap.c[iv] = ca2
 	elif nuevo and corte == 2 and mujer:
 		# trenzas que caen por la espalda
 		for tx: float in [-0.05, -0.017, 0.017, 0.05]:

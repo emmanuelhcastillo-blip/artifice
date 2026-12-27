@@ -21,7 +21,9 @@ float luz_ruido(vec2 q) {
 vec3 luz_suelo_aplicar(vec3 c, vec2 xz, vec3 t, float fuerza) {
 	float claro = smoothstep(0.62, 0.78, luz_ruido(xz * 1.3) * 0.65 + luz_ruido(xz * 4.1) * 0.35);
 	float copa = smoothstep(0.25, 0.6, t.g);          // bajo copas y portales la sombra es entera
-	float s = t.r * (1.0 - claro * 0.7 * copa);
+	// la sombra larga horneada es de sol bajo; con el sol de mediodía de las fotos de 2026 dejaba
+	// en el asfalto rombos claros entre sombras que no existen: solo queda un velo suave
+	float s = t.r * (0.22 + 0.78 * copa) * (1.0 - claro * 0.7 * copa);
 	c = mix(c, c * vec3(0.5, 0.53, 0.7), s * fuerza);
 	return c * (1.0 - 0.38 * min(t.g, 0.75) * fuerza);
 }

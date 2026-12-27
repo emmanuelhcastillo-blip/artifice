@@ -263,6 +263,14 @@ static func _calles(r: Dictionary, d: Dictionary, ox: float, oz: float, urb: boo
 			cruces.append(Vector3(e[2].x, e[2].y, e[1] * 0.5 + 1.9))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(int(ox), int(oz)))
+	# cintas de las calles de coche, para no poner acera encima del asfalto de otra calle
+	# (junto al Palacio quedaban losas de acera en medio de la calzada)
+	var cintas: Array = []
+	for c0 in calles:
+		var t0 := int(c0[0])
+		var tp0: String = "tren" if t0 == 99 else (str(tipos[t0]) if t0 < tipos.size() else "road")
+		if t0 != 99 and CALLE_COCHE.has(tp0):
+			cintas.append([_densificar(c0[7], 4.0), maxf(float(c0[1]) * 0.1, 1.4) * 0.5])
 	for c in calles:
 		var ti := int(c[0])
 		var tren := ti == 99
@@ -298,7 +306,7 @@ static func _calles(r: Dictionary, d: Dictionary, ox: float, oz: float, urb: boo
 			continue
 		var acera := urb and not tren and CALLE_ACERA.has(tipo)
 		if acera:
-			_aceras(capas["acera"], pts, w, ox, oz, cruces)
+			_aceras(capas["acera"], pts, w, ox, oz, cruces, cintas)
 		if urb and not tren and CALLE_COCHE.has(tipo) and w >= 4.0:
 			_postes_calle(postes, pts, w + (3.4 if acera else 1.2), ox, oz, cruces, rng)
 	for k in capas:
@@ -322,16 +330,29 @@ static func _en_manzana_parque(p: Vector2) -> bool:
 	return Geometry2D.is_point_in_polygon(p, _manzana_parque)
 
 
-static func _cerca_de_cruce(p: Vector2, cruces: Array) -> bool:
+static func _sobre_otra_calle(p: Vector2, propia: PackedVector2Array, cintas: Array) -> bool:
+	for ci in cintas:
+		var q: PackedVector2Array = ci[0]
+		if q == propia:
+			continue
+		var hw: float = ci[1]
+		for k in q.size() - 1:
+			var cp := Geometry2D.get_closest_point_to_segment(p, q[k], q[k + 1])
+			if cp.distance_squared_to(p) < hw * hw:
+				return true
+	return false
+
+
+static func _cerca_de_cruce(p: Vector2, cruces: Array, f := 1.0) -> bool:
 	for c in cruces:
 		var dx: float = p.x - c.x
 		var dz: float = p.y - c.y
-		if dx * dx + dz * dz < c.z * c.z:
+		if dx * dx + dz * dz < c.z * c.z * f * f:
 			return true
 	return false
 
 
-static func _aceras(cap: MtzCapa, pts: PackedVector2Array, w: float, ox: float, oz: float, cruces: Array) -> void:
+static func _aceras(cap: MtzCapa, pts: PackedVector2Array, w: float, ox: float, oz: float, cruces: Array, cintas: Array = []) -> void:
 	var hw := w * 0.5
 	var ancho := 1.7
 	var col := Color(0.86, 0.84, 0.8)
@@ -350,7 +371,9 @@ static func _aceras(cap: MtzCapa, pts: PackedVector2Array, w: float, ox: float, 
 			var ib := b + per * hw
 			var ea := a + per * (hw + ancho)
 			var eb := b + per * (hw + ancho)
-			if _cerca_de_cruce(ia, cruces) or _cerca_de_cruce(ib, cruces) or _cerca_de_cruce((ea + eb) * 0.5, cruces):
+			if _cerca_de_cruce(ia, cruces, 1.5) or _cerca_de_cruce(ib, cruces, 1.5) or _cerca_de_cruce((ea + eb) * 0.5, cruces, 1.5):
+				continue
+			if _sobre_otra_calle((ea + eb) * 0.5, pts, cintas) or _sobre_otra_calle((ia + ib + ea + eb) * 0.25, pts, cintas):
 				continue
 			# del lado del Parque de la Libertad la acera la pone el parque, con su contén
 			if MtzTesela._en_manzana_parque((ia + ib + ea + eb) * 0.25):

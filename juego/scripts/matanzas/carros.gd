@@ -839,9 +839,11 @@ static func _guagua() -> MtzCapa:
 ## sin cambiar la colisión.
 func _baches(rng: RandomNumberGenerator, mat: Material) -> void:
 	var cap := MtzCapa.new()
-	var hueco := Color(0.27, 0.27, 0.27)
-	var borde := Color(0.46, 0.45, 0.43)
-	var parche := Color(0.44, 0.44, 0.45)   # el parche nuevo solo un poco más oscuro que el asfalto viejo
+	# valores para el asfalto gris medio medido en las fotos de 2026 (con los de antes, del asfalto
+	# claro, los parches salían como rombos blancos)
+	var hueco := Color(0.11, 0.11, 0.11)
+	var borde := Color(0.2, 0.195, 0.19)
+	var parche := Color(0.17, 0.17, 0.175)   # el parche nuevo solo un poco más oscuro que el asfalto viejo
 	var hoyos: Array = []
 	var hueco_cap := MtzCapa.new()
 	# baches fijos del tramo de prueba frente a la sede (Milanés y Santa Teresa)
