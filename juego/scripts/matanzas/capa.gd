@@ -75,3 +75,10 @@ func tri_n(a: int, b: int, d: int, nor: Vector3) -> void:
 		tri(a, d, b)
 	else:
 		tri(a, b, d)
+
+
+## Desde el vértice «desde» en adelante, sin desconchado ni humedad (interiores, puertas, escenarios):
+## el sombreador lo lee en el alfa del color.
+func sin_desgaste(desde: int) -> void:
+	for k in range(desde, c.size()):
+		c[k].a = 0.98

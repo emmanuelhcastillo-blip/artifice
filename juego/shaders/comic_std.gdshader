@@ -52,7 +52,7 @@ void fragment() {
 	if (color_vertice) {
 		c *= COLOR.rgb;
 	}
-	if (manchas > 0.0 && nm.y < 0.5) {
+	if (manchas > 0.0 && nm.y < 0.5 && (!color_vertice || COLOR.a > 0.99)) {
 		// coordenada horizontal a lo largo de la pared y altura del mundo
 		float hz = nm.x > nm.z ? pm.z : pm.x;
 		float y = pm.y;
@@ -63,9 +63,9 @@ void fragment() {
 		// grano fino del repello
 		c *= 0.94 + 0.12 * ruidom(vec2(hz, y) * 18.0) * manchas;
 		// desconchado: la pintura se cae a parches y deja ver el repello de debajo, con su borde oscuro
-		float pz = ruidom(vec2(hz, y) * 0.9) * 0.6 + ruidom(vec2(hz, y) * 3.7) * 0.4;
-		float desc = smoothstep(0.7, 0.715, pz);
-		float borde = smoothstep(0.665, 0.7, pz) - desc;
+		float pz = ruidom(vec2(hz, y) * 1.9) * 0.6 + ruidom(vec2(hz, y) * 6.3) * 0.4;
+		float desc = smoothstep(0.75, 0.765, pz);
+		float borde = smoothstep(0.72, 0.75, pz) - desc;
 		c = mix(c, vec3(0.74, 0.7, 0.62) * (0.9 + 0.2 * ruidom(vec2(hz, y) * 9.0)), desc * manchas);
 		c *= 1.0 - 0.35 * borde * manchas;
 		// humedad que sube del suelo (alto sobre el suelo del parque)

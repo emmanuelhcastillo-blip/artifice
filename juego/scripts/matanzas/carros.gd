@@ -405,7 +405,7 @@ func _cuerpo(vis: Node3D, caja: Vector3) -> AnimatableBody3D:
 			[Vector3(rx, 0.058, rz), Vector3.BACK, 0.2, 0.1, 1.0], [Vector3(-rx, 0.058, rz), Vector3.BACK, 0.2, 0.1, 1.0],
 			[Vector3(rx, 0.058, -rz), Vector3.BACK, 0.2, 0.1, 1.0], [Vector3(-rx, 0.058, -rz), Vector3.BACK, 0.2, 0.1, 1.0]], 120.0, false)
 	# sombra dura del sol: la caja del carro proyectada en el suelo (se recoloca al girar)
-	var sol := MtzSombras.contacto(b, [[Vector3(0, 0.06, 0), Vector3.BACK, caja.z * 0.47, caja.x * 0.52, 0.85, true]], 160.0, false)
+	var sol := MtzSombras.contacto(b, [[Vector3(0, 0.06, 0), Vector3.BACK, caja.z * 0.47, caja.x * 0.52, 0.6, true]], 160.0, false)
 	if sol:
 		sol.name = "SombraSol"
 		sol.set_meta("alto", caja.y * 0.45)
@@ -736,9 +736,9 @@ static func _guagua() -> MtzCapa:
 ## sin cambiar la colisión.
 func _baches(rng: RandomNumberGenerator, mat: Material) -> void:
 	var cap := MtzCapa.new()
-	var hueco := Color(0.2, 0.2, 0.21)
-	var borde := Color(0.4, 0.39, 0.37)
-	var parche := Color(0.36, 0.36, 0.38)
+	var hueco := Color(0.27, 0.27, 0.27)
+	var borde := Color(0.46, 0.45, 0.43)
+	var parche := Color(0.44, 0.44, 0.45)   # el parche nuevo solo un poco más oscuro que el asfalto viejo
 	var hoyos: Array = []
 	var hueco_cap := MtzCapa.new()
 	# baches fijos del tramo de prueba frente a la sede (Milanés y Santa Teresa)

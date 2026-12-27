@@ -647,6 +647,7 @@ static func biscuit_cuadra(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: fl
 	var puerta := [1.8, 5.2, 0.08, 3.3, false]
 	huecos.append(puerta)
 	_muro(c, o, t, n, 0.0, l, 0.0, hb, huecos, pared)
+	var desde_b := c.v.size()   # puertas, letrero y cabaret: sin desconchado
 	for h: Array in huecos:
 		if h == puerta:
 			continue
@@ -659,6 +660,7 @@ static func biscuit_cuadra(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: fl
 	_texto(c, o, t, n, "BISCUIT", (puerta[0] + puerta[1]) * 0.5, 3.47, 0.4, 0.1, Color(1.0, 0.35, 0.75))
 	_cornisa(c, o, t, n, 0.0, l, hb - 0.1, 0.35, pared * 0.95)
 	_cabaret(c, o, t, n, puerta[0] - 1.2, puerta[1] + 3.5)
+	c.sin_desgaste(desde_b)
 
 
 ## Cabaret del Biscuit: escenario con telón rojo y luces de colores, bola de espejos, mesitas con
@@ -749,7 +751,9 @@ static func velasco(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) ->
 		huecos.append([x, x + w, 0.08, 4.55, false])
 		x += w + pi
 	_muro(c, o, t, n, 0.0, l, 0.0, hb, huecos, crema)
+	var desde_v := c.v.size()
 	_cafe_velasco(c, o, t, n, huecos[1][0] - 0.3, l - 0.3)
+	c.sin_desgaste(desde_v)
 	# almohadillado: juntas horizontales sobre los pilares
 	var yj := 1.75
 	while yj < 4.4:
@@ -764,6 +768,7 @@ static func velasco(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) ->
 		_caja(c, o, t, n, xz, hz[0], 0.0, 1.35, 0.0, 0.07, gris)
 		xz = hz[1]
 	_caja(c, o, t, n, xz, l, 0.0, 1.35, 0.0, 0.07, gris)
+	var desde_m := c.v.size()   # marcos, hojas y letreros pintados de nuevo: sin desconchado
 	for k in nv:
 		var h: Array = huecos[k]
 		# la primera puerta es el hotel; las otras cuatro dan al café, abierto y con gente
@@ -793,6 +798,7 @@ static func velasco(c: MtzCapa, o: Vector3, t: Vector3, n: Vector3, l: float) ->
 					b0 + hacia * 0.85 + Vector3.UP * (y1h - 0.15), b0 + hacia * 0.85 + Vector3.UP * (y0h + 0.5), t * lado * 1.0, Color(0.36, 0.5, 0.48))
 		if k == 0 or k == 3:
 			_reja(c, o, t, n, h[0] + 0.05, h[1] - 0.05, h[2], 0.9, 0.12, HIERRO, 0.12)
+	c.sin_desgaste(desde_m)
 	# faroles en los pilares y molduras blancas encima de cada pilar
 	for k in nv + 1:
 		var x0: float = pil if k == 0 else huecos[k - 1][1] + 0.22

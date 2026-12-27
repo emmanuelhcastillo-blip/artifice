@@ -91,7 +91,7 @@ static func contacto(raiz: Node3D, lista: Array, hasta: float, estatica := true)
 		var lado := Vector3(eje.z, 0, -eje.x)
 		var l: float = e[2]
 		var w: float = e[3]
-		var col := Color(0, 0, 1.0 if e.size() < 6 else 0.5, float(e[4]))   # r = 0: rectángulo; g = 0: centro macizo; b = 0,5: sombra del sol
+		var col := Color(0, 0.0 if e.size() < 6 else 0.55, 1.0 if e.size() < 6 else 0.5, float(e[4]))   # r = 0: rectángulo; g = 0: centro macizo; b = 0,5: sombra del sol
 		var esq := [c - eje * l - lado * w, c + eje * l - lado * w, c + eje * l + lado * w, c - eje * l + lado * w]
 		var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 		for k: int in [0, 1, 2, 0, 2, 3]:

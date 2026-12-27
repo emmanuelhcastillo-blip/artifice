@@ -22,6 +22,19 @@ var _rango_t := 0.0
 static var forzar_cuerpo := ""
 
 var gente: Array = []   # cada una: {nodo, anim, ruta, i, sentido, vel, estado}
+# objetos inteligentes del parque: asientos libres en los bancos que los caminantes van tomando
+var _asientos: Array = []   # {pos: Vector3, rot: float, libre: bool}
+var _jugador: Node3D
+const SALUDOS := ["¿Qué volá, asere?", "¡Dime a ver, mi hermano!", "¿Cómo está la cosa?", "Aquí, luchándola.",
+		"¿Y la familia, bien?", "¡Ese es mi socio!", "¿Tú viste el juego anoche?", "¡Oye, cuánto tiempo!"]
+const PERMISO := ["¡Permiso, mi'jo!", "¡Oye, mira por dónde caminas!", "¡Ñooo, casi me tumbas!",
+		"¿Qué pasó, asere?", "Con permiso, mi amor.", "¡Ey, despacio!"]
+const AL_JUGADOR := ["¿Tú no eres de aquí, verdad?", "Asere, ¿tienes fosforera?", "¿Llegó el pollo a la bodega?",
+		"Dicen que mañana quitan la corriente.", "¿Sabes si ya pasó la guagua?", "¿Tienes cambio de cien?"]
+# lo que cuentan los viejos del parque: la Matanzas de verdad
+const MATANCERO := ["Aquí al lado, en el Liceo, Failde estrenó el danzón en 1879.", "Matanzas es la Atenas de Cuba, no se te olvide.",
+		"¡Este año los Cocodrilos sí ganan!", "¿Ya fuiste a las cuevas de Bellamar?", "Ciudad de los puentes: el San Juan y el Yumurí.",
+		"Los Muñequitos tocaron aquí cuando yo era chama.", "El Sauto es más bonito que cualquier teatro de La Habana."]
 var rng := RandomNumberGenerator.new()
 
 
@@ -78,11 +91,19 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 		elif tipo == "dirigente":
 			p["vel"] = 0.8
 		p["estado"] = "camina"
+		p["decide"] = rng.randf_range(4.0, 20.0)
 		_anim(p, "Walk_Formal" if tipo == "dirigente" else ("Walk" if rng.randf() < 0.8 else "Walk_Formal"), p["vel"] / 1.25)
 		gente.append(p)
 	# sentados en los bancos
 	var bancos: Array = d.get("bancos", [])
 	var centro := Vector2(-88.3, 32.2)
+	for b: Array in bancos:
+		var bp0 := Vector2(b[0], b[1])
+		var h0 := Vector2(b[2], b[3]) if b.size() >= 4 else (centro - bp0).normalized()
+		for sl: float in [0.25, -0.25]:
+			var la: Vector3 = Vector3(h0.y, 0, -h0.x) * sl
+			_asientos.append({"pos": Vector3(bp0.x - ox, MtzDatos.alt(bp0.x, bp0.y) + 0.12, bp0.y - oz) + Vector3(h0.x, 0, h0.y) * 0.23 + la,
+					"rot": atan2(h0.x, h0.y), "libre": true})
 	for k in mini(7, bancos.size()):
 		var b: Array = bancos[(k * 5 + 3) % bancos.size()]
 		var bp := Vector2(b[0], b[1])
@@ -94,6 +115,9 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 		var lado := Vector3(hacia.y, 0, -hacia.x) * (0.25 if k % 2 == 0 else -0.25)
 		n.position = Vector3(bp.x - ox, MtzDatos.alt(bp.x, bp.y) + 0.12, bp.y - oz) + Vector3(hacia.x, 0, hacia.y) * 0.23 + lado
 		n.rotation.y = atan2(hacia.x, hacia.y)
+		_asientos[((k * 5 + 3) % bancos.size()) * 2 + (0 if k % 2 == 0 else 1)]["libre"] = false
+		if rng.randf() < 0.6:
+			_hablar(p, MATANCERO.duplicate())
 		p["estado"] = "sentado"
 		# sentados en descanso, con las manos en los muslos (Sitting_Talking deja las manos en el aire)
 		_anim(p, "Sitting_Idle", rng.randf_range(0.8, 1.1))
@@ -108,6 +132,7 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 			n.position = Vector3(q.x - ox, MtzDatos.alt(q.x, q.y) + 0.12, q.y - oz)
 			n.rotation.y = -lado * PI * 0.5
 			p["estado"] = "habla"
+			p["rot0"] = n.rotation.y
 			_anim(p, "Idle_Talking" if lado > 0 else "Idle", rng.randf_range(0.9, 1.1))
 			gente.append(p)
 	# corrillo de cuatro en la esquina frente a la sede y dos esperando la guagua en Santa Teresa
@@ -124,10 +149,145 @@ func _poblar(d: Dictionary, ox: float, oz: float) -> void:
 			var mira := (cen2 - q).normalized()
 			n.rotation.y = atan2(mira.x, mira.y)
 			p["estado"] = "habla"
+			p["rot0"] = n.rotation.y
 			_anim(p, "Idle_Talking" if i % 2 == 0 else "Idle", rng.randf_range(0.85, 1.15))
 			gente.append(p)
 
 	_escenas(escena, shader, ox, oz)
+
+
+## Conducta de cada persona cerca del jugador: los caminantes se apartan y protestan si el jugador
+## se les mete delante, se saludan al cruzarse, a veces van a sentarse un rato en un banco libre y
+## vuelven a su camino; los que conversan de pie se vuelven a mirar al jugador y le dicen algo.
+## Devuelve true si ya movió a la persona y no hace falta el paso normal por la ruta.
+func _conducta(p: Dictionary, n: Node3D, delta: float, dist: float) -> bool:
+	if _jugador == null:
+		_jugador = get_tree().get_first_node_in_group("jugador") as Node3D
+	var est: String = p["estado"]
+	var jp := _jugador.global_position if _jugador else Vector3(1e6, 0, 1e6)
+	var aj := jp - n.global_position
+	aj.y = 0.0
+	var dj := aj.length()
+	p["calma"] = maxf(0.0, float(p.get("calma", 0.0)) - delta)
+	match est:
+		"camina":
+			# el jugador delante: se aparta de lado y protesta (una vez cada rato)
+			var fr := Vector3(sin(n.rotation.y), 0, cos(n.rotation.y))
+			var meta_lat := 0.0
+			if dj < 2.0 and fr.dot(aj / maxf(dj, 0.01)) > 0.2:
+				var derecha := Vector3(fr.z, 0, -fr.x)
+				meta_lat = -0.9 if derecha.dot(aj) > 0.0 else 0.9
+				if float(p["calma"]) <= 0.0:
+					_decir(p, PERMISO[rng.randi() % PERMISO.size()], 2.5)
+					p["calma"] = 9.0
+			p["lat"] = move_toward(float(p.get("lat", 0.0)), meta_lat, delta * 1.6)
+			p["decide"] = float(p.get("decide", 10.0)) - delta
+			if float(p["decide"]) <= 0.0:
+				p["decide"] = rng.randf_range(10.0, 25.0)
+				var tipo: String = p.get("tipo", "")
+				if tipo != "dirigente" and rng.randf() < 0.35:
+					var mejor := -1
+					var md := 10.0
+					for i in _asientos.size():
+						if _asientos[i]["libre"]:
+							var dd := (_asientos[i]["pos"] as Vector3).distance_to(n.position)
+							if dd < md:
+								md = dd
+								mejor = i
+					if mejor >= 0:
+						_asientos[mejor]["libre"] = false
+						p["asiento"] = mejor
+						p["estado"] = "va_banco"
+			# saludo al cruzarse con otro caminante
+			if float(p["calma"]) <= 0.0:
+				for o in gente:
+					if o == p or o["estado"] != "camina" or float(o.get("calma", 0.0)) > 0.0:
+						continue
+					var on: Node3D = o["nodo"]
+					if on.position.distance_to(n.position) < 1.6:
+						p["calma"] = 30.0
+						o["calma"] = 30.0
+						if rng.randf() < 0.45:
+							for par in [[p, o], [o, p]]:
+								var a: Dictionary = par[0]
+								a["estado"] = "saluda"
+								a["otro"] = par[1]
+								a["reloj"] = rng.randf_range(4.0, 6.0)
+								a["lat"] = 0.0
+								_anim(a, "Idle_Talking", rng.randf_range(0.9, 1.2))
+							_decir(p, SALUDOS[rng.randi() % SALUDOS.size()], 2.6)
+							o["dice_t"] = 0.0
+							o["dice_luego"] = SALUDOS[rng.randi() % SALUDOS.size()]
+						break
+			return false
+		"saluda":
+			var otro: Dictionary = p["otro"]
+			var ao: Vector3 = (otro["nodo"] as Node3D).position - n.position
+			n.rotation.y = lerp_angle(n.rotation.y, atan2(ao.x, ao.z), minf(1.0, delta * 5.0))
+			p["reloj"] = float(p["reloj"]) - delta
+			if p.has("dice_luego") and float(p["reloj"]) < 3.0:
+				_decir(p, p["dice_luego"], 2.4)
+				p.erase("dice_luego")
+			if float(p["reloj"]) <= 0.0:
+				p["estado"] = "camina"
+				_anim(p, "Walk", float(p["vel"]) / 1.25)
+			return true
+		"va_banco", "vuelve":
+			var meta: Vector3 = (_asientos[p["asiento"]]["pos"] as Vector3) if est == "va_banco" else (p["ruta"] as PackedVector3Array)[p["i"]]
+			var hacia := meta - n.position
+			hacia.y = 0.0
+			if hacia.length() < 0.12:
+				if est == "va_banco":
+					n.position = meta
+					n.rotation.y = _asientos[p["asiento"]]["rot"]
+					p["estado"] = "descansa"
+					p["reloj"] = rng.randf_range(20.0, 60.0)
+					_anim(p, "Sitting_Idle" if rng.randf() < 0.6 else "Sitting_Talking", rng.randf_range(0.8, 1.1))
+				else:
+					p["estado"] = "camina"
+					p["t"] = 0.0
+					_anim(p, "Walk", float(p["vel"]) / 1.25)
+			else:
+				if not (p["anim"] as AnimationPlayer).current_animation.begins_with("Walk"):
+					_anim(p, "Walk", float(p["vel"]) / 1.25)
+				var paso := hacia.normalized() * float(p["vel"]) * delta
+				n.position += paso if paso.length() < hacia.length() else hacia
+				n.position.y = meta.y
+				n.rotation.y = lerp_angle(n.rotation.y, atan2(hacia.x, hacia.z), minf(1.0, delta * 6.0))
+			_sombra(p)
+			return true
+		"descansa":
+			p["reloj"] = float(p["reloj"]) - delta
+			if float(p["reloj"]) <= 0.0:
+				_asientos[p["asiento"]]["libre"] = true
+				p["estado"] = "vuelve"
+			elif dj < 2.5 and float(p["calma"]) <= 0.0:
+				_decir(p, (MATANCERO if p.get("tipo", "") == "viejo" else AL_JUGADOR).pick_random(), 3.5)
+				p["calma"] = 14.0
+			return true
+		"habla":
+			# se vuelve hacia el jugador cuando se acerca, y luego vuelve a su conversación
+			if not p.has("rot0"):
+				p["rot0"] = n.rotation.y
+			var r0: float = p["rot0"]
+			var meta_r := atan2(aj.x, aj.z) if dj < 3.2 else r0
+			n.rotation.y = lerp_angle(n.rotation.y, meta_r, minf(1.0, delta * 3.0))
+			if dj < 3.2 and float(p["calma"]) <= 0.0:
+				_decir(p, AL_JUGADOR[rng.randi() % AL_JUGADOR.size()], 3.2)
+				p["calma"] = 16.0
+			return true
+	return false
+
+
+func _decir(p: Dictionary, texto: String, tiempo: float) -> void:
+	p["dice"] = texto
+	p["dice_t"] = tiempo
+
+
+func _globo(p: Dictionary) -> Label3D:
+	if not p.has("globo"):
+		_hablar(p, [])
+	return p["globo"]
 
 
 ## Globo de diálogo sobre la cabeza: aparece cuando el jugador está cerca y va cambiando de frase.
@@ -225,11 +385,25 @@ func _escenas(escena: PackedScene, shader: Shader, ox: float, oz: float) -> void
 	for sx: float in [-0.36, 0.36]:
 		for sz: float in [-0.36, 0.36]:
 			MtzModelos._caja(cap, o + Vector3(sx, 0.36, sz), Vector3(0.05, 0.72, 0.05), madera.darkened(0.2))
-	var fichas := [[0, 0, 0], [0.06, 0, 0], [-0.06, 0, 0], [0.12, 0, 0], [0, 0, 0.06], [0, 0, -0.06], [-0.12, 0, 0.03],
-			[0.18, 0, 0.04], [0.2, 0, -0.18], [-0.22, 0, -0.2]]
+	# el tren de fichas sobre la mesa: una cruz con sus doblados atravesados y los puntos negros
+	var fichas: Array = []
+	for i in range(-4, 5):
+		fichas.append([i * 0.052, 0.0, i == 0])
+	for i in [-3, -2, -1, 1, 2]:
+		fichas.append([0.0, i * 0.052 + (0.013 if i > 0 else -0.013), false, true])
 	for f: Array in fichas:
-		MtzModelos._caja(cap, o + Vector3(f[0], 0.768, f[2]), Vector3(0.05, 0.012, 0.025), Color(0.96, 0.95, 0.9))
-		MtzModelos._caja(cap, o + Vector3(f[0], 0.775, f[2]), Vector3(0.004, 0.002, 0.024), Color(0.1, 0.1, 0.1))
+		var vert: bool = f.size() > 3
+		var doble: bool = f[2]
+		var tam := Vector3(0.025, 0.011, 0.05) if (vert != doble) else Vector3(0.05, 0.011, 0.025)
+		var fc := o + Vector3(f[0], 0.766, f[1])
+		MtzModelos._caja(cap, fc, tam, Color(0.96, 0.95, 0.9))
+		var raya := Vector3(0.002, 0.002, tam.z * 0.9) if tam.x > tam.z else Vector3(tam.x * 0.9, 0.002, 0.002)
+		MtzModelos._caja(cap, fc + Vector3(0, 0.0065, 0), raya, Color(0.1, 0.1, 0.1))
+		for pp in 4:
+			var u := (float(pp % 2) - 0.5) * 0.5
+			var v := (float(pp / 2) - 0.5) * 0.5
+			var off := Vector3(u * tam.x * 0.45 + (tam.x * 0.25 if tam.x > tam.z else 0.0), 0.0066, v * tam.z * 0.45 + (tam.z * 0.25 if tam.z > tam.x else 0.0))
+			MtzModelos._caja(cap, fc + off, Vector3(0.005, 0.002, 0.005), Color(0.08, 0.08, 0.1))
 	for k in 4:
 		var ang := TAU * k / 4.0
 		var dir := Vector2(cos(ang), sin(ang))
@@ -241,7 +415,15 @@ func _escenas(escena: PackedScene, shader: Shader, ox: float, oz: float) -> void
 		for lx: float in [-0.13, 0.13]:
 			for lz: float in [-0.13, 0.13]:
 				MtzModelos._caja(cap, t + Vector3(lx, 0.12, lz), Vector3(0.035, 0.24, 0.035), madera.darkened(0.25))
-		var p := _nueva(escena, shader, "viejo")
+		# fichas en la mano: paradas de canto delante de cada jugador, de espaldas a los otros
+		var mano := mesa + dir * 0.3
+		var lado_m := Vector2(-dir.y, dir.x)
+		for fi in 6:
+			var fq := mano + lado_m * (float(fi) - 2.5) * 0.034
+			var de_frente := absf(dir.x) < 0.5
+			MtzModelos._caja(cap, Vector3(fq.x - ox, y0 + 0.785, fq.y - oz), Vector3(0.024 if de_frente else 0.011, 0.048, 0.011 if de_frente else 0.024), Color(0.96, 0.95, 0.9))
+		# dos viejos de guayabera y sombrero, y dos más jóvenes del barrio
+		var p := _nueva(escena, shader, "viejo" if k % 2 == 0 else "")
 		_poner_en(p, pies, mesa, ox, oz)
 		(p["nodo"] as Node3D).position.y -= 0.27   # el taburete es más bajo que un banco
 		p["estado"] = "sentado"
@@ -268,12 +450,28 @@ func _escenas(escena: PackedScene, shader: Shader, ox: float, oz: float) -> void
 	var rueda := Vector2(-68.0, 63.6)
 	var yb := MtzDatos.alt(rueda.x, rueda.y) + 0.12
 	var bo := Vector3(rueda.x - ox, yb, rueda.y - oz)
-	MtzModelos._caja(cap, bo + Vector3(0, 0.25, 0), Vector3(0.36, 0.5, 0.3), Color(0.08, 0.08, 0.09))
-	for yy: float in [0.14, 0.36]:
-		MtzModelos._tubo(cap, bo + Vector3(0, yy, 0.15), bo + Vector3(0, yy, 0.165), 0.09, 0.06, 12, Color(0.2, 0.2, 0.22), Color(0.05, 0.05, 0.05))
-	MtzModelos._caja(cap, bo + Vector3(0, 0.49, 0.152), Vector3(0.3, 0.025, 0.01), Color(0.1, 0.95, 0.9))
-	MtzModelos._caja(cap, bo + Vector3(0, 0.01, 0.152), Vector3(0.3, 0.025, 0.01), Color(1.0, 0.2, 0.7))
-	MtzModelos._tubo(cap, bo + Vector3(-0.12, 0.5, 0), bo + Vector3(0.12, 0.5, 0), 0.015, 0.015, 5, Color(0.1, 0.1, 0.1), Color(0.1, 0.1, 0.1))
+	# bocina de fiesta: caja alta con dos bajos, rejilla, aros de luz de colores, asa y el celular encima
+	var negro := Color(0.07, 0.07, 0.08)
+	MtzModelos._caja(cap, bo + Vector3(0, 0.4, 0), Vector3(0.44, 0.8, 0.38), negro)
+	var luces := [Color(0.2, 1.0, 0.95), Color(1.0, 0.25, 0.75)]
+	# suena para los dos lados de la rueda: cara delante y detrás, cada una con sus bajos y sus luces
+	for zs: float in [1.0, -1.0]:
+		var cara_b := bo + Vector3(0, 0, 0.2 * zs)
+		var fz := Vector3(0, 0, zs)
+		MtzModelos._caja(cap, bo + Vector3(0, 0.4, 0.19 * zs), Vector3(0.4, 0.76, 0.01), Color(0.13, 0.13, 0.14))
+		for k2 in 18:   # rejilla: rayas finas de metal
+			MtzModelos._caja(cap, cara_b + Vector3(0, 0.05 + k2 * 0.04, 0) + fz * 0.002, Vector3(0.38, 0.006, 0.004), Color(0.2, 0.2, 0.22))
+		for j in 2:
+			var yy: float = [0.24, 0.56][j]
+			MtzModelos._tubo(cap, cara_b + Vector3(0, yy, 0) + fz * 0.004, cara_b + Vector3(0, yy, 0) + fz * 0.014, 0.155, 0.155, 24, luces[j], luces[j])
+			MtzModelos._tubo(cap, cara_b + Vector3(0, yy, 0) + fz * 0.014, cara_b + Vector3(0, yy, 0) + fz * 0.03, 0.135, 0.09, 20, Color(0.16, 0.16, 0.17), negro)
+			MtzModelos._tubo(cap, cara_b + Vector3(0, yy, 0) + fz * 0.03, cara_b + Vector3(0, yy, 0) + fz * 0.036, 0.035, 0.02, 10, Color(0.3, 0.3, 0.32), Color(0.3, 0.3, 0.32))
+		MtzModelos._caja(cap, cara_b + Vector3(0, 0.74, 0) + fz * 0.008, Vector3(0.12, 0.03, 0.006), Color(0.95, 0.95, 0.95))   # la marca
+	MtzModelos._tubo(cap, bo + Vector3(-0.14, 0.85, 0), bo + Vector3(0.14, 0.85, 0), 0.016, 0.016, 6, negro, negro)
+	for sx2: float in [-0.14, 0.14]:
+		MtzModelos._tubo(cap, bo + Vector3(sx2, 0.8, 0), bo + Vector3(sx2, 0.85, 0), 0.016, 0.016, 6, negro, negro)
+	MtzModelos._caja(cap, bo + Vector3(0.08, 0.805, 0.05), Vector3(0.075, 0.008, 0.15), Color(0.1, 0.1, 0.12))   # el celular
+	MtzModelos._caja(cap, bo + Vector3(0.08, 0.81, 0.05), Vector3(0.065, 0.002, 0.13), Color(0.3, 0.6, 0.95))
 	for k in 6:
 		var ang := TAU * k / 6.0 + 0.3
 		var q := rueda + Vector2(cos(ang), sin(ang)) * rng.randf_range(1.2, 1.6)
@@ -430,6 +628,10 @@ func _nueva(escena: PackedScene, shader: Shader, tipo := "") -> Dictionary:
 	mat.set_shader_parameter("pelo", PELO[rng.randi() % PELO.size()])
 	mat.set_shader_parameter("cejas_alto", rng.randf_range(-1.0, 1.0))
 	mat.set_shader_parameter("sonrisa", rng.randf_range(0.1, 0.9))
+	mat.set_shader_parameter("ojos_abiertos", rng.randf_range(0.35, 1.0))
+	mat.set_shader_parameter("ceja_grosor", rng.randf_range(0.0016, 0.0033))
+	mat.set_shader_parameter("ceja_angulo", rng.randf_range(-1.0, 1.0))
+	mat.set_shader_parameter("raya", rng.randf_range(-1.0, 1.0))
 	mat.set_shader_parameter("zapatos", [Color(0.1, 0.1, 0.1), Color(0.9, 0.9, 0.88), Color(0.35, 0.22, 0.12)][rng.randi() % 3])
 	mat.set_shader_parameter("short", rng.randf() < (0.45 if mujer else 0.35))
 	mat.set_shader_parameter("manga_larga", rng.randf() < 0.15)
@@ -617,7 +819,12 @@ func _process(delta: float) -> void:
 		var n: Node3D = p["nodo"]
 		var dist := n.global_position.distance_to(yo)
 		var cerca := dist < DIST
-		if p.has("globo"):
+		if float(p.get("dice_t", 0.0)) > 0.0:
+			p["dice_t"] = float(p["dice_t"]) - delta
+			var gd := _globo(p)
+			gd.visible = dist < 14.0 and float(p["dice_t"]) > 0.0
+			gd.text = p["dice"]
+		elif p.has("globo") and p.has("frases") and not (p["frases"] as Array).is_empty():
 			var gl: Label3D = p["globo"]
 			var frases: Array = p["frases"]
 			var ciclo := ahora + float(p["fase"])
@@ -625,6 +832,10 @@ func _process(delta: float) -> void:
 			gl.visible = dist < 9.0 and fmod(ciclo, 6.0) < 3.5
 			if gl.visible:
 				gl.text = frases[int(ciclo / 6.0) % frases.size()]
+		elif p.has("globo"):
+			(p["globo"] as Label3D).visible = false
+		if cerca and dist < 30.0 and _conducta(p, n, delta, dist):
+			continue
 		var ap: AnimationPlayer = p["anim"]
 		if ap:
 			# animación por niveles: las 16 personas más cercanas a ritmo completo; las demás
@@ -678,7 +889,8 @@ func _process(delta: float) -> void:
 		p["t"] = t
 		var pos := a.lerp(b, t)
 		var dir := (b - a) * float(p["sentido"])
-		n.position = pos
+		var lado_d := Vector3(dir.z, 0, -dir.x).normalized() * float(p.get("lat", 0.0))
+		n.position = pos + lado_d
 		if dir.length() > 0.01:
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(dir.x, dir.z), minf(1.0, delta * 6.0))
 		_sombra(p)
@@ -778,13 +990,27 @@ func _accesorios_tipo(sk: Skeleton3D, cap: MtzCapa, pecho: MtzCapa, mujer: bool,
 			for k in pts.size() - 1:
 				MtzModelos._tubo(pecho, pts[k], pts[k + 1], 0.009, 0.009, 5, oro, oro)
 			_bola(pecho, Vector3(0, 0.14, 0.125), Vector3(0.025, 0.03, 0.008), oro)
-			if rng.randf() < 0.55:
-				# gorra con la visera para atrás
-				var c: Color = [Color(0.1, 0.1, 0.12), Color(0.95, 0.95, 0.95), Color(0.85, 0.15, 0.2)][rng.randi() % 3]
-				_bola(cap, Vector3(0, 0.17, -0.005), Vector3(0.107, 0.08, 0.112), c, 0.5)
-				_bola(cap, Vector3(0, 0.175, -0.125), Vector3(0.085, 0.009, 0.07), c * 0.8)
+			if rng.randf() < 0.6:
+				# gorra plana de visera recta, para atrás o de lado, con su botón arriba
+				var c: Color = [Color(0.1, 0.1, 0.12), Color(0.95, 0.95, 0.95), Color(0.85, 0.15, 0.2), Color(0.95, 0.8, 0.15)][rng.randi() % 4]
+				var giro := PI if rng.randf() < 0.6 else PI * 0.5
+				_bola(cap, Vector3(0, 0.17, -0.005), Vector3(0.11, 0.085, 0.114), c, 0.5, 16)
+				var vis := Vector3(sin(giro), 0, cos(giro))
+				_bola(cap, Vector3(0, 0.176, 0) + vis * 0.13, Vector3(0.09 if absf(vis.z) > 0.5 else 0.075, 0.007, 0.075 if absf(vis.z) > 0.5 else 0.09), c.darkened(0.25), 1.0, 16)
+				_bola(cap, Vector3(0, 0.255, -0.005), Vector3(0.014, 0.008, 0.014), c.darkened(0.3))
 			elif mujer:
 				_bola(cap, Vector3(0, 0.15, -0.09), Vector3(0.1, 0.12, 0.07), Color(0.05, 0.04, 0.035))
+			if rng.randf() < 0.45:
+				# gafas oscuras
+				for gx: float in [-0.033, 0.033]:
+					_bola(cap, Vector3(gx, 0.098, 0.104), Vector3(0.026, 0.017, 0.006), Color(0.04, 0.04, 0.06))
+				MtzModelos._tubo(cap, Vector3(-0.01, 0.103, 0.108), Vector3(0.01, 0.103, 0.108), 0.003, 0.003, 4, oro, oro)
+			if rng.randf() < 0.5:
+				# riñonera cruzada sobre el pecho, de marca
+				var rc: Color = [Color(0.08, 0.08, 0.1), Color(0.85, 0.75, 0.6), Color(0.2, 0.3, 0.6)][rng.randi() % 3]
+				MtzModelos._tubo(pecho, Vector3(0.12, 0.28, -0.02), Vector3(-0.1, -0.02, 0.12), 0.008, 0.008, 4, rc.darkened(0.3), rc.darkened(0.3))
+				_bola(pecho, Vector3(-0.02, 0.1, 0.135), Vector3(0.085, 0.045, 0.03), rc, 1.0, 12)
+				MtzModelos._caja(pecho, Vector3(-0.02, 0.1, 0.166), Vector3(0.05, 0.008, 0.002), Color(0.95, 0.95, 0.95))
 		"artista":
 			# melena larga, aretes y tocado de plumas
 			var pelo := Color(0.95, 0.85, 0.45)

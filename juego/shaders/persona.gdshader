@@ -23,6 +23,10 @@ varying vec3 reposo;
 uniform vec4 boca : source_color = vec4(0.45, 0.18, 0.16, 1.0);
 uniform float cejas_alto = 0.0;   // cada persona levanta o baja un poco las cejas
 uniform float sonrisa = 0.5;      // 0 seria, 1 sonriente
+uniform float ojos_abiertos = 0.7; // 0 párpado bajo (cansado), 1 bien abiertos
+uniform float ceja_grosor = 0.0024;
+uniform float ceja_angulo = 0.0;  // -1 caída por fuera, 1 levantada por fuera
+uniform float raya = 0.0;         // -1 / 1: el flequillo cae más de un lado
 // cuerpos de MakeHuman: cuello, cintura y pelo ya son piezas modeladas, no se dibujan por píxel
 uniform bool piezas = false;
 uniform float pelo_largo = 0.0;   // 0 corto; 1 por los hombros (mujeres)
@@ -30,11 +34,13 @@ uniform bool calvo = false;       // coronilla sin pelo (algunos viejos)
 // corte: 0 normal, 1 degradado (lados rapados), 2 trenzas pegadas, 3 rapado entero, 4 afro
 uniform int peinado = 0;
 varying flat float pieza;         // 0 piel, 1 camisa, 2 pantalón, 4 zapato, 5 pelo
+varying float tira;               // 1 en la tira del cuello de la camisa
 
 void vertex() {
 	parte = floor(COLOR.r * 8.0);
 	reposo = vec3(COLOR.g * 0.3 - 0.15, UV2.x, UV2.y);
 	pieza = 0.0;
+	tira = COLOR.b;
 	if (piezas) {
 		reposo.x = COLOR.g * 1.6 - 0.8;
 		pieza = floor(COLOR.a * 8.0);
@@ -67,19 +73,21 @@ vec3 cara(vec3 c) {
 	vec2 p = vec2(abs(reposo.x), reposo.y);   // la cara es simétrica
 	vec3 tinta = vec3(0.07, 0.05, 0.05);
 	// blanco del ojo, iris oscuro y su brillo
-	float blanco = elipse(p, vec2(0.031, 1.656), vec2(0.0128, 0.0095));
-	float iris = elipse(p, vec2(0.029, 1.6555), vec2(0.0066, 0.0082));
+	// el párpado de arriba tapa más o menos el ojo: cada persona mira distinto
+	float tapa = 1.6575 + 0.0075 * ojos_abiertos;
+	float blanco = elipse(p, vec2(0.031, 1.656), vec2(0.0128, 0.0095)) * step(p.y, tapa);
+	float iris = elipse(p, vec2(0.029, 1.6555), vec2(0.0066, 0.0082)) * step(p.y, tapa);
 	float brillo = elipse(p, vec2(0.0272, 1.6585), vec2(0.0018, 0.0018));
 	c = mix(c, vec3(0.96, 0.95, 0.92), blanco);
 	c = mix(c, vec3(0.16, 0.1, 0.07), iris);
 	c = mix(c, vec3(1.0), brillo * iris);
-	// párpado: línea de tinta encima del ojo
-	float parpado = trazo(p, vec2(0.019, 1.6605), vec2(0.044, 1.6615), 0.0014) * step(1.6585, p.y);
+	// párpado: línea de tinta encima del ojo, a la altura de la tapa
+	float parpado = trazo(p, vec2(0.019, tapa - 0.001), vec2(0.044, tapa + 0.0002), 0.0013) * step(1.6565, p.y);
 	c = mix(c, tinta, parpado);
-	// cejas
+	// cejas: altura, grosor e inclinación propias de cada uno
 	float ce = cejas_alto * 0.004;
-	float incl = (sonrisa - 0.35) * 0.006;   // serias con ceño, sonrientes con la ceja alta por dentro
-	float ceja = trazo(p, vec2(0.016, 1.6815 + ce + incl), vec2(0.047, 1.6825 + ce * 0.5 - incl * 0.5), 0.0026);
+	float incl = (sonrisa - 0.35) * 0.004 + ceja_angulo * 0.004;
+	float ceja = trazo(p, vec2(0.016, 1.6815 + ce - incl * 0.5), vec2(0.047, 1.6825 + ce * 0.5 + incl), ceja_grosor);
 	c = mix(c, mix(pelo.rgb, tinta, 0.4), ceja);
 	// nariz: un trazo corto de sombra
 	float nariz = trazo(vec2(reposo.x, reposo.y), vec2(0.004, 1.629), vec2(0.009, 1.613), 0.0016);
@@ -130,7 +138,12 @@ void fragment() {
 			r = 4;
 		} else {
 			float f = smoothstep(0.0, 0.07, reposo.z);
-			float pico = abs(sin(reposo.x * 62.0)) * 0.016 + abs(sin(reposo.x * 23.0 + 1.3)) * 0.01;
+			// flequillo en mechones de largo distinto, con puntas, y caído hacia un lado: no un tazón
+			float ang = atan(reposo.x, reposo.z);
+			float k = floor(ang * 16.0);
+			float largo = fract(sin(k * 12.9898 + 4.1) * 43758.5453);
+			float punta = 1.0 - abs(fract(ang * 16.0) - 0.5) * 2.0;
+			float pico = -largo * 0.032 * punta * punta + 0.012 + raya * reposo.x * 0.35;
 			float hl = mix(1.63 - 0.2 * pelo_largo + 0.008 * sin(reposo.x * 70.0), 1.712 + pico, f);
 			if (reposo.y < hl || (calvo && reposo.y > 1.79 && reposo.z > -0.07)) {
 				discard;
@@ -179,6 +192,11 @@ void fragment() {
 			m = step(1.24, q.y) * step(q.y, 1.32) * step(abs(q.x), 0.09) * step(0.0, reposo.z);
 		}
 		c = mix(c, camisa2.rgb, m);
+		if (piezas && pieza > 0.5 && pieza < 1.5) {
+			// tira del cuello: tela doblada, un poco más oscura, con su costura
+			c = mix(c, c * 0.8, smoothstep(0.3, 0.7, tira));
+			c = mix(c, c * 0.65, smoothstep(0.42, 0.5, tira) * (1.0 - smoothstep(0.5, 0.58, tira)));
+		}
 		if (r == 6) {
 			r = 1;
 		}

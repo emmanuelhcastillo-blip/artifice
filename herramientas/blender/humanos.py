@@ -110,7 +110,7 @@ def _cara(cuerpo, nombre):
         if os.path.exists(ruta) and abs(w) > 0.02:
             TargetService.load_target(cuerpo, ruta, weight=w)
     for carpeta, base in PARES:
-        v = rnd.uniform(-0.8, 0.8)
+        v = rnd.uniform(-1.0, 1.0)
         lados = ("decr", "incr") if os.path.exists(os.path.join(CARPETA_T, carpeta, base + "-incr.target.gz")) else ("in", "out")
         carga(carpeta, f"{base}-{lados[1] if v > 0 else lados[0]}", abs(v))
     for o in OJOS:
@@ -120,6 +120,13 @@ def _cara(cuerpo, nombre):
             carga("eyes", f"{lado}-{o}-{par[1] if v > 0 else par[0]}", abs(v))
     carga("head", rnd.choice(FORMAS), rnd.uniform(0.3, 0.7))
     carga("mouth", "mouth-angles-up", rnd.uniform(0.2, 0.6))
+    # cejas y frente: el ceño cambia de una persona a otra, no todos con la misma frente
+    a = rnd.uniform(-0.9, 0.9)
+    carga("eyebrows", "eyebrows-angle-up" if a > 0 else "eyebrows-angle-down", abs(a))
+    t = rnd.uniform(-0.7, 0.9)
+    carga("eyebrows", "eyebrows-trans-up" if t > 0 else "eyebrows-trans-down", abs(t))
+    f = rnd.uniform(-0.8, 0.8)
+    carga("forehead", "forehead-scale-vert-incr" if f > 0 else "forehead-scale-vert-decr", abs(f))
 
 
 def crear(nombre, p):
@@ -293,6 +300,7 @@ def _piezas(cuerpo, pose, nombre):
     bm.normal_update()
     capa = bm.verts.layers.deform.verify()
     pz = bm.verts.layers.int.get("pieza") or bm.verts.layers.int.new("pieza")
+    cu = bm.verts.layers.int.get("cuello") or bm.verts.layers.int.new("cuello")   # antes de guardar vértices: crear capas los invalida
     def dom(v):
         d = v[capa]
         if not d:
@@ -344,13 +352,14 @@ def _piezas(cuerpo, pose, nombre):
             nuevo[pz] = t[1]
             nuevos.append(nuevo)
         if grupo == "camisa":
-            _escote(bm, nuevos, pose)
+            borde = _escote(bm, nuevos, pose)
+            _tira_cuello(bm, borde, pose, pz, cu)
         # la piel de debajo se mete un poco hacia dentro para no asomar en picos por la ropa
         if grupo in ("camisa", "pantalon"):
             linea = _linea_escote(pose)
             for viejo in list(r["vert_map"].keys()):
                 if isinstance(viejo, bmesh.types.BMVert) and viejo.is_valid and viejo in tipo and grupo in tipo[viejo]:
-                    if grupo == "camisa" and viejo.co.z > linea(viejo.co) - 0.012:
+                    if grupo == "camisa" and viejo.co.z > linea(viejo.co) + 0.004:
                         continue   # lo que queda al aire por encima del escote no se toca
                     viejo.co -= viejo.normal * 0.009
     bm.to_mesh(me)
@@ -383,6 +392,52 @@ def _escote(bm, verts, pose):
             v.co.z = linea(v.co)
     sueltos = [v for v in arriba if v.is_valid and not v.link_faces]
     bmesh.ops.delete(bm, geom=sueltos, context="VERTS")
+    return [v for v in arriba if v.is_valid and v.link_faces]
+
+
+def _tira_cuello(bm, borde, pose, pz_capa, cu):
+    """Cuello de la camisa como pieza con borde propio: una tira que sube 1,3 cm desde el corte
+    y se abre un poco hacia fuera, con su propio color (atributo «cuello»). Tapa la escalera de
+    triángulos donde se juntan piel y tela."""
+    n = pose["neck_01"][0]
+    k = max(0.6, min(1.15, n.z / 1.48))
+    bset = set(borde)
+    aristas = [e for e in bm.edges if e.is_boundary and e.verts[0] in bset and e.verts[1] in bset]
+    if not aristas:
+        return
+    # el corte deja el borde en zigzag: se alisa a lo largo del borde y se vuelve a poner en la línea
+    linea = _linea_escote(pose)
+    vecinos = {v: [] for v in bset}
+    for e in aristas:
+        a, b = e.verts
+        vecinos[a].append(b)
+        vecinos[b].append(a)
+    for _ in range(4):
+        nuevo = {}
+        for v, ns in vecinos.items():
+            if len(ns) == 2:
+                m = (ns[0].co + ns[1].co) * 0.5
+                nuevo[v] = v.co.lerp(m, 0.6)
+        for v, c in nuevo.items():
+            v.co.x, v.co.y = c.x, c.y
+            v.co.z = linea(v.co)
+    r = bmesh.ops.extrude_edge_only(bm, edges=aristas)
+    nuevos = [g for g in r["geom"] if isinstance(g, bmesh.types.BMVert)]
+    for v in nuevos:
+        d = v.co - n
+        fuera = Vector((d.x, d.y, 0.0))
+        if fuera.length > 1e-4:
+            fuera.normalize()
+        v.co += Vector((0, 0, 0.013 * k)) + fuera * 0.004 * k
+        v[cu] = 1
+        v[pz_capa] = 1
+    for v in borde:
+        v[cu] = 1
+        d = v.co - n
+        fuera = Vector((d.x, d.y, 0.0))
+        if fuera.length > 1e-4:
+            fuera.normalize()
+        v.co += fuera * 0.003 * k   # el borde de abajo también sale un poco: la tira tiene grosor
 
 
 def _pintar(cuerpo, pose):
@@ -441,6 +496,10 @@ def _pintar(cuerpo, pose):
     col = me.color_attributes[0]
     at = me.attributes.get("pieza")
     piezas = [d.value for d in at.data] if at else None
+    atc = me.attributes.get("cuello")
+    cuellos = [d.value for d in atc.data] if atc else None
+    linea = _linea_escote(pose)
+    nk = pose["neck_01"][0]
     if len(me.uv_layers) == 0:
         me.uv_layers.new(name="UV0")
     uv2 = me.uv_layers.new(name="UV2")
@@ -454,9 +513,14 @@ def _pintar(cuerpo, pose):
             else:
                 q = Vector((p.x * ancho if abs(p.x) < bx[1] else tramo_x(p.x), tramo(p.y), p.z * ancho))
             pz = piezas[vi] if piezas is not None else 0
-            r = (parte(h) + 0.5) / 8.0
+            pa = parte(h)
+            co = me.vertices[vi].co
+            if pz == 0 and pa in (0, 1) and math.hypot(co.x - nk.x, co.y - nk.y) < 0.2 and co.z > nk.z - 0.13 and h != "DEF-head":
+                pa = 1 if co.z < linea(co) - 0.05 else 0   # la parte va plana por triángulo: piel hasta bien debajo del escote, que tapa la camisa
+            r = (pa + 0.5) / 8.0
+            cb = 1.0 if (cuellos is not None and cuellos[vi]) else 0.0
             # g: x de reposo de -0,8 a 0,8 m; a: la pieza (0 piel, 1 camisa, 2 pantalón, 4 zapato, 5 pelo)
-            col.data[li].color = (r, min(1, max(0, (q.x + 0.8) / 1.6)), 0.0, (pz + 0.5) / 8.0)
+            col.data[li].color = (r, min(1, max(0, (q.x + 0.8) / 1.6)), cb, (pz + 0.5) / 8.0)
             uv2.data[li].uv = (q.y, 1.0 - q.z)   # el exportador da la vuelta a la v
 
 
