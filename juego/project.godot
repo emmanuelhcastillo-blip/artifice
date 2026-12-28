@@ -50,6 +50,11 @@ environment/defaults/default_clear_color=Color(0.53, 0.7, 0.86, 1)
 
 [shader_globals]
 
+calidad_sh={
+"type": "float",
+"value": 1.0
+}
+
 luz_suelo={
 "type": "sampler2D",
 "value": "res://recursos/mundo/sombras_parque.png"

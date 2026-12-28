@@ -558,6 +558,12 @@ func _capturas_matanzas(carpeta: String) -> void:
 		["18-como-foto-palacio-esquina", Vector3(-53, 0, 83), Vector3(-34, 7, 60), 56.0],
 		["04-teatro-sauto", Vector3(318, 0, 178), Vector3(372, 6, 133)],
 		["05-puente-san-juan", Vector3(349, 0, 236), Vector3(356, 2, 280)],
+		["S1-iran-rio", Vector3(328.0, 0, 284.5), Vector3(331.0, 1.0, 279.5), 60.0],
+		["S2-valla-rio", Vector3(319.0, 0, 284.0), Vector3(319.0, 2.5, 274.5), 62.0],
+		["S3-charly", Vector3(-55.0, 0, 73.5), Vector3(-52.6, 1.5, 70.9), 58.0],
+		["S4-pizarra", Vector3(17.8, 0, 111.2), Vector3(17.7, 0.7, 108.6), 60.0],
+		["S5-viejo", Vector3(81.0, 0, 106.0), Vector3(85.4, 0.8, 103.6), 60.0],
+		["S6-etecsa", Vector3(23.2, 0, 78.4), Vector3(23.4, 1.5, 76.2), 55.0],
 		["06-calle", Vector3(102, 0, 2.6), Vector3(0, 3, -1.5)],
 		["07-calle-2", Vector3(-152, 0, 155), Vector3(-255, 3, 150)],
 	]
@@ -638,6 +644,20 @@ func _capturas_matanzas(carpeta: String) -> void:
 			Ajustes.campo_vision = p[3]
 			jugador.camara.fov = p[3]
 		await _esperar(0.3)
+		if OS.get_environment("LOD_UMBRAL") != "":
+			get_viewport().mesh_lod_threshold = float(OS.get_environment("LOD_UMBRAL"))
+		if OS.get_environment("COSTO_LISTA") != "":
+			_lista_costo(pos)
+		if OS.get_environment("MEDIR_CPU") != "":
+			await _esperar(4.0)
+			var suma := 0.0
+			var peor := 0.0
+			for _k in 30:
+				await get_tree().process_frame
+				var t := Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0
+				suma += t
+				peor = maxf(peor, t)
+			print("[CPU] ", p[0], " proceso medio=", snappedf(suma / 30.0, 0.1), " ms peor=", snappedf(peor, 0.1), " ms")
 		await _foto(carpeta + "/" + p[0] + ".png")
 		Ajustes.campo_vision = fov_antes
 	jugador.set_physics_process(true)
@@ -669,6 +689,77 @@ func _capturas_matanzas(carpeta: String) -> void:
 		await _foto(carpeta + "/" + a[0] + ".png")
 	print("[ARTIFICE] informe\n" + medidor.informe())
 	get_tree().quit()
+
+
+## Qué mallas cargan más triángulos cerca de la cámara (solo para medir).
+func _lista_costo(pos: Vector3) -> void:
+	var cam := get_viewport().get_camera_3d()
+	var grupos := {}
+	for n in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		if not g.is_visible_in_tree():
+			continue
+		var filtro := OS.get_environment("COSTO_FILTRO")
+		if filtro != "" and not String(g.get_path()).contains(filtro):
+			continue
+		var tris := 0
+		var ab := AABB()
+		if g is MeshInstance3D and (g as MeshInstance3D).mesh:
+			var m := (g as MeshInstance3D).mesh
+			for si in m.get_surface_count():
+				var arr := m.surface_get_arrays(si)
+				var idx = arr[Mesh.ARRAY_INDEX]
+				tris += (idx.size() if idx != null else (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3
+			ab = g.global_transform * g.get_aabb()
+		elif g is MultiMeshInstance3D and (g as MultiMeshInstance3D).multimesh:
+			var mm := (g as MultiMeshInstance3D).multimesh
+			if mm.mesh == null:
+				continue
+			var t1 := 0
+			for si in mm.mesh.get_surface_count():
+				var arr := mm.mesh.surface_get_arrays(si)
+				var idx = arr[Mesh.ARRAY_INDEX]
+				t1 += (idx.size() if idx != null else (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3
+			tris = t1 * (mm.visible_instance_count if mm.visible_instance_count >= 0 else mm.instance_count)
+			ab = g.global_transform * g.get_aabb()
+		else:
+			continue
+		var c := ab.get_center()
+		if c.distance_to(pos) - ab.size.length() * 0.5 > cam.far:
+			continue
+		if g.visibility_range_end > 0.0 and c.distance_to(pos) > g.visibility_range_end + ab.size.length() * 0.5:
+			continue
+		if g.visibility_range_begin > 0.0 and c.distance_to(pos) < g.visibility_range_begin - ab.size.length() * 0.5:
+			continue
+		if not cam.is_position_in_frustum(c) and ab.size.length() < 40.0:
+			continue
+		var nom := String(g.name).rstrip("0123456789@").left(28)
+		if filtro != "":
+			var rn := ""
+			if g is MeshInstance3D and (g as MeshInstance3D).mesh:
+				rn = (g as MeshInstance3D).mesh.resource_name
+			elif g is MultiMeshInstance3D:
+				rn = "multi:" + (g as MultiMeshInstance3D).multimesh.mesh.resource_name
+			nom = String(g.get_parent().name).left(18) + ":" + nom + ":" + rn + ":" + str(int(ab.get_center().x)) + "," + str(int(ab.get_center().z))
+		if nom.contains("MeshInstance"):
+			var pa := g.get_parent()
+			nom = String(pa.name).left(20) + "/" + String(pa.get_parent().name if pa.get_parent() else "").left(16) + "/" + nom
+		if g is MeshInstance3D and g.get_parent() is Skeleton3D:
+			nom = "persona:" + nom
+		var e: Array = grupos.get(nom, [0, 0])
+		e[0] += tris
+		e[1] += 1
+		grupos[nom] = e
+	var lista := []
+	for k in grupos:
+		lista.append([grupos[k][0], k, grupos[k][1]])
+	lista.sort_custom(func(a, b): return a[0] > b[0])
+	var total := 0
+	for e in lista:
+		total += e[0]
+	print("[LISTA] total dentro del alcance=", total)
+	for e in lista.slice(0, 30):
+		print("[LISTA] ", e[1], " tris=", e[0], " n=", e[2])
 
 
 func _esperar(s: float) -> void:
@@ -789,7 +880,7 @@ func luz_sol_dir() -> Vector3:
 ## cuando el jugador se acerca, le habla.
 func _video() -> void:
 	MtzPersonas.demo = true
-	Ajustes.calidad = "media"   # fija: a fotogramas lentos el ajuste automático bajaría la calidad
+	Ajustes.calidad = OS.get_environment("CAPT_CALIDAD") if OS.get_environment("CAPT_CALIDAD") != "" else "alta"   # fija: a fotogramas lentos el ajuste automático bajaría la calidad
 	Ajustes.cambiado.emit()
 	var g: MtzPersonas = get_tree().root.find_child("Gente", true, false)
 	if g == null:

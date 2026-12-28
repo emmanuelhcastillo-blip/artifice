@@ -69,6 +69,34 @@ static func montar(raiz: Node3D, d: Dictionary, ox: float, oz: float) -> void:
 	g._poblar(d, ox, oz)
 
 
+## Grupo de gente aparte para los personajes escondidos (cada tesela el suyo).
+static func grupo_secreto(raiz: Node3D) -> MtzPersonas:
+	if not ResourceLoader.exists(MODELO):
+		return null
+	var g := raiz.get_node_or_null("GenteSecreta") as MtzPersonas
+	if g == null:
+		g = MtzPersonas.new()
+		g.name = "GenteSecreta"
+		g._escena = load(MODELO)
+		g._shader = load("res://shaders/persona.gdshader")
+		raiz.add_child(g)
+	return g
+
+
+## Pone un personaje quieto que habla cuando el jugador se acerca. `alto` sube la figura (asiento).
+func secreto(tipo: String, semilla: int, q: Vector2, mira: Vector2, ox: float, oz: float, anim: String, frases: Array, sentado := false, alto := 0.0) -> Dictionary:
+	rng.seed = semilla
+	var p := _nueva(_escena, _shader, tipo)
+	_poner_en(p, q, mira, ox, oz)
+	(p["nodo"] as Node3D).position.y += alto
+	p["estado"] = "sentado" if sentado else "habla"
+	_anim(p, anim, rng.randf_range(0.85, 1.05))
+	if not frases.is_empty():
+		_hablar(p, frases)
+	gente.append(p)
+	return p
+
+
 ## Una persona suelta para montarla en una bici, una moto o un triciclo.
 static func figura(tipo: String, semilla: int, anim: String) -> Node3D:
 	if not ResourceLoader.exists(MODELO):
@@ -974,7 +1002,7 @@ var _ultima_camisa := -1
 
 func _nueva(escena: PackedScene, shader: Shader, tipo := "") -> Dictionary:
 	var mujer := rng.randf() < 0.5
-	if tipo == "dirigente" or tipo == "vagabundo":
+	if tipo == "dirigente" or tipo == "vagabundo" or tipo == "charly" or tipo == "iran" or tipo == "viejo_solo":
 		mujer = false
 	elif tipo == "artista":
 		mujer = true
@@ -1024,12 +1052,18 @@ func _nueva(escena: PackedScene, shader: Shader, tipo := "") -> Dictionary:
 		elif cuerpo != "viejo":
 			# hombres: degradado, rapado, afro, trenzas pegadas y algo de corte normal
 			pe = 1 if rp < 0.36 else (3 if rp < 0.56 else (4 if rp < 0.7 else (2 if rp < 0.8 else 0)))
+		if tipo == "charly":
+			pe = 1   # rapado a los lados: la cresta azul va encima
+		elif tipo == "iran" or tipo == "viejo_solo":
+			pe = 0
 		mat.set_shader_parameter("peinado", pe)
 		n.set_meta("peinado", pe)
 	for m in n.find_children("*", "MeshInstance3D", true, false):
 		var mi := m as MeshInstance3D
 		mi.material_override = mat
-		mi.visibility_range_end = DIST + 10.0
+		var rango: Vector2 = mi.get_meta("lod_rango", Vector2(0.0, -1.0))
+		mi.visibility_range_begin = rango.x
+		mi.visibility_range_end = DIST + 10.0 if rango.y < 0.0 else rango.y
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# cuerpos distintos: gente gruesa, delgada, alta, baja y algún niño
 	if cuerpo != "":
@@ -1127,6 +1161,40 @@ func _vestir(mat: ShaderMaterial, tipo: String, mujer: bool) -> void:
 		"nino":
 			mat.set_shader_parameter("short", true)
 			mat.set_shader_parameter("sonrisa", 1.0)
+		"charly":
+			# Charly, de MATAN2MEDIA: blanco, cresta azul, bigotazo, todo de oscuro y botas
+			mat.set_shader_parameter("piel", Color(0.9, 0.71, 0.56))
+			mat.set_shader_parameter("camisa", Color(0.15, 0.15, 0.18))
+			mat.set_shader_parameter("estampado", 0)
+			mat.set_shader_parameter("manga_larga", false)
+			mat.set_shader_parameter("short", false)
+			mat.set_shader_parameter("pantalon", Color(0.14, 0.16, 0.29))
+			mat.set_shader_parameter("zapatos", Color(0.16, 0.14, 0.16))
+			mat.set_shader_parameter("pelo", Color(0.29, 0.23, 0.21))
+			mat.set_shader_parameter("sonrisa", 0.85)
+			mat.set_shader_parameter("cejas_alto", 0.6)
+		"iran":
+			# Irán: blanco, gorra, gafas azules, pullover gris, tenis blancos
+			mat.set_shader_parameter("piel", Color(0.94, 0.78, 0.64))
+			mat.set_shader_parameter("camisa", Color(0.42, 0.4, 0.39))
+			mat.set_shader_parameter("camisa2", Color(0.9, 0.88, 0.85))
+			mat.set_shader_parameter("estampado", 5)
+			mat.set_shader_parameter("manga_larga", false)
+			mat.set_shader_parameter("short", false)
+			mat.set_shader_parameter("pantalon", Color(0.14, 0.13, 0.17))
+			mat.set_shader_parameter("zapatos", Color(0.92, 0.9, 0.86))
+			mat.set_shader_parameter("pelo", Color(0.14, 0.11, 0.12))
+			mat.set_shader_parameter("sonrisa", 0.7)
+		"viejo_solo":
+			mat.set_shader_parameter("piel", Color(0.66, 0.45, 0.31))
+			mat.set_shader_parameter("pelo", PELO[3])
+			mat.set_shader_parameter("camisa", Color(0.88, 0.86, 0.78))
+			mat.set_shader_parameter("estampado", 0)
+			mat.set_shader_parameter("pantalon", Color(0.3, 0.28, 0.25))
+			mat.set_shader_parameter("short", false)
+			mat.set_shader_parameter("zapatos", Color(0.2, 0.13, 0.08))
+			mat.set_shader_parameter("sonrisa", 0.05)
+			mat.set_shader_parameter("ojos_abiertos", 0.55)
 
 
 ## Sombra de la persona en el suelo, corrida hacia donde cae la luz.
@@ -1387,6 +1455,52 @@ func _accesorios(sk: Skeleton3D, mujer: bool, nino: bool, tipo := "") -> void:
 func _accesorios_tipo(sk: Skeleton3D, cap: MtzCapa, pecho: MtzCapa, mujer: bool, tipo: String) -> void:
 	var oro := Color(0.95, 0.78, 0.3)
 	match tipo:
+		"charly":
+			# cresta azul de delante atrás, más alta en el medio
+			var azul := Color(0.17, 0.24, 0.6)
+			for k in 9:
+				var f := float(k) / 8.0
+				var zz := lerpf(0.09, -0.11, f)
+				var yy := 0.19 + 0.05 * sin(f * PI) - 0.03 * f
+				_bola(cap, Vector3(0, yy, zz), Vector3(0.032, 0.05, 0.034), azul.lerp(Color(0.29, 0.27, 0.71), 0.5 * float(k % 2)), 1.0, 10)
+			# bigotazo que cae por los lados de la boca
+			var big := Color(0.36, 0.25, 0.17)
+			for sx: float in [-1.0, 1.0]:
+				_bola(cap, Vector3(sx * 0.024, 0.056, 0.112), Vector3(0.026, 0.011, 0.012), big, 1.0, 10)
+				_bola(cap, Vector3(sx * 0.047, 0.04, 0.104), Vector3(0.009, 0.02, 0.009), big, 1.0, 8)
+			# aretes y argolla en la nariz
+			var plata := Color(0.82, 0.84, 0.88)
+			for sx: float in [-0.095, 0.095]:
+				_bola(cap, Vector3(sx, 0.07, 0.01), Vector3(0.011, 0.016, 0.004), plata, 1.0, 8)
+			_bola(cap, Vector3(0.012, 0.074, 0.121), Vector3(0.005, 0.006, 0.004), plata, 1.0, 6)
+			# collar de cordón con dije
+			var pts2 := [Vector3(-0.07, 0.29, -0.02), Vector3(-0.06, 0.22, 0.08), Vector3(0, 0.18, 0.12), Vector3(0.06, 0.22, 0.08), Vector3(0.07, 0.29, -0.02)]
+			for k in pts2.size() - 1:
+				MtzModelos._tubo(pecho, pts2[k], pts2[k + 1], 0.005, 0.005, 4, Color(0.09, 0.08, 0.1), Color(0.09, 0.08, 0.1))
+			_bola(pecho, Vector3(0, 0.16, 0.125), Vector3(0.012, 0.016, 0.006), plata)
+		"iran":
+			sk.set_meta("gorro", true)
+			# gorra de visera al frente
+			var gc := Color(0.25, 0.22, 0.2)
+			_bola(cap, Vector3(0, 0.17, -0.005), Vector3(0.108, 0.082, 0.113), gc, 0.5, 16)
+			_bola(cap, Vector3(0, 0.174, 0.12), Vector3(0.088, 0.008, 0.075), gc.darkened(0.3), 1.0, 14)
+			# gafas de cristal azul
+			for gx: float in [-0.034, 0.034]:
+				_bola(cap, Vector3(gx, 0.098, 0.106), Vector3(0.025, 0.018, 0.006), Color(0.11, 0.16, 0.42))
+			MtzModelos._tubo(cap, Vector3(-0.01, 0.102, 0.11), Vector3(0.01, 0.102, 0.11), 0.003, 0.003, 4, Color(0.1, 0.1, 0.12), Color(0.1, 0.1, 0.12))
+			# bigote fino
+			_bola(cap, Vector3(0, 0.056, 0.113), Vector3(0.03, 0.007, 0.008), Color(0.23, 0.16, 0.15), 1.0, 10)
+			# audífonos colgados al cuello
+			var ne := Color(0.1, 0.1, 0.12)
+			MtzModelos._tubo(pecho, Vector3(-0.085, 0.3, 0.02), Vector3(0.085, 0.3, 0.02), 0.012, 0.012, 6, ne, ne)
+			for sx: float in [-0.09, 0.09]:
+				_bola(pecho, Vector3(sx, 0.28, 0.05), Vector3(0.03, 0.035, 0.022), Color(0.2, 0.2, 0.24), 1.0, 10)
+		"viejo_solo":
+			sk.set_meta("gorro", true)
+			var c2 := Color(0.33, 0.31, 0.28)
+			_bola(cap, Vector3(0, 0.16, 0.0), Vector3(0.106, 0.07, 0.112), c2, 0.5, 16)
+			_bola(cap, Vector3(0, 0.2, 0.012), Vector3(0.1, 0.026, 0.108), c2.lightened(0.05), 1.0, 16)
+			_bola(cap, Vector3(0, 0.165, 0.112), Vector3(0.082, 0.009, 0.06), c2 * 0.85, 1.0, 14)
 		"viejo":
 			sk.set_meta("gorro", true)
 			if rng.randf() < 0.6:
@@ -1555,7 +1669,7 @@ func _pegar(sk: Skeleton3D, hueso: String, cap: MtzCapa) -> void:
 	mi.mesh = am
 	mi.material_override = MtzMat.comic(null, 1.0, Color(1, 1, 1))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = DIST + 10.0
+	mi.visibility_range_end = 40.0   # pelo, gorras, mochilas: de lejos no se distinguen y cuestan triángulos
 	if hueso == "DEF-head" and sk.has_meta("cabeza"):
 		# cada cuerpo tiene su cabeza: el sombrero baja a la coronilla y toma su ancho
 		var c: Array = sk.get_meta("cabeza")

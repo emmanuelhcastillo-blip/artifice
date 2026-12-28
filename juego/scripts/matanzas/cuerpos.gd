@@ -67,6 +67,7 @@ static func nuevo(nombre: String) -> Node3D:
 	var n: Node3D = (_escenas[nombre] as PackedScene).instantiate()
 	for sk in n.find_children("*", "Skeleton3D", true, false):
 		sk.set_meta("cabeza", tabla()[nombre]["cabeza"])
+	_niveles_detalle(n, nombre)
 	n.set_meta("cadera", float(tabla()[nombre]["cadera"]) / CADERA_UAL)
 	var ap := AnimationPlayer.new()
 	ap.name = "AnimationPlayer"
@@ -77,6 +78,63 @@ static func nuevo(nombre: String) -> Node3D:
 		n.set_meta("sentado", _sentado[nombre])   # desplazamiento del Rig para que la cadera caiga en el asiento
 	return n
 static var _sentado := {}
+
+
+## Niveles de detalle de cada cuerpo: de cerca el cuerpo entero (10 mil triángulos), a media
+## distancia una cuarta parte y lejos una octava parte. Los índices salen de los niveles que el
+## importador ya generó; el renderizador del teléfono no los usa solo con mallas con esqueleto.
+const LOD_CERCA := 9.0
+const LOD_MEDIO := 26.0
+static var _mallas_lod := {}
+static func _niveles_detalle(n: Node3D, nombre: String) -> void:
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null or mi.skin == null:
+			continue
+		var clave := nombre + "/" + String(mi.name)
+		if not _mallas_lod.has(clave):
+			_mallas_lod[clave] = [_malla_lod(mi.mesh, 1), _malla_lod(mi.mesh, 2)]
+		var lods: Array = _mallas_lod[clave]
+		if lods[0] == null:
+			continue
+		mi.set_meta("lod_rango", Vector2(0.0, LOD_CERCA))
+		var rangos := [Vector2(LOD_CERCA, LOD_MEDIO), Vector2(LOD_MEDIO, -1.0)]
+		for k in 2:
+			if lods[k] == null:
+				continue
+			var copia := MeshInstance3D.new()
+			copia.name = String(mi.name) + "Lejos" + str(k + 1)
+			copia.mesh = lods[k]
+			copia.skin = mi.skin
+			mi.get_parent().add_child(copia)
+			copia.transform = mi.transform
+			copia.skeleton = copia.get_path_to(mi.get_node(mi.skeleton)) if not mi.skeleton.is_empty() else NodePath("..")
+			copia.set_meta("lod_rango", rangos[k])
+
+
+## Una malla con los mismos vértices (huesos, pesos, UV) y los índices de un nivel de detalle.
+static func _malla_lod(m: Mesh, nivel: int) -> ArrayMesh:
+	var am := ArrayMesh.new()
+	for si in m.get_surface_count():
+		var d := RenderingServer.mesh_get_surface(m.get_rid(), si)
+		var lods: Array = d.get("lods", [])
+		if lods.size() <= nivel:
+			return null
+		var arr := m.surface_get_arrays(si)
+		var nv: int = (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		var datos: PackedByteArray = lods[nivel]["index_data"]
+		var idx := PackedInt32Array()
+		if nv <= 65535:
+			idx.resize(datos.size() / 2)
+			for i in idx.size():
+				idx[i] = datos.decode_u16(i * 2)
+		else:
+			idx = datos.to_int32_array()
+		arr[Mesh.ARRAY_INDEX] = idx
+		var fl: int = m.surface_get_format(si) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, fl)
+		am.surface_set_material(si, m.surface_get_material(si))
+	return am
 
 
 ## Altura de la cadera y del arranque del muslo en reposo (espacio del esqueleto).

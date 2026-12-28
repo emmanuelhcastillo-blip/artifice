@@ -8,6 +8,7 @@ var ciudad: MtzCiudad
 var punto_inicio := Vector3(-74.0, 0.0, 47.0)
 var mirar_inicio := Vector3(-88.3, 0.0, 32.2)
 var _env: Environment
+var _polvo: CPUParticles3D
 
 
 func _ready() -> void:
@@ -37,6 +38,11 @@ func seguir(n: Node3D) -> void:
 
 func _process(_d: float) -> void:
 	var cam := get_viewport().get_camera_3d()
+	if cam and _polvo:
+		# motas de polvo en el aire alrededor de la cámara, solo en calidad media y alta
+		_polvo.visible = Calidad.nivel >= 2
+		if _polvo.visible:
+			_polvo.global_position = cam.global_position + (-cam.global_basis.z) * 4.0
 	if cam and _env:
 		_env.fog_depth_end = cam.far
 		_env.fog_depth_begin = cam.far * 0.45
@@ -79,6 +85,33 @@ func _cielo_y_luz() -> void:
 	entorno = WorldEnvironment.new()
 	entorno.environment = env
 	add_child(entorno)
+	_polvo = CPUParticles3D.new()
+	_polvo.name = "Polvo"
+	_polvo.amount = 90
+	_polvo.lifetime = 9.0
+	_polvo.preprocess = 9.0
+	_polvo.local_coords = false
+	_polvo.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_polvo.emission_box_extents = Vector3(7, 2.5, 7)
+	_polvo.direction = Vector3(0.3, 0.15, 0.1)
+	_polvo.spread = 180.0
+	_polvo.gravity = Vector3(0, -0.01, 0)
+	_polvo.initial_velocity_min = 0.03
+	_polvo.initial_velocity_max = 0.12
+	_polvo.scale_amount_min = 0.5
+	_polvo.scale_amount_max = 1.0
+	var mota := QuadMesh.new()
+	mota.size = Vector2(0.025, 0.025)
+	var mm := StandardMaterial3D.new()
+	mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mm.albedo_color = Color(1.0, 0.95, 0.82, 0.35)
+	mm.vertex_color_use_as_albedo = false
+	mota.material = mm
+	_polvo.mesh = mota
+	_polvo.position = Vector3(0, 2, 0)
+	add_child(_polvo)
 	luz = DirectionalLight3D.new()
 	# sol bajo y cálido de la tarde, como en el video del parque: sombras largas
 	luz.rotation_degrees = Vector3(-38, -35, 0)

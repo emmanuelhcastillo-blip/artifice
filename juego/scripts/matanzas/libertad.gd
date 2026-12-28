@@ -394,13 +394,20 @@ static func _monumento(raiz: Node3D, ox: float, oz: float) -> void:
 		var ruta := "res://recursos/modelos/estatuas/estatua_%s.res" % e[0]
 		if not ResourceLoader.exists(ruta):
 			continue
-		var mi := MeshInstance3D.new()
-		mi.mesh = load(ruta)
-		mi.material_override = bronce
-		var pos: Vector2 = e[1]
-		mi.position = Vector3(pos.x - ox, e[2], pos.y - oz)
-		mi.scale = Vector3.ONE * float(e[3])
-		raiz.add_child(mi)
+		# de cerca la estatua entera (8 mil triángulos); a más de 25 m la versión ligera (2 mil)
+		var ruta_lejos := ruta.get_basename() + "_lejos.res"
+		for par: Array in [[ruta, 0.0, 25.0 if ResourceLoader.exists(ruta_lejos) else 0.0], [ruta_lejos, 25.0, 0.0]]:
+			if not ResourceLoader.exists(par[0]):
+				continue
+			var mi := MeshInstance3D.new()
+			mi.mesh = load(par[0])
+			mi.material_override = bronce
+			var pos: Vector2 = e[1]
+			mi.position = Vector3(pos.x - ox, e[2], pos.y - oz)
+			mi.scale = Vector3.ONE * float(e[3])
+			mi.visibility_range_begin = par[1]
+			mi.visibility_range_end = par[2]
+			raiz.add_child(mi)
 	# choques: plataforma, escaleras y pedestal
 	var cuerpo := StaticBody3D.new()
 	raiz.add_child(cuerpo)

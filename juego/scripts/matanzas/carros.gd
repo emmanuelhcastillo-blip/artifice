@@ -25,7 +25,7 @@ const VUELTA := [
 ]
 const GLB_ALMENDRON := "res://recursos/modelos/carros/almendron.glb"
 const GLB_ALMENDRON_LEJOS := "res://recursos/modelos/carros/almendron_lejos.glb"
-const CERCA := 40.0   # a partir de aquí se ve la versión ligera
+const CERCA := 20.0   # a partir de aquí se ve la versión ligera
 const R_RUEDA := 0.36
 ## color de cada material del glTF; "pintura" y "techo" los pone cada carro. El alfa es el brillo
 ## que lee shaders/carro.gdshader (1 cromo, 0 mate).
@@ -274,25 +274,51 @@ static func modelo_glb(glb: String, glb_lejos: String, col: Color, techo: Color,
 	var pivote := Node3D.new()
 	pivote.name = glb.get_file().get_basename().capitalize()
 	pivote.rotation.y = PI   # el glTF mira a -Z; los carros del juego miran a +Z
-	for par: Array in [[glb, 0.0, CERCA], [glb_lejos, CERCA, 220.0]]:
+	# cada versión del carro va en una sola malla (de cerca, las ruedas aparte para que giren):
+	# antes cada pieza era un objeto y el tráfico pasaba de 120 llamadas de dibujo por cuadro
+	for par: Array in [[glb, 0.0, CERCA], [glb_lejos, CERCA, 120.0]]:
 		var ruta: String = par[0]
+		var cerca: bool = ruta == glb
 		var piezas := _piezas(ruta)
+		var clave_union := "union|%s|%s|%s|%.2f|%.1f" % [ruta, col.to_html(), techo.to_html(), uso, semilla]
+		if not _mallas_cache.has(clave_union):
+			var st := SurfaceTool.new()
+			var hay := false
+			for nom: String in piezas:
+				if cerca and nom.begins_with("rueda"):
+					continue
+				var es_rueda := nom.begins_with("rueda")
+				var m: ArrayMesh = _malla_pieza(piezas[nom]["sup"], col, techo, 0.0 if es_rueda else uso, semilla)
+				for si in m.get_surface_count():
+					st.append_from(m, si, piezas[nom]["t"])
+					hay = true
+			_mallas_cache[clave_union] = st.commit() if hay else null
+		if _mallas_cache[clave_union] != null:
+			var mu := MeshInstance3D.new()
+			mu.name = "carroceria" if cerca else "carro_lejos"
+			mu.mesh = _mallas_cache[clave_union]
+			mu.material_override = material_carro()
+			mu.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mu.visibility_range_begin = par[1]
+			mu.visibility_range_end = par[2]
+			pivote.add_child(mu)
+		if not cerca:
+			continue
 		for nom: String in piezas:
-			var es_rueda := nom.begins_with("rueda")
-			var clave := "%s|%s|%s|%s|%.2f|%.1f" % [ruta, nom, col.to_html(), techo.to_html(), 0.0 if es_rueda else uso, 0.0 if es_rueda else semilla]
+			if not nom.begins_with("rueda"):
+				continue
+			var clave := "%s|%s|%s|%s|0.00|0.0" % [ruta, nom, col.to_html(), techo.to_html()]
 			if not _mallas_cache.has(clave):
-				_mallas_cache[clave] = _malla_pieza(piezas[nom]["sup"], col, techo, 0.0 if es_rueda else uso, semilla)
+				_mallas_cache[clave] = _malla_pieza(piezas[nom]["sup"], col, techo, 0.0, semilla)
 			var mi := MeshInstance3D.new()
 			mi.name = nom
 			mi.mesh = _mallas_cache[clave]
 			mi.transform = piezas[nom]["t"]
 			mi.material_override = material_carro()
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mi.visibility_range_begin = par[1]
-			mi.visibility_range_end = par[2]
+			mi.visibility_range_end = CERCA
 			pivote.add_child(mi)
-			if ruta == glb and nom.begins_with("rueda"):
-				ruedas.append(mi)
+			ruedas.append(mi)
 	return pivote
 
 

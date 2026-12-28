@@ -39,7 +39,12 @@ float ruidom(vec2 p) {
 void fragment() {
 	vec3 t;
 	vec3 media;
-	if (del_mundo) {
+	if (del_mundo && calidad_sh < 0.5) {
+		// barato: una sola muestra, la del eje que más mira la cara
+		vec2 q = nm.y > max(nm.x, nm.z) ? pm.xz : (nm.x > nm.z ? pm.zy : pm.xy);
+		t = texture(textura, q / metros).rgb;
+		media = textureLod(textura, pm.xz / metros, 12.0).rgb;
+	} else if (del_mundo) {
 		vec3 b = nm / max(nm.x + nm.y + nm.z, 0.001);
 		t = texture(textura, pm.zy / metros).rgb * b.x + texture(textura, pm.xz / metros).rgb * b.y
 			+ texture(textura, pm.xy / metros).rgb * b.z;
@@ -54,7 +59,17 @@ void fragment() {
 	if (color_vertice) {
 		c *= COLOR.rgb;
 	}
-	if (manchas > 0.0 && nm.y < 0.5 && (!color_vertice || COLOR.a > 0.99)) {
+	if (manchas > 0.0 && nm.y < 0.5 && (!color_vertice || COLOR.a > 0.99) && calidad_sh < 0.5) {
+		// barato: humedad, chorreones de la piedra vieja y humedad que sube, con tres ruidos en vez de diez
+		float hz = nm.x > nm.z ? pm.z : pm.x;
+		float hum = smoothstep(0.5, 0.8, ruidom(vec2(hz * 0.35, pm.y * 0.5)));
+		float viejo = (color_vertice && COLOR.a > 2.0) ? 1.0 : 0.0;
+		float chorreo = smoothstep(0.55, 0.9, ruidom(vec2(hz * (2.2 + viejo), pm.y * 0.1))) * (0.5 + 0.5 * viejo);
+		vec3 sucio = c * mix(vec3(0.72, 0.7, 0.66), vec3(0.42, 0.42, 0.4), viejo);
+		c = mix(c, sucio, clamp((hum * 0.55 + chorreo * 0.4) * (1.0 + 0.7 * viejo), 0.0, 1.0) * manchas);
+		float alto_s = pm.y - luz_suelo_y;
+		c = mix(c, c * vec3(0.62, 0.64, 0.57), (1.0 - smoothstep(0.5, 1.0, alto_s)) * 0.55 * manchas);
+	} else if (manchas > 0.0 && nm.y < 0.5 && (!color_vertice || COLOR.a > 0.99)) {
 		// coordenada horizontal a lo largo de la pared y altura del mundo
 		float hz = nm.x > nm.z ? pm.z : pm.x;
 		float y = pm.y;

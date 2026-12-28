@@ -5,6 +5,8 @@ global uniform sampler2D luz_suelo;
 global uniform vec4 luz_rect;
 global uniform float luz_fuerza;
 global uniform float luz_suelo_y;
+// 1 = sombreado completo; 0 = versión barata para teléfonos de gama media (calidad baja y mínima)
+global uniform float calidad_sh;
 
 float luz_h21(vec2 q) {
 	return fract(sin(dot(q, vec2(127.1, 311.7))) * 43758.5453);
@@ -19,7 +21,8 @@ float luz_ruido(vec2 q) {
 
 // sombra en el suelo con claros de sol bajo las copas (manchas de luz entre las hojas)
 vec3 luz_suelo_aplicar(vec3 c, vec2 xz, vec3 t, float fuerza) {
-	float claro = smoothstep(0.62, 0.78, luz_ruido(xz * 1.3) * 0.65 + luz_ruido(xz * 4.1) * 0.35);
+	float claro = calidad_sh > 0.5 ? smoothstep(0.62, 0.78, luz_ruido(xz * 1.3) * 0.65 + luz_ruido(xz * 4.1) * 0.35)
+		: smoothstep(0.55, 0.75, luz_ruido(xz * 1.3));
 	float copa = smoothstep(0.25, 0.6, t.g);          // bajo copas y portales la sombra es entera
 	// la sombra larga horneada es de sol bajo; con el sol de mediodía de las fotos de 2026 dejaba
 	// en el asfalto rombos claros entre sombras que no existen: solo queda un velo suave

@@ -24,6 +24,9 @@ func cargar() -> void:
 	campo_vision = float(cfg.get_value("control", "campo_vision", campo_vision))
 	invertir_y = bool(cfg.get_value("control", "invertir_y", invertir_y))
 	calidad = String(cfg.get_value("grafica", "calidad", calidad))
+	# los niveles cambiaron el 27 dic. 2026: quien tenía uno fijo vuelve a automático una vez
+	if int(cfg.get_value("grafica", "version", 0)) < 2:
+		calidad = "auto"
 	medidor = bool(cfg.get_value("grafica", "medidor", medidor))
 
 
@@ -33,6 +36,7 @@ func guardar() -> void:
 	cfg.set_value("control", "campo_vision", campo_vision)
 	cfg.set_value("control", "invertir_y", invertir_y)
 	cfg.set_value("grafica", "calidad", calidad)
+	cfg.set_value("grafica", "version", 2)
 	cfg.set_value("grafica", "medidor", medidor)
 	cfg.save(RUTA)
 	cambiado.emit()
