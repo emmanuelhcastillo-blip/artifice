@@ -292,6 +292,8 @@ static func modelo_glb(glb: String, glb_lejos: String, col: Color, techo: Color,
 				for si in m.get_surface_count():
 					st.append_from(m, si, piezas[nom]["t"])
 					hay = true
+			if hay:
+				st.index()   # sin esto la malla unida queda sin índices: el triple de vértices en memoria
 			_mallas_cache[clave_union] = st.commit() if hay else null
 		if _mallas_cache[clave_union] != null:
 			var mu := MeshInstance3D.new()
