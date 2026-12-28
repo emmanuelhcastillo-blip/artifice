@@ -648,6 +648,19 @@ func _capturas_matanzas(carpeta: String) -> void:
 			get_viewport().mesh_lod_threshold = float(OS.get_environment("LOD_UMBRAL"))
 		if OS.get_environment("COSTO_LISTA") != "":
 			_lista_costo(pos)
+		if OS.get_environment("COSTO_ANIM") != "":
+			var por := {}
+			for ap in get_tree().root.find_children("*", "AnimationPlayer", true, false):
+				var a := ap as AnimationPlayer
+				if a.active and a.is_playing() and a.callback_mode_process != AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL:
+					var n: Node = a
+					var nom := ""
+					while n:
+						if n.name in ["Gente", "GenteSecreta", "Vida", "Trafico", "AlrededoresCatedral"] or String(n.name).begins_with("T_"):
+							nom += String(n.name) + "<"
+						n = n.get_parent()
+					por[nom] = por.get(nom, 0) + 1
+			print("[ANIM] ", por)
 		if OS.get_environment("MEDIR_CPU") != "":
 			await _esperar(4.0)
 			var suma := 0.0

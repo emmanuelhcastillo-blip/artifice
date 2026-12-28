@@ -79,6 +79,9 @@ static func grupo_secreto(raiz: Node3D) -> MtzPersonas:
 		g.name = "GenteSecreta"
 		g._escena = load(MODELO)
 		g._shader = load("res://shaders/persona.gdshader")
+		# este grupo no llena el café ni el Biscuit: eso ya lo hace la gente del parque
+		g._cafe_listo = true
+		g._biscuit_listo = true
 		raiz.add_child(g)
 	return g
 
