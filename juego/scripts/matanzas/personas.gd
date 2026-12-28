@@ -503,8 +503,17 @@ func _globos_2d() -> void:
 		etq.custom_minimum_size = Vector2(minf(w_txt + 4.0, tope), 0)
 		c.size = Vector2.ZERO
 		c.reset_size()
+		# el alto con el texto ya partido en líneas: si no, en el primer cuadro sale corto y el
+		# globo de dos líneas se iba por arriba de la pantalla
+		var lineas := maxi(1, ceili((w_txt + 4.0) / maxf(tope, 1.0)))
+		var alto_c := maxf(c.size.y, lineas * tam * 1.35 + 20.0)
+		c.size = Vector2(c.size.x, alto_c)
 		var sp := cam.unproject_position(punto)
-		c.position = sp - Vector2(c.size.x * 0.5, c.size.y + 6.0)
+		var ancho_pant := get_viewport().get_visible_rect().size.x
+		var pos := sp - Vector2(c.size.x * 0.5, alto_c + 6.0)
+		pos.x = clampf(pos.x, 8.0, maxf(8.0, ancho_pant - c.size.x - 8.0))
+		pos.y = clampf(pos.y, 8.0, maxf(8.0, alto_pant - alto_c - 8.0))
+		c.position = pos
 		c.visible = true
 		usados += 1
 	for k in range(usados, _globos.size()):

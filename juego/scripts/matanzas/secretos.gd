@@ -61,11 +61,11 @@ static func _alrededores(raiz: Node3D, ox: float, oz: float) -> void:
 	var o := Vector3(pz.x - ox, MtzDatos.alt(pz.x, pz.y) + 0.12, pz.y - oz)
 	var madera := Color(0.33, 0.22, 0.13)
 	for sz: float in [-1.0, 1.0]:
-		MtzModelos._caja(cap, o + Vector3(0, 0.66, sz * 0.13), Vector3(0.8, 1.06, 0.03), madera)
-		MtzModelos._caja(cap, o + Vector3(0, 0.68, sz * 0.15), Vector3(0.7, 0.92, 0.012), Color(0.1, 0.12, 0.11))
-	MtzModelos._caja(cap, o + Vector3(0, 1.2, 0), Vector3(0.8, 0.04, 0.3), madera.darkened(0.2))
-	_texto(raiz, PIZARRA, o + Vector3(0, 0.7, 0.158), 0.0, 0.00145, Color(0.94, 0.94, 0.9))
-	_texto(raiz, PIZARRA_DORSO, o + Vector3(0, 0.7, -0.158), PI, 0.0019, Color(0.94, 0.94, 0.9))
+		MtzModelos._caja(cap, o + Vector3(0, 0.66, sz * 0.13), Vector3(0.96, 1.06, 0.03), madera)
+		MtzModelos._caja(cap, o + Vector3(0, 0.68, sz * 0.15), Vector3(0.86, 0.92, 0.012), Color(0.1, 0.12, 0.11))
+	MtzModelos._caja(cap, o + Vector3(0, 1.2, 0), Vector3(0.96, 0.04, 0.3), madera.darkened(0.2))
+	_texto(raiz, PIZARRA, o + Vector3(0, 0.7, 0.158), 0.0, 0.00118, Color(0.94, 0.94, 0.9))
+	_texto(raiz, PIZARRA_DORSO, o + Vector3(0, 0.7, -0.158), PI, 0.0016, Color(0.94, 0.94, 0.9))
 	# grafiti medio tapado con pintura gris en la pared del callejón
 	var gq := Vector2(14.86, 127.0)
 	var go := Vector3(gq.x - ox, MtzDatos.alt(gq.x, gq.y) + 0.12, gq.y - oz)
@@ -137,12 +137,12 @@ static func _rio(raiz: Node3D, ox: float, oz: float) -> void:
 	var vq := Vector2(RIO.x - 12.0, RIO.z - 5.0)
 	var vo := Vector3(vq.x - ox, MtzDatos.alt(vq.x, vq.y), vq.y - oz)
 	for sx: float in [-1.6, 1.6]:
-		MtzModelos._caja(cap, vo + Vector3(sx, 1.3, 0), Vector3(0.12, 2.6, 0.12), Color(0.35, 0.33, 0.3))
+		MtzModelos._caja(cap, vo + Vector3(sx, 1.3, -0.16), Vector3(0.12, 2.6, 0.12), Color(0.35, 0.33, 0.3))
 	MtzModelos._caja(cap, vo + Vector3(0, 2.6, 0), Vector3(4.2, 1.5, 0.08), Color(0.78, 0.12, 0.1))
 	MtzModelos._caja(cap, vo + Vector3(0, 2.6, -0.05), Vector3(4.3, 1.6, 0.04), Color(0.9, 0.88, 0.8))
-	_texto(raiz, VALLA, vo + Vector3(0, 2.72, 0.045), 0.0, 0.0105, Color(0.98, 0.95, 0.85))
-	MtzModelos._caja(cap, vo + Vector3(1.25, 2.12, 0.047), Vector3(0.9, 0.28, 0.006), Color(0.97, 0.94, 0.4))
-	_texto(raiz, VALLA_PEGATINA, vo + Vector3(1.25, 2.12, 0.052), 0.0, 0.0034, Color(0.1, 0.1, 0.1))
+	_texto(raiz, VALLA, vo + Vector3(0, 2.85, 0.045), 0.0, 0.0105, Color(0.98, 0.95, 0.85)).visibility_range_end = 60.0
+	MtzModelos._caja(cap, vo + Vector3(1.2, 2.1, 0.047), Vector3(1.3, 0.42, 0.006), Color(0.97, 0.94, 0.4))
+	_texto(raiz, VALLA_PEGATINA, vo + Vector3(1.2, 2.1, 0.052), 0.0, 0.0062, Color(0.1, 0.1, 0.1)).visibility_range_end = 30.0
 	# guitarra
 	_poner(raiz, cap, "SecretosRio")
 	var gs := MtzPersonas.grupo_secreto(raiz)

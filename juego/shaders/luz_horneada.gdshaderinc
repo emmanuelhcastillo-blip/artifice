@@ -26,9 +26,13 @@ vec3 luz_suelo_aplicar(vec3 c, vec2 xz, vec3 t, float fuerza) {
 	float copa = smoothstep(0.25, 0.6, t.g);          // bajo copas y portales la sombra es entera
 	// la sombra larga horneada es de sol bajo; con el sol de mediodía de las fotos de 2026 dejaba
 	// en el asfalto rombos claros entre sombras que no existen: solo queda un velo suave
-	float s = t.r * (0.22 + 0.78 * copa) * (1.0 - claro * 0.7 * copa);
+	// sin sombras en vivo (calidad baja y mínima) la sombra horneada de los edificios es la única:
+	// va más fuerte; con sombras en vivo queda solo el velo, para no sumar dos sombras
+	float base_s = calidad_sh > 0.5 ? 0.22 : 0.62;
+	float s = t.r * (base_s + (1.0 - base_s) * copa) * (1.0 - claro * 0.7 * copa);
 	c = mix(c, c * vec3(0.5, 0.53, 0.7), s * fuerza);
-	return c * (1.0 - 0.38 * min(t.g, 0.75) * fuerza);
+	// oclusión: en calidad baja un poco más marcada, porque no hay sombras en vivo que den volumen
+	return c * (1.0 - (calidad_sh > 0.5 ? 0.38 : 0.5) * min(t.g, 0.75) * fuerza);
 }
 
 vec3 luz_horneada(vec3 c, vec3 p, vec3 n) {
@@ -46,7 +50,7 @@ vec3 luz_horneada(vec3 c, vec3 p, vec3 n) {
 	if (!vertical && n.y > 0.0 && alto < 1.2) {
 		c = luz_suelo_aplicar(c, p.xz, t, luz_fuerza);
 	} else if (vertical) {
-		c *= 1.0 - 0.5 * t.g * (1.0 - smoothstep(0.0, 1.4, alto)) * luz_fuerza;
+		c *= 1.0 - (calidad_sh > 0.5 ? 0.5 : 0.62) * t.g * (1.0 - smoothstep(0.0, calidad_sh > 0.5 ? 1.4 : 2.0, alto)) * luz_fuerza;
 	}
 	return c;
 }
